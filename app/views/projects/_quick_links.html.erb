@@ -9,9 +9,9 @@
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: project.demo_url,
           label: "Playable URL ↗", target: "_blank", rel: "noopener") %>
   <% end %>
-  <% if (joe = joe_project_url(project)) %>
-    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: joe,
-          label: "On Joe ↗", target: "_blank", rel: "noopener") %>
+  <% if (fraud_review = fraud_review_url(project)) %>
+    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: fraud_review,
+          label: "Fraud review ↗", target: "_blank", rel: "noopener") %>
   <% end %>
   <% if (telescreen = telescreen_url(project, from: from, to: to)) %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: telescreen,

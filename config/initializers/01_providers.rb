@@ -85,8 +85,8 @@ Rails.application.config.airtable.pat =
 
 Rails.application.config.fraud = ActiveSupport::OrderedOptions.new
 Rails.application.config.fraud.base_url =
-  ENV.fetch("FRAUD_API_URL", "https://joe.fraud.hackclub.com").chomp("/")
-Rails.application.config.fraud.event_id = ENV.fetch("FRAUD_EVENT_ID", "boot-ysws")
+  ENV.fetch("FRAUD_API_URL", "https://telescreen.hackclub.com").chomp("/")
+Rails.application.config.fraud.event_slug = ENV.fetch("FRAUD_EVENT_ID", "voyage")
 Rails.application.config.fraud.api_key =
   unless Rails.env.test?
     Rails.application.credentials.dig(:fraud, :api_key).presence || ENV["FRAUD_API_KEY"].presence
@@ -94,6 +94,7 @@ Rails.application.config.fraud.api_key =
 # webhook_token guards the one inbound route; unset means the route is open (see the production guard below).
 Rails.application.config.fraud.webhook_token =
   ENV["FRAUD_WEBHOOK_TOKEN"].presence || Rails.application.config.fraud.api_key
+Rails.application.config.fraud.webhook_secret = ENV["FRAUD_WEBHOOK_SECRET"].presence
 Rails.application.config.fraud.webhook_disabled = ENV["FRAUD_WEBHOOK_DISABLED"].present?
 Rails.application.config.fraud.telescreen_url =
   ENV.fetch("TELESCREEN_URL", "https://telescreen.hackclub.com").chomp("/")
@@ -112,15 +113,16 @@ if Rails.env.production? && Rails.application.config.slack.token.blank? &&
   MESSAGE
 end
 
-# An "approved" outcome here triggers Project#release_reward!, which pays out, so a missing token is a payout button.
-if Rails.env.production? && Rails.application.config.fraud.webhook_token.blank? &&
+# An "approved" outcome here triggers Project#release_reward!, which pays out, so an unchecked route is a payout button.
+if Rails.env.production? && Rails.application.config.fraud.webhook_secret.blank? &&
+   Rails.application.config.fraud.webhook_token.blank? &&
    !Rails.application.config.fraud.webhook_disabled
   raise <<~MESSAGE
-    No fraud webhook token.
+    No fraud webhook signing secret or token.
 
-    Set credentials `fraud.api_key` (bin/rails credentials:edit), or the
-    FRAUD_API_KEY environment variable, or FRAUD_WEBHOOK_TOKEN to use a
-    different secret for the inbound route than for the outbound calls.
+    Set FRAUD_WEBHOOK_SECRET to the signing secret Telescreen shows for the
+    outcome webhook. Without it the route falls back to a token in the URL:
+    FRAUD_WEBHOOK_TOKEN, or the fraud API key when that is unset.
 
     To run without the webhook on purpose, set FRAUD_WEBHOOK_DISABLED=1. The
     route will refuse every request, and integrity outcomes will only ever

@@ -140,8 +140,8 @@
             locals: { key: "fraud", title: "Fraud report", label: fraud_label, tone: fraud_tone } do %>
         <%= render "projects/integrity", project: project %>
       <% end %>
-      <% if (joe = joe_project_url(project)) %>
-        <%= link_to "Joe ↗", joe, class: "link", target: "_blank", rel: "noopener" %>
+      <% if (fraud_review = fraud_review_url(project)) %>
+        <%= link_to "Fraud review ↗", fraud_review, class: "link", target: "_blank", rel: "noopener" %>
       <% end %>
     </dd>
 

@@ -183,4 +183,168 @@ class IntegrityCheckTest < ActionDispatch::IntegrationTest
 
     assert_response :too_many_requests
   end
+
+  def post_cleared(cleared_at: "2026-08-20T10:00:00Z", previous: "rejected")
+    post fraud_webhook_path,
+         params: { event: "outcome.cleared", projectId: "joe-1",
+                   previousStatus: previous, clearedAt: cleared_at },
+         as: :json
+  end
+
+  def post_signed(secret:, timestamp: Time.current.to_i, signature: nil, status: "approved")
+    body = { event: "outcome.set", deliveryId: SecureRandom.uuid, eventId: "voyage", projectId: "joe-1",
+             outcome: { status: status, reason: nil, trustScore: 8, reviewedAt: "2026-08-19T10:00:00Z" } }.to_json
+    signature ||= "sha256=#{OpenSSL::HMAC.hexdigest('SHA256', secret, "#{timestamp}.#{body}")}"
+    post fraud_webhook_path, params: body,
+                             headers: { "CONTENT_TYPE" => "application/json",
+                                        "X-Robert-Timestamp" => timestamp.to_s,
+                                        "X-Robert-Signature" => signature }
+  end
+
+  def save_artifact(name, content)
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots/integrity-check"))
+    File.write(Rails.root.join("tmp/screenshots/integrity-check/#{name}"), content)
+  end
+
+  test "a signed delivery is accepted when a signing secret is set" do
+    with_fraud(webhook_secret: "whsec_test") do
+      post_signed(secret: "whsec_test")
+
+      assert_response :success
+      assert @project.reload.integrity_passed?
+      assert_equal 8, @project.integrity_trust_score
+    end
+  end
+
+  test "a signed delivery needs no token in the URL, even when a token is configured" do
+    with_fraud(webhook_token: "s3cret", webhook_secret: "whsec_test") do
+      post_signed(secret: "whsec_test")
+
+      assert_response :success
+      assert @project.reload.integrity_passed?
+    end
+  end
+
+  test "a delivery with no signature, a wrong one or an old timestamp is refused when a secret is set" do
+    with_fraud(webhook_token: "s3cret", webhook_secret: "whsec_test") do
+      post_outcome
+      assert_response :unauthorized
+
+      post_outcome(token: "s3cret")
+      assert_response :unauthorized
+
+      post_signed(secret: "whsec_other")
+      assert_response :unauthorized
+
+      post_signed(secret: "whsec_test", timestamp: 10.minutes.ago.to_i)
+      assert_response :unauthorized
+
+      assert @project.reload.integrity_pending?
+    end
+  end
+
+  test "a reverted rejection is pending again and takes a second rejection" do
+    post_outcome(status: "rejected")
+    assert @project.reload.integrity_failed?
+
+    post_cleared
+
+    assert_response :success
+    @project.reload
+    assert @project.integrity_pending?
+    assert_nil @project.integrity_trust_score
+    assert_nil @project.integrity_reason
+    assert_match(/reverted on Telescreen/, @project.events.last.body)
+
+    post_outcome(status: "rejected", reviewedAt: "2026-08-21T10:00:00Z")
+    assert @project.reload.integrity_failed?
+  end
+
+  test "a reverted approval holds the reward again until the next outcome" do
+    post_outcome
+    post_cleared(previous: "approved")
+    approve!
+
+    assert @project.reload.integrity_pending?
+    assert_not paid?
+
+    post_outcome(reviewedAt: "2026-08-21T10:00:00Z")
+    assert paid?
+  end
+
+  test "an outcome older than the revert changes nothing when it is delivered late" do
+    post_outcome(status: "rejected")
+    post_cleared(cleared_at: "2026-08-20T10:00:00Z")
+
+    post_outcome(status: "approved", reviewedAt: "2026-08-19T12:00:00Z")
+
+    assert @project.reload.integrity_pending?
+  end
+
+  test "a revert older than the stored outcome, or for a project with no outcome, changes nothing" do
+    post_cleared
+    assert_response :success
+    assert @project.reload.integrity_pending?
+    assert_nil @project.integrity_checked_at
+
+    post_outcome(status: "rejected", reviewedAt: "2026-08-21T10:00:00Z")
+    post_cleared(cleared_at: "2026-08-20T10:00:00Z")
+
+    assert @project.reload.integrity_failed?
+  end
+
+  test "a reviewer sees the trust score and the fraud review link but not the reason" do
+    post_outcome(status: "rejected", trustScore: 3, reason: "Internal note: matches a banned account.")
+
+    sign_in_as(create_reviewer)
+    get review_project_path(@project)
+
+    assert_response :success
+    save_artifact("review_page_as_reviewer.html", response.body)
+    assert_includes response.body, "3 / 10"
+    assert_not_includes response.body, "matches a banned account"
+    assert_includes response.body, "https://telescreen.hackclub.com/robert/by-slug/voyage/projects/joe-1"
+    assert_not_includes @project.reload.events.map(&:body).join, "matches a banned account"
+  end
+
+  test "the reason is filtered from the request log" do
+    post_outcome(status: "rejected", reason: "Internal note: matches a banned account.")
+
+    assert_equal "[FILTERED]", request.filtered_parameters.dig("outcome", "reason")
+    assert_equal "rejected", request.filtered_parameters.dig("outcome", "status")
+  end
+
+  test "a super admin sees the reason" do
+    post_outcome(status: "rejected", trustScore: 3, reason: "Internal note: matches a banned account.")
+
+    sign_in_as(create_user(role: :super_admin))
+    get review_project_path(@project)
+
+    assert_response :success
+    assert_includes response.body, "Internal note: matches a banned account."
+  end
+
+  test "a ship is sent to Telescreen with its own window" do
+    project = create_shipped_project(user: connected_user(hackatime_user_id: "42"),
+                                     hackatime_names: %w[alpha], repo_url: "https://example.com/repo")
+    stub_fraud_create({ "id" => "3f0c6a52-8d7e-4b1f-9a64-2c1e5b7d9f10", "kind" => "hackatime",
+                        "state" => "awaiting_review", "created" => true })
+    snapshot = project.current_ship_snapshot
+    snapshot.update_columns(window_start_at: 3.days.ago)
+    sent = nil
+
+    with_fraud { FraudSubmissionJob.perform_now(project.id) }
+
+    assert_requested(:post, fraud_projects_url) do |request|
+      sent = JSON.parse(request.body)
+      request.headers["Authorization"] == "Bearer ysws_test"
+    end
+    save_artifact("submission_request.json", JSON.pretty_generate(sent))
+    assert_equal "https://example.com/repo", sent["codeUrl"]
+    assert_equal %w[alpha], sent["hackatimeProjects"]
+    assert_equal({ "start" => snapshot.window_start_at.utc.iso8601, "end" => snapshot.window_end_at.utc.iso8601 },
+                 sent["window"])
+    assert_equal "3f0c6a52-8d7e-4b1f-9a64-2c1e5b7d9f10", project.reload.fraud_project_id
+    assert project.integrity_pending?
+  end
 end

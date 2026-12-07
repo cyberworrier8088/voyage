@@ -2,8 +2,8 @@
 
 module Fraud
   class Submitter
-    # The first ship keeps the id every earlier submission used; each reship is its own Joe project with its own outcome.
-    def self.platform_id(project)
+    # The first ship keeps the id every earlier submission used; each reship is its own Telescreen project with its own outcome.
+    def self.external_id(project)
       snapshot = project.current_ship_snapshot
       first = project.ship_snapshots.minimum(:id)
       return "voyage-#{project.id}" if snapshot.nil? || snapshot.id == first
@@ -18,21 +18,24 @@ module Fraud
     end
 
     def call
-      return skip("Joe is not configured") unless Client.configured?
-      return hold("there is no code or demo link to send") if code_link.blank?
+      return skip("Telescreen is not configured") unless Client.configured?
+      return hold("there is no code or demo link to send") if code_url.blank?
       if submitter.blank?
         Sentry.capture_message("Project has no Hackatime id, so it cannot be sent for its integrity check",
                                extra: { project_id: project.id, user_id: project.user_id })
         return hold("the owner has no Hackatime id to identify them with")
       end
+      # Telescreen answers 400 without them, since none of the time could be credited.
+      return hold("no Hackatime projects are linked") if hackatime_projects.empty?
 
       id = Client.new.create_project(
         name: project.title,
-        code_link: code_link,
-        demo_link: project.demo_url.presence,
+        code_url: code_url,
+        demo_url: project.demo_url.presence,
         submitter: submitter,
-        hackatime_projects: project.hackatime_links.map(&:hackatime_project_name),
-        organizer_platform_id: self.class.platform_id(project)
+        hackatime_projects: hackatime_projects,
+        window: window,
+        external_id: self.class.external_id(project)
       )
 
       project.integrity_check_sent!(id)
@@ -41,16 +44,29 @@ module Fraud
       # Never fatal to the ship: a missed integrity check is admin-chaseable, a failed ship isn't.
       Rails.logger.warn("[fraud] could not send project #{project.id}: #{e.message}")
       Sentry.capture_exception(e, extra: { project_id: project.id })
-      hold("Joe could not be reached (#{e.message.truncate(200)})")
+      hold("Telescreen could not be reached (#{e.message.truncate(200)})")
     end
 
     private
 
     attr_reader :project
 
-    def code_link = project.repo_url.presence || project.demo_url.presence
+    def code_url = project.repo_url.presence || project.demo_url.presence
 
-    # Joe requires a Hackatime id, once a silent dead end; refused here instead, where the reason lands on record.
+    def hackatime_projects
+      @hackatime_projects ||= project.hackatime_links.map(&:hackatime_project_name).compact_blank.uniq
+    end
+
+    # Without a window every reship is credited the whole event window, repeating the earlier ships' hours.
+    # Sent to the second, and Telescreen answers 400 unless the start is before the end.
+    def window
+      snapshot = project.current_ship_snapshot
+      return unless snapshot && snapshot.window_end_at - snapshot.window_start_at >= 1
+
+      { start: snapshot.window_start_at.utc.iso8601, end: snapshot.window_end_at.utc.iso8601 }
+    end
+
+    # The Hackatime id is the identifier that guarantees Telescreen can find the account to credit.
     def submitter
       return unless project.user.hackatime_user_id.present?
 

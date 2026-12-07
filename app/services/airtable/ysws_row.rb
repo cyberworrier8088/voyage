@@ -200,8 +200,7 @@ module Airtable
         "Outcome: #{integrity_line}",
         "Completed: #{stamp(project.integrity_checked_at)}",
         "Check ID: #{project.fraud_project_id.presence || "none"}",
-        "Checked by: Joe",
-        integrity_reason_line
+        "Checked by: Telescreen"
       ])
     end
 
@@ -237,12 +236,6 @@ module Airtable
       "Reviewer adjustment: #{review.approved_hours}h of #{review.computed_hours}h reviewed " \
       "approved (#{format("%+.1f", review.manual_adjustment_seconds / 3600.0)}h)" \
       "#{": #{review.justification.strip}" if review.justification.present?}"
-    end
-
-    def integrity_reason_line
-      return nil if project.integrity_reason.blank?
-
-      "Note: #{project.integrity_reason}"
     end
 
     def approval

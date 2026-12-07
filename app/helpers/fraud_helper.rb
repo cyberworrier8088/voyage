@@ -12,6 +12,15 @@ module FraudHelper
     "#{Rails.application.config.fraud.telescreen_url}/workbench/hackatime/overview?#{query.to_query}"
   end
 
+  # Telescreen resolves the event slug and redirects to the project page.
+  def fraud_review_url(project)
+    return nil if project.fraud_project_id.blank?
+
+    fraud = Rails.application.config.fraud
+    "#{fraud.telescreen_url}/robert/by-slug/#{ERB::Util.url_encode(fraud.event_slug)}" \
+      "/projects/#{ERB::Util.url_encode(project.fraud_project_id)}"
+  end
+
   def telescreen_range(from, to)
     return nil if from.blank? || to.blank?
 
@@ -40,12 +49,5 @@ module FraudHelper
     elsif run.soft_failures.any? then [ pluralize(run.soft_failures.size, "warning"), :gold ]
     else [ "Checks passed", :green ]
     end
-  end
-
-  def joe_project_url(project)
-    return nil if project.fraud_project_id.blank?
-
-    fraud = Rails.application.config.fraud
-    "#{fraud.base_url}/ysws/#{fraud.event_id}/projects/#{project.fraud_project_id}"
   end
 end

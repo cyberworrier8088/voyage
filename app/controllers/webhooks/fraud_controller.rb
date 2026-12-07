@@ -1,9 +1,11 @@
 # frozen_string_literal: true
 
 module Webhooks
-  # The only inbound route in the app, unauthenticated; Joe signs nothing, only sends a secret token.
+  # The only inbound route in the app. Telescreen signs the body; without a signing secret, a token in the path is checked.
   class FraudController < ActionController::Base
     include Throttling
+
+    SIGNATURE_TOLERANCE = 5.minutes.to_i
 
     skip_forgery_protection
 
@@ -11,24 +13,25 @@ module Webhooks
     throttle to: 300, within: 1.minute, with: -> { head :too_many_requests }
 
     before_action :require_webhook_token!
+    before_action :require_signature!
 
     def outcome
-      return head :ok unless params[:event] == "outcome.set"
+      return head :ok unless %w[outcome.set outcome.cleared].include?(params[:event])
       return head :ok if params[:projectId].blank?
 
       project = Project.including_deleted.find_by(fraud_project_id: params[:projectId])
       unless project
-        Rails.logger.warn("[fraud] outcome for unknown project #{params[:projectId]}")
+        Rails.logger.warn("[fraud] #{params[:event]} for unknown project #{params[:projectId]}")
         return head :ok
       end
 
-      apply(project)
+      params[:event] == "outcome.set" ? apply(project) : clear(project)
       head :ok
     end
 
     private
 
-    # Delivery from Joe is fire-and-forget with no retries, so this always answers 200 to anything understood.
+    # Telescreen retries anything that is not a 2xx for about 45 hours, so this answers 200 to anything understood.
     # The checks and the write are locked so two deliveries for one project apply one after the other, not on the same stale read.
     def apply(project)
       outcome = params.fetch(:outcome) { {} }
@@ -46,14 +49,9 @@ module Webhooks
       reviewed_at = parse_time(outcome[:reviewedAt])
 
       stored = project.with_lock do
-        # A reship clears the id, so a verdict for the previous check no longer matches.
-        next false if project.fraud_project_id != params[:projectId].to_s
-
-        if project.integrity_checked_at.present?
-          # Don't let a delayed redelivery of an older payload override a newer decision.
-          next false if reviewed_at.present? && reviewed_at < project.integrity_checked_at
-          next false if project.integrity_passed? == passed
-        end
+        next false unless current_check?(project)
+        next false if older_than_stored?(project, reviewed_at)
+        next false if decided?(project) && project.integrity_passed? == passed
 
         project.store_integrity!(
           passed: passed,
@@ -68,6 +66,28 @@ module Webhooks
       project.apply_integrity!(passed: passed) if stored
     end
 
+    # A reward already paid stays paid: the decision is open again, and a rejection that follows removes it.
+    def clear(project)
+      cleared_at = parse_time(params[:clearedAt])
+
+      project.with_lock do
+        next unless current_check?(project) && decided?(project)
+        next if older_than_stored?(project, cleared_at)
+
+        project.clear_integrity!(at: cleared_at)
+      end
+    end
+
+    # A reship clears the id, so an event for the previous check no longer matches.
+    def current_check?(project) = project.fraud_project_id == params[:projectId].to_s
+
+    def decided?(project) = project.integrity_passed? || project.integrity_failed?
+
+    # Retries can deliver events out of order.
+    def older_than_stored?(project, time)
+      time.present? && project.integrity_checked_at.present? && time < project.integrity_checked_at
+    end
+
     def parse_time(value)
       value.present? ? Time.zone.parse(value.to_s) : nil
     rescue ArgumentError
@@ -77,6 +97,8 @@ module Webhooks
     def require_webhook_token!
       # FRAUD_WEBHOOK_DISABLED refuses everything, valid token or not.
       return head :unauthorized if Rails.application.config.fraud.webhook_disabled
+      # With a signing secret the signature is the whole check, so the URL carries no token.
+      return if Rails.application.config.fraud.webhook_secret.present?
 
       expected = Rails.application.config.fraud.webhook_token
       return if expected.present? &&
@@ -90,6 +112,20 @@ module Webhooks
 
     def supplied_token
       request.headers["X-Webhook-Token"].to_s
+    end
+
+    def require_signature!
+      secret = Rails.application.config.fraud.webhook_secret
+      return if secret.blank?
+
+      timestamp = request.headers["X-Robert-Timestamp"].to_s
+      return head :unauthorized unless timestamp.match?(/\A\d+\z/)
+      return head :unauthorized if (Time.current.to_i - timestamp.to_i).abs > SIGNATURE_TOLERANCE
+
+      expected = "sha256=#{OpenSSL::HMAC.hexdigest('SHA256', secret, "#{timestamp}.#{request.raw_post}")}"
+      return if ActiveSupport::SecurityUtils.secure_compare(request.headers["X-Robert-Signature"].to_s, expected)
+
+      head :unauthorized
     end
   end
 end

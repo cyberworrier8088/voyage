@@ -198,7 +198,7 @@ module Airtable
         justification.include?("[INTEGRITY CHECK]\nOutcome: passed, trust score 91") &&
           justification.include?("Completed: 2026-08-19T10:00:00Z") &&
           justification.include?("Check ID: joe-7") &&
-          justification.include?("Note: Time tracking is consistent.") &&
+          justification.exclude?("Time tracking is consistent.") &&
           justification.exclude?("fraud")
       end
     end

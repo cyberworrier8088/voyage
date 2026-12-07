@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Safe to run twice: Joe deduplicates on the platform id, and Project#integrity_check_sent! only ever
+# Safe to run twice: Telescreen deduplicates on the external id, and Project#integrity_check_sent! only ever
 # moves an unchecked submission to pending.
 class FraudSubmissionJob < ApplicationJob
   queue_as :default
