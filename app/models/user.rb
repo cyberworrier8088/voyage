@@ -109,6 +109,9 @@ class User < ApplicationRecord
     validates :portrait, inclusion: { in: Onboarding::PORTRAITS }
   end
 
+  normalizes :shop_region, with: ->(value) { value.presence }
+  validates :shop_region, inclusion: { in: ShopItemRegion::LABELS.keys }, allow_nil: true
+
   validates :guild, inclusion: { in: Onboarding::GUILD_NAMES }, allow_nil: true
   validates :tagline, length: { maximum: 120 }
   # Each key has a .profile-card--<key> rule carrying the fill and text colours.
@@ -181,6 +184,7 @@ class User < ApplicationRecord
 
     # Provider updates are nobody's admin action, even when an admin is re-signing in.
     Current.set(actor: nil) { user.save! }
+    user.fill_waiting_addresses!
     user.settle_waiting_orders!
     user
   end
@@ -414,6 +418,22 @@ class User < ApplicationRecord
   end
 
   def address_on_file? = address_line_1.present?
+
+  # shop_region is only asked for when Hack Club Auth has no country, so the address always wins.
+  def home_region
+    return ShopItemRegion.region_for_country(country) if country.present?
+
+    shop_region || ShopItemRegion.region_for_country(nil)
+  end
+
+  # Tutorial stickers can be ordered before Hack Club Auth has an address; they take the first one it sends.
+  def fill_waiting_addresses!
+    return unless address_on_file?
+
+    shop_orders.on_hold.where(hold_reason: ShopOrder::NO_ADDRESS).find_each do |order|
+      order.address_arrived!
+    end
+  end
 
   def onboarded? = onboarding_done?
 

@@ -98,6 +98,9 @@ class OnboardingController < ApplicationController
   end
 
   def step_params
-    claiming_username? ? params.expect(user: [ :username ]) : params.expect(user: [ :experience_level ])
+    return params.expect(user: [ :experience_level ]) unless claiming_username?
+
+    asks_region = applicant.record.country.blank?
+    params.expect(user: asks_region ? [ :username, :shop_region ] : [ :username ])
   end
 end

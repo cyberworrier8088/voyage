@@ -43,6 +43,13 @@
     <% else %>
       <%= render "shared/address", user: current_user, origin: shop_item_path(item, region: region), show_name: true,
             css: "plate plate--sunken mt-2 px-4 py-3 leading-snug" %>
+      <% if item.tutorial_reward? && !current_user.address_on_file? %>
+        <p class="mt-2 text-sm text-ink-700">You can order now. We'll ship once you've added an address.</p>
+        <div class="mt-4 flex justify-end">
+          <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :button, label: "Next",
+              data: { action: "checkout#next" }) %>
+        </div>
+      <% end %>
     <% end %>
     <% if away || current_user.address_on_file? %>
       <p class="mt-2 flex flex-wrap items-center gap-x-3 text-sm">
@@ -51,7 +58,11 @@
       </p>
       <% if away %>
         <div class="plate plate--sunken mt-2 bg-red-50 px-4 py-3 text-sm leading-snug">
-          Your Hack Club Auth address is in <%= home_label %>.
+          <% if current_user.address_on_file? %>
+            Your Hack Club Auth address is in <%= home_label %>.
+          <% else %>
+            Your shop region is <%= home_label %>.
+          <% end %>
           Orders from the <%= region_label %> shop only ship to addresses in <%= region_label %>.
           Include that address in the next step.
         </div>

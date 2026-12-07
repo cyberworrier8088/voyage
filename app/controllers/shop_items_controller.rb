@@ -8,7 +8,7 @@ class ShopItemsController < ApplicationController
   def show
     @item = viewable_items.includes(shop_item_options: :shop_option_values).find(params[:id])
     @region = chosen_region
-    @home_region = ShopItemRegion.region_for_country(current_user&.country)
+    @home_region = current_user ? current_user.home_region : ShopItemRegion.region_for_country(nil)
     @row = @item.region_row(@region)
     @unit_coins = @item.price_in(@region)
     @unit_gems = @item.gem_cost

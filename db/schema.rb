@@ -1073,6 +1073,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_100000) do
     t.integer "role", default: 0, null: false
     t.string "share_card_digest"
     t.boolean "ship_override", default: false, null: false
+    t.string "shop_region"
     t.datetime "shopkeeper_met_at"
     t.string "sigil", null: false
     t.datetime "slack_checked_at"

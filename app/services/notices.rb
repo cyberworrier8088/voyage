@@ -193,6 +193,15 @@ module Notices
 
     def order_released(order) = order_state(order, :order_released, "#{order.item_name} is off hold")
 
+    def order_region_changed(order)
+      ordered = ShopItemRegion::LABELS.fetch(order.region)
+      home = ShopItemRegion::LABELS.fetch(order.home_region)
+      bell(order.user, :delivery, order, "Your #{order.item_name} order is for the wrong region",
+           "You ordered from the #{ordered} shop, but your Hack Club Auth address is in #{home}. " \
+           "Your order is on hold while staff review it.",
+           routes.shop_order_path(order))
+    end
+
     def order_approved(order) = order_state(order, :order_approved, "#{order.item_name} was approved!")
 
     def order_verified(order) = order_state(order, :order_verified, "Identity verified for #{order.item_name}")
@@ -332,7 +341,7 @@ module Notices
 
     # Coins only, in stock and offered in the member's own region, so the message never names something they can't buy.
     def priciest_item_within(balance, user)
-      region = ShopItemRegion.region_for_country(user.country)
+      region = user.home_region
 
       ShopItem.listed.purchasable.with_region_data
               .reject(&:gemmed?).select(&:in_stock?)

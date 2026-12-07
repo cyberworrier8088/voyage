@@ -29,6 +29,8 @@ class ShopOrder < ApplicationRecord
 
   FAILED_INTEGRITY = "A project of the buyer's failed its integrity check."
   CROSS_REGION = "Bought outside the region of the buyer's address on file, with a typed shipping address."
+  NO_ADDRESS = "The buyer has no address on Hack Club Auth yet."
+  ADDRESS_OUTSIDE_REGION = "The buyer's address on file is outside the region the order was placed in."
 
   validates :quantity, numericality: { greater_than_or_equal_to: 1, only_integer: true }
   validates :unit_coins, :total_coins, :unit_gems, :total_gems,
@@ -45,7 +47,7 @@ class ShopOrder < ApplicationRecord
     hold = user.restriction_reason || country_hold_reason(user)
     create!(user: user, shop_item: item, item_name: item.name, quantity: 1,
             status: hold ? :on_hold : user.initial_order_status, hold_reason: hold, held_at: (Time.current if hold),
-            region: ShopItemRegion.region_for_country(user.country),
+            region: user.home_region,
             shipping_name: user.shipping_name, shipping_address: user.address_lines.join("\n"),
             unit_coins: 0, total_coins: 0, unit_gems: 0, total_gems: 0,
             user_note: user_note.to_s[0, 500].presence, admin_note: admin_note)
@@ -97,8 +99,11 @@ class ShopOrder < ApplicationRecord
       return order
     end
     if !order.region_mismatch? && order.shipping_address.blank?
-      order.errors.add(:base, "You have no shipping address. Add one to place this order.")
-      return order
+      unless item.tutorial_reward?
+        order.errors.add(:base, "You have no shipping address. Add one to place this order.")
+        return order
+      end
+      order.assign_attributes(status: :on_hold, hold_reason: NO_ADDRESS, held_at: Time.current)
     end
 
     unit_coins = item.price_in(region)
@@ -199,9 +204,9 @@ class ShopOrder < ApplicationRecord
     end
     nil
   end
-  private_class_method :country_hold_reason, :chosen_values, :option_labels, :option_problem
+  private_class_method :chosen_values, :option_labels, :option_problem
 
-  def home_region = ShopItemRegion.region_for_country(user.country)
+  def home_region = user.home_region
 
   # Read live off the address, not stored, so the fulfilment page keeps flagging the order if the address changes later.
   def region_mismatch? = region != home_region
@@ -279,6 +284,27 @@ class ShopOrder < ApplicationRecord
       return_stock!
       AdminAction.record(actor: actor, target: self, action: "order.rejected")
     end
+    true
+  end
+
+  def address_arrived!
+    with_lock do
+      return false unless on_hold? && hold_reason == NO_ADDRESS
+
+      self.shipping_name = user.shipping_name
+      self.shipping_address = user.address_lines.join("\n")
+      hold = user.restriction_reason || self.class.country_hold_reason(user)
+      hold ||= ADDRESS_OUTSIDE_REGION if region_mismatch?
+      if hold
+        update!(hold_reason: hold)
+      else
+        update!(status: user.initial_order_status, hold_reason: nil)
+        AdminAction.record(actor: nil, target: self, action: "order.released")
+      end
+    end
+    Notices.order_region_changed(self) if region_mismatch?
+    ShopTransactionJob.perform_later(id)
+    ShopAutoApproveJob.perform_later(id) if placed?
     true
   end
 

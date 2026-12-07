@@ -34,7 +34,11 @@ class ShopOrdersController < ApplicationController
       if item.tutorial_reward?
         Notification.record!(user: current_user, kind: :delivery, subject: order,
                              title: "Your tutorial stickers are coming!",
-                             body: "We'll mail them to the address on your Hack Club Auth account.",
+                             body: if order.shipping_address.blank?
+                                     "Add an address on Hack Club Auth so we can mail them."
+                                   else
+                                     "We'll mail them to the address on your Hack Club Auth account."
+                                   end,
                              path: shop_order_path(order))
         redirect_to overview_path, notice: User::TUTORIAL_DONE_NOTICE
       elsif order.awaiting_verification?

@@ -5,7 +5,7 @@ module Onboarding
     KEY = "onboarding_answers"
 
     # Guild and portrait are rolled here (not at account creation) so the sheet can't change between what was shown and what gets saved.
-    ANSWERS = %w[username experience_level portrait guild].freeze
+    ANSWERS = %w[username experience_level portrait guild shop_region].freeze
 
     attr_reader :record
 
@@ -91,6 +91,7 @@ module Onboarding
       answers = bag.slice(*ANSWERS).compact_blank
       answers = answers.except("guild") if user.guild.present?
       answers = answers.except("portrait") if user.portrait.present?
+      answers = answers.except("shop_region") if user.country.present?
 
       lost = nil
       if !user.update(answers) && user.errors.include?(:username)
