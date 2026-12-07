@@ -8,8 +8,6 @@ export default class extends Controller {
   static targets = ["node", "path", "arrow", "tag"]
   static values = { enrollment: String, done: Array, here: String }
 
-  // The map controller connects and draws its first frame before this one, so catch
-  // up from whatever viewBox it currently shows rather than assuming a default.
   connect() {
     this.home = this.nodeTargets.find((n) => n.classList.contains(HERE)) || null
     this.resizeObserver = new ResizeObserver(() => this.placeArrows())
@@ -45,9 +43,7 @@ export default class extends Controller {
   }
 
   restore() {
-    const svg = this.element.closest(".map-stage__zoom")?.querySelector("svg[viewBox]")
-    const viewBox = svg?.getAttribute("viewBox").split(" ").map(Number)
-    if (viewBox?.length === 4 && !viewBox.some(isNaN)) this.reposition({ detail: { viewBox } })
+    this.reposition()
   }
 
   disconnect() {
@@ -68,7 +64,11 @@ export default class extends Controller {
     return this.element.closest("[data-region]")?.dataset.region
   }
 
-  reposition({ detail: { viewBox } }) {
+  // map_zoom_controller keeps the trail over the box the server laid it out in, so the stops are
+  // percentages of that box, not of the view box the map currently shows.
+  reposition() {
+    const viewBox = this.element.closest("[data-view-box]")?.dataset.viewBox.split(" ").map(Number)
+    if (viewBox?.length !== 4 || viewBox.some(isNaN)) return
     const [vx, vy, vw, vh] = viewBox
     this.place((x, y) => [((x - vx) / vw) * 100, ((y - vy) / vh) * 100])
   }

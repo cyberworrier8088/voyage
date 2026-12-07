@@ -92,7 +92,10 @@ export default class extends Controller {
     const w = W / s, h = H / s
     let x = (minX + maxX) / 2 - (left - stage.left + freeW / 2) / s
     let y = (minY + maxY) / 2 - (top + freeH / 2) / s
-    if (w <= FULL[2]) x = Math.min(Math.max(x, 0), FULL[2] - w)
+    // The view stays on the map only while that keeps the bounds in the free space.
+    const onMap = Math.min(Math.max(x, 0), FULL[2] - w)
+    const clear = (minX - onMap) * s >= left - stage.left && (maxX - onMap) * s <= right - stage.left
+    if (w <= FULL[2] && clear) x = onMap
     y = Math.min(Math.max(y, -top / s), FULL[3] - h + (H - bottom) / s)
     return [x, y, w, h].map((n) => Math.round(n * 100) / 100)
   }
