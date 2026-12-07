@@ -78,10 +78,10 @@ class SlackDropsTest < ActionDispatch::IntegrationTest
   end
 
   test "a due huddle drop posts a claim button in the huddle thread" do
-    start_huddle(participants: %w[UALICE], started: 20.minutes.ago)
+    start_huddle(participants: %w[UALICE UBOB], started: 20.minutes.ago)
     huddle = SlackHuddle.find_by!(room_id: "R1")
     huddle.update!(next_drop_at: 1.minute.ago)
-    stub_huddle_history(participants: %w[UALICE])
+    stub_huddle_history(participants: %w[UALICE UBOB])
 
     perform_enqueued_jobs { SlackHuddleDropJob.perform_now(huddle.id) }
 
@@ -94,6 +94,20 @@ class SlackDropsTest < ActionDispatch::IntegrationTest
     assert_equal drop.id.to_s, button["value"]
     assert_operator huddle.reload.next_drop_at, :>, Time.current
     save_artifact("huddle_drop_message", post)
+  end
+
+  test "a huddle with one person settled in gets no drop, but the next one is still scheduled" do
+    start_huddle(participants: %w[UALICE], started: 20.minutes.ago)
+    huddle = SlackHuddle.find_by!(room_id: "R1")
+    update_huddle(participants: %w[UALICE UBOB])
+    huddle.update!(next_drop_at: 1.minute.ago)
+    stub_huddle_history(participants: %w[UALICE UBOB])
+
+    perform_enqueued_jobs { SlackHuddleDropJob.perform_now(huddle.id) }
+
+    assert_empty SlackDrop.all
+    assert_empty @posted
+    assert_operator huddle.reload.next_drop_at, :>, Time.current
   end
 
   test "a huddle drop is not posted once the huddle has ended" do
@@ -172,13 +186,38 @@ class SlackDropsTest < ActionDispatch::IntegrationTest
     assert_includes @ephemerals.last["text"], "don't have an account"
   end
 
-  test "pays someone who isn't YSWS verified yet" do
-    alice = create_user(slack_id: "UALICE", ysws_eligible: false)
+  test "refuses someone whose identity isn't verified" do
+    create_user(slack_id: "UALICE", ysws_eligible: false, verification_status: "pending")
     drop = huddle_drop(participants: { "UALICE" => 10.minutes.ago })
 
     perform_enqueued_jobs { claim(drop, "UALICE") }
 
-    assert_equal alice, drop.reload.claimed_by
+    assert_nil drop.reload.claimed_at
+    assert_equal "UALICE", @ephemerals.last["user"]
+    assert_match(/verif/i, @ephemerals.last["text"])
+    save_artifact("unverified_refusal", @ephemerals.last)
+  end
+
+  test "refuses claims once someone has collected the drop limit in the last 24 hours" do
+    alice = create_user(slack_id: "UALICE")
+    old = message_drop("1700000060.000001")
+    LedgerEntry.grant!(user: alice, kind: :slack_drop, source: old, coins: SlackDrop::DAILY_COIN_LIMIT)
+    alice.ledger_entries.slack_drop.update_all(created_at: 25.hours.ago)
+
+    first = message_drop("1700000070.000001")
+    perform_enqueued_jobs { claim(first, "UALICE") }
+    assert_equal alice, first.reload.claimed_by
+
+    topped_up = message_drop("1700000080.000001")
+    LedgerEntry.grant!(user: alice, kind: :slack_drop, source: topped_up,
+                       coins: SlackDrop::DAILY_COIN_LIMIT - first.coins)
+    second = message_drop("1700000090.000001")
+    perform_enqueued_jobs { claim(second, "UALICE") }
+
+    assert_nil second.reload.claimed_at
+    assert_equal "UALICE", @ephemerals.last["user"]
+    assert_includes @ephemerals.last["text"], "#{SlackDrop::DAILY_COIN_LIMIT} coins"
+    save_artifact("drop_limit_refusal", @ephemerals.last)
   end
 
   test "refuses someone who has aged out" do
@@ -259,6 +298,28 @@ class SlackDropsTest < ActionDispatch::IntegrationTest
     assert_equal drop.message_ts, @posted.last["thread_ts"]
   end
 
+  test "the same message repeated in a burst counts once toward a drop" do
+    Setting.current.update_columns(slack_messages_until_drop: 300)
+    original_cache = Rails.cache
+    Rails.cache = ActiveSupport::Cache::MemoryStore.new
+
+    perform_enqueued_jobs do
+      4.times { |i| post_event(message_event(user: "UBOB", ts: "1700000300.00000#{i}", text: "free coins pls")) }
+      post_event(message_event(user: "UBOB", ts: "1700000300.000005", text: "  FREE coins   PLS "))
+      post_event(message_event(user: "UALICE", ts: "1700000300.000006", text: "free coins pls"))
+      post_event(message_event(user: "UBOB", ts: "1700000300.000007", text: "something else"))
+    end
+
+    assert_equal 3, Setting.current.slack_messages_since_drop
+
+    travel SlackDrop::REPEAT_WINDOW + 1.second do
+      post_event(message_event(user: "UBOB", ts: "1700000300.000008", text: "free coins pls"))
+    end
+    assert_equal 4, Setting.current.slack_messages_since_drop
+  ensure
+    Rails.cache = original_cache
+  end
+
   private
 
   def slack_ok(**body)
@@ -323,8 +384,12 @@ class SlackDropsTest < ActionDispatch::IntegrationTest
                       text: "Oh! Someone dropped 2 coins.")
   end
 
-  def message_event(user:, ts:, channel: CHANNEL, bot_id: nil)
-    { type: "message", channel: channel, user: user, text: "hi", ts: ts, bot_id: bot_id }.compact
+  def message_drop(message_ts)
+    SlackDrop.create!(kind: :messages, channel_id: CHANNEL, message_ts: message_ts, coins: 2)
+  end
+
+  def message_event(user:, ts:, channel: CHANNEL, bot_id: nil, text: "hi #{ts}")
+    { type: "message", channel: channel, user: user, text: text, ts: ts, bot_id: bot_id }.compact
   end
 
   def save_artifact(name, content, ext: "json")

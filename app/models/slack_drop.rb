@@ -5,6 +5,8 @@ class SlackDrop < ApplicationRecord
   COINS = 2
   CLAIM_ACTION = "claim_drop"
   MESSAGES_PER_DROP = 250..350
+  DAILY_COIN_LIMIT = 10
+  REPEAT_WINDOW = 5.minutes
   COUNTED_SUBTYPES = [ nil, "thread_broadcast", "file_share" ].freeze
   LINES = YAML.load_file(Rails.root.join("config/slack/drops.yml")).freeze
 
@@ -32,6 +34,13 @@ class SlackDrop < ApplicationRecord
 
   def self.counts?(event)
     COUNTED_SUBTYPES.include?(event["subtype"]) && event["user"].present? && event["bot_id"].blank?
+  end
+
+  # Records the message, so only the first of a burst of identical messages returns false.
+  def self.repeated?(event)
+    text = event["text"].to_s.downcase.squish
+    key = "slack_drops/recent/#{event['user']}/#{Digest::SHA256.hexdigest(text)}"
+    !Rails.cache.write(key, true, expires_in: REPEAT_WINDOW, unless_exist: true)
   end
 
   # Returns true for the one message that crosses the threshold; the conditional reset settles concurrent events.
@@ -83,6 +92,10 @@ class SlackDrop < ApplicationRecord
     return refusal if refusal
 
     transaction do
+      # The row lock stops two claims by the same person on different drops from both passing the limit check.
+      user.lock!
+      return daily_limit_reached if user.ledger_entries.slack_drop.where(created_at: 24.hours.ago..).sum(:coins) >= DAILY_COIN_LIMIT
+
       won = self.class.where(id: id, claimed_at: nil)
                 .update_all(claimed_by_id: user.id, claimed_at: Time.current, updated_at: Time.current) == 1
       return already_claimed unless won
@@ -106,6 +119,11 @@ class SlackDrop < ApplicationRecord
 
   def already_claimed = Refusal.new(text: "Someone already claimed this drop. Keep an eye out for the next one!")
 
+  def daily_limit_reached
+    Refusal.new(text: "You've already collected the #{DAILY_COIN_LIMIT} coins from drops that you can in a 24-hour period. " \
+                      "Try again once some of those drops are more than 24 hours old.")
+  end
+
   def refusal_for(user, slack_id)
     if user.nil?
       Refusal.new(text: "You don't have an account on #{URI(Rails.application.config.app_url).host}. " \
@@ -117,6 +135,8 @@ class SlackDrop < ApplicationRecord
       Refusal.new(text: "Your account is banned on Hackatime. You can't collect drops.")
     elsif user.aged_out?
       Refusal.new(text: "You're over 18. You can't collect drops any more.")
+    elsif !user.id_verified?
+      Refusal.new(text: "Your identity isn't verified yet, so you can't collect drops. Finish verifying with Hack Club first.")
     elsif huddle? && !slack_huddle.present_for?(slack_id, SlackHuddle::MIN_PRESENCE)
       Refusal.new(text: "You haven't been in the huddle for more than five minutes.")
     end

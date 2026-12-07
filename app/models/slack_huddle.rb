@@ -5,6 +5,8 @@ class SlackHuddle < ApplicationRecord
   DROP_EVERY = 90.minutes
   MIN_GAP = 10.minutes
   MIN_PRESENCE = 5.minutes
+  # One person idling alone in a huddle would otherwise collect every drop.
+  MIN_PEOPLE_FOR_DROP = 2
 
   has_many :slack_drops, dependent: :restrict_with_error
 
@@ -71,5 +73,9 @@ class SlackHuddle < ApplicationRecord
   def present_for?(slack_id, duration)
     joined = participants[slack_id.to_s]
     joined.present? && Time.iso8601(joined) <= duration.ago
+  end
+
+  def drop_eligible?
+    participants.keys.count { |slack_id| present_for?(slack_id, MIN_PRESENCE) } >= MIN_PEOPLE_FOR_DROP
   end
 end

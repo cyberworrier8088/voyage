@@ -20,7 +20,7 @@ class SlackHuddleDropJob < SlackApiJob
     end
     return if huddle.ended?
 
-    SlackDrop.drop_in_huddle!(huddle) if huddle.participants.any?
+    SlackDrop.drop_in_huddle!(huddle) if huddle.drop_eligible?
     huddle.schedule_drop
   end
 end

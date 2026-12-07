@@ -47,7 +47,7 @@ module Webhooks
       if message&.dig("room").present?
         SlackHuddle.observe!(channel_id: event["channel"], thread_ts: message["ts"], room: message["room"],
                              joined_at: joined_at(event))
-      elsif SlackDrop.counts?(event) && SlackDrop.count_message!
+      elsif SlackDrop.counts?(event) && !SlackDrop.repeated?(event) && SlackDrop.count_message!
         SlackDrop.drop_for_messages!
       end
 
