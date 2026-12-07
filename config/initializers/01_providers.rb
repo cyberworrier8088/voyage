@@ -92,10 +92,12 @@ Rails.application.config.fraud.api_key =
     Rails.application.credentials.dig(:fraud, :api_key).presence || ENV["FRAUD_API_KEY"].presence
   end
 # webhook_token guards the one inbound route; unset means the route is open (see the production guard below).
+# Not read in test, like the API key: a developer's .env would change how the suite's webhook requests are checked.
+inbound = Rails.env.test? ? {} : ENV
 Rails.application.config.fraud.webhook_token =
-  ENV["FRAUD_WEBHOOK_TOKEN"].presence || Rails.application.config.fraud.api_key
-Rails.application.config.fraud.webhook_secret = ENV["FRAUD_WEBHOOK_SECRET"].presence
-Rails.application.config.fraud.webhook_disabled = ENV["FRAUD_WEBHOOK_DISABLED"].present?
+  inbound["FRAUD_WEBHOOK_TOKEN"].presence || Rails.application.config.fraud.api_key
+Rails.application.config.fraud.webhook_secret = inbound["FRAUD_WEBHOOK_SECRET"].presence
+Rails.application.config.fraud.webhook_disabled = inbound["FRAUD_WEBHOOK_DISABLED"].present?
 Rails.application.config.fraud.telescreen_url =
   ENV.fetch("TELESCREEN_URL", "https://telescreen.hackclub.com").chomp("/")
 
