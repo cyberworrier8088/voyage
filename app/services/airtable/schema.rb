@@ -41,6 +41,7 @@ module Airtable
     ].freeze
 
     SIGN_UP_PROPERTY = "voyageSignUpAt"
+    FIRST_NAME_PROPERTY = "voyageFirstName"
 
     def self.prefix = Rails.application.config.airtable.field_prefix
 
@@ -70,7 +71,7 @@ module Airtable
 
     def self.member_fields
       [
-        { name: loops_column("voyageFirstName"), type: "singleLineText" },
+        { name: loops_column(FIRST_NAME_PROPERTY), type: "singleLineText" },
         { name: loops_column("voyageCoins"), type: "number", options: { precision: 0 } },
         { name: loops_column("voyageDraftTitle"), type: "singleLineText" },
         { name: loops_column("voyageDraftHours"), type: "number", options: { precision: 0 } },
@@ -93,7 +94,8 @@ module Airtable
 
     # An RSVP carries the same Loops property as a member's sign-up, so Loops has one registration date per contact.
     def self.rsvp_fields
-      [ { name: RSVP_KEY, type: "email" }, timestamp_field("RSVPed At"), timestamp_field(loops_column(SIGN_UP_PROPERTY)) ]
+      [ { name: RSVP_KEY, type: "email" }, timestamp_field("RSVPed At"), timestamp_field(loops_column(SIGN_UP_PROPERTY)),
+        { name: loops_column(FIRST_NAME_PROPERTY), type: "singleLineText" } ]
     end
 
     def self.tables
