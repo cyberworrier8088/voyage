@@ -40,12 +40,8 @@ module Airtable
       { name: "Admin Note", type: "multilineText" }
     ].freeze
 
-    RSVP_FIELDS = [
-      { name: RSVP_KEY, type: "email" },
-      { name: "RSVPed At", type: "dateTime",
-        options: { dateFormat: { name: "iso" }, timeFormat: { name: "24hour" },
-                   timeZone: "utc" } }
-    ].freeze
+    SIGN_UP_PROPERTY = "voyageSignUpAt"
+    FIRST_NAME_PROPERTY = "voyageFirstName"
 
     def self.prefix = Rails.application.config.airtable.field_prefix
 
@@ -75,11 +71,11 @@ module Airtable
 
     def self.member_fields
       [
-        { name: loops_column("voyageFirstName"), type: "singleLineText" },
+        { name: loops_column(FIRST_NAME_PROPERTY), type: "singleLineText" },
         { name: loops_column("voyageCoins"), type: "number", options: { precision: 0 } },
         { name: loops_column("voyageDraftTitle"), type: "singleLineText" },
         { name: loops_column("voyageDraftHours"), type: "number", options: { precision: 0 } },
-        timestamp_field(loops_column("voyageSignUpAt")),
+        timestamp_field(loops_column(SIGN_UP_PROPERTY)),
         timestamp_field(loops_column("voyageSuspendedAt")),
         timestamp_field(loops_column(LoopsSyncCheckJob::PROPERTY))
       ]
@@ -96,8 +92,14 @@ module Airtable
       USER_ATTRIBUTES + member_fields + event_value_fields + quest_fields + win_back_fields + audience_fields + event_fields
     end
 
+    # An RSVP carries the same Loops property as a member's sign-up, so Loops has one registration date per contact.
+    def self.rsvp_fields
+      [ { name: RSVP_KEY, type: "email" }, timestamp_field("RSVPed At"), timestamp_field(loops_column(SIGN_UP_PROPERTY)),
+        { name: loops_column(FIRST_NAME_PROPERTY), type: "singleLineText" } ]
+    end
+
     def self.tables
-      { users_table => user_fields, transactions_table => TRANSACTION_FIELDS, rsvps_table => RSVP_FIELDS }
+      { users_table => user_fields, transactions_table => TRANSACTION_FIELDS, rsvps_table => rsvp_fields }
     end
   end
 end

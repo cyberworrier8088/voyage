@@ -318,7 +318,7 @@ class Project < ApplicationRecord
                               .slice(:platforms, :submitted_elsewhere, :elsewhere_programs,
                                      :tutorial_links))
         assign_attributes(status: :submitted, shipped_at: Time.current, released_at: nil)
-        # Every ship gets its own integrity check; clearing the Joe id drops late outcomes for the last one.
+        # Every ship gets its own integrity check; clearing the Telescreen id drops late outcomes for the last one.
         assign_attributes(integrity_status: :unchecked, integrity_checked_at: nil,
                           integrity_trust_score: nil, integrity_reason: nil, fraud_project_id: nil)
         save!(context: :ship)
@@ -423,7 +423,7 @@ class Project < ApplicationRecord
     update_columns(**attrs, updated_at: Time.current)
   end
 
-  # Unchecked blocks too once Joe is configured: a ship that never reached Joe is flagged for an admin to release by hand.
+  # Unchecked blocks too once Telescreen is configured: a ship that never reached it is flagged for an admin to release by hand.
   def integrity_blocking?
     return false if integrity_passed?
 
@@ -490,6 +490,17 @@ class Project < ApplicationRecord
             integrity_trust_score: trust_score,
             integrity_reason: reason.presence,
             integrity_checked_at: at || Time.current)
+  end
+
+  # integrity_checked_at keeps the time of the revert, so an older outcome delivered late still loses to it.
+  def clear_integrity!(at: nil)
+    self.bypass_submission_lock = true
+    transaction do
+      update!(integrity_status: :pending, integrity_trust_score: nil, integrity_reason: nil,
+              integrity_checked_at: at || Time.current)
+      events.create!(kind: :commented, visibility: :internal,
+                     body: "The fraud decision was reverted on Telescreen. The integrity check is pending again.")
+    end
   end
 
   def apply_integrity!(passed:)
@@ -952,9 +963,9 @@ class Project < ApplicationRecord
   def flag_for_failed_integrity!
     return if flagged?
 
+    # The reason is left out: reviewers read flag events, and it can hold internal fraud notes.
     body = [ "The integrity check did not pass.",
-             ("Trust score #{integrity_trust_score}." if integrity_trust_score),
-             integrity_reason.presence ].compact.join(" ")
+             ("Trust score #{integrity_trust_score}." if integrity_trust_score) ].compact.join(" ")
 
     flag!(actor: nil, body: body)
   end

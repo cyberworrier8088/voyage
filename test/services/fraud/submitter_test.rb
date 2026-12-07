@@ -4,7 +4,7 @@ require "test_helper"
 
 module Fraud
   class SubmitterTest < ActiveSupport::TestCase
-    test "sends the submission and records the id Joe gives back" do
+    test "sends the submission and records the id Telescreen gives back" do
       project = create_shipped_project(user: connected_user(hackatime_user_id: "42"), hackatime_names: %w[alpha beta],
                                        repo_url: "https://example.com/repo")
       stub_fraud_create({ "id" => "joe-9", "status" => "pending" })
@@ -13,7 +13,8 @@ module Fraud
 
       assert_requested :post, fraud_projects_url do |request|
         body = JSON.parse(request.body)
-        body["organizerPlatformId"] == "voyage-#{project.id}" &&
+        body["externalId"] == "voyage-#{project.id}" &&
+          body["kind"] == "hackatime" &&
           body["hackatimeProjects"] == %w[alpha beta] &&
           body["submitter"] == { "hackatimeId" => 42 }
       end
@@ -39,7 +40,7 @@ module Fraud
       with_fraud { Submitter.call(project) }
 
       assert_requested(:post, fraud_projects_url) do |r|
-        JSON.parse(r.body)["codeLink"] == "https://example.com/demo"
+        JSON.parse(r.body)["codeUrl"] == "https://example.com/demo"
       end
     end
 
@@ -52,7 +53,7 @@ module Fraud
       assert project.reload.integrity_unchecked?
     end
 
-    test "sends nothing when Joe is not configured" do
+    test "sends nothing when Telescreen is not configured" do
       project = create_shipped_project(repo_url: "https://example.com/repo")
 
       Submitter.call(project)
@@ -60,7 +61,7 @@ module Fraud
       assert project.reload.integrity_unchecked?
     end
 
-    test "a refusal from Joe leaves the submission alone" do
+    test "a refusal from Telescreen leaves the submission alone" do
       project = create_shipped_project(repo_url: "https://example.com/repo")
       stub_fraud_create({ "message" => "bad key" }, status: 401)
 

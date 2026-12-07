@@ -96,11 +96,11 @@ module Airtable
         "Country" => user.country,
         "Birthday" => user.birthday&.iso8601,
         "Suspended At" => user.suspended_at&.utc&.iso8601,
-        Schema.loops_column("voyageFirstName") => user.postal_first_name.presence || user.username.presence || NAME_FALLBACK,
+        Schema.loops_column(Schema::FIRST_NAME_PROPERTY) => user.postal_first_name.presence || user.username.presence || NAME_FALLBACK,
         Schema.loops_column("voyageCoins") => lookup.coins(user),
         Schema.loops_column("voyageDraftTitle") => draft&.title,
         Schema.loops_column("voyageDraftHours") => draft&.tracked_hours&.round,
-        Schema.loops_column("voyageSignUpAt") => user.created_at.utc.iso8601,
+        Schema.loops_column(Schema::SIGN_UP_PROPERTY) => user.created_at.utc.iso8601,
         Schema.loops_column("voyageSuspendedAt") => user.suspended_at&.utc&.iso8601,
         Schema.loops_column(LoopsSyncCheckJob::PROPERTY) => nil
       }

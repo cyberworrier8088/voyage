@@ -283,9 +283,7 @@ module ActiveSupport
 
     def fraud_url(path) = "#{Rails.application.config.fraud.base_url}#{path}"
 
-    def fraud_projects_url(event_id = Rails.application.config.fraud.event_id)
-      fraud_url("/api/v1/ysws/events/#{event_id}/projects")
-    end
+    def fraud_projects_url = fraud_url(Fraud::Client::PROJECTS_PATH)
 
     def stub_fraud_create(body = { "id" => "joe-1", "status" => "pending" }, status: 201)
       stub_request(:post, fraud_projects_url)
@@ -293,15 +291,16 @@ module ActiveSupport
                    headers: { "Content-Type" => "application/json" })
     end
 
-    def with_fraud(api_key: "joe-key", webhook_token: nil, webhook_disabled: false)
+    def with_fraud(api_key: "ysws_test", webhook_token: nil, webhook_secret: nil, webhook_disabled: false)
       config = Rails.application.config.fraud
-      was = [ config.api_key, config.webhook_token, config.webhook_disabled ]
+      was = [ config.api_key, config.webhook_token, config.webhook_secret, config.webhook_disabled ]
       config.api_key = api_key
       config.webhook_token = webhook_token
+      config.webhook_secret = webhook_secret
       config.webhook_disabled = webhook_disabled
       yield
     ensure
-      config.api_key, config.webhook_token, config.webhook_disabled = was
+      config.api_key, config.webhook_token, config.webhook_secret, config.webhook_disabled = was
     end
 
     def with_airtable(pat: "pat-test", base_id: "appTest")
