@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module ShopCatalogueImport
-  DEFAULT_PATH = Rails.root.join("YSWSprizecatalogueregionalpricing.xlsx")
+  DEFAULT_PATH = Rails.root.join("local/YSWS-prize-catalogue-regional-pricing.xlsx")
 
   REGIONS = {
     "USA" => :usa,
