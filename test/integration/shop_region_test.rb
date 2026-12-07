@@ -35,24 +35,32 @@ class ShopRegionTest < ActionDispatch::IntegrationTest
     save_page("shop_region_header_after_stickers")
   end
 
-  test "a visitor's claim form offers a shop region, preselected from the Cloudflare country header" do
+  test "a visitor's claim form has no region select, and carries the region of the Cloudflare country header" do
     post start_onboarding_path, params: { email: "visitor@example.com" }
+    get onboarding_path(step: "character"), headers: { "CF-IPCountry" => "GB" }
+
+    assert_select "select[name=?]", "user[shop_region]", count: 0
+    assert_select "input[type=hidden][name=?][value=?]", "user[shop_region]", "uk"
+    save_page("shop_region_claim_form")
+  end
+
+  test "without a known country header the visitor's region is empty and the timezone map is there for the browser" do
+    post start_onboarding_path, params: { email: "visitor@example.com" }
+    get onboarding_path(step: "character"), headers: { "CF-IPCountry" => "XX" }
+
+    assert_select "input[type=hidden][name=?]:not([value]), input[type=hidden][name=?][value='']",
+                  "user[shop_region]", "user[shop_region]"
+    assert_select "input[data-region-guess-zones-value*=?]", "Europe/London"
+  end
+
+  test "a signed-in member with no country from Hack Club Auth is asked for a region" do
+    sign_in_as(create_newcomer)
     get onboarding_path(step: "character"), headers: { "CF-IPCountry" => "GB" }
 
     assert_select "select[name=?]", "user[shop_region]" do
       assert_select "option[selected][value=?]", "uk"
     end
-    save_page("shop_region_claim_form")
-  end
-
-  test "without a known country header the select has no preselection and lists the timezone map for the browser" do
-    post start_onboarding_path, params: { email: "visitor@example.com" }
-    get onboarding_path(step: "character"), headers: { "CF-IPCountry" => "XX" }
-
-    assert_select "select[name=?]", "user[shop_region]" do
-      assert_select "option[selected]:not([value=''])", count: 0
-    end
-    assert_select "select[data-region-guess-zones-value*=?]", "Europe/London"
+    save_page("shop_region_claim_form_signed_in")
   end
 
   test "the picked region is kept on an account with no country from Hack Club Auth" do

@@ -24,15 +24,19 @@
       </div>
 
       <% if applicant.record.country.blank? %>
-        <div>
-          <%= f.label :shop_region, "Shop region", class: "caps-label mb-1.5 block" %>
-          <%= render Ui::InputComponent.new(form: f, name: :shop_region, as: :select, required: true,
-                choices: ShopItemRegion::LABELS.invert,
-                selected: applicant.record.shop_region ||
-                          ShopRegionGuess.from_country_code(request.headers["CF-IPCountry"]),
-                include_blank: "Choose a region",
-                data: { controller: "region-guess", region_guess_zones_value: ShopRegionGuess.zones.to_json }) %>
-        </div>
+        <% region = applicant.record.shop_region || ShopRegionGuess.from_country_code(request.headers["CF-IPCountry"]) %>
+        <% guess = { controller: "region-guess", region_guess_zones_value: ShopRegionGuess.zones.to_json } %>
+        <% if signed_in? %>
+          <div>
+            <%= f.label :shop_region, "Shop region", class: "caps-label mb-1.5 block" %>
+            <%= render Ui::InputComponent.new(form: f, name: :shop_region, as: :select, required: true,
+                  choices: ShopItemRegion::LABELS.invert, selected: region,
+                  include_blank: "Choose a region", data: guess) %>
+          </div>
+        <% else %>
+          <%# Hack Club Auth's country is unknown until sign-in, so a visitor's region is guessed, not asked. %>
+          <%= f.hidden_field :shop_region, value: region, data: guess %>
+        <% end %>
       <% end %>
 
       <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :submit, label: "Continue") %>

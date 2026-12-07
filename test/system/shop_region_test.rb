@@ -3,7 +3,7 @@
 require "application_system_test_case"
 
 class ShopRegionSystemTest < ApplicationSystemTestCase
-  test "with no country header the region select defaults from the browser timezone" do
+  test "with no country header a visitor's region comes from the browser timezone, with no select shown" do
     visit root_path
     within(first(".landing-ticket")) do
       fill_in "Your email", with: "stranger@example.com"
@@ -14,8 +14,9 @@ class ShopRegionSystemTest < ApplicationSystemTestCase
 
     zone = evaluate_script("Intl.DateTimeFormat().resolvedOptions().timeZone")
     expected = ShopRegionGuess.zones[zone].to_s
-    assert_equal expected, find("select[name='user[shop_region]']", visible: :all).value,
-                 "timezone #{zone} should preselect #{expected.inspect}"
+    assert_equal expected, find("input[name='user[shop_region]']", visible: :all).value,
+                 "timezone #{zone} should set #{expected.inspect}"
+    assert_no_selector "select[name='user[shop_region]']", visible: :all
     play_until_ask
     screenshot("shop_region_claim")
   end
