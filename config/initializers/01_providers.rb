@@ -26,7 +26,8 @@ Rails.application.config.lapse.site_url =
   ENV.fetch("LAPSE_URL", "https://lapse.hackclub.com").chomp("/")
 
 Rails.application.config.github = ActiveSupport::OrderedOptions.new
-Rails.application.config.github.token = (ENV["GITHUB_TOKEN"].presence unless Rails.env.test?)
+Rails.application.config.github.token =
+  ((ENV["GITHUB_TOKEN"].presence || ENV["GITHUB_PAT"].presence) unless Rails.env.test?)
 Rails.application.config.github.base_url =
   ENV.fetch("GITHUB_API_URL", "https://api.github.com").chomp("/")
 Rails.application.config.github.raw_url = "https://raw.githubusercontent.com"
