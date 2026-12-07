@@ -11,7 +11,7 @@ CampaignPrize = Data.define(:kind, :key, :name) do
       layer, name = key.split("/", 2)
       return nil unless Avatar.locked?(layer, name)
 
-      new(kind: "avatar_part", key: key, name: "#{Avatar::LABELS.fetch(layer)} #{name}")
+      new(kind: "avatar_part", key: key, name: Avatar.label(layer, name))
     when "profile_frame"
       frame = ProfileFrames.find(key)
       frame && new(kind: "profile_frame", key: key, name: "#{frame.name} frame")

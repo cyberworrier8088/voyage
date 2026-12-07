@@ -21,20 +21,20 @@ class AvatarMakerTest < ApplicationSystemTestCase
     choose "Mouth 7", allow_label_click: true
     assert_equal "fff500", find("#avatar-face_color", visible: :all).value
     click_button "Neckwear"
-    check "Neckwear 5", allow_label_click: true
+    check "Necktie", allow_label_click: true
     assert_includes find(".avatar-maker__preview .avatar-maker__layer[data-layer='neckwear'][data-item='5'][data-group='neckwear_shade']", visible: :all)[:style], "/neckwear/5"
     click_button "Headwear"
-    check "Headwear 2", allow_label_click: true
+    check "Beanie", allow_label_click: true
     assert_includes find(".avatar-maker__preview .avatar-maker__layer[data-layer='headwear'][data-item='2']:not(.avatar-maker__layer--fixed)", visible: :all)[:style], "/headwear/2"
     assert_includes find(".avatar-maker__preview .avatar-maker__layer--fixed[data-layer='headwear'][data-item='2']")[:style], "/headwear_fixed/2"
     assert_no_field "Flip to the other side"
-    check "Headwear 14", allow_label_click: true
+    check "Headset", allow_label_click: true
     check "Flip to the other side"
     assert_selector ".avatar-maker__part--flipped[data-layer='headwear']", visible: :all
     screenshot("avatar-maker-headwear-flipped")
     uncheck "Flip to the other side"
-    uncheck "Headwear 14", allow_label_click: true
-    check "Headwear 6", allow_label_click: true
+    uncheck "Headset", allow_label_click: true
+    check "Round glasses", allow_label_click: true
     assert find(".avatar-maker__preview .avatar-maker__layer--fixed[data-layer='headwear'][data-item='6']", visible: :all)[:hidden]
     assert_no_field "Flip to the other side"
     screenshot("avatar-maker-headwear")

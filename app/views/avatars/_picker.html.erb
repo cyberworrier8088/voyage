@@ -72,7 +72,7 @@
               <% Avatar.options(layer).each do |name| %>
                 <% locked = Avatar.locked?(layer, name) && unlocked.exclude?("#{layer}/#{name}") %>
                 <label class="avatar-maker__option<%= " avatar-maker__option--locked" if locked %>"
-                       title="<%= Avatar::LABELS.fetch(layer) %> <%= name %>">
+                       title="<%= Avatar.label(layer, name) %>">
                   <% if Avatar::MULTI.include?(layer) %>
                     <%= check_box_tag "avatar[#{layer}][]", name, Array(parts[layer]).include?(name), id: "avatar-#{layer}-#{name}",
                           disabled: lowered || locked,
@@ -90,7 +90,7 @@
                                   raised: (Avatar::HAND_OF.key?(layer) && name == Avatar::RAISED_ARM) || nil,
                                   symmetric: Avatar::FLIPPABLE.include?(layer) ? Avatar.symmetric?(layer, name) : nil } %>
                   <% end %>
-                  <span class="sr-only"><%= Avatar::LABELS.fetch(layer) %> <%= name %><%= ", locked" if locked %></span>
+                  <span class="sr-only"><%= Avatar.label(layer, name) %><%= ", locked" if locked %></span>
                   <% if locked %>
                     <%= render Ui::IconComponent.new(:lock, class: "avatar-maker__lock") %>
                   <% end %>

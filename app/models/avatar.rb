@@ -85,6 +85,21 @@ module Avatar
                           .sort_by { |name| [ name.to_i, name ] }.freeze
   end
 
+  NAMES = {
+    "headwear" => { "1" => "Face mask", "2" => "Beanie", "3" => "Bucket hat", "4" => "Helmet", "5" => "Sailboat",
+                    "6" => "Round glasses", "7" => "Star glasses", "8" => "Wide glasses", "9" => "Square glasses",
+                    "10" => "Earflap hat", "11" => "Propeller cap", "12" => "Goggles", "13" => "Baseball cap",
+                    "14" => "Headset", "15" => "Crocodile cap", "16" => "Flower", "17" => "Banana peel",
+                    "18" => "Fish", "19" => "Apple", "20" => "Graduation cap", "21" => "Stethoscope",
+                    "22" => "Eye patch", "23" => "Boater hat", "24" => "Face shield", "25" => "Party hat",
+                    "26" => "Fez" },
+    "neckwear" => { "1" => "Ribbon bow", "2" => "Bandana", "3" => "Cowl scarf", "4" => "Collar", "5" => "Necktie",
+                    "6" => "Pendant necklace", "7" => "Earmuffs", "8" => "Neckerchief", "9" => "Shawl",
+                    "10" => "Long scarf", "11" => "Knotted scarf" }
+  }.freeze
+
+  def self.label(layer, name) = NAMES.dig(layer, name) || "#{LABELS.fetch(layer)} #{name}"
+
   def self.locked?(layer, name) = LOCKED.fetch(layer, []).include?(name) && options(layer).include?(name)
 
   def self.allowed?(layer, name, unlocked) = !locked?(layer, name) || unlocked.include?("#{layer}/#{name}")
