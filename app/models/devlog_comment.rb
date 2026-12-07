@@ -7,6 +7,8 @@ class DevlogComment < ApplicationRecord
   belongs_to :devlog
   belongs_to :author, class_name: "User"
 
+  attr_accessor :removed_by
+
   validates :body, presence: { message: "is empty." },
             length: { maximum: 500 }
   validate :the_page_is_readable, on: :create
@@ -15,7 +17,8 @@ class DevlogComment < ApplicationRecord
     Campaigns::Progress.record!(user: author, kind: :comment_on_project, subject: devlog.project)
     Quests::Weekly.settle!(author)
   }, unless: -> { author == devlog.user }
-  after_destroy_commit -> { Quests::Weekly.unsettle!(author, at: created_at) }, unless: -> { author == devlog.user }
+  after_destroy_commit -> { Quests::Weekly.unsettle!(author, at: created_at) },
+                       if: -> { removed_by == author && author != devlog.user }
 
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
   scope :oldest_first, -> { order(:created_at, :id) }

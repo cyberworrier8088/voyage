@@ -24,6 +24,7 @@ class DevlogCommentsController < ApplicationController
     # 404 rather than 403: whether a note exists isn't worth confirming to somebody removing it without cause.
     raise ActionController::RoutingError, "Not Found" unless comment.removable_by?(current_user)
 
+    comment.removed_by = current_user
     comment.destroy!
     replace_or_back :thread
   end
