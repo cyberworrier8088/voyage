@@ -28,6 +28,7 @@ class ShopOrder < ApplicationRecord
   scope :unfinished, -> { where(status: OPEN_STATUSES) }
 
   FAILED_INTEGRITY = "A project of the buyer's failed its integrity check."
+  CROSS_REGION = "Bought outside the region of the buyer's address on file, with a typed shipping address."
 
   validates :quantity, numericality: { greater_than_or_equal_to: 1, only_integer: true }
   validates :unit_coins, :total_coins, :unit_gems, :total_gems,
@@ -65,6 +66,8 @@ class ShopOrder < ApplicationRecord
     order.status = user.initial_order_status
     if (hold = country_hold_reason(user))
       order.assign_attributes(status: :on_hold, hold_reason: hold, held_at: Time.current)
+    elsif order.region_mismatch?
+      order.assign_attributes(status: :on_hold, hold_reason: CROSS_REGION, held_at: Time.current)
     end
     # Outside the home region the buyer types the address at checkout; inside it the one on file is used.
     order.shipping_address = if order.region_mismatch?
