@@ -7,7 +7,8 @@ module Review
     def create
       project = review_project
       body = params.dig(:project_event, :body)
-      internal = ActiveModel::Type::Boolean.new.cast(params.dig(:project_event, :internal))
+      flag = params.dig(:project_event, :internal)
+      internal = flag.nil? || ActiveModel::Type::Boolean.new.cast(flag)
 
       event = project.events.new(actor: current_user, kind: :commented, body: body,
                                  visibility: internal ? :internal : :shared)
