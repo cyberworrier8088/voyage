@@ -72,60 +72,6 @@ class UserTest < ActiveSupport::TestCase
     assert_raises(ArgumentError) { User.from_omniauth(auth_hash(uid: nil)) }
   end
 
-  test "promotes a bootstrap admin on first sign-in only" do
-    with_bootstrap_admins("maker@example.com") do
-      user = User.from_omniauth(auth_hash)
-      assert user.admin?, "should be promoted on creation"
-    end
-
-    user = User.find_by(hca_id: "ident!abc")
-    user.update!(role: :participant)
-
-    with_bootstrap_admins("maker@example.com") do
-      assert_not User.from_omniauth(auth_hash).admin?
-    end
-  end
-
-  test "bootstrap matching ignores case and surrounding whitespace" do
-    with_bootstrap_admins(" MAKER@example.com , other@example.com ") do
-      assert User.from_omniauth(auth_hash).admin?
-    end
-  end
-
-  test "promotes a bootstrap admin by hca_id when no email arrives" do
-    with_env("BOOTSTRAP_ADMIN_HCA_IDS", "ident!abc") do
-      user = User.from_omniauth(auth_hash(email: nil))
-
-      assert user.super_admin?
-      assert_nil user.email
-    end
-  end
-
-  test "hca_id bootstrap matching ignores case and surrounding whitespace" do
-    with_env("BOOTSTRAP_ADMIN_HCA_IDS", " IDENT!ABC , ident!other ") do
-      assert User.from_omniauth(auth_hash(email: nil)).super_admin?
-    end
-  end
-
-  test "an account not on either list is nobody special" do
-    with_env("BOOTSTRAP_ADMIN_HCA_IDS", "ident!somebody-else") do
-      with_bootstrap_admins("somebody-else@example.com") do
-        assert User.from_omniauth(auth_hash).role_participant?
-      end
-    end
-  end
-
-  # Guards against the front gate's typed email (sent as unverified `login_hint`) ever
-  # reaching the bootstrap list — only the provider's own claim counts, or anyone could type their way to admin.
-  test "only the provider's own email can put an account on the bootstrap list" do
-    with_bootstrap_admins("annabel@hackclub.com") do
-      impostor = User.from_omniauth(auth_hash(uid: "ident!impostor", email: "stranger@example.com"))
-
-      assert impostor.role_participant?
-      assert_not impostor.admin?
-    end
-  end
-
   test "an expired token counts as disconnected" do
     user = create_user(hackatime_access_token: "tok", hackatime_token_expires_at: 1.minute.ago)
 
@@ -149,17 +95,5 @@ class UserTest < ActiveSupport::TestCase
     user.save!
 
     assert_equal dealt, user.reload.guild
-  end
-
-  private
-
-  def with_bootstrap_admins(value, &block) = with_env("BOOTSTRAP_ADMIN_EMAILS", value, &block)
-
-  def with_env(name, value)
-    previous = ENV[name]
-    ENV[name] = value
-    yield
-  ensure
-    ENV[name] = previous
   end
 end

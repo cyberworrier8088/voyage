@@ -21,14 +21,11 @@ Tailwind watcher; pass `--skip-server` to stop before that). Browse on the
 exact `APP_URL` origin: `localhost` and `127.0.0.1` are separate cookie jars,
 and OAuth only returns to the registered one.
 
-To become the first admin, sign in once, then either promote yourself...
+To become the first admin, sign in once, then promote yourself:
 
 ```bash
 bin/rails runner 'User.find_by(email: "you@example.com").update!(role: :super_admin)'
 ```
-
-...or put your `hca_id` (`ident!abc123`) in `BOOTSTRAP_ADMIN_HCA_IDS` and sign
-in again.
 
 ## Environment
 
@@ -50,7 +47,6 @@ real environment variables. Anything marked *credential* is read from
 | `AIRTABLE_USERS_TABLE` / `_TRANSACTIONS_TABLE` / `_YSWS_TABLE` / `_FIELD_PREFIX` | Table/column naming overrides. |
 | `FRAUD_API_KEY`, `FRAUD_EVENT_ID` | *credential (key).* Joe (the integrity check) API key, scoped to one programme; also the default webhook token. |
 | `FRAUD_WEBHOOK_TOKEN`, `FRAUD_WEBHOOK_DISABLED` | Overrides the inbound webhook secret, or closes that route instead of leaving it open. |
-| `BOOTSTRAP_ADMIN_HCA_IDS` / `_EMAILS` | Identities promoted to super admin on first sign-in. |
 | `ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY` / `_DETERMINISTIC_KEY` / `_KEY_DERIVATION_SALT` | *credential (`active_record_encryption`).* Keys for the Hackatime tokens stored encrypted. Development and test derive stand-ins when neither source has them; every other environment refuses to boot without all three. |
 | `APP_HOSTS`, `CANONICAL_HOST_REDIRECT` | Extra hostnames this deployment answers on; redirect mismatched origins (proxy-only). |
 | `TRUSTED_PROXIES` | IPs/CIDRs allowed to set `X-Forwarded-For`; the rate limiter keys on the result. |

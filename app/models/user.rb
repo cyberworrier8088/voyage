@@ -179,8 +179,6 @@ class User < ApplicationRecord
     user.verification_checked_at = Time.current if raw.key?("verification_status")
     user.assign_hca_profile(HackClubAuth::Me.fetch(token))
 
-    user.role = :super_admin if user.new_record? && bootstrap_admin?(user)
-
     # Provider updates are nobody's admin action, even when an admin is re-signing in.
     Current.set(actor: nil) { user.save! }
     user.settle_waiting_orders!
@@ -214,19 +212,6 @@ class User < ApplicationRecord
     nil
   end
   private_class_method :parsed_json
-
-  # Escape hatch for the first admin, matched only against provider claims, never the unverified sign-in email box.
-  def self.bootstrap_admin?(user)
-    return true if env_list("BOOTSTRAP_ADMIN_HCA_IDS").include?(user.hca_id.to_s.strip.downcase)
-    return false if user.email.blank?
-
-    env_list("BOOTSTRAP_ADMIN_EMAILS").include?(user.email.strip.downcase)
-  end
-
-  def self.env_list(name)
-    ENV.fetch(name, "").split(",").map { |value| value.strip.downcase }.reject(&:blank?)
-  end
-  private_class_method :env_list
 
   def admin? = role_admin? || role_super_admin?
 
