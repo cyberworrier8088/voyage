@@ -92,9 +92,10 @@ module WorldMap
 
   TrailLayout = Data.define(:points, :edges)
 
-  # Shared steps run along one wave across the island. Each path of the fork gets its own wave, offset
-  # above or below, and the paths rejoin for the steps after the fork. Points are keyed by step id, and
-  # :finish; edges are pairs of those keys.
+  # Steps are spaced evenly along the region's trail route: the "trail" line in map_terrain.json when
+  # the region has one, otherwise a route worked out from its walkable ground. Each path of the fork
+  # runs beside the route, offset to one side, and the paths rejoin for the steps after the fork.
+  # Points are keyed by step id, and :finish; edges are pairs of those keys.
   def self.trail_layout(region, campaign)
     before = campaign.steps_before_fork
     after = campaign.steps_after_fork
@@ -102,22 +103,28 @@ module WorldMap
     fork_slots = columns.map(&:size).max.to_i
     count = before.size + fork_slots + after.size + 1
 
-    polygon = region["polygons"].max_by(&:length)
-    min_x, max_x = polygon.map(&:first).minmax
-    min_y, max_y = polygon.map(&:last).minmax
-    spread = (max_y - min_y) * 0.3
-    place = lambda do |slot, offset = 0.0|
-      t = count == 1 ? 0.5 : 0.12 + 0.76 * slot / (count - 1.0)
-      x = min_x + (max_x - min_x) * t
-      y = min_y + (max_y - min_y) * (0.5 + Math.sin(t * Math::PI * 2) * 0.16) + offset
-      [ x, pull_inside(polygon, x, y) ]
+    route = terrain(region)["trail"] || TrailRoute.for(region)
+    lengths = route.each_cons(2).map { |(x1, y1), (x2, y2)| Math.hypot(x2 - x1, y2 - y1) }
+    total = lengths.sum
+    min_y, max_y = region["polygons"].max_by(&:length).map(&:last).minmax
+    lane_gap = [ (max_y - min_y) * [ 0.2, 0.3 / [ columns.size - 1, 1 ].max ].min, 70.0 ].min
+    step_length = total / [ count - 1, 1 ].max
+    place = lambda do |slot, lane = 0.0|
+      distance = count == 1 ? total / 2 : step_length * slot
+      x, y = point_along(route, lengths, distance)
+      next [ x.round(2), y.round(2) ] if lane.zero?
+
+      # The lane is offset at a right angle to the route's direction over the neighbouring half steps.
+      (x1, y1), (x2, y2) = [ -0.5, 0.5 ].map { |side| point_along(route, lengths, distance + step_length * side) }
+      span = Math.hypot(x2 - x1, y2 - y1)
+      [ (x - (y2 - y1) / span * lane * lane_gap).round(2), (y + (x2 - x1) / span * lane * lane_gap).round(2) ]
     end
 
     points = {}
     before.each_with_index { |step, slot| points[step.id] = place.(slot) }
     columns.each_with_index do |column, index|
-      offset = columns.size == 1 ? 0.0 : spread * (index / (columns.size - 1.0) - 0.5)
-      column.each_with_index { |step, row| points[step.id] = place.(before.size + row, offset) }
+      lane = index - (columns.size - 1) / 2.0
+      column.each_with_index { |step, row| points[step.id] = place.(before.size + row, lane) }
     end
     after.each_with_index { |step, row| points[step.id] = place.(before.size + fork_slots + row) }
     points[:finish] = place.(count - 1)
@@ -133,6 +140,19 @@ module WorldMap
     edges << [ (after.last || before.last).id, :finish ] if columns.empty? ? before.any? : after.any?
     TrailLayout.new(points: points, edges: edges)
   end
+
+  def self.point_along(route, lengths, distance)
+    distance = distance.clamp(0.0, lengths.sum)
+    lengths.each_with_index do |length, index|
+      if distance <= length || index == lengths.size - 1
+        (x1, y1), (x2, y2) = route[index], route[index + 1]
+        t = length.zero? ? 0.0 : distance / length
+        return [ x1 + (x2 - x1) * t, y1 + (y2 - y1) * t ]
+      end
+      distance -= length
+    end
+  end
+  private_class_method :point_along
 
   def self.pull_inside(polygon, x, y)
     spans = scanline_spans(polygon, x)
@@ -155,5 +175,4 @@ module WorldMap
     end
     crossings.sort.each_slice(2).select { |pair| pair.length == 2 }
   end
-  private_class_method :scanline_spans
 end
