@@ -7,6 +7,8 @@ Sentry.init do |config|
   config.enabled_patches << :logger
 
   # Defaults are 1s open and 2s read; the jobs pod hits the 1s connect timeout on a flaky egress path.
+  # The default is half the detected CPUs, which is 0 in the production pods and makes every send block its request.
+  config.background_worker_threads = 2
   config.transport.open_timeout = 5
   config.transport.timeout = 5
 
