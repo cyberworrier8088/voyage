@@ -67,6 +67,17 @@ class ImpersonationTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "viewing a member's notifications leaves them unread" do
+    member = create_user
+    notification = Notification.record!(user: member, kind: :review, title: "Your project was approved", path: "/projects")
+    sign_in_as(create_user(admin: true))
+    post admin_user_impersonation_path(member)
+
+    get notifications_path
+    assert_response :success
+    assert_nil notification.reload.read_at
+  end
+
   test "signing out while viewing as a member ends both sessions" do
     sign_in_as(create_user(admin: true))
     post admin_user_impersonation_path(create_user)

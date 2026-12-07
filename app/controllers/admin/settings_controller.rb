@@ -38,9 +38,13 @@ module Admin
     def back_path = params[:return_to] == "circuits" ? admin_circuits_path : admin_config_path
 
     def settings_params
-      params.expect(setting: [ :default_hackatime_start_on, :program_ends_on, :locked_message,
-                               :circuit_coins_per_member, :circuit_threshold_hours,
-                               :project_checks_blocking, :map_weather, :launch_stage ])
+      permitted = params.expect(setting: [ :default_hackatime_start_on, :program_ends_on, :locked_message,
+                                           :circuit_coins_per_member, :circuit_threshold_hours,
+                                           :project_checks_blocking, :map_weather, :launch_stage ])
+      return permitted if current_user.super_admin? || !permitted.key?(:launch_stage)
+
+      flash[:alert] = "Only a super admin can change the launch stage."
+      permitted.except(:launch_stage)
     end
   end
 end

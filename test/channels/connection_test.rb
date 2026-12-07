@@ -14,4 +14,15 @@ class ConnectionTest < ActionCable::Connection::TestCase
     user.update!(suspended_at: Time.current)
     assert_reject_connection { connect session: { user_id: user.id } }
   end
+
+  test "in the RSVP stage only an admin connects" do
+    Setting.current.update!(launch_stage: "rsvp")
+    member = create_user
+    admin = create_user(admin: true)
+
+    assert_reject_connection { connect session: { user_id: member.id } }
+
+    connect session: { user_id: admin.id }
+    assert_equal admin, connection.current_user
+  end
 end

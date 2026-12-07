@@ -69,10 +69,10 @@ class ApplicationController < ActionController::Base
 
   def rsvp_stage? = settings.rsvp_stage?
 
-  # Before launch only the RSVP page and sign-in answer; admins keep the whole site to switch the stage back.
+  # Before launch only the RSVP page and sign-in answer; admins keep the whole site, also while viewing as a member.
   def require_launch!
     return unless rsvp_stage?
-    return if admin? || prelaunch_page?
+    return if admin? || impersonating? || prelaunch_page?
 
     redirect_to root_path
   end

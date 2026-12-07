@@ -141,8 +141,33 @@ class RsvpStageTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", rsvp_path
   end
 
-  test "an admin signs in and opens Voyage from the config page" do
-    admin = create_user(admin: true)
+  test "a plain admin can't change the launch stage" do
+    sign_in_as(create_user(admin: true))
+
+    get admin_config_path
+    assert_response :success
+    assert_select "select[name=?]", "setting[launch_stage]", count: 0
+
+    patch admin_settings_path, params: { setting: { launch_stage: "live" } }
+    assert_redirected_to admin_config_path
+    assert_match(/super admin/, flash[:alert])
+    assert_equal "rsvp", Setting.current.reload.launch_stage
+  end
+
+  test "an admin viewing as a member keeps the site and can stop" do
+    member = create_user
+    sign_in_as(create_user(admin: true))
+    post admin_user_impersonation_path(member)
+
+    get feed_path
+    assert_response :success
+
+    delete impersonation_path
+    assert_redirected_to admin_user_path(member)
+  end
+
+  test "a super admin signs in and opens Voyage from the config page" do
+    admin = create_user(role: :super_admin)
     sign_in_as(admin)
     assert_equal admin.id, session[:user_id]
 

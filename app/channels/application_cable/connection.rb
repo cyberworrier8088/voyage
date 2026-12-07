@@ -15,7 +15,10 @@ module ApplicationCable
       return nil if request.session[Impersonation::IMPERSONATOR_KEY].present?
 
       user = User.find_by(id: request.session[:user_id])
-      user if user && user.suspended_at.nil? && !user.hackatime_restricted?
+      return nil if user.nil? || user.suspended_at.present? || user.hackatime_restricted?
+      return nil if Setting.current.rsvp_stage? && !user.admin?
+
+      user
     end
   end
 end

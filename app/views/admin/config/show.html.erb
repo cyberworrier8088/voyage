@@ -7,12 +7,16 @@
         title: "Launch stage",
         subtitle: rsvp_stage? ? "Only admins can sign in." : "Live.",
         tone: rsvp_stage? ? :warning : :success) do %>
-    <%= form_with model: settings, url: admin_settings_path, method: :patch,
-          scope: :setting, class: "space-y-4" do |f| %>
-      <%= render Ui::FieldComponent.new(form: f, name: :launch_stage, as: :select,
-            choices: Setting::LAUNCH_STAGES.invert.to_a, label: "Stage",
-            hint: "RSVP emails get #{Avatar::LABELS.fetch(Rsvp.reward_layer).downcase} #{Rsvp.reward_name} when they sign in after launch.") %>
-      <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Save stage") %>
+    <% if current_user.super_admin? %>
+      <%= form_with model: settings, url: admin_settings_path, method: :patch,
+            scope: :setting, class: "space-y-4" do |f| %>
+        <%= render Ui::FieldComponent.new(form: f, name: :launch_stage, as: :select,
+              choices: Setting::LAUNCH_STAGES.invert.to_a, label: "Stage",
+              hint: "RSVP emails get #{Avatar::LABELS.fetch(Rsvp.reward_layer).downcase} #{Rsvp.reward_name} when they sign in after launch.") %>
+        <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Save stage") %>
+      <% end %>
+    <% else %>
+      <p class="text-sm text-ink-500">Only a super admin can change the stage.</p>
     <% end %>
     <p class="mt-4 text-xs text-ink-500"><%= pluralize(Rsvp.count, "RSVP") %></p>
   <% end %>
