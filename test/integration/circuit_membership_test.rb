@@ -27,7 +27,10 @@ class CircuitMembershipTest < ActionDispatch::IntegrationTest
   end
 
   test "a week isn't closed as missed while Hackatime is down, and closes once the retry day has passed" do
-    [ @ada, @bex, @cy ].each { create_project(user: it) }
+    [ @ada, @bex, @cy ].each do |user|
+      create_project(user: user)
+      user.update!(hackatime_token_expires_at: 1.year.from_now)
+    end
     week = @circuit.weeks.create!(starts_on: CircuitWeek.current_starts_on - 7, status: :open)
     [ @ada, @bex, @cy ].each { week.members.create!(user: it) }
     stub_request(:get, %r{/api/v1/users/[^/]+/stats}).to_return(status: 503)
