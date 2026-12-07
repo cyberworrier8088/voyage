@@ -2,28 +2,61 @@ import { Controller } from "@hotwired/stimulus"
 
 // Matches the hatch fade's delay plus duration in application.css.
 const OPENING_MS = 1800
+const BOOK_CLOSE_LIMIT_MS = 1500
 
 // The first visit only records what's already open, so existing members don't see every region animate at once.
 export default class extends Controller {
-  static targets = ["overlay"]
+  static targets = ["overlay", "tour"]
   static values = { user: Number, regions: Array }
 
   connect() {
     const key = `voyage:seen-unlocks:${this.userValue}`
     const stored = this.read(key)
     this.write(key, [...new Set([...(stored || []), ...this.regionsValue])])
-    if (stored === null || matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (stored === null || this.reducedMotion) return
 
     this.regionsValue.filter((id) => !stored.includes(id)).forEach((id) => this.play(id))
   }
 
   play(id) {
     const overlay = this.overlayTargets.find((target) => target.dataset.region === String(id))
-    if (!overlay) return
+    if (overlay) this.open(overlay)
+  }
 
-    overlay.hidden = false
+  // The journal covers the map, so the first region opens only after the journal's closing transitions end.
+  openAfterTour() {
+    if (!this.hasTourTarget) return
+
+    requestAnimationFrame(() => {
+      const book = document.querySelector(".home-book")
+      const closing = (book?.getAnimations({ subtree: true }) || [])
+        .filter((animation) => animation instanceof CSSTransition)
+        .map((animation) => animation.finished)
+      const limit = new Promise((resolve) => setTimeout(resolve, BOOK_CLOSE_LIMIT_MS))
+
+      Promise.race([Promise.allSettled(closing), limit]).then(() => {
+        if (this.hasTourTarget) this.open(this.tourTarget)
+      })
+    })
+  }
+
+  open(overlay) {
+    if (this.reducedMotion) return this.opened(overlay)
+
+    // SVG elements have no `hidden` property, so the attribute is removed directly.
+    overlay.removeAttribute("hidden")
     overlay.classList.add("is-opening")
-    setTimeout(() => overlay.remove(), OPENING_MS)
+    setTimeout(() => this.opened(overlay), OPENING_MS)
+  }
+
+  opened(overlay) {
+    const marker = overlay.parentElement?.querySelector(".map-alert")
+    overlay.remove()
+    marker?.classList.add("map-alert--arriving")
+  }
+
+  get reducedMotion() {
+    return matchMedia("(prefers-reduced-motion: reduce)").matches
   }
 
   read(key) {

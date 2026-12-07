@@ -5,7 +5,7 @@
 <% locked_stickers = HomeBook.locked_stickers(current_user) %>
 <div class="home-book-backdrop" aria-hidden="true"></div>
 <div class="home-book <%= "is-open" if open %>" data-controller="book" data-explore-target="aside"
-     data-action="keydown.esc@window->book#close click@window->book#closeFromOutside:capture tour:reveal->book#reveal dock:map@window->book#close">
+     data-action="keydown.esc@window->book#close click@window->book#closeFromOutside:capture tour:reveal->book#reveal tour:finished@window->book#close dock:map@window->book#close">
   <div class="home-book__spread" id="home-book-spread" data-book-target="spread" <%= "inert" unless open %>>
     <%= render Ui::TabsComponent.new(
           tabs: pages.to_h { |key, name| [ key, { label: name, class: [ "home-book__tab--#{key}", ("home-book__tab--sheet" if key.in?(HomeBook::SHEETS)) ] } ] },

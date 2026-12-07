@@ -30,6 +30,14 @@ module MapCampaigns
     if signed_in?
       @active_enrollment = current_user.campaign_enrollments.active.includes(:campaign).first
       enrollments = current_user.campaign_enrollments.where(campaign_id: campaigns.values.map(&:id)).index_by(&:campaign_id)
+      if @active_enrollment.nil?
+        @next_campaign_region_id = unlocked.find { |campaign| enrollments.exclude?(campaign.id) }&.region_id
+      end
+      # The first region stays drawn as locked until the home tour ends, which plays its unlock animation.
+      touring = current_user.tour_seen_at.nil? || params[:tour].present?
+      if touring && @next_campaign_region_id == unlocked.first&.region_id
+        @tour_unlock_region_id = @next_campaign_region_id
+      end
     end
     @map_panels = @regions.map do |region|
       campaign = campaigns[region["id"]]

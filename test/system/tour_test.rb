@@ -93,7 +93,58 @@ class TourSystemTest < ApplicationSystemTestCase
     assert_no_selector ".tour"
     assert_not_nil @maker.reload.tour_seen_at
 
-    assert_selector ".quests__task--done", text: "Complete the tutorial"
+    assert_selector ".quests__task--done", text: "Complete the tutorial", visible: :all
+  end
+
+  test "finishing the walk closes the journal, unlocks the first island and marks its campaign" do
+    visit overview_path
+    assert_selector "[data-region-unlock-target='tour']", visible: :all
+    assert_no_selector ".map-alert"
+
+    (steps.size - 1).times { next_step }
+    assert_selector ".home-book.is-open"
+    next_step "Done"
+
+    assert_no_selector ".home-book.is-open"
+    assert_selector "[data-region-unlock-target='tour'].is-opening", visible: :all
+    # Saved directly: `screenshot` waits for animations to end, which would miss the unlock.
+    page.save_screenshot(Rails.root.join("tmp/screenshots/tour-finish-unlock.png"))
+    assert_no_selector "[data-region-unlock-target='tour']", visible: :all, wait: 5
+    assert_selector ".map-alert"
+    screenshot("tour-finish-marker")
+
+    visit overview_path
+    assert_no_selector "[data-region-unlock-target='tour']", visible: :all
+    assert_selector ".map-alert"
+
+    visit overview_path(tour: 1)
+    assert_selector "[data-region-unlock-target='tour']", visible: :all
+
+    CampaignEnrollment.start!(user: @maker, campaign: Campaign.sole)
+    visit overview_path
+    assert_no_selector ".map-alert"
+  end
+
+  test "skipping the walk before the journal opens still unlocks the first island" do
+    visit overview_path
+    assert_selector ".tour__card", text: first_step[:title]
+    find("#tour-title").click
+    click_on "Skip"
+
+    assert_no_selector "[data-region-unlock-target='tour']", visible: :all, wait: 5
+    assert_selector ".map-alert"
+  end
+
+  test "leaving the walk halfway keeps the first island locked until the walk ends" do
+    visit overview_path
+    next_step
+    visit projects_path
+    visit overview_path
+
+    assert_selector ".tour__card", text: first_step[:title]
+    assert_selector "[data-region-unlock-target='tour']:not(.is-opening)", visible: :all
+    assert_no_selector ".map-alert"
+    screenshot("tour-first-island-locked")
   end
 
   private

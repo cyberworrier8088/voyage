@@ -32,7 +32,7 @@
 <% end %>
 <div class="overview overview--explored <%= "overview--region" if @focus_region %>"
      data-controller="<%= signed_in? ? "explore cursors fishing tbh region-unlock" : "explore" %>"
-     data-action="explore:enter->cursors#start book:toggle->cursors#journal island-view:toggle->cursors#island explore:depth->fishing#depth explore:depth->tbh#depth pagehide@window->tbh#flush keydown@window->fishing#keyPress keyup@window->fishing#keyRelease keydown.esc@window->explore#escape keydown@window->cursors#key turbo:before-cache@document->explore#reset"
+     data-action="explore:enter->cursors#start book:toggle->cursors#journal island-view:toggle->cursors#island explore:depth->fishing#depth explore:depth->tbh#depth pagehide@window->tbh#flush keydown@window->fishing#keyPress keyup@window->fishing#keyRelease keydown.esc@window->explore#escape keydown@window->cursors#key tour:finished@window->region-unlock#openAfterTour turbo:before-cache@document->explore#reset"
      data-explore-map-zoom-outlet=".map-stage__zoom"
      data-explore-focus-value="<%= @focus_region&.dig("id") %>"
      data-explore-home-title-value="<%= "Home · #{Keep::NAME}" %>"
@@ -89,7 +89,7 @@
               <% end %>
               <% cx, cy = WorldMap.center(region) %>
               <g class="map-lock" transform="translate(<%= cx - 36 %>, <%= cy - 36 %>) scale(3)">
-                <g class="map-lock__icon"><path d="<%= Ui::IconComponent::PATHS[:lock] %>" /></g>
+                <g class="map-lock__icon"><circle class="map-lock__plate" cx="12" cy="12" r="11" /><path d="<%= Ui::IconComponent::PATHS[:lock] %>" /></g>
               </g>
             <% end %>
           <% end %>
@@ -98,6 +98,10 @@
               <%= lock_shapes %>
             <% elsif region && @progress_unlocked_region_ids.include?(region["id"]) %>
               <g class="map-unlock" data-region-unlock-target="overlay" data-region="<%= region["id"] %>" hidden>
+                <%= lock_shapes %>
+              </g>
+            <% elsif region && region["id"] == @tour_unlock_region_id %>
+              <g class="map-unlock" data-region-unlock-target="tour">
                 <%= lock_shapes %>
               </g>
             <% end %>
@@ -116,6 +120,14 @@
               <%= lock %>
               <% cx, cy = WorldMap.center(region) %>
               <text class="map-label" x="<%= cx %>" y="<%= panel.campaign ? cy : cy + 90 %>" aria-hidden="true"><%= region["name"] %></text>
+              <% if region["id"] == @next_campaign_region_id %>
+                <g class="map-alert" transform="translate(<%= cx %>, <%= cy - 40 %>)" aria-hidden="true">
+                  <g class="map-alert__bubble">
+                    <path d="M-38,-74a22,22 0 0 1 22,-22h32a22,22 0 0 1 22,22v32a22,22 0 0 1 -22,22h-4l-12,16l-12,-16h-4a22,22 0 0 1 -22,-22z" />
+                    <text x="0" y="-56">!</text>
+                  </g>
+                </g>
+              <% end %>
             <% end %>
           <% elsif region %>
             <g class="map-region map-region--locked" aria-hidden="true">

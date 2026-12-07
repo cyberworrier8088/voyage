@@ -421,6 +421,7 @@ export default class extends Controller {
   finish() {
     document.documentElement.classList.remove("tour-locked", "tour-docked")
     this.element.remove()
+    this.dispatch("finished", { target: window })
     this.markSeen().then(() => this.redrawBoard())
   }
 
