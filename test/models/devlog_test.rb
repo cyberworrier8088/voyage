@@ -29,6 +29,14 @@ class DevlogTest < ActiveSupport::TestCase
     @project.reload
   end
 
+  test "the first devlog needs no tracked time, the second waits a full interval" do
+    log_seconds(0)
+
+    assert Devlog.open_for?(@project)
+    assert write_devlog.persisted?
+    assert_not Devlog.open_for?(@project)
+  end
+
   test "the next slot is measured from the last devlog, not from zero" do
     log_seconds(8.hours.to_i)
     write_devlog

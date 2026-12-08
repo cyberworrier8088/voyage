@@ -23,8 +23,6 @@ class Devlog < ApplicationRecord
   ].freeze
   MEDIA_MAX_BYTES = 50.megabytes
 
-  PROJECT_MINIMUM_SECONDS = 3.hours.to_i
-
   enum :status, { pending: 0, approved: 1, rejected: 2 }, validate: true, default: :pending
 
   has_one_attached :media do |attachable|
@@ -89,18 +87,15 @@ class Devlog < ApplicationRecord
 
   def self.interval_seconds = Setting.current.devlog_interval_seconds
 
+  # The first devlog is open straight away; the interval only spaces out the ones after it.
   def self.seconds_remaining(project)
+    return 0 unless project.devlogs.exists?
+
     [ interval_seconds - seconds_since_last(project), 0 ].max
   end
 
   def self.gate(project)
     return "You can't devlog to this project right now." unless project.devloggable?
-
-    short = PROJECT_MINIMUM_SECONDS - project.counted_seconds
-    if short.positive?
-      return "You can start devlogging once you have #{spell(PROJECT_MINIMUM_SECONDS)} tracked " \
-             "(#{spell(short)} to go)."
-    end
 
     wait = seconds_remaining(project)
     return "The next devlog can be made after #{spell(wait)} of tracked time." if wait.positive?
