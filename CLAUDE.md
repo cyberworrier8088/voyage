@@ -19,7 +19,7 @@ Rails 8.1 app for Hack Club: members sign in with Hack Club Auth, create a chara
 
 ## Working rules
 
-- Big changes go on a branch; when the work is done, offer the merge to main in the same turn. Don't leave branches hanging until the user asks "just get it on main".
+- Every patch, small fixes included, goes on a branch and is opened as a pull request (`gh pr create`) in the same turn the work is done. Don't merge into main locally or push to main.
 - Before every commit, run `git rev-parse --abbrev-ref HEAD` and confirm the branch out loud. Session metadata has lied before; a 49-file commit once landed on the wrong branch.
 - Commits: conventional commits. A description, if needed, is a short list of sub-changes, each also in conventional form. No paragraphs. Getting this wrong has cost whole-branch history rewrites.
 - Comments: almost none. Only for a constraint the code can't show. Never narrate what a CSS rule does or why an edit is correct.
