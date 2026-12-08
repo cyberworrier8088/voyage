@@ -32,7 +32,7 @@ class StreakSweepJob < ApplicationJob
     if now.zero?
       Notification.record!(
         user: user, kind: :streak, title: "Your #{was}-day streak ended",
-        body: "You keep everything you earned during it. Start a new one today!",
+        body: "Start a new one today!",
         path: Notification.routes.overview_path
       )
       return Notices.streak_ended(user, was: was)
