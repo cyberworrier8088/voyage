@@ -10132,6 +10132,17 @@
 
   .map-alert {
     pointer-events: none;
+    animation: map-alert-bob 1.6s ease-in-out infinite;
+  }
+
+  @keyframes map-alert-bob {
+    50% { translate: 0 -8px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .map-alert {
+      animation: none;
+    }
   }
 
   .map-unlock:not([hidden]) ~ .map-alert,
