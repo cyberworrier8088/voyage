@@ -58,6 +58,22 @@ class RsvpStageTest < ActionDispatch::IntegrationTest
     assert_select "dt", text: "RSVPs"
     assert_select "dt + dd", text: "2"
     assert_select "dd", text: "1 today"
+    assert_select "a[href=?]", admin_rsvps_path
+  end
+
+  test "an admin lists RSVPs newest first and sees which have signed in" do
+    Setting.current.update!(launch_stage: "live")
+    sign_in_as(create_user(role: :super_admin))
+    Setting.current.update!(launch_stage: "rsvp")
+    travel_to(2.days.ago) { Rsvp.record!("heidi@example.com", {}) }
+    Rsvp.record!("orpheus@example.com", {})
+    member = create_user(email: "Heidi@Example.com")
+
+    get admin_rsvps_path
+    assert_response :success
+    File.write(Rails.root.join("tmp/screenshots/admin_rsvps.html"), response.body)
+    assert_equal %w[orpheus@example.com heidi@example.com], css_select("td.rsvp-email").map { it.text.strip }
+    assert_select "a[href=?]", admin_user_path(member), text: member.display_name
   end
 
   test "a member is not given a sign-up date in Loops until launch" do

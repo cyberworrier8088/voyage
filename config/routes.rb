@@ -224,6 +224,7 @@ Rails.application.routes.draw do
     get "palette" => "palette#show"
     get "stats" => "stats#show"
     get "audit_log" => "audit_log#index"
+    resources :rsvps, only: :index
     resources :campaigns do
       member do
         post :publish

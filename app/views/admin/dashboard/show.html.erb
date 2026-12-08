@@ -32,14 +32,14 @@
 
 <%= render Ui::PanelComponent.new(title: "Totals", class: "mb-6", accent: :sky) do %>
   <dl class="grid grid-cols-2 gap-x-6 gap-y-4 lg:grid-cols-5">
-    <% [ [ "RSVPs", @rsvp_count, "#{@rsvp_today_count} today" ],
+    <% [ [ "RSVPs", @rsvp_count, "#{@rsvp_today_count} today", admin_rsvps_path ],
          [ "Users", @user_count, "#{@admin_count} #{'admin'.pluralize(@admin_count)}" ],
          [ "Projects", @project_count, nil ],
          [ "Hackatime linked", @connected_count, "of #{@user_count} users" ],
-         [ "Counted hours", hours(@counted_seconds), nil ] ].each do |label, value, hint| %>
+         [ "Counted hours", hours(@counted_seconds), nil ] ].each do |label, value, hint, href| %>
       <div class="flex flex-col gap-1">
         <dt class="caps-label"><%= label %></dt>
-        <dd class="tally font-display text-xl font-bold leading-none"><%= value %></dd>
+        <dd class="tally font-display text-xl font-bold leading-none"><%= href ? link_to(value, href, class: "link") : value %></dd>
         <% if hint %>
           <dd class="text-xs text-ink-500"><%= hint %></dd>
         <% end %>
