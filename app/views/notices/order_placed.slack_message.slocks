@@ -1,7 +1,7 @@
 header "🛒 Order ##{order.id} placed"
 
-section "Your order for *#{slack_order_summary(order)}* is in! " \
-        "Track it in #{slack_link(shop_order_path(order), 'your inventory')}.",
+section "Howdy! I've got your order for *#{slack_order_summary(order)}*. " \
+        "You can track it in #{slack_link(shop_order_path(order), 'your inventory')}.",
         markdown: true,
         fields: [
           mrkdwn_text("*Total*\n#{order.price_line}"),
@@ -10,7 +10,7 @@ section "Your order for *#{slack_order_summary(order)}* is in! " \
 
 if order.awaiting_verification?
   section "It ships once Hack Club Auth verifies your identity. If you're found ineligible, " \
-          "the order is cancelled and you get your coins back.", markdown: true
+          "the order's cancelled and you'll get your coins back.", markdown: true
 end
 
 section slack_quote(order.user_note, label: "Your note on the order"), markdown: true if order.user_note.present?

@@ -1,12 +1,12 @@
 header "🧭 Campaign step done"
 
-section "You finished a step on *#{slack_escape(campaign.title)}*: #{slack_escape(step.descriptor)}", markdown: true
+section "Another stop down the line! You finished a step on *#{slack_escape(campaign.title)}*: #{slack_escape(step.descriptor)}", markdown: true
 
 won = []
 won << mrkdwn_text("*Coins*\n🪙 #{step.coins}") if step.coins.positive?
 won << mrkdwn_text("*Gems*\n💎 #{step.gems}") if step.gems.positive?
 won << mrkdwn_text("*Prize*\n🎁 #{slack_escape(step.prize_entry.name)}") if step.prize_entry
-section "You earned:", markdown: true, fields: won if won.any?
+section "Here's what the villagers sent you:", markdown: true, fields: won if won.any?
 
 if fork
   section "*Next:* choose a path on the campaign's region page.", markdown: true

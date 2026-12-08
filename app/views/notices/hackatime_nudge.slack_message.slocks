@@ -1,9 +1,9 @@
 header "⏱️ Hackatime isn't connected"
 
 if project
-  section "#{slack_title(project)} can't count any hours yet. Connect Hackatime in settings to fix that.",
+  section "Hmm, #{slack_title(project)} can't count any hours yet. Connect Hackatime in settings to fix that.",
           markdown: true
 else
-  section "Connect Hackatime in settings so your projects can count hours. " \
+  section "Could you connect Hackatime in settings? Your projects need it to count hours. " \
           "Approved hours earn coins!", markdown: true
 end

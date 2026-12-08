@@ -1,4 +1,4 @@
 header "💬 Message from staff"
 
-section "#{slack_escape(from.display_name)} sent you this:", markdown: true
+section "#{slack_escape(from.display_name)} asked me to pass this along:", markdown: true
 section slack_quote(message), markdown: true

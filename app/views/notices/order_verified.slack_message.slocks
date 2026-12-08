@@ -1,4 +1,4 @@
 header "🪪 Order ##{order.id}: identity verified"
 
-section "Hack Club Auth verified your identity! " \
+section "Hack Club Auth checked your papers. Your identity is verified! " \
         "*#{slack_order_summary(order)}* is now in line to be fulfilled.", markdown: true

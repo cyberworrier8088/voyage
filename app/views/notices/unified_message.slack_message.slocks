@@ -1,8 +1,8 @@
 if to_reviewer
   header "💬 Message about your review"
-  section "An admin left you this message about your review of #{slack_title(project)}:", markdown: true
+  section "An admin asked me to pass this along about your review of #{slack_title(project)}:", markdown: true
 else
   header "💬 Message about your project"
-  section "A reviewer left you this message about #{slack_title(project)}:", markdown: true
+  section "A reviewer asked me to pass this along about #{slack_title(project)}:", markdown: true
 end
 section slack_quote(message), markdown: true

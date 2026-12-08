@@ -38,6 +38,21 @@ class NoticeSendersTest < ActionDispatch::IntegrationTest
     File.write(Rails.root.join("tmp/screenshots/notice_senders.json"), JSON.pretty_generate(posts))
   end
 
+  test "Cecil passes on staff messages, but an account suspension comes from the app itself" do
+    Rails.application.config.slack.npc_senders = true
+    staff = create_veteran(name: "Hornet", slack_id: "U2")
+
+    posts = posted do
+      Notices.staff_message(@member, text: "Your sticker order shipped.", from: staff)
+      Notices.account_suspended(@member)
+    end
+
+    cecil, plain = posts
+    assert_equal "Cecil", cecil["username"]
+    assert_includes cecil["text"], "Your sticker order shipped."
+    assert_nil plain["username"]
+  end
+
   test "without the setting every DM comes from the app, since Slack needs an extra scope for custom senders" do
     posts = posted { Notices.order_placed(place_order) }
 

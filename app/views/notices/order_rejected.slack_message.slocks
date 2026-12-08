@@ -1,6 +1,6 @@
 header "🚫 Order ##{order.id} rejected"
 
-section "*#{slack_order_summary(order)}* won't ship.", markdown: true,
+section "I'm sorry, *#{slack_order_summary(order)}* won't ship.", markdown: true,
         fields: [ mrkdwn_text("*Returned to your balance*\n#{order.price_line}") ]
 
 section slack_quote(order.external_note, label: "Reason"), markdown: true if order.external_note.present?

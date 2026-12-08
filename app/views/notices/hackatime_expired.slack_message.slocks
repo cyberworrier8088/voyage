@@ -1,3 +1,3 @@
 header "Hackatime connection expired"
 
-section "Your Hackatime connection expired. Until you reconnect it, we can't count any new coding time.", markdown: true
+section "Oh no, your Hackatime connection expired. Reconnect it, or I can't count any new coding time.", markdown: true

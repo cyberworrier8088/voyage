@@ -1,7 +1,7 @@
 header "🛍️ You have coins to spend"
 
 if item
-  section "You have 🪙 #{balance}. That's enough for *#{slack_escape(item.name)}*!", markdown: true
+  section "Howdy! You've got 🪙 #{balance} sitting there. That's enough for *#{slack_escape(item.name)}* at my counter.", markdown: true
 else
-  section "You have 🪙 #{balance}. That's enough for something in the shop!", markdown: true
+  section "Howdy! You've got 🪙 #{balance} sitting there. That's enough for something from my counter.", markdown: true
 end

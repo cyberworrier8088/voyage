@@ -1,4 +1,4 @@
 header "💬 You were mentioned"
 
-section "*#{slack_escape(by.display_name)}* mentioned you in #{where}.", markdown: true
+section "I overheard *#{slack_escape(by.display_name)}* mention you in #{where}:", markdown: true
 section slack_quote(text.to_s.truncate(500)), markdown: true

@@ -36,9 +36,9 @@ module Notice
   SENDER_BY_CATEGORY = {
     "shop" => ANNIE, "grant" => ANNIE,
     "welcome" => CECIL, "verdict" => CECIL, "devlog" => CECIL, "standing" => CECIL, "streak" => CECIL,
-    "campaign" => CECIL, "circuit" => CECIL, "reminder" => CECIL
+    "campaign" => CECIL, "circuit" => CECIL, "reminder" => CECIL, "reviewer" => CECIL, "mention" => CECIL
   }.freeze
-  SENDER_BY_TEMPLATE = { "win_back_coins_unspent" => ANNIE }.freeze
+  SENDER_BY_TEMPLATE = { "win_back_coins_unspent" => ANNIE, "staff_message" => CECIL }.freeze
   # Removed coins and account restrictions read as coming from staff, so they keep the app's own name.
   FROM_THE_APP = %w[integrity_failed reverted hours_corrected].freeze
 

@@ -1,3 +1,3 @@
 header "🔍 Integrity check passed"
 
-section "#{slack_title(project)} passed the integrity check!", markdown: true
+section "All clear! #{slack_title(project)} passed the integrity check.", markdown: true
