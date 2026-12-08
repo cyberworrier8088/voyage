@@ -48,6 +48,8 @@ class MapZoomTest < ApplicationSystemTestCase
     assert_text "Someone left a ticket stub under the wheel."
     assert_text "Road patch"
     screenshot "map-locked-panel"
+    visit "/map/#{pyrospokes.region_id}"
+    assert_text "Finish Ferris City to unlock this island."
     visit "/map/#{WorldMap.region_id("lighthouse")}"
     assert_text "Secret prize"
     assert CampaignEnrollment.start!(user: @user, campaign: ferris).errors.any?

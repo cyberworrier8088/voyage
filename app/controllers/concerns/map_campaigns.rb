@@ -22,8 +22,8 @@ module MapCampaigns
     @unlocked_region_ids = campaigns.keys.to_set
     # Regions opened by finishing an earlier campaign; the map plays their unlock animation once.
     @progress_unlocked_region_ids = signed_in? ? unlocked.drop(1).map(&:region_id) : []
-    completed_ids = signed_in? ? current_user.campaign_enrollments.completed.pluck(:campaign_id) : []
-    blocker = unlocked.find { |campaign| completed_ids.exclude?(campaign.id) }
+    previous = published.sort_by { |campaign| WorldMap.unlock_rank(campaign.region_id) }
+                        .each_cons(2).to_h { |before, after| [ after.id, before ] }
     locked = (published - unlocked).index_by(&:region_id)
     crowds = CampaignCrowds.for(campaigns.values.map(&:id), except: current_user&.id)
     enrollments = {}
@@ -46,7 +46,7 @@ module MapCampaigns
       side, frame = zoom_frame(region)
       locked_campaign = locked[region["id"]]
       Panel.new(region: region, campaign: campaign, locked_campaign: locked_campaign, enrollment: enrollment,
-                crowds: crowds, layout: layout, blocker: (blocker if locked_campaign),
+                crowds: crowds, layout: layout, blocker: locked_campaign && previous[locked_campaign.id],
                 frame: frame, narrow: narrow_frame(region), side: side,
                 bounds: region_bounds(region).values_at(0, 2, 1, 3).join(" "),
                 sprite: sprite_start(region, campaign, enrollment, layout))
