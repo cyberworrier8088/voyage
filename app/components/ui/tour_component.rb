@@ -4,10 +4,10 @@ module Ui
   class TourComponent < BaseComponent
     HOME_STEPS = [
       { target: nil, title: "Welcome to #{Keep::NAME}", place: "center",
-        body: "Welcome to the island! You'll help the villagers by building technical projects for them." },
-      { target: nil, title: "Campaigns and prizes", place: "center", pose: "sit",
-        body: "Team up with other voyagers and finish campaigns for NPCs. Then trade what you win for prizes in the Voyage shop!" },
-      { target: ".quests__task--first", title: "That's one done", place: "left", pose: "cheer",
+        body: "Welcome to Treasure Island! Help out the villagers by building technical projects for them." },
+      { target: nil, title: "Treasure Island needs your help!", place: "center", pose: "sit",
+        body: "Team up with other voyagers, or work solo, to complete the villagers' campaigns. You'll be rewarded with accessories, merch and coins to spend in the shop!" },
+      { target: ".quests__task--first", title: "First quest done!", place: "left", pose: "cheer",
         body: "You finished the tutorial and earned your first coins! Now start a real project." },
       { target: ".campaign-summary li[data-region=\"#{WorldMap.region_id("quicksand-island")}\"]", title: "Start a campaign", place: "left",
         body: "The villagers on Treasure Island need help! Click a region and finish its campaign " \
@@ -54,7 +54,7 @@ module Ui
 
     TUTORIAL_DONE_STEPS = [
       { target: ".dock__item--shop", title: "Open the shop", place: "top", hold: true, pose: "crouch-sparkle",
-        body: "The tutorial project earned you coins! Tap Shop in the dock to spend them." }
+        body: "You earned a few coins from the tutorial project! Tap Shop in the dock to spend them." }
     ].freeze
 
     SHOP_STEPS = [
@@ -75,10 +75,10 @@ module Ui
 
     DEVLOG_STEPS = [
       { target: ".project-devlogs", title: "Devlogs", place: "left", pose: "sit",
-        body: "Devlogs are journal entries about how your project is going. They're fully optional! " \
+        body: "Devlogs are journal entries about how your project is going. They're fully optional, but they'll help other Voyagers see what you're working on! " \
               "Write a few paragraphs about what you built and the bugs you ran into, then show off what it looks like." },
-      { target: ".project-devlogs", title: "When you can post", place: "left",
-        body: "You can post your first devlog after 3 hours on a project, and one every 8 hours after that." },
+      { target: ".project-devlogs", title: "Post frequently", place: "left",
+        body: "You can post devlogs about every 8 hours." },
       { target: ".project-devlogs", title: "What a devlog earns", place: "left", pose: "crouch",
         body: "Approved devlogs earn #{LedgerEntry::COIN_VALUES['devlogged']} coins each. Your hours earn coins too!" }
     ].freeze

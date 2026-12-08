@@ -14,24 +14,22 @@ module Onboarding
         pitch: "A small website with a page about you and a page for the things you've made.",
         description: "A website about me and the things I've made." },
       { key: "quiz_game", title: "Quiz game",
-        pitch: "A text quiz you play in the terminal that asks random questions and keeps score.",
-        description: "A quiz game I play in the terminal. It asks me questions, checks my answers and keeps score." },
+        pitch: "A text quiz about a book, TV show, or topic that you're interested in that asks questions and keeps track of your score.",
+        description: "A quiz about something I like." },
       { key: "study_timer", title: "Study timer",
         pitch: "A timer page that counts down work sessions and breaks so you can focus.",
-        description: "A study timer that counts down work sessions and short breaks. I'll use it when I do homework." }
+        description: "A study timer that keeps track of my tasks, assignments and events." }
     ],
     "experienced" => [
       { key: "cli_tool", title: "Command line tool",
         pitch: "A tool you run in the terminal that fixes one annoying task you do all the time.",
-        description: "A command line tool that automates a task I do often. " \
-                     "I'll publish it so other people can install it." },
+        description: "A command line tool that automates a task I do often." },
       { key: "game_engine", title: "Tiny game engine",
-        pitch: "A small 2D engine with a game loop, sprites and collisions, plus a short game on top.",
-        description: "A small 2D game engine with sprites and collisions, plus a short game that shows what it can do." },
+        pitch: "A 2D engine with a game loop, sprites and collisions (bonus points for making a working game!).",
+        description: "A small 2D game engine with sprites and collisions (bonus points for making a working game!)." },
       { key: "desk_gadget", title: "Desk gadget",
         pitch: "A microcontroller build with a sensor and a display that shows live data on your desk.",
-        description: "A small hardware gadget built around a microcontroller. " \
-                     "It reads a sensor and shows the data on a screen." }
+        description: "A small hardware gadget built around a microcontroller." }
     ]
   }.freeze
 

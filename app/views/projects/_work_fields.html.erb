@@ -2,12 +2,12 @@
 <% lock = locked ? { disabled: true } : {} %>
 <div class="space-y-5">
   <%= render Ui::FieldComponent.new(form: f, name: :title, required: true,
-        placeholder: "Tide clock", maxlength: 120,
+        placeholder: "What's your project called?", maxlength: 120,
         data: { draft_keeper_target: "field" }, **lock) %>
 
   <%= render Ui::FieldComponent.new(form: f, name: :description, as: :text_area, rows: 6,
         required: true,
-        placeholder: "An e-ink clock that shows the local tide chart, built on an ESP32.",
+        placeholder: "Explain your project a bit more!",
         data: { draft_keeper_target: "field" }, **lock) %>
 
   <% if links %>
@@ -27,10 +27,10 @@
   <div class="grid gap-5 sm:grid-cols-2">
     <%# Not required here: drafts can lack these; shipping enforces it (see Project#missing_to_ship). %>
     <%= render Ui::FieldComponent.new(form: f, name: :repo_url, label: "Repository", note: "needed to ship",
-          placeholder: "https://github.com/orpheus/tide-clock", inputmode: "url", spellcheck: false,
+          placeholder: "https://github.com/username/repositoryname", inputmode: "url", spellcheck: false,
           autocapitalize: "off", **lock) %>
     <%= render Ui::FieldComponent.new(form: f, name: :demo_url, label: "Playable URL", note: "needed to ship",
-          placeholder: "https://tide-clock.vercel.app", inputmode: "url", spellcheck: false,
+          placeholder: "A link where you can test this project.", inputmode: "url", spellcheck: false,
           autocapitalize: "off", **lock) %>
   </div>
   <% end %>
