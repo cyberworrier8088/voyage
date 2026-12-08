@@ -18,6 +18,7 @@
 
   <body class="antialiased" data-cursors>
     <a href="#main" class="skip-link">Skip to content</a>
+    <%= render "layouts/background_pattern" %>
     <%= render Ui::ChromeComponent.new(current_user: current_user, settings: settings,
           links: dock_links) %>
 
