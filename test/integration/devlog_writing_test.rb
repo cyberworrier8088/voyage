@@ -87,6 +87,26 @@ class DevlogWritingTest < ActionDispatch::IntegrationTest
     assert_select "input[name='devlog[link]'][maxlength='2000']"
   end
 
+  test "a devlog takes up to five images or videos and shows them all" do
+    get project_path(@project)
+    assert_select "input[type=file][name='devlog[media][]'][multiple]"
+
+    six = Array.new(6) { |i| screenshot_upload(as: "shot-#{i}.png") }
+    assert_no_difference "Devlog.count" do
+      post project_devlogs_path(@project), params: { devlog: { body: body, media: six } }
+    end
+    assert_response :unprocessable_content
+    assert_select ".field-error, [id$='media_error']", text: /at most 5 files/
+
+    post project_devlogs_path(@project), params: { devlog: { body: body, media: six.first(2) } }
+    assert_redirected_to project_path(@project)
+    assert_equal 2, Devlog.last.media.count
+
+    get project_path(@project)
+    assert_select ".devlog-media--grid img", count: 2
+    File.write(Rails.root.join("tmp/screenshots/devlog_two_media.html"), response.body)
+  end
+
   test "nobody can devlog on somebody else's submission" do
     theirs = create_project(hackatime_names: %w[other])
     theirs.hackatime_links.first.update!(counted_seconds: 20.hours.to_i)

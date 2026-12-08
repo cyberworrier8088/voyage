@@ -5377,6 +5377,23 @@
     box-shadow: var(--shadow-soft-sm);
   }
 
+  .devlog-media--grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .devlog-media--grid img,
+  .devlog-media--grid video {
+    height: 14rem;
+    max-height: none;
+    object-fit: contain;
+  }
+
+  .devlog-media--grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+
   .markdown-bar {
     display: flex;
     flex-wrap: wrap;

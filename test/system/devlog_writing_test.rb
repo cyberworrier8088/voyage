@@ -49,6 +49,16 @@ class DevlogWritingSystemTest < ApplicationSystemTestCase
     assert_nil @project.reload_devlog_draft
   end
 
+  test "several images on one devlog are laid out in a grid" do
+    devlog = create_devlog(@project)
+    devlog.media.attach(Array.new(3) { |i| screenshot_upload(as: "shot-#{i}.png") })
+    visit project_path(@project)
+
+    assert_selector ".devlog-media--grid img", count: 3
+    page.execute_script("document.querySelector('.devlog-media--grid').scrollIntoView({ block: 'center' })")
+    screenshot "devlog_media_grid"
+  end
+
   test "the bar writes markdown around what is selected" do
     visit project_path(@project)
 

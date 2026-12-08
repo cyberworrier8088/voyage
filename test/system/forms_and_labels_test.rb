@@ -55,7 +55,7 @@ module FormsAndLabelsScreens
     screenshot "forms-and-labels/prize_claim_#{label}"
 
     visit edit_project_devlog_path(project, devlog)
-    assert_text "Choosing a new file replaces the current one."
+    assert_text "Choosing new files replaces the current ones."
     screenshot "forms-and-labels/devlog_edit_#{label}"
   end
 end

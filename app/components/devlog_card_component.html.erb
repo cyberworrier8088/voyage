@@ -23,12 +23,14 @@
     </div>
   <% end %>
 
-  <% if devlog.media_viewable? %>
-    <div class="devlog-media devlog-card__media">
-      <% if devlog.media_video? %>
-        <video src="<%= url_for(devlog.media_for_display) %>" controls preload="metadata"></video>
-      <% else %>
-        <%= image_tag devlog.media_for_display, alt: "Attached to this devlog", loading: "lazy" %>
+  <% if (items = devlog.viewable_media).any? %>
+    <div class="devlog-media devlog-card__media <%= 'devlog-media--grid' if items.size > 1 %>">
+      <% items.each do |item| %>
+        <% if Devlog.video?(item) %>
+          <video src="<%= url_for(devlog.media_for_display(item)) %>" controls preload="metadata"></video>
+        <% else %>
+          <%= image_tag devlog.media_for_display(item), alt: "Attached to this devlog", loading: "lazy" %>
+        <% end %>
       <% end %>
     </div>
   <% end %>

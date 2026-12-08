@@ -40,7 +40,13 @@ class DevlogsController < ApplicationController
 
   private
 
-  def devlog_params = params.require(:devlog).permit(:body, :link, :media)
+  # An empty file list must leave the current media alone, since assigning one replaces them all.
+  def devlog_params
+    permitted = params.require(:devlog).permit(:body, :link, media: [])
+    permitted[:media] = Array(permitted[:media]).compact_blank
+    permitted.delete(:media) if permitted[:media].empty?
+    permitted
+  end
 
   def set_project = @project = current_user.projects.find(params[:project_id])
 

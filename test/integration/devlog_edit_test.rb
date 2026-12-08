@@ -32,6 +32,20 @@ class DevlogEditTest < ActionDispatch::IntegrationTest
     File.write(Rails.root.join("tmp/screenshots/devlog_edited.html"), response.body)
   end
 
+  test "editing the text keeps the attached media, and new files replace them" do
+    @devlog.media.attach([ screenshot_upload(as: "one.png"), screenshot_upload(as: "two.png") ])
+
+    patch project_devlog_path(@project, @devlog),
+          params: { devlog: { body: "Rewrote the ledger wiring after review, and fixed the streak count.", media: [ "" ] } }
+
+    assert_equal %w[one.png two.png], @devlog.reload.media.map { |item| item.filename.to_s }.sort
+
+    patch project_devlog_path(@project, @devlog),
+          params: { devlog: { body: @devlog.body, media: [ screenshot_upload(as: "three.png") ] } }
+
+    assert_equal %w[three.png], @devlog.reload.media.map { |item| item.filename.to_s }
+  end
+
   test "the owner deletes a devlog posted by mistake, and the next one covers its time" do
     get edit_project_devlog_path(@project, @devlog)
     assert_select "form[action=?] input[name=_method][value=delete]", project_devlog_path(@project, @devlog)

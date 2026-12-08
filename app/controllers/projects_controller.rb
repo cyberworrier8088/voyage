@@ -236,7 +236,7 @@ class ProjectsController < ApplicationController
     raise ActionController::RoutingError, "Not Found" unless @project&.publicly_viewable?
 
     @devlogs = paginate(@project.devlogs.unscope(:order).newest_first
-                                .includes(media_attachment: AttachedMedia::DISPLAY_PRELOAD), per: 20)
+                                .includes(media_attachments: AttachedMedia::DISPLAY_PRELOAD), per: 20)
     @activity = DevlogActivity.for(@devlogs.to_a, viewer: current_user)
     render :public
   end

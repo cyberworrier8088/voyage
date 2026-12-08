@@ -22,10 +22,11 @@ class Devlog < ApplicationRecord
     video/mp4 video/webm video/quicktime
   ].freeze
   MEDIA_MAX_BYTES = 50.megabytes
+  MEDIA_MAX_COUNT = 5
 
   enum :status, { pending: 0, approved: 1, rejected: 2 }, validate: true, default: :pending
 
-  has_one_attached :media do |attachable|
+  has_many_attached :media do |attachable|
     attachable.variant :display, resize_to_limit: [ 1200, 1200 ], format: :webp, preprocessed: :media_resizable?
   end
 
@@ -38,7 +39,8 @@ class Devlog < ApplicationRecord
   validates_attached_media :media, types: MEDIA_TYPES, max_bytes: MEDIA_MAX_BYTES,
                            type_message: "must be an image (PNG, JPEG, GIF, WebP, AVIF) " \
                                          "or a video (MP4, WebM, MOV)",
-                           size_message: "must be smaller than %{mb}MB"
+                           size_message: "must each be smaller than %{mb}MB",
+                           max_count: MEDIA_MAX_COUNT, count_message: "can have at most %{count} files"
   validate :must_be_the_project_owner
   validate :the_slot_must_be_open, on: :create
 
@@ -169,13 +171,14 @@ class Devlog < ApplicationRecord
            .reorder(reviewed_at: :desc, id: :desc).pick(:id)
   end
 
-  def media_viewable? = media.attachment&.persisted? || false
+  def viewable_media = media.attachments.select(&:persisted?)
 
-  def media_video? = media_viewable? && media.blob.content_type.start_with?("video/")
+  def self.video?(attachment) = attachment.blob.content_type.start_with?("video/")
 
-  def media_resizable? = resizable_attachment?(:media)
+  # Preprocessing is decided per devlog, not per file, so any resizable image turns it on.
+  def media_resizable? = media.attachments.any? { |item| item.blob&.content_type.in?(RESIZABLE_TYPES) }
 
-  def media_for_display = attachment_for_display(:media, :display)
+  def media_for_display(attachment) = display_url(attachment, :display)
 
   def pending_coins = LedgerEntry::COIN_VALUES["devlogged"]
 
