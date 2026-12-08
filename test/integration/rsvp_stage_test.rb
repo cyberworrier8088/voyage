@@ -60,6 +60,16 @@ class RsvpStageTest < ActionDispatch::IntegrationTest
     assert_select "dd", text: "1 today"
   end
 
+  test "a member is not given a sign-up date in Loops until launch" do
+    member = create_user
+    column = Airtable::Schema.loops_column(Airtable::Schema::SIGN_UP_PROPERTY)
+
+    assert_nil Airtable::UserRow.for(member)[column]
+
+    Setting.current.update!(launch_stage: "live")
+    assert_equal member.created_at.utc.iso8601, Airtable::UserRow.for(member)[column]
+  end
+
   test "a signed-in member is sent back to the RSVP page from every other page" do
     Setting.current.update!(launch_stage: "live")
     sign_in_as(create_user)
@@ -93,7 +103,7 @@ class RsvpStageTest < ActionDispatch::IntegrationTest
     body = nil
     assert_requested(:patch, url, times: 1) { |request| body = request.body }
     at = Rsvp.sole.created_at.utc.iso8601
-    assert_equal({ "Email" => "orpheus@example.com", "RSVPed At" => at, "Loops - voyageSignUpAt" => at,
+    assert_equal({ "Email" => "orpheus@example.com", "RSVPed At" => at, "Loops - voyageRsvpAt" => at,
                    "Loops - voyageFirstName" => "there" },
                  JSON.parse(body).dig("records", 0, "fields"))
     Rails.root.join("tmp/screenshots").mkpath

@@ -41,6 +41,7 @@ module Airtable
     ].freeze
 
     SIGN_UP_PROPERTY = "voyageSignUpAt"
+    RSVP_PROPERTY = "voyageRsvpAt"
     FIRST_NAME_PROPERTY = "voyageFirstName"
 
     def self.prefix = Rails.application.config.airtable.field_prefix
@@ -92,9 +93,9 @@ module Airtable
       USER_ATTRIBUTES + member_fields + event_value_fields + quest_fields + win_back_fields + audience_fields + event_fields
     end
 
-    # An RSVP carries the same Loops property as a member's sign-up, so Loops has one registration date per contact.
+    # Not SIGN_UP_PROPERTY: that starts the welcome workflows, which an RSVP must not get before launch.
     def self.rsvp_fields
-      [ { name: RSVP_KEY, type: "email" }, timestamp_field("RSVPed At"), timestamp_field(loops_column(SIGN_UP_PROPERTY)),
+      [ { name: RSVP_KEY, type: "email" }, timestamp_field("RSVPed At"), timestamp_field(loops_column(RSVP_PROPERTY)),
         { name: loops_column(FIRST_NAME_PROPERTY), type: "singleLineText" } ]
     end
 
