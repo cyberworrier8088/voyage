@@ -5,8 +5,8 @@ if entry.coins.negative?
   header "🪙 Balance adjusted"
   section "Your balance went down by *#{amount}*.", markdown: true, fields: new_balance
 else
-  header "🪙 Coins received"
-  section "Howdy! I put *#{amount}* in your pouch.", markdown: true, fields: new_balance
+  header "🪙 Ka-ching!"
+  section "Howdy! I put *#{amount}* in your pouch. It jingles nicely.", markdown: true, fields: new_balance
 end
 
 section slack_quote(entry.reason, label: "Reason"), markdown: true

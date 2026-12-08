@@ -1,9 +1,9 @@
-header "🎉 Fully approved"
+header "🎉 Cleared for the island"
 
 paid = []
 paid << mrkdwn_text("*Coins awarded*\n🪙 #{coins}") if coins.positive?
 paid << mrkdwn_text("*Gems for high quality work*\n💎 #{gems}") if gems.positive?
 
-section "The villagers are cheering! #{slack_title(project)} is through both stages of review.", markdown: true, fields: paid.presence
+section "The villagers are cheering. One of them tripped over a bucket. #{slack_title(project)} is through both stages of review.", markdown: true, fields: paid.presence
 
 section slack_lines(extra), markdown: true if extra.any?

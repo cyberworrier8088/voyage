@@ -1,7 +1,7 @@
-header "🔗 You're invited to a circuit"
+header "🔗 A seat on a circuit!"
 
 section "*#{slack_escape(invitation.inviter.display_name)}* invited you to their circuit, " \
-        "*#{slack_escape(invitation.circuit.name)}*! " \
+        "*#{slack_escape(invitation.circuit.name)}*! Pretty fancy. " \
         "The whole circuit gets paid once every week's hours are approved.", markdown: true,
         fields: [
           mrkdwn_text("*Each member logs*\n⏱️ #{Setting.current.circuit_threshold_hours}h a week"),

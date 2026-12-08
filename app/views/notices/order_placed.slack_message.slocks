@@ -1,6 +1,6 @@
 header "🛒 Order ##{order.id} placed"
 
-section "Howdy! I've got your order for *#{slack_order_summary(order)}*. " \
+section "Howdy! I've got your order for *#{slack_order_summary(order)}*. Fine choice. " \
         "You can track it in #{slack_link(shop_order_path(order), 'your inventory')}.",
         markdown: true,
         fields: [

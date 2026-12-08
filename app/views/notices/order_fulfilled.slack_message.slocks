@@ -1,6 +1,6 @@
 header "📦 Order ##{order.id} is on its way"
 
-section "Your parcel's packed! *#{slack_order_summary(order)}* was fulfilled.", markdown: true
+section "Your parcel's packed, tied with string and everything! *#{slack_order_summary(order)}* was fulfilled.", markdown: true
 
 if order.external_note.present?
   section slack_quote(order.external_note, label: "The fulfiller wrote"), markdown: true

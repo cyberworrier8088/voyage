@@ -1,5 +1,5 @@
 header "👋 Welcome to #{Keep::NAME}!"
 
-section "Oh, hello *#{slack_escape(user.display_name)}*! " \
+section "Oh, hello *#{slack_escape(user.display_name)}*! I nearly dozed off on the train. " \
         "Start with the two-minute tutorial. It earns #{ShopItem::TUTORIAL_PRICE} coins for the tutorial stickers in the shop.",
         markdown: true

@@ -1,4 +1,4 @@
 header "⏸️ Order ##{order.id} is on hold"
 
-section "I've set *#{slack_order_summary(order)}* aside on the shelf while a staff member reviews it. " \
-        "I'll message you when that changes.", markdown: true
+section "I've set *#{slack_order_summary(order)}* aside on my shelf while a staff member reviews it. " \
+        "I'll keep an eye on it and message you when that changes.", markdown: true
