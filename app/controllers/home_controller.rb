@@ -8,6 +8,7 @@ class HomeController < ApplicationController
   skip_before_action :require_authentication!, only: %i[show overview]
 
   def show
+    return head(:not_acceptable) unless request.format.html?
     return show_rsvp if rsvp_stage?
 
     @referrer = referrer_from_param

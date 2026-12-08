@@ -21,6 +21,15 @@ class RsvpStageTest < ActionDispatch::IntegrationTest
     assert_redirected_to root_path
   end
 
+  test "the home page answers a JSON request with 406 in both launch stages" do
+    get root_path, headers: { "Accept" => "application/json" }
+    assert_response :not_acceptable
+
+    Setting.current.update!(launch_stage: "live")
+    get root_path, headers: { "Accept" => "application/json" }
+    assert_response :not_acceptable
+  end
+
   test "an RSVP stores the email and the avatar once" do
     post rsvp_path, params: { email: " Orpheus@Example.com ", avatar: { headwear: [ "1" ], mouth: "3" } }
     assert_redirected_to root_path
