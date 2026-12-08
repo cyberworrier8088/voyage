@@ -34,6 +34,51 @@ class DevlogWritingTest < ActionDispatch::IntegrationTest
     assert @project.events.reload.last.devlogged?
   end
 
+  test "a devlog can be drafted before the interval opens but not posted" do
+    create_devlog(@project)
+    get project_path(@project)
+
+    assert_select "textarea[name='devlog[body]'][data-autosave-target='field']"
+    assert_select ".devlog-post[disabled]"
+    assert_select ".devlog-gate"
+
+    assert_no_difference "Devlog.count" do
+      post project_devlogs_path(@project), params: { devlog: { body: body } }
+    end
+    assert_response :unprocessable_content
+    assert_select "textarea[name='devlog[body]']", text: /off-by-one/
+  end
+
+  test "a saved draft fills the form and is deleted once the devlog is posted" do
+    log_seconds(8.hours.to_i)
+    patch project_devlog_draft_path(@project), params: { devlog: { body: body, link: "https://example.com/r" } }
+    assert_response :no_content
+
+    get project_path(@project)
+    assert_select "textarea[name='devlog[body]']", text: /off-by-one/
+    assert_select "input[name='devlog[link]'][value='https://example.com/r']"
+
+    post project_devlogs_path(@project), params: { devlog: { body: body } }
+    assert_redirected_to project_path(@project)
+    assert_nil @project.reload_devlog_draft
+  end
+
+  test "emptying every field deletes the draft" do
+    patch project_devlog_draft_path(@project), params: { devlog: { body: "half a thought" } }
+    patch project_devlog_draft_path(@project), params: { devlog: { body: "", link: "" } }
+
+    assert_response :no_content
+    assert_nil @project.reload_devlog_draft
+  end
+
+  test "nobody can save a draft on somebody else's project" do
+    theirs = create_project(hackatime_names: %w[other])
+    patch project_devlog_draft_path(theirs), params: { devlog: { body: body } }
+
+    assert_response :not_found
+    assert_nil theirs.reload_devlog_draft
+  end
+
   test "the devlog form caps the body and link at the lengths the model accepts" do
     log_seconds(8.hours.to_i)
     get project_path(@project)

@@ -22,6 +22,33 @@ class DevlogWritingSystemTest < ApplicationSystemTestCase
     assert_not Devlog.exists?(devlog.id)
   end
 
+  test "a draft written before the interval opens follows the member to another device until it is posted" do
+    create_devlog(@project)
+    draft = "Halfway through the inventory screen, the drag and drop still snaps back."
+    visit project_path(@project)
+
+    assert_selector ".devlog-post[disabled]"
+    box.fill_in with: draft
+    assert eventually { @project.reload_devlog_draft&.body == draft }, "the draft was never saved"
+
+    Capybara.using_session(:other_device) do
+      sign_in_as(@maker)
+      visit project_path(@project)
+      assert_equal draft, box.value
+      screenshot "devlog_draft_on_other_device"
+    end
+
+    link = @project.hackatime_links.first
+    link.update!(counted_seconds: link.counted_seconds + Devlog.interval_seconds)
+    visit project_path(@project)
+    assert_equal draft, box.value
+    click_on "Post devlog"
+
+    assert_text "Devlog posted"
+    assert_equal "", box.value
+    assert_nil @project.reload_devlog_draft
+  end
+
   test "the bar writes markdown around what is selected" do
     visit project_path(@project)
 

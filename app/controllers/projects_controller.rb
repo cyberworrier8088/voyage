@@ -39,7 +39,7 @@ class ProjectsController < ApplicationController
       @tour_steps = Ui::TourComponent.show_steps(@project, current_user)
     end
     @devlog_replay = params[:tour] == "devlog"
-    @devlog = @project.devlogs.new
+    @devlog = @project.devlogs.new(@project.devlog_draft&.slice(:body, :link))
     @devlog_tour = @devlog_replay ||
                    (current_user.tour_seen_at.present? && current_user.devlog_tour_seen_at.nil?)
     return unless @project.submitted?

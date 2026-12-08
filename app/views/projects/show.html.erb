@@ -136,6 +136,7 @@
       <%= render "projects/devlogs", project: @project, devlog: @devlog %>
     <% elsif gate && @project.devloggable? %>
       <%= render "projects/next_devlog", project: @project, gate: gate %>
+      <%= render "projects/devlogs", project: @project, devlog: @devlog, gate: gate %>
     <% end %>
 
     <% if !tutorial || @project.shared_events.any? %>

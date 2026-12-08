@@ -151,6 +151,7 @@ Rails.application.routes.draw do
       post :ship
     end
     resources :devlogs, only: [ :create, :edit, :update, :destroy ]
+    resource :devlog_draft, only: :update
     resource :checks, only: [ :show, :create ], controller: "project_checks"
   end
 

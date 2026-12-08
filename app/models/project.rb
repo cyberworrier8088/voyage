@@ -22,6 +22,7 @@ class Project < ApplicationRecord
   has_many :events, -> { oldest_first }, class_name: "ProjectEvent", dependent: :destroy,
            inverse_of: :project
   has_many :devlogs, -> { oldest_first }, dependent: :destroy, inverse_of: :project
+  has_one :devlog_draft, dependent: :delete
   acts_as_followable
   has_many :follower_follows, class_name: "Follow", as: :followable, dependent: :destroy
   has_one_attached :screenshot do |attachable|

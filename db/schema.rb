@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_05_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_08_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -263,6 +263,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_100000) do
     t.index ["author_id"], name: "index_devlog_comments_on_author_id"
     t.index ["devlog_id", "created_at"], name: "index_devlog_comments_on_devlog_id_and_created_at"
     t.index ["devlog_id"], name: "index_devlog_comments_on_devlog_id"
+  end
+
+  create_table "devlog_drafts", force: :cascade do |t|
+    t.text "body"
+    t.datetime "created_at", null: false
+    t.string "link"
+    t.bigint "project_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id"], name: "index_devlog_drafts_on_project_id", unique: true
   end
 
   create_table "devlogs", force: :cascade do |t|
@@ -1162,6 +1171,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_05_100000) do
   add_foreign_key "circuit_weeks", "circuits"
   add_foreign_key "devlog_comments", "devlogs"
   add_foreign_key "devlog_comments", "users", column: "author_id"
+  add_foreign_key "devlog_drafts", "projects"
   add_foreign_key "devlogs", "projects"
   add_foreign_key "devlogs", "users"
   add_foreign_key "devlogs", "users", column: "reviewer_id"

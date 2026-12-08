@@ -13,6 +13,7 @@ class DevlogsController < ApplicationController
     @devlog = @project.devlogs.new(devlog_params)
 
     if @devlog.save
+      @project.devlog_draft&.destroy
       redirect_to @project, notice: "Devlog posted on #{@project.title.truncate(60)}."
     else
       @tour = false

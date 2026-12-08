@@ -1,4 +1,5 @@
-<%# locals: (f:, devlog:) %>
+<%# locals: (f:, devlog:, autosave: false) %>
+<% autosave_data = autosave ? { autosave_target: "field" } : {} %>
 <%= render Ui::ErrorsComponent.new(devlog, base_only: true) %>
 
 <%= render "projects/markdown_bar" %>
@@ -8,7 +9,7 @@
       hint: "At least #{Devlog::BODY_MIN} characters. Describe what you've built, changed or fixed since your last update!",
       placeholder: "Got the login page working today! The hardest part was probably getting it to work on the actual website, and not locally.",
       maxlength: Devlog::BODY_MAX,
-      data: { markdown_toolbar_target: "field", action: "keydown->markdown-toolbar#submitShortcut" }) %>
+      data: { markdown_toolbar_target: "field", action: "keydown->markdown-toolbar#submitShortcut", **autosave_data }) %>
 
 <%= render Ui::FieldComponent.new(form: f, name: :media, as: :file_field,
       label: "Image or video",
@@ -19,4 +20,4 @@
 
 <%= render Ui::FieldComponent.new(form: f, name: :link, as: :url_field,
       label: "Link", hint: "Optional. Link to a GitHub release.",
-      placeholder: "https://…", maxlength: 2_000) %>
+      placeholder: "https://…", maxlength: 2_000, data: autosave_data) %>
