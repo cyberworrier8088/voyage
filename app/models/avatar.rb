@@ -64,7 +64,7 @@ module Avatar
   BACKDROP_LABEL = "Backdrop"
 
   # Prize-only parts: pickable only with an Unlock row keyed "<layer>/<name>".
-  LOCKED = { "headwear" => %w[9 17 23 26], "neckwear" => %w[4 10] }.freeze
+  LOCKED = { "headwear" => %w[9 17 23 26 27 28], "neckwear" => %w[4 10 12 13 14 15] }.freeze
   ALL_UNLOCKED = LOCKED.flat_map { |layer, names| names.map { |name| "#{layer}/#{name}" } }.freeze
 
   DEFAULT = { "background" => "circle", "left_eye" => "6", "right_eye" => "6", "mouth" => "2",
@@ -92,10 +92,11 @@ module Avatar
                     "14" => "Headset", "15" => "Crocodile cap", "16" => "Flower", "17" => "Banana peel",
                     "18" => "Fish", "19" => "Apple", "20" => "Graduation cap", "21" => "Stethoscope",
                     "22" => "Eye patch", "23" => "Boater hat", "24" => "Face shield", "25" => "Party hat",
-                    "26" => "Fez" },
+                    "26" => "Fez", "27" => "Fish hat", "28" => "Skull mask" },
     "neckwear" => { "1" => "Ribbon bow", "2" => "Bandana", "3" => "Cowl scarf", "4" => "Collar", "5" => "Necktie",
                     "6" => "Pendant necklace", "7" => "Earmuffs", "8" => "Neckerchief", "9" => "Shawl",
-                    "10" => "Long scarf", "11" => "Knotted scarf" }
+                    "10" => "Long scarf", "11" => "Knotted scarf", "12" => "Ribbon bowtie",
+                    "13" => "Compass necklace", "14" => "Voyager's pendant", "15" => "Worn-down scarf" }
   }.freeze
 
   def self.label(layer, name) = NAMES.dig(layer, name) || "#{LABELS.fetch(layer)} #{name}"
@@ -249,13 +250,13 @@ module Avatar
     flipped = FLIPPABLE.include?(layer) && parts[flip_key(layer)] == "1"
     source = shrunk_layer(ROOT.join(layer, "#{name}.png"))
     source = source.fliphor if flipped
-    if TWO_TONE.include?(layer)
-      white = source[0].cast(:float) / 255
-      return [ tint((source[3] * white.linear(-1, 1)).cast(:uchar), ink_of(parts, layer)),
-               tint((source[3] * white).cast(:uchar), color_of(parts, layer)) ]
-    end
-
-    stack = [ tint(source[3], color_of(parts, layer)) ]
+    stack = if TWO_TONE.include?(layer)
+              white = source[0].cast(:float) / 255
+              [ tint((source[3] * white.linear(-1, 1)).cast(:uchar), ink_of(parts, layer)),
+                tint((source[3] * white).cast(:uchar), color_of(parts, layer)) ]
+            else
+              [ tint(source[3], color_of(parts, layer)) ]
+            end
     if fixed?(layer, name)
       fixed = shrunk_layer(ROOT.join("#{layer}_fixed", "#{name}.png"))
       stack << (flipped ? fixed.fliphor : fixed)
