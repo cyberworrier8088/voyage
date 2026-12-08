@@ -9,7 +9,7 @@ class HackatimePickerComponent < Ui::BaseComponent
   # else's submission), otherwise the OAuth handshake would link the admin's own account.
   def initialize(available:, selected: [], connected: true, start_on: nil, connectable: true)
     @available = Array(available)
-    @selected = Array(selected).map(&:to_s)
+    @selected = Array(selected).map(&:to_s).reject(&:blank?)
     @connected = connected
     @start_on = start_on
     @connectable = connectable

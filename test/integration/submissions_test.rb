@@ -132,6 +132,17 @@ class SubmissionsTest < ActionDispatch::IntegrationTest
     assert_equal Date.new(2026, 6, 15), Setting.current.default_hackatime_start_on
   end
 
+  test "the new project form lists only real hackatime projects" do
+    sign_in_as(connected_user)
+    stub_hackatime_projects([ { name: "alpha", total_seconds: 3600 } ])
+
+    get new_project_path(idea: "yes")
+    File.write(Rails.root.join("tmp/new_project_form.html"), response.body)
+
+    assert_select ".hackatime-list label", count: 1
+    assert_select ".hackatime-list", text: /not found/, count: 0
+  end
+
   test "checked hackatime names become links, unchecked ones are removed" do
     user = connected_user
     sign_in_as(user)

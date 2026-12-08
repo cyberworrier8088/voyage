@@ -57,7 +57,6 @@ class ProjectsController < ApplicationController
     @starters = Onboarding.starters_for(current_user.experience_level)
     @starter = @starters.find { |starter| starter[:key] == params[:starter] } if idea_answer == "no"
     @project = current_user.projects.new(@tutorial ? Project::TUTORIAL_FIELDS : @starter.to_h.slice(:title, :description))
-    @project.hackatime_links.build
     @first = !@tutorial && first_project?
     @idea = idea_answer
     @ready = @tutorial || ready_to_start?
