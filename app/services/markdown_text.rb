@@ -52,10 +52,15 @@ class MarkdownText
     parser.render(text.to_s).html_safe
   end
 
+  # `safe_links_only` drops relative links, so a link to another imported file (`setup.md`) becomes the
+  # guide with that slug.
+  DOC_LINK = %r{(?<!!)\[([^\]]*)\]\((?![a-z][a-z0-9+.-]*:|/)([^)\s#]+)\.md(#[^)\s]*)?\)}i
+
   def self.render_document(text)
     return "".html_safe if text.blank?
 
-    document_parser.render(text.to_s).html_safe
+    linked = text.to_s.gsub(DOC_LINK) { "[#{$1}](/guides/#{File.basename($2).downcase}#{$3})" }
+    document_parser.render(linked).html_safe
   end
 
   def self.document_headings(text)
