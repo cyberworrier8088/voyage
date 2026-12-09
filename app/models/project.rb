@@ -175,7 +175,8 @@ class Project < ApplicationRecord
   def missing_to_ship
     [ ("a project type" if project_type.blank?), ("a screenshot" unless screenshot.attached?),
       ("a repository URL" if repo_url.blank?), ("a demo URL" if demo_url.blank?),
-      ("a Hackatime project" unless hackatime_linked?) ].compact
+      ("a Hackatime project" unless hackatime_linked?),
+      ("#{MIN_SHIP_HOURS} tracked hours" if hackatime_linked? && tracked_seconds < MIN_SHIP_HOURS * 3600) ].compact
   end
 
   def ready_to_ship? = shippable? && missing_to_ship.empty?
