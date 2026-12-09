@@ -71,7 +71,8 @@
               <% end %>
               <% Avatar.options(layer).each do |name| %>
                 <% locked = Avatar.locked?(layer, name) && unlocked.exclude?("#{layer}/#{name}") %>
-                <label class="avatar-maker__option<%= " avatar-maker__option--locked" if locked %>"
+                <% prize = Avatar.locked?(layer, name) %>
+                <label class="avatar-maker__option<%= " avatar-maker__option--prize" if prize %><%= " avatar-maker__option--locked" if locked %>"
                        title="<%= Avatar.label(layer, name) %>">
                   <% if Avatar::MULTI.include?(layer) %>
                     <%= check_box_tag "avatar[#{layer}][]", name, Array(parts[layer]).include?(name), id: "avatar-#{layer}-#{name}",
@@ -90,7 +91,10 @@
                                   raised: (Avatar::HAND_OF.key?(layer) && name == Avatar::RAISED_ARM) || nil,
                                   symmetric: Avatar::FLIPPABLE.include?(layer) ? Avatar.symmetric?(layer, name) : nil } %>
                   <% end %>
-                  <span class="sr-only"><%= Avatar.label(layer, name) %><%= ", locked" if locked %></span>
+                  <span class="sr-only"><%= Avatar.label(layer, name) %><%= ", campaign prize" if prize %><%= ", locked" if locked %></span>
+                  <% if prize %>
+                    <span class="avatar-maker__star" aria-hidden="true">✦</span>
+                  <% end %>
                   <% if locked %>
                     <%= render Ui::IconComponent.new(:lock, class: "avatar-maker__lock") %>
                   <% end %>
