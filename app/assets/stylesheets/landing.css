@@ -1128,14 +1128,6 @@
     .landing-ticket-stack { margin: 1.5rem auto 0; }
     .landing-signin { margin: 1rem 0 0.5rem; color: var(--color-ground-200); text-shadow: var(--landing-outline-hero-light); }
     .landing-home__locked { margin-top: 1rem; text-align: center; }
-    .landing-peek__sticker:nth-child(1) { --peek-x: 90%; --peek-rest: -48%; --peek-tilt: -20deg; --peek-size: 6rem; z-index: 2; }
-    .landing-peek__sticker:nth-child(2) { --peek-x: 90%; --peek-rest: -49%; --peek-tilt: 10deg; --peek-size: 5rem; z-index: 1; }
-    .landing-peek__sticker:nth-child(3) { --peek-x: 66%; --peek-rest: -56%; --peek-tilt: -10deg; --peek-size: 5rem; z-index: 0; }
-    @media (max-width: 40rem) {
-      .landing-peek__sticker:nth-child(1) { --peek-x: 80%; --peek-size: 5rem; }
-      .landing-peek__sticker:nth-child(2) { --peek-x: 95%; --peek-size: 3.5rem; }
-      .landing-peek__sticker:nth-child(3) { --peek-x: 87%; --peek-size: 4.5rem; }
-    }
   }
   #premise {
     background-image: linear-gradient(to bottom, var(--color-sky-400), var(--color-blue-600));
