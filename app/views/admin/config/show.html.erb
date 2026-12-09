@@ -90,4 +90,18 @@
       <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Save weather") %>
     <% end %>
   <% end %>
+
+  <%= render Ui::PanelComponent.new(title: "Multiplayer cursors", accent: :sky) do %>
+    <%= form_with model: settings, url: admin_settings_path, method: :patch,
+          scope: :setting, class: "space-y-3" do |f| %>
+      <label class="flex items-center gap-2 text-sm font-semibold">
+        <%= f.check_box :map_cursors_enabled, class: "tick" %>
+        Enable multiplayer cursors and reactions for all members
+      </label>
+      <p class="text-xs text-ink-500">
+        When off, cursors and the reaction bar are hidden on every open map until it's turned back on.
+      </p>
+      <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Save cursors") %>
+    <% end %>
+  <% end %>
 </div>

@@ -50,23 +50,23 @@ class MapCursorsChannelTest < ActionCable::Channel::TestCase
     subscribe
     birch_sub = subscription
 
+    freeze_time
     [ ash_sub, birch_sub ].each { |s| s.perform_action("action" => "move", "x" => 0.1, "y" => 0.1) }
-    travel 1.second do
-      assert_no_broadcasts(MapCursorsChannel::STREAM) do
-        ash_sub.perform_action("action" => "move", "x" => 0.2, "y" => 0.2)
-        birch_sub.perform_action("action" => "move", "x" => 0.3, "y" => 0.3)
-      end
-      travel 1.second
-      ash_sub.perform_action("action" => "move", "x" => 0.4, "y" => 0.4)
-
-      assert_broadcasts(MapCursorsChannel::STREAM, 1) { MapParty::Moves.flush }
-      assert_equal [ [ 0.3, 0.3 ], [ 0.4, 0.4 ] ], last_sent["cursors"].map { |c| c.values_at("x", "y") }.sort
-
-      travel 1.second
-      ash_sub.perform_action("action" => "move", "x" => 0.5, "y" => 0.5)
-      ash_sub.perform_action("action" => "away")
-      assert_no_broadcasts(MapCursorsChannel::STREAM) { MapParty::Moves.flush }
+    travel 1.second
+    assert_no_broadcasts(MapCursorsChannel::STREAM) do
+      ash_sub.perform_action("action" => "move", "x" => 0.2, "y" => 0.2)
+      birch_sub.perform_action("action" => "move", "x" => 0.3, "y" => 0.3)
     end
+    travel 1.second
+    ash_sub.perform_action("action" => "move", "x" => 0.4, "y" => 0.4)
+
+    assert_broadcasts(MapCursorsChannel::STREAM, 1) { MapParty::Moves.flush }
+    assert_equal [ [ 0.3, 0.3 ], [ 0.4, 0.4 ] ], last_sent["cursors"].map { |c| c.values_at("x", "y") }.sort
+
+    travel 1.second
+    ash_sub.perform_action("action" => "move", "x" => 0.5, "y" => 0.5)
+    ash_sub.perform_action("action" => "away")
+    assert_no_broadcasts(MapCursorsChannel::STREAM) { MapParty::Moves.flush }
   end
 
   test "a move outside the map, or faster than the channel allows, is dropped" do
@@ -98,6 +98,7 @@ class MapCursorsChannelTest < ActionCable::Channel::TestCase
   end
 
   test "stepping away or leaving takes the cursor off the list and tells the room" do
+    freeze_time
     perform :move, x: 0.5, y: 0.5
     assert_equal 1, MapParty::Roster.all.size
 
@@ -105,10 +106,9 @@ class MapCursorsChannelTest < ActionCable::Channel::TestCase
     assert_equal "leave", last_sent["type"]
     assert_empty MapParty::Roster.all
 
-    travel 1.second do
-      perform :move, x: 0.4, y: 0.4
-      assert_equal "join", last_sent["type"]
-    end
+    travel 1.second
+    perform :move, x: 0.4, y: 0.4
+    assert_equal "join", last_sent["type"]
     assert_broadcasts(MapCursorsChannel::STREAM, 1) { unsubscribe }
     assert_equal "leave", last_sent["type"]
     assert_empty MapParty::Roster.all
@@ -170,9 +170,26 @@ class MapCursorsChannelTest < ActionCable::Channel::TestCase
       perform :unsubscribed
     end
     assert_equal rosters, transmissions.count { |t| t["type"] == "roster" }
-    assert_equal [ MapCursorsChannel::STREAM ], subscription.streams
+    assert_equal [ MapCursorsChannel::STREAM, MapCursorsChannel::SWITCH_STREAM ], subscription.streams
     assert_empty MapCursorsChannel.action_methods & %w[subscribed unsubscribed]
     assert_empty MapWeatherChannel.action_methods & %w[subscribed unsubscribed]
+  end
+
+  test "while staff have cursors switched off, a newcomer is told so and can't place a cursor or react" do
+    perform :move, x: 0.5, y: 0.5
+    Setting.current.update!(map_cursors_enabled: false)
+    assert_empty MapParty::Roster.all
+
+    birch = create_veteran(name: "Birch", email: "birch@example.com", username: "birch")
+    stub_connection current_user: birch
+    subscribe
+    assert_includes transmissions, { "type" => "off" }
+    assert_empty transmissions.find { |t| t["type"] == "roster" }["cursors"]
+
+    assert_no_broadcasts(MapCursorsChannel::STREAM) do
+      perform :move, x: 0.5, y: 0.5
+      perform :emote, index: 0, x: 0.5, y: 0.5
+    end
   end
 
   test "two members never share a cursor id" do

@@ -15,6 +15,7 @@ class Setting < ApplicationRecord
 
   after_save -> { Rainbow.create! }, if: -> { saved_change_to_map_weather?(to: "rainbow") }
   after_commit :broadcast_map_weather, if: :saved_change_to_map_weather?
+  after_commit -> { MapCursorsChannel.switch(map_cursors_enabled) }, if: :saved_change_to_map_cursors_enabled?
   after_commit -> { Current.settings = nil }
 
   # Held for one request or job only: Current resets between them, so a change made elsewhere shows up on the next request.

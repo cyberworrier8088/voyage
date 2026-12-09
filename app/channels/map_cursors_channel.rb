@@ -10,12 +10,23 @@ class MapCursorsChannel < ApplicationCable::Channel
   # Browsers drop a cursor quiet for 30s, and a newcomer's roster can miss a join sent while its
   # stream was still attaching, so identity is re-sent every 20s whether the cursor paused or not.
   INTRODUCE_AFTER = 20
+  SWITCH_STREAM = "map_cursors:switch"
+
+  # Staff turning cursors off reaches every subscription through its own stream, so moves are
+  # refused without reading the setting from the database each time.
+  def self.switch(enabled)
+    MapParty::Roster.clear unless enabled
+    ActionCable.server.broadcast(SWITCH_STREAM, { type: enabled ? "on" : "off" })
+  end
 
   def subscribed
     @tag = MapParty.cursor_id(current_user)
+    @off = !Setting.current.map_cursors_enabled
     stream_from STREAM
+    stream_from SWITCH_STREAM, ->(json) { switched(ActiveSupport::JSON.decode(json)) }
     transmit({ type: "you", id: @tag })
-    transmit({ type: "roster", cursors: MapParty::Roster.all(except: @tag) })
+    transmit({ type: "off" }) if @off
+    transmit({ type: "roster", cursors: @off ? [] : MapParty::Roster.all(except: @tag) })
   end
 
   def unsubscribed
@@ -33,6 +44,8 @@ class MapCursorsChannel < ApplicationCable::Channel
 
   # Positions are fractions of the map, never pixels, so every screen agrees where a cursor is.
   def move(data)
+    return if @off
+
     x = fraction(data["x"])
     y = fraction(data["y"])
     # Without a username display_name falls back to the member's full legal name.
@@ -52,7 +65,7 @@ class MapCursorsChannel < ApplicationCable::Channel
   def emote(data)
     index = Integer(data["index"], exception: false)
     emotes = MapParty.emotes
-    return unless @joined && index&.between?(0, emotes.size - 1)
+    return unless @joined && !@off && index&.between?(0, emotes.size - 1)
     return unless MapParty::Roster.claim("emote:#{@tag}", EMOTE_COOLDOWN)
 
     x = fraction(data["x"]) || 0.5
@@ -62,6 +75,14 @@ class MapCursorsChannel < ApplicationCable::Channel
   end
 
   private
+
+  # Every map dropped every cursor when this went off, so the next move after it comes back on
+  # must introduce the cursor again.
+  def switched(message)
+    @off = message["type"] == "off"
+    @joined = false if @off
+    transmit(message)
+  end
 
   # Anything a client sends that isn't a number from 0 to 1 is nil, never an exception: Sentry
   # reports every exception raised in a channel, so a junk payload must not cost an event.
