@@ -33,4 +33,21 @@ class SlackChannelJoinTest < ActionDispatch::IntegrationTest
     end
     File.write(Rails.root.join("tmp/screenshots/slack_channel_join.json"), invites.to_json)
   end
+
+  test "the backfill task invites members who linked Slack before the join channels existed, spaced out" do
+    linked = %w[U0OLD1 U0OLD2].map { |id| create_user(slack_id: id).tap { clear_enqueued_jobs } }
+    create_user(slack_id: nil)
+    clear_enqueued_jobs
+    Rails.application.load_tasks if Rake::Task.tasks.none? { it.name == "slack:invite_to_join_channels" }
+
+    with_slack_token do
+      assert_output(/queued invites for 2 members/) { Rake::Task["slack:invite_to_join_channels"].execute }
+    end
+
+    jobs = enqueued_jobs.select { it["job_class"] == "SlackChannelJoinJob" }
+    assert_equal linked.map(&:id).sort, jobs.map { it["arguments"].first["user_id"] }.sort
+    waits = jobs.map { Time.zone.parse(it["scheduled_at"].to_s).to_f }.sort
+    assert_operator waits.last - waits.first, :>=, SlackChannelJoinJob::BACKFILL_SPACING.to_f
+    File.write(Rails.root.join("tmp/screenshots/slack_channel_join_backfill.json"), jobs.to_json)
+  end
 end
