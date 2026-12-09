@@ -34,7 +34,7 @@ class SlackDrop < ApplicationRecord
   def self.lines(key) = LINES.fetch(key.to_s)
 
   def self.enabled?
-    Slack::Client.configured? && channel_id.present?
+    Slack::Client.configured? && channel_id.present? && !Setting.current.rsvp_stage?
   end
 
   def self.channel_id = Rails.application.config.slack.drops_channel_id

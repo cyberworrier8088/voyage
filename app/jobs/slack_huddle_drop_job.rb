@@ -4,7 +4,7 @@
 class SlackHuddleDropJob < SlackApiJob
   def perform(huddle_id)
     huddle = SlackHuddle.find_by(id: huddle_id)
-    return if huddle.nil? || huddle.ended?
+    return if huddle.nil? || huddle.ended? || !SlackDrop.enabled?
 
     due = huddle.next_drop_at
     return if due.nil? || due > Time.current

@@ -298,6 +298,23 @@ class SlackDropsTest < ActionDispatch::IntegrationTest
     assert_equal drop.message_ts, @posted.last["thread_ts"]
   end
 
+  test "no drops are made before launch" do
+    start_huddle(participants: %w[UALICE UBOB], started: 20.minutes.ago)
+    huddle = SlackHuddle.find_by!(room_id: "R1")
+    huddle.update!(next_drop_at: 1.minute.ago)
+    stub_huddle_history(participants: %w[UALICE UBOB])
+    Setting.current.update!(launch_stage: "rsvp")
+    Setting.current.update_columns(slack_messages_until_drop: 1)
+
+    perform_enqueued_jobs do
+      SlackHuddleDropJob.perform_now(huddle.id)
+      post_event(message_event(user: "UBOB", ts: "1700000400.000001"))
+    end
+
+    assert_empty SlackDrop.all
+    assert_empty @posted
+  end
+
   test "the same message repeated in a burst counts once toward a drop" do
     Setting.current.update_columns(slack_messages_until_drop: 300)
     original_cache = Rails.cache
