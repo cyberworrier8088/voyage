@@ -1,4 +1,4 @@
-header "Your Hackatime account has been detected as banned."
+header "Your Hackatime account has been detected as banned"
 
 lines = [ "That locks your #{Keep::NAME} projects, the shop and your coins." ]
 lines << "Your open shop orders are on hold." if orders_held.positive?
