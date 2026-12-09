@@ -57,8 +57,21 @@ class CableLimitsSystemTest < ApplicationSystemTestCase
     end
     save_result("cable_limits_sockets", results)
 
-    turned_away = results.count { |r| r["events"].include?("type" => "disconnect", "reason" => "too_many_connections", "reconnect" => false) }
+    turned_away = results.count { |r| r["events"].include?("type" => "disconnect", "reason" => "too_many_connections", "reconnect" => true) }
     assert_equal 9 - (ApplicationCable::Connection::SOCKETS_PER_USER - 1), turned_away
+  end
+
+  test "one socket can't hold more than a handful of subscriptions" do
+    result = probe(<<~JS)
+      for (let i = 0; i < 20; i++) {
+        socket.send(JSON.stringify({ command: "subscribe", identifier: JSON.stringify({ channel: "MapWeatherChannel", n: i }) }))
+      }
+    JS
+    save_result("cable_limits_subscriptions", result)
+
+    types = result["events"].map { |e| e["type"] }
+    assert_equal ApplicationCable::Channel::SUBSCRIPTIONS_PER_SOCKET, types.count("confirm_subscription")
+    assert_equal 20 - ApplicationCable::Channel::SUBSCRIPTIONS_PER_SOCKET, types.count("reject_subscription")
   end
 
   test "an ordinary page's traffic is untouched" do

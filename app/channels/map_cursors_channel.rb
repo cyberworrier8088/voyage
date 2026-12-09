@@ -14,19 +14,27 @@ class MapCursorsChannel < ApplicationCable::Channel
 
   # Staff turning cursors off reaches every subscription through its own stream, so moves are
   # refused without reading the setting from the database each time.
+  # A burst of subscriptions from one member (tabs restored together, or a script) reads and sends
+  # the list once; the rest learn of each cursor from its next join.
+  ROSTER_EVERY = 0.5
+
+  # Every map drops every cursor when this goes off, and the list starts empty when it comes
+  # back on, so each cursor is introduced again by its next move.
   def self.switch(enabled)
-    MapParty::Roster.clear unless enabled
+    MapParty::Roster.clear
     ActionCable.server.broadcast(SWITCH_STREAM, { type: enabled ? "on" : "off" })
   end
 
   def subscribed
     @tag = MapParty.cursor_id(current_user)
+    @owner = SecureRandom.hex(8)
     @off = !Setting.current.map_cursors_enabled
     stream_from STREAM
     stream_from SWITCH_STREAM, ->(json) { switched(ActiveSupport::JSON.decode(json)) }
     transmit({ type: "you", id: @tag })
     transmit({ type: "off" }) if @off
-    transmit({ type: "roster", cursors: @off ? [] : MapParty::Roster.all(except: @tag) })
+    send_roster = !@off && MapParty::Roster.claim("roster:#{@tag}", ROSTER_EVERY)
+    transmit({ type: "roster", cursors: send_roster ? MapParty::Roster.all(except: @tag) : [] })
   end
 
   def unsubscribed
@@ -37,7 +45,8 @@ class MapCursorsChannel < ApplicationCable::Channel
     return unless @joined
 
     @joined = false
-    MapParty::Roster.remove(@tag)
+    return unless MapParty::Roster.remove(@tag, owner: @owner)
+
     MapParty::Moves.discard(@tag)
     broadcast(type: "leave", id: @tag)
   end
@@ -52,22 +61,19 @@ class MapCursorsChannel < ApplicationCable::Channel
     return unless x && y && current_user.username.present?
     return unless MapParty::Roster.claim("move:#{@tag}", MOVE_EVERY)
 
-    known = @joined && Time.current - @introduced_at < INTRODUCE_AFTER
-    @joined = true
-    @introduced_at = Time.current unless known
-    cursor = identity.merge(x: x.round(4), y: y.round(4), p: data["pointer"] == "touch" ? "touch" : "mouse")
-    MapParty::Roster.put(@tag, cursor)
-    known ? MapParty::Moves.add(cursor.slice(:id, :x, :y, :p)) : broadcast(cursor.merge(type: "join"))
+    @cursor = identity.merge(x: x.round(4), y: y.round(4), p: data["pointer"] == "touch" ? "touch" : "mouse")
+    place
   end
 
   # The cooldown is enforced here as well as in the browser, so a tampered client cannot flood the map.
-  # Only a cursor on the map can react, so every reaction is shown under a name.
+  # Only a subscription that has placed a cursor can react, so every reaction is shown under a name.
   def emote(data)
     index = Integer(data["index"], exception: false)
     emotes = MapParty.emotes
-    return unless @joined && !@off && index&.between?(0, emotes.size - 1)
+    return unless @cursor && !@off && index&.between?(0, emotes.size - 1)
     return unless MapParty::Roster.claim("emote:#{@tag}", EMOTE_COOLDOWN)
 
+    place unless @joined
     x = fraction(data["x"]) || 0.5
     y = fraction(data["y"]) || 0.5
     broadcast(type: "emote", id: @tag, emote: emotes[index][:url], label: emotes[index][:name],
@@ -76,11 +82,22 @@ class MapCursorsChannel < ApplicationCable::Channel
 
   private
 
-  # Every map dropped every cursor when this went off, so the next move after it comes back on
-  # must introduce the cursor again.
+  # A cursor missing from the list (first move, stepped away, taken off by another tab or by staff)
+  # is sent with who it is; one already there goes out with the next batch of positions.
+  def place
+    added = MapParty::Roster.put(@tag, @cursor, owner: @owner)
+    introduce = added || !@joined || Time.current - @introduced_at >= INTRODUCE_AFTER
+    @joined = true
+    return MapParty::Moves.add(@cursor.slice(:id, :x, :y, :p)) unless introduce
+
+    @introduced_at = Time.current
+    broadcast(@cursor.merge(type: "join"))
+  end
+
   def switched(message)
     @off = message["type"] == "off"
-    @joined = false if @off
+    @joined = false
+    @cursor = nil if @off
     transmit(message)
   end
 

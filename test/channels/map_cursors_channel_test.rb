@@ -144,7 +144,9 @@ class MapCursorsChannelTest < ActionCable::Channel::TestCase
       assert_broadcasts(MapCursorsChannel::STREAM, 1) { perform :emote, index: 0, x: [ 1 ], y: {} }
     end
 
-    [ [ "move" ], "move", 1 ].each { |data| subscription.perform_action(data) }
+    [ [ "move" ], "move", 1, { "action" => [ 1 ] }, { "action" => 5 }, { "action" => true } ].each do |data|
+      subscription.perform_action(data)
+    end
   end
 
   test "a member without a username can watch but never shows a cursor, so their full name is never sent" do
@@ -192,17 +194,67 @@ class MapCursorsChannelTest < ActionCable::Channel::TestCase
     end
   end
 
-  test "two members never share a cursor id" do
-    ids = 2000.times.map { |i| MapParty.cursor_id(User.new(id: i + 1)) }
-    assert_equal ids.size, ids.uniq.size
-    assert_equal 16, ids.first.size
+  test "an old subscription leaving doesn't take away the cursor a newer one of the same member placed" do
+    freeze_time
+    old = subscription
+    old.perform_action("action" => "move", "x" => 0.1, "y" => 0.1)
+    stub_connection current_user: @user
+    subscribe({ "tab" => 2 })
+    travel 1.second
+    perform :move, x: 0.2, y: 0.2
+
+    assert_no_broadcasts(MapCursorsChannel::STREAM) { old.unsubscribe_from_channel }
+    assert_equal [ [ 0.2, 0.2 ] ], MapParty::Roster.all.map { |c| c.values_at("x", "y") }
+    assert_not MapParty::Roster.all.sole.key?("owner")
   end
 
-  test "a reaction from a subscription with no cursor on the map is dropped" do
-    assert_no_broadcasts(MapCursorsChannel::STREAM) { perform :emote, index: 1, x: 0.5, y: 0.5 }
-
-    perform :move, x: 0.5, y: 0.5
+  test "a cursor taken off the map is introduced again by whichever subscription moves next" do
+    freeze_time
+    first = subscription
+    first.perform_action("action" => "move", "x" => 0.1, "y" => 0.1)
+    stub_connection current_user: @user
+    subscribe({ "tab" => 2 })
+    travel 1.second
+    perform :move, x: 0.2, y: 0.2
     perform :away
+    assert_equal "leave", last_sent["type"]
+
+    travel 1.second
+    first.perform_action("action" => "move", "x" => 0.3, "y" => 0.3)
+    assert_equal "join", last_sent["type"]
+    assert_equal "@ash", last_sent["name"]
+  end
+
+  test "a reaction after stepping away puts the cursor back first, so it's still shown under a name" do
+    freeze_time
+    perform :move, x: 0.4, y: 0.4
+    perform :away
+    travel 1.second
+
+    perform :emote, index: 0, x: 0.4, y: 0.4
+    sent = broadcasts(MapCursorsChannel::STREAM).last(2).map { |b| JSON.parse(b) }
+    assert_equal %w[join emote], sent.map { |b| b["type"] }
+  end
+
+  test "a burst of subscriptions from one member gets the cursor list once, not once each" do
+    perform :move, x: 0.5, y: 0.5
+    birch = create_veteran(name: "Birch", email: "birch@example.com", username: "birch")
+    freeze_time
+    rosters = 3.times.map do |i|
+      stub_connection current_user: birch
+      subscribe({ "tab" => i })
+      transmissions.find { |t| t["type"] == "roster" }["cursors"].size
+    end
+    assert_equal [ 1, 0, 0 ], rosters
+  end
+
+  test "switching cursors back on starts from an empty list" do
+    perform :move, x: 0.5, y: 0.5
+    MapCursorsChannel.switch(true)
+    assert_empty MapParty::Roster.all
+  end
+
+  test "a reaction from a subscription that never placed a cursor is dropped" do
     assert_no_broadcasts(MapCursorsChannel::STREAM) { perform :emote, index: 1, x: 0.5, y: 0.5 }
   end
 

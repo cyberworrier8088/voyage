@@ -22,3 +22,6 @@ module CableFrameLimit
 end
 
 WebSocket::Driver.singleton_class.prepend(CableFrameLimit)
+
+# The batching timer would otherwise outlive the reloaded code that started it.
+Rails.application.reloader.before_class_unload { MapParty::Moves.reset! }
