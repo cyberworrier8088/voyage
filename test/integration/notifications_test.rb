@@ -65,6 +65,27 @@ class NotificationsTest < ActionDispatch::IntegrationTest
     assert_select ".alerts__item", count: 0
   end
 
+  test "comment and mention rows about a deleted project's devlog are not shown" do
+    owner = create_user(username: "bramric")
+    project = create_project(user: owner)
+    devlog = create_devlog(project)
+    friend = create_user(username: "cornifer")
+    sign_in_as create_user(username: "quirrel")
+    post devlog_comments_path(devlog), params: { body: "Look at this, @cornifer." }
+    assert friend.notifications.mention.exists?
+    assert owner.notifications.comment.exists?
+
+    project.update_columns(deleted_at: Time.current)
+
+    sign_in_as friend
+    get notifications_path
+    assert_no_match(/Look at this/, response.body)
+    File.write(Rails.root.join("tmp/screenshots/notifications_deleted_project.html"), response.body)
+    sign_in_as owner
+    get notifications_path
+    assert_no_match(/Look at this/, response.body)
+  end
+
   test "repeated comments from one member stay one unread row per devlog or profile" do
     owner = create_user(username: "bramric")
     devlog = create_devlog(create_shipped_project(user: owner))
