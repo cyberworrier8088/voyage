@@ -6,7 +6,7 @@
   <h3 class="ship-card__title"><%= project.title %></h3>
   <p class="ship-card__blurb"><%= project.description %></p>
   <span class="ship-card__meta">
-    <%= status_badge(project) %>
+    <%= public_status_badge(project) %>
     <% if project.counted_hours.positive? %>
       <%= render Ui::BadgeComponent.new("#{project.counted_hours}h", tone: :green) %>
     <% end %>

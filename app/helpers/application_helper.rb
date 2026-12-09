@@ -178,6 +178,14 @@ module ApplicationHelper
     render Ui::BadgeComponent.new(label, tone: tone, **options)
   end
 
+  # Visitors see whether a project shipped, never its review verdict or payout state.
+  def public_status_badge(project, **options)
+    return status_badge(project, **options) if project.tutorial?
+
+    label, tone = project.draft? ? [ "Draft", :neutral ] : [ "Shipped", :green ]
+    render Ui::BadgeComponent.new(label, tone: tone, **options)
+  end
+
   private def status_words(project, position:, coins:)
     label, tone = STATUS_BADGES.fetch(project.status, [ project.status.humanize, :neutral ])
     label =

@@ -23,7 +23,7 @@ class Campaign < ApplicationRecord
 
   validates :title, presence: true, length: { maximum: 120 }
   validates :description, presence: true
-  validates :gem_reward, numericality: { greater_than_or_equal_to: 0, only_integer: true }
+  validates :gem_reward, numericality: { in: 0..10, only_integer: true }
   normalizes :reward_sticker, with: -> { it.presence }
   validates :reward_sticker, inclusion: { in: ->(_) { Stickers.special_keys } }, allow_nil: true
   validates :region_id, uniqueness: true,

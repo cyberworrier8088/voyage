@@ -9,6 +9,8 @@ class DevlogsController < ApplicationController
   before_action :block_when_locked
   before_action :block_when_suspended, only: :create
 
+  throttle to: 10, within: 1.minute, only: %i[create update], by: -> { current_user.id }, with: -> { throttled_form }
+
   def create
     @devlog = @project.devlogs.new(devlog_params)
 
@@ -43,7 +45,8 @@ class DevlogsController < ApplicationController
   # An empty file list must leave the current media alone, since assigning one replaces them all.
   def devlog_params
     permitted = params.require(:devlog).permit(:body, :link, media: [])
-    permitted[:media] = Array(permitted[:media]).compact_blank
+    # Strings would be read as signed blob ids, which attach someone else's uploads.
+    permitted[:media] = Array(permitted[:media]).grep(ActionDispatch::Http::UploadedFile)
     permitted.delete(:media) if permitted[:media].empty?
     permitted
   end

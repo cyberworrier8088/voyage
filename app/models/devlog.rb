@@ -55,7 +55,6 @@ class Devlog < ApplicationRecord
   before_validation :inherit_user, on: :create
   before_validation :stamp_seconds, on: :create
   after_create :record_event
-  after_create_commit -> { Campaigns::Progress.record!(user: user, kind: :write_devlogs, subject: self) }
   after_create_commit -> { Quests::Weekly.settle!(user) }
   after_destroy_commit -> { Quests::Weekly.unsettle!(user, at: created_at) }
   after_destroy_commit :uncount_from_unfinished_campaign_steps
@@ -222,6 +221,8 @@ class Devlog < ApplicationRecord
     return if project.blank? || user.blank?
     return if project.user_id != user_id
 
+    # Validation runs inside the save's transaction, so this lock holds until the devlog is written.
+    project.lock!
     reason = self.class.gate(project)
     errors.add(:base, reason) if reason
   end

@@ -78,6 +78,8 @@ class SlackDropsTest < ActionDispatch::IntegrationTest
   end
 
   test "a due huddle drop posts a claim button in the huddle thread" do
+    create_user(slack_id: "UALICE")
+    create_user(slack_id: "UBOB")
     start_huddle(participants: %w[UALICE UBOB], started: 20.minutes.ago)
     huddle = SlackHuddle.find_by!(room_id: "R1")
     huddle.update!(next_drop_at: 1.minute.ago)
@@ -108,6 +110,19 @@ class SlackDropsTest < ActionDispatch::IntegrationTest
     assert_empty SlackDrop.all
     assert_empty @posted
     assert_operator huddle.reload.next_drop_at, :>, Time.current
+  end
+
+  test "a huddle with one verified member and a Slack account without one gets no drop" do
+    create_user(slack_id: "UALICE")
+    start_huddle(participants: %w[UALICE UALT], started: 20.minutes.ago)
+    huddle = SlackHuddle.find_by!(room_id: "R1")
+    huddle.update!(next_drop_at: 1.minute.ago)
+    stub_huddle_history(participants: %w[UALICE UALT])
+
+    perform_enqueued_jobs { SlackHuddleDropJob.perform_now(huddle.id) }
+
+    assert_empty SlackDrop.all
+    assert_empty @posted
   end
 
   test "a huddle drop is not posted once the huddle has ended" do
@@ -335,6 +350,38 @@ class SlackDropsTest < ActionDispatch::IntegrationTest
     assert_equal 4, Setting.current.slack_messages_since_drop
   ensure
     Rails.cache = original_cache
+  end
+
+  test "one person's distinct messages count at most five a minute toward a drop" do
+    Setting.current.update_columns(slack_messages_until_drop: 300)
+    original_cache = Rails.cache
+    Rails.cache = ActiveSupport::Cache::MemoryStore.new
+
+    travel_to Time.zone.at(1_800_000_000) do
+      8.times { |i| post_event(message_event(user: "UBOB", ts: "1700000400.00000#{i}")) }
+      post_event(message_event(user: "UALICE", ts: "1700000400.000009"))
+      assert_equal 6, Setting.current.slack_messages_since_drop
+
+      travel 1.minute
+      post_event(message_event(user: "UBOB", ts: "1700000460.000001"))
+      assert_equal 7, Setting.current.slack_messages_since_drop
+    end
+    save_artifact("per_user_rate", Setting.current.slice(:slack_messages_since_drop))
+  ensure
+    Rails.cache = original_cache
+  end
+
+  test "a drop left unclaimed for 24 hours can't be claimed" do
+    alice = create_user(slack_id: "UALICE")
+    drop = message_drop("1700000500.000001")
+    drop.update_columns(created_at: (SlackDrop::CLAIMABLE_FOR + 1.minute).ago)
+
+    perform_enqueued_jobs { claim(drop, "UALICE") }
+
+    assert_nil drop.reload.claimed_at
+    assert_equal 0, alice.ledger_entries.slack_drop.count
+    assert_includes @ephemerals.last["text"], "expired"
+    save_artifact("expired_claim", @ephemerals.last)
   end
 
   private

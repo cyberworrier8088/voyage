@@ -94,6 +94,8 @@ class Project < ApplicationRecord
   validates :repo_url, :demo_url, allow_blank: true,
             format: { with: HttpUrl::FORMAT, message: HttpUrl::MESSAGE }
   validate :tutorial_links_must_be_urls
+  validates :tutorial_links, length: { maximum: 10, too_long: "can have at most %{count} links" }
+  validates :elsewhere_programs, length: { maximum: 500 }
   validates :screenshot, :repo_url, :demo_url, presence: { message: "is needed to ship" }, on: :ship
   validates :project_type, presence: { message: "is needed to ship: software or hardware" }, on: :ship
   validate :hackatime_project_must_be_linked, on: :ship
@@ -337,7 +339,6 @@ class Project < ApplicationRecord
     ShipSnapshotFetchJob.perform_later(snapshot.id)
     HackatimeRefreshJob.perform_later(id)
     FraudSubmissionJob.perform_later(id)
-    Campaigns::Progress.record!(user: user, kind: :ship_project, subject: self)
     if rejected_by&.can_review?
       Notification.record!(user: rejected_by, actor: actor, kind: :review, subject: self,
                            title: "#{title} was shipped again after you rejected it",
@@ -950,8 +951,19 @@ class Project < ApplicationRecord
       paid.compact
     end
 
-    export_hours! unless entries.nil?
+    unless entries.nil?
+      export_hours!
+      count_toward_campaign(entries)
+    end
     entries
+  end
+
+  # Campaign steps count work once it's reviewed and paid, so unreviewed drafts and devlogs can't complete them.
+  def count_toward_campaign(entries)
+    entries.select(&:devlogged?).each do |entry|
+      Campaigns::Progress.record!(user: user, kind: :write_devlogs, subject: entry.source)
+    end
+    Campaigns::Progress.record!(user: user, kind: :ship_project, subject: self)
   end
 
   def export_hours!
@@ -1012,7 +1024,7 @@ class Project < ApplicationRecord
   end
 
   def tutorial_links_must_be_urls
-    bad = tutorial_links.reject { |link| link.match?(HttpUrl::FORMAT) }
+    bad = tutorial_links.reject { |link| link.length <= 2_000 && link.match?(HttpUrl::FORMAT) }
     errors.add(:tutorial_links, "must be http:// or https:// URLs: #{bad.join(', ')}") if bad.any?
   end
 

@@ -14,6 +14,8 @@ module Github
 
     HOSTS = %w[github.com www.github.com].freeze
     RESERVED_OWNERS = %w[orgs settings marketplace topics collections sponsors apps features].freeze
+    OWNER_FORMAT = /\A[A-Za-z0-9](?:[A-Za-z0-9-]*[A-Za-z0-9])?\z/
+    NAME_FORMAT = /\A(?!\.\.?(?:\.git)?\z)[A-Za-z0-9._-]+\z/
 
     # github.com/owner/repo, optionally .git, /tree/<ref>/<subdir> or /blob/... Anything else is nil.
     def self.parse_repo_url(url)
@@ -22,6 +24,9 @@ module Github
 
       owner, name, kind, _ref, *rest = uri.path.to_s.split("/").reject(&:blank?)
       return if owner.blank? || name.blank? || RESERVED_OWNERS.include?(owner.downcase)
+      # Dot segments would be resolved by the HTTP client and send the token to another API path.
+      return unless owner.match?(OWNER_FORMAT) && name.match?(NAME_FORMAT)
+      return if rest.any? { |part| part.in?(%w[. ..]) }
 
       subdir = kind == "tree" && rest.any? ? rest.join("/") : nil
       Repo.new(owner: owner, name: name.delete_suffix(".git"), subdir: subdir)
@@ -41,11 +46,16 @@ module Github
       @base_url = base_url
     end
 
-    # nil when GitHub says 404, which is also its answer for a private repo.
-    def repo(repo) = get_json("/repos/#{repo.full_name}")
+    # nil when GitHub says 404, which is also its answer for a private repo the token can't see.
+    # A private repo the token can see is also nil, so its files never show up in a member's check results.
+    def repo(repo)
+      body = get_json("/repos/#{repo.full_name}")
+      body.is_a?(Hash) && body["private"] == true ? nil : body
+    end
 
     def readme(repo)
-      path = [ "/repos/#{repo.full_name}/readme", repo.subdir ].compact.join("/")
+      subdir = repo.subdir&.split("/")&.map { |part| ERB::Util.url_encode(part) }&.join("/")
+      path = [ "/repos/#{repo.full_name}/readme", subdir ].compact.join("/")
       response = request(path, accept: "application/vnd.github.raw+json")
       return if response.status == 404
 

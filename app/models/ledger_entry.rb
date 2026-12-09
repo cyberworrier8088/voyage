@@ -94,7 +94,9 @@ class LedgerEntry < ApplicationRecord
     once = !REPEATABLE.include?(kind.to_s) if once.nil?
 
     rows = where(user: user, kind: kind, source_type: source&.class&.name, source_id: source&.id)
-    return nil if once && live_generation?(rows, user: user, kind: kind, source: source)
+    # The paid check and the next generation come from one read, so two concurrent grants pick the same generation and the index refuses one.
+    generations = rows.pluck(:generation)
+    return nil if once && live_generation?(rows, user: user, kind: kind, source: source, generations: generations)
 
     mark_the_day(user, kind)
 
@@ -105,7 +107,7 @@ class LedgerEntry < ApplicationRecord
           user: user, kind: kind, source: source, actor: actor, reason: reason,
           coins: coins || coins_for,
           gems: gems || gems_for,
-          generation: (rows.maximum(:generation)&.succ || 0)
+          generation: (generations.max&.succ || 0)
         )
       end
     rescue ActiveRecord::RecordNotUnique
@@ -159,13 +161,14 @@ class LedgerEntry < ApplicationRecord
   end
 
   # A grant counts as paid only while some generation of it stands unreversed.
-  def self.live_generation?(rows, user:, kind:, source:)
+  def self.live_generation?(rows, user:, kind:, source:, generations: nil)
+    generations ||= rows.pluck(:generation)
     reversal_kind = REVERSALS[kind.to_s]
-    return rows.exists? if reversal_kind.nil?
+    return generations.any? if reversal_kind.nil?
 
     reversed = where(user: user, kind: reversal_kind, source_type: source&.class&.name,
                      source_id: source&.id).pluck(:generation)
-    (rows.pluck(:generation) - reversed).any?
+    (generations - reversed).any?
   end
   private_class_method :live_generation?
 

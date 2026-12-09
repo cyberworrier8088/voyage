@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 class FollowsController < ApplicationController
-  throttle to: 10, within: 1.minute, only: :create, with: -> { throttled_form }
+  throttle to: 10, within: 1.minute, only: :create, name: "minute", by: -> { current_user.id }, with: -> { throttled_form }
+  throttle to: 100, within: 1.hour, only: :create, name: "hour", by: -> { current_user.id }, with: -> { throttled_form }
 
   def create
     followable = find_followable

@@ -3,9 +3,9 @@
 class RsvpsController < ApplicationController
   skip_before_action :require_authentication!
 
-  throttle to: 10, within: 1.minute, only: :create,
+  throttle to: 10, within: 1.minute, only: :create, name: "create",
            with: -> { redirect_to root_path, alert: "You've tried that a few times. Wait a minute and try again." }
-  throttle to: 20, within: 1.minute, only: :avatar, with: -> { head :too_many_requests }
+  throttle to: 20, within: 1.minute, only: :avatar, name: "avatar", with: -> { head :too_many_requests }
 
   def prelaunch_page? = true
 

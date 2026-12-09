@@ -4,9 +4,11 @@
 # name never turns into a link.
 module Mentions
   PATTERN = /(?<![\w@\/])@(#{Usernames::HTML_PATTERN})(?![\w-])/
+  # Each mention is a Slack DM, so a comment listing many usernames would message all of them.
+  LIMIT = 5
 
   def self.names_in(text)
-    text.to_s.scan(PATTERN).flatten.map { |name| Usernames.normalize(name) }.compact.uniq
+    text.to_s.scan(PATTERN).flatten.map { |name| Usernames.normalize(name) }.compact.uniq.first(LIMIT)
   end
 
   def self.users_in(text)
@@ -28,7 +30,8 @@ module Mentions
   end
 
   def self.record!(record, text:, author:)
-    users_in(text).where.not(id: author&.id).find_each do |user|
+    # `and`, not `merge`: merge would replace the username list with publicly_visible's username condition.
+    users_in(text).and(User.publicly_visible).where.not(id: author&.id).find_each do |user|
       next unless record.mention!(user)
 
       path = record.mention_path
