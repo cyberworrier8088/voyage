@@ -68,12 +68,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
   end
 
   create_table "announcements", force: :cascade do |t|
+    t.string "title", null: false
     t.text "body", null: false
-    t.datetime "created_at", null: false
-    t.bigint "created_by_id"
     t.boolean "published", default: false, null: false
     t.datetime "published_at"
-    t.string "title", null: false
+    t.bigint "created_by_id"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["created_by_id"], name: "index_announcements_on_created_by_id"
     t.index ["published_at"], name: "index_announcements_on_published_at"
@@ -91,7 +91,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
 
   create_table "campaign_enrollments", force: :cascade do |t|
     t.bigint "campaign_id", null: false
-    t.bigint "campaign_path_id"
     t.datetime "completed_at"
     t.datetime "created_at", null: false
     t.datetime "reward_declined_at"
@@ -100,6 +99,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
     t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.bigint "campaign_path_id"
     t.index ["campaign_id", "status"], name: "index_campaign_enrollments_on_campaign_id_and_status"
     t.index ["campaign_id", "user_id"], name: "index_campaign_enrollments_on_campaign_id_and_user_id", unique: true
     t.index ["campaign_id"], name: "index_campaign_enrollments_on_campaign_id"
@@ -111,12 +111,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
 
   create_table "campaign_paths", force: :cascade do |t|
     t.bigint "campaign_id", null: false
-    t.datetime "created_at", null: false
-    t.text "description"
     t.string "name", null: false
-    t.string "npc_name"
+    t.text "description"
     t.integer "position", null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "npc_name"
     t.index ["campaign_id", "position"], name: "index_campaign_paths_on_campaign_id_and_position", unique: true
     t.index ["campaign_id"], name: "index_campaign_paths_on_campaign_id"
   end
@@ -138,8 +138,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
     t.bigint "campaign_enrollment_id", null: false
     t.bigint "campaign_step_id", null: false
     t.datetime "created_at", null: false
-    t.datetime "reward_declined_at"
     t.bigint "reward_order_id"
+    t.datetime "reward_declined_at"
     t.index ["campaign_enrollment_id", "campaign_step_id"], name: "index_campaign_step_completions_uniqueness", unique: true
     t.index ["campaign_enrollment_id"], name: "index_campaign_step_completions_on_campaign_enrollment_id"
     t.index ["campaign_step_id"], name: "index_campaign_step_completions_on_campaign_step_id"
@@ -148,19 +148,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
 
   create_table "campaign_steps", force: :cascade do |t|
     t.bigint "campaign_id", null: false
-    t.bigint "campaign_path_id"
-    t.integer "coins", default: 0, null: false
     t.datetime "created_at", null: false
     t.string "descriptor", null: false
-    t.integer "gems", default: 0, null: false
     t.integer "kind", null: false
     t.text "lore_after"
-    t.integer "min_members"
     t.integer "position", null: false
-    t.string "prize"
-    t.bigint "prize_item_id"
     t.integer "requirement", default: 1, null: false
     t.datetime "updated_at", null: false
+    t.bigint "campaign_path_id"
+    t.integer "coins", default: 0, null: false
+    t.integer "gems", default: 0, null: false
+    t.string "prize"
+    t.bigint "prize_item_id"
+    t.integer "min_members"
     t.index ["campaign_id", "position"], name: "index_campaign_steps_on_campaign_id_and_position"
     t.index ["campaign_id"], name: "index_campaign_steps_on_campaign_id"
     t.index ["campaign_path_id"], name: "index_campaign_steps_on_campaign_path_id"
@@ -175,25 +175,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
     t.text "description", null: false
     t.integer "gem_reward", default: 0, null: false
     t.text "lore"
-    t.text "lore_finish"
-    t.string "npc_name"
     t.datetime "published_at"
     t.integer "region_id", null: false
     t.bigint "reward_item_id"
-    t.string "reward_sticker"
     t.string "title", null: false
     t.datetime "updated_at", null: false
+    t.string "reward_sticker"
+    t.string "npc_name"
+    t.text "lore_finish"
     t.index ["region_id"], name: "index_campaigns_on_region_id", unique: true
     t.index ["reward_item_id"], name: "index_campaigns_on_reward_item_id"
   end
 
   create_table "circuit_invitations", force: :cascade do |t|
     t.bigint "circuit_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "expires_at", null: false
-    t.bigint "invitee_id", null: false
     t.bigint "inviter_id", null: false
+    t.bigint "invitee_id", null: false
     t.integer "status", default: 0, null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["circuit_id", "invitee_id"], name: "index_circuit_invitations_one_pending_per_invitee", unique: true, where: "(status = 0)"
     t.index ["circuit_id"], name: "index_circuit_invitations_on_circuit_id"
@@ -203,28 +203,28 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
 
   create_table "circuit_memberships", force: :cascade do |t|
     t.bigint "circuit_id", null: false
-    t.datetime "created_at", null: false
+    t.bigint "user_id", null: false
     t.datetime "joined_at", null: false
     t.datetime "left_at"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "user_id", null: false
     t.index ["circuit_id"], name: "index_circuit_memberships_on_circuit_id"
     t.index ["user_id"], name: "index_circuit_memberships_on_user_id"
     t.index ["user_id"], name: "index_circuit_memberships_one_active_per_user", unique: true, where: "(left_at IS NULL)"
   end
 
   create_table "circuit_week_members", force: :cascade do |t|
-    t.datetime "approved_at"
+    t.bigint "circuit_week_id", null: false
+    t.bigint "user_id", null: false
+    t.integer "logged_seconds", default: 0, null: false
     t.integer "approved_seconds", default: 0, null: false
     t.jsonb "breakdown", default: [], null: false
-    t.bigint "circuit_week_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "left_at"
     t.datetime "logged_at"
-    t.integer "logged_seconds", default: 0, null: false
+    t.datetime "approved_at"
+    t.datetime "left_at"
     t.datetime "refreshed_at"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "user_id", null: false
     t.index ["circuit_week_id", "user_id"], name: "index_circuit_week_members_on_circuit_week_id_and_user_id", unique: true
     t.index ["circuit_week_id"], name: "index_circuit_week_members_on_circuit_week_id"
     t.index ["user_id"], name: "index_circuit_week_members_on_user_id"
@@ -232,24 +232,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
 
   create_table "circuit_weeks", force: :cascade do |t|
     t.bigint "circuit_id", null: false
-    t.integer "coins_per_member", default: 0, null: false
-    t.datetime "created_at", null: false
-    t.datetime "settled_at"
     t.date "starts_on", null: false
     t.integer "status", default: 0, null: false
+    t.integer "coins_per_member", default: 0, null: false
+    t.datetime "settled_at"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["circuit_id", "starts_on"], name: "index_circuit_weeks_on_circuit_id_and_starts_on", unique: true
     t.index ["circuit_id"], name: "index_circuit_weeks_on_circuit_id"
   end
 
   create_table "circuits", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "join_code", null: false
+    t.integer "current_streak", default: 0, null: false
     t.integer "best_streak", default: 0, null: false
     t.integer "completed_weeks_count", default: 0, null: false
-    t.datetime "created_at", null: false
-    t.integer "current_streak", default: 0, null: false
     t.datetime "dissolved_at"
-    t.string "join_code", null: false
-    t.string "name", null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["join_code"], name: "index_circuits_on_join_code", unique: true
   end
@@ -266,10 +266,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
   end
 
   create_table "devlog_drafts", force: :cascade do |t|
-    t.text "body"
-    t.datetime "created_at", null: false
-    t.string "link"
     t.bigint "project_id", null: false
+    t.text "body"
+    t.string "link"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["project_id"], name: "index_devlog_drafts_on_project_id", unique: true
   end
@@ -278,10 +278,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
     t.text "body", null: false
     t.integer "covered_seconds", default: 0, null: false
     t.datetime "created_at", null: false
-    t.datetime "edited_at"
     t.string "link"
     t.integer "project_id", null: false
-    t.integer "project_seconds_at"
     t.text "review_note"
     t.datetime "reviewed_at"
     t.integer "reviewer_id"
@@ -289,6 +287,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
     t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.integer "project_seconds_at"
+    t.datetime "edited_at"
     t.index ["project_id", "created_at"], name: "index_devlogs_on_project_id_and_created_at"
     t.index ["reviewer_id"], name: "index_devlogs_on_reviewer_id"
     t.index ["status", "created_at"], name: "index_devlogs_on_status_and_created_at"
@@ -297,8 +297,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
   end
 
   create_table "doc_images", force: :cascade do |t|
-    t.datetime "created_at", null: false
     t.string "name", null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_doc_images_on_name", unique: true
   end
@@ -306,7 +306,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
   create_table "docs", force: :cascade do |t|
     t.integer "audience", default: 0, null: false
     t.text "body", null: false
-    t.string "cover"
     t.datetime "created_at", null: false
     t.string "heading", null: false
     t.integer "position", default: 0, null: false
@@ -316,36 +315,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
     t.string "title", null: false
     t.datetime "updated_at", null: false
     t.bigint "updated_by_id"
+    t.string "cover"
     t.index ["heading", "position", "title"], name: "index_docs_on_heading_and_position_and_title"
     t.index ["slug"], name: "index_docs_on_slug", unique: true
     t.index ["updated_by_id"], name: "index_docs_on_updated_by_id"
   end
 
   create_table "fish_catches", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "species", null: false
+    t.integer "weight_grams", null: false
+    t.boolean "perfect", default: false, null: false
     t.uuid "cast_id", null: false
     t.datetime "created_at", null: false
-    t.boolean "perfect", default: false, null: false
-    t.string "species", null: false
     t.datetime "updated_at", null: false
-    t.bigint "user_id", null: false
-    t.integer "weight_grams", null: false
     t.index ["cast_id"], name: "index_fish_catches_on_cast_id", unique: true
     t.index ["user_id", "species", "weight_grams"], name: "index_fish_catches_on_user_id_and_species_and_weight_grams"
   end
 
   create_table "flipper_features", force: :cascade do |t|
-    t.datetime "created_at", null: false
     t.string "key", null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["key"], name: "index_flipper_features_on_key", unique: true
   end
 
   create_table "flipper_gates", force: :cascade do |t|
-    t.datetime "created_at", null: false
     t.string "feature_key", null: false
     t.string "key", null: false
-    t.datetime "updated_at", null: false
     t.text "value"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["feature_key", "key", "value"], name: "index_flipper_gates_on_feature_key_and_key_and_value", unique: true
   end
 
@@ -370,14 +370,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
   end
 
   create_table "guestbook_stickers", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.string "kind", null: false
-    t.bigint "placer_id", null: false
-    t.integer "rotation", default: 0, null: false
-    t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.bigint "placer_id", null: false
+    t.string "kind", null: false
     t.decimal "x", precision: 5, scale: 4, null: false
     t.decimal "y", precision: 5, scale: 4, null: false
+    t.integer "rotation", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["placer_id"], name: "index_guestbook_stickers_on_placer_id"
     t.index ["user_id", "placer_id", "kind"], name: "index_guestbook_stickers_on_user_id_and_placer_id_and_kind", unique: true
     t.index ["user_id"], name: "index_guestbook_stickers_on_user_id"
@@ -403,9 +403,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
     t.text "alternate_tracking"
     t.integer "approved_seconds", default: 0, null: false
     t.integer "computed_seconds", default: 0, null: false
-    t.datetime "corrected_at"
-    t.bigint "corrected_by_id"
-    t.text "correction_reason"
     t.datetime "created_at", null: false
     t.datetime "exported_at"
     t.text "justification"
@@ -413,12 +410,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
     t.datetime "reverted_at"
     t.bigint "reverted_by_id"
     t.integer "reviewer_id"
-    t.bigint "ship_snapshot_id"
-    t.text "technical_features"
     t.integer "tracked_seconds", default: 0, null: false
     t.datetime "unified_submitted_at"
     t.bigint "unified_submitted_by_id"
     t.datetime "updated_at", null: false
+    t.bigint "ship_snapshot_id"
+    t.datetime "corrected_at"
+    t.bigint "corrected_by_id"
+    t.text "correction_reason"
+    t.text "technical_features"
     t.index ["project_id", "created_at"], name: "index_hour_reviews_on_project_id_and_created_at"
     t.index ["project_id"], name: "index_hour_reviews_on_project_id"
     t.index ["reviewer_id"], name: "index_hour_reviews_on_reviewer_id"
@@ -457,12 +457,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
   end
 
   create_table "loops_events", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.jsonb "data", default: {}, null: false
-    t.string "key", null: false
-    t.datetime "occurred_at", null: false
-    t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.string "key", null: false
+    t.jsonb "data", default: {}, null: false
+    t.datetime "occurred_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.datetime "pushed_at"
     t.index ["user_id", "key", "occurred_at"], name: "index_loops_events_on_user_id_and_key_and_occurred_at", unique: true
   end
@@ -509,8 +509,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
 
   create_table "project_assignments", force: :cascade do |t|
     t.datetime "created_at", null: false
-    t.bigint "project_id", null: false
-    t.bigint "reviewer_id", null: false
+    t.integer "project_id", null: false
+    t.integer "reviewer_id", null: false
     t.datetime "updated_at", null: false
     t.index ["project_id", "reviewer_id"], name: "index_project_assignments_on_project_id_and_reviewer_id", unique: true
     t.index ["project_id"], name: "index_project_assignments_on_project_id"
@@ -518,21 +518,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
   end
 
   create_table "project_check_runs", force: :cascade do |t|
-    t.string "commit_sha"
-    t.datetime "created_at", null: false
-    t.string "demo_url"
-    t.text "error"
-    t.datetime "finished_at"
-    t.datetime "overridden_at"
-    t.bigint "overridden_by_id"
-    t.string "overridden_keys", default: [], null: false, array: true
-    t.text "override_reason"
     t.bigint "project_id", null: false
-    t.string "repo_url"
-    t.jsonb "results", default: [], null: false
     t.bigint "ship_snapshot_id"
-    t.datetime "started_at"
+    t.string "repo_url"
+    t.string "demo_url"
+    t.string "commit_sha"
     t.integer "status", default: 0, null: false
+    t.jsonb "results", default: [], null: false
+    t.text "error"
+    t.datetime "started_at"
+    t.datetime "finished_at"
+    t.string "overridden_keys", default: [], null: false, array: true
+    t.bigint "overridden_by_id"
+    t.datetime "overridden_at"
+    t.text "override_reason"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["project_id", "created_at"], name: "index_project_check_runs_on_project_id_and_created_at"
     t.index ["ship_snapshot_id"], name: "index_project_check_runs_on_ship_snapshot_id", unique: true
@@ -553,8 +553,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
   end
 
   create_table "projects", force: :cascade do |t|
-    t.bigint "claimed_by_id"
-    t.datetime "claimed_until"
     t.datetime "created_at", null: false
     t.datetime "deleted_at"
     t.string "demo_url"
@@ -572,15 +570,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
     t.integer "project_type"
     t.datetime "released_at"
     t.string "repo_url"
-    t.string "share_card_digest"
     t.datetime "shipped_at"
     t.integer "status", default: 0, null: false
     t.boolean "submitted_elsewhere"
     t.string "title", null: false
-    t.boolean "tutorial", default: false, null: false
     t.string "tutorial_links", default: [], null: false, array: true
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.bigint "claimed_by_id"
+    t.datetime "claimed_until"
+    t.boolean "tutorial", default: false, null: false
+    t.string "share_card_digest"
     t.index ["claimed_by_id"], name: "index_projects_on_claimed_by_id"
     t.index ["deleted_at", "status"], name: "index_projects_on_deleted_at_and_status"
     t.index ["fraud_project_id"], name: "index_projects_on_fraud_project_id", unique: true
@@ -596,8 +596,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
   end
 
   create_table "rainbows", force: :cascade do |t|
-    t.datetime "created_at", null: false
     t.bigint "slot"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["slot"], name: "index_rainbows_on_slot", unique: true
   end
@@ -616,71 +616,71 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
   end
 
   create_table "review_skips", force: :cascade do |t|
-    t.datetime "created_at", null: false
+    t.bigint "user_id", null: false
     t.bigint "project_id", null: false
     t.datetime "skipped_until", null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
-    t.bigint "user_id", null: false
     t.index ["project_id"], name: "index_review_skips_on_project_id"
     t.index ["user_id", "project_id"], name: "index_review_skips_on_user_id_and_project_id", unique: true
   end
 
   create_table "rsvps", force: :cascade do |t|
+    t.string "email", null: false
     t.jsonb "avatar_parts", default: {}, null: false
     t.datetime "created_at", null: false
-    t.string "email", null: false
     t.datetime "updated_at", null: false
     t.index ["email"], name: "index_rsvps_on_email", unique: true
   end
 
   create_table "saved_shop_items", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.bigint "shop_item_id", null: false
-    t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.bigint "shop_item_id", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["shop_item_id"], name: "index_saved_shop_items_on_shop_item_id"
     t.index ["user_id", "shop_item_id"], name: "index_saved_shop_items_on_user_id_and_shop_item_id", unique: true
   end
 
   create_table "settings", force: :cascade do |t|
-    t.integer "circuit_coins_per_member", default: 5, null: false
-    t.integer "circuit_threshold_seconds", default: 18000, null: false
     t.datetime "created_at", null: false
     t.date "default_hackatime_start_on"
     t.integer "devlog_interval_seconds", default: 28800, null: false
-    t.string "launch_stage", default: "live", null: false
     t.string "locked_message"
-    t.string "map_weather"
     t.date "program_ends_on"
-    t.boolean "project_checks_blocking", default: true, null: false
     t.integer "singleton", default: 0, null: false
-    t.integer "slack_messages_since_drop", default: 0, null: false
-    t.integer "slack_messages_until_drop", default: 300, null: false
     t.integer "streak_threshold_seconds", default: 900, null: false
     t.boolean "submissions_locked", default: false, null: false
     t.datetime "updated_at", null: false
+    t.integer "slack_messages_since_drop", default: 0, null: false
+    t.integer "slack_messages_until_drop", default: 300, null: false
+    t.integer "circuit_coins_per_member", default: 5, null: false
+    t.integer "circuit_threshold_seconds", default: 18000, null: false
+    t.boolean "project_checks_blocking", default: true, null: false
+    t.string "map_weather"
+    t.string "launch_stage", default: "live", null: false
     t.boolean "map_cursors_enabled", default: true, null: false
     t.index ["singleton"], name: "index_settings_on_singleton", unique: true
   end
 
   create_table "ship_snapshots", force: :cascade do |t|
-    t.integer "ai_seconds"
-    t.date "counting_start_on"
-    t.datetime "created_at", null: false
-    t.datetime "decided_at"
-    t.string "demo_url"
-    t.text "description"
-    t.text "fetch_error"
-    t.datetime "fetched_at"
-    t.jsonb "links", default: [], null: false
     t.integer "project_id", null: false
-    t.string "repo_url"
-    t.string "title"
+    t.datetime "window_start_at", null: false
+    t.datetime "window_end_at", null: false
+    t.date "counting_start_on"
+    t.jsonb "links", default: [], null: false
     t.integer "tracked_seconds", default: 0, null: false
+    t.integer "ai_seconds"
+    t.datetime "fetched_at"
+    t.text "fetch_error"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.integer "verdict", default: 0, null: false
-    t.datetime "window_end_at", null: false
-    t.datetime "window_start_at", null: false
+    t.datetime "decided_at"
+    t.string "title"
+    t.text "description"
+    t.string "repo_url"
+    t.string "demo_url"
     t.index ["project_id", "created_at"], name: "index_ship_snapshots_on_project_id_and_created_at"
     t.index ["verdict", "project_id"], name: "index_ship_snapshots_on_verdict_and_project_id"
   end
@@ -726,9 +726,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
   end
 
   create_table "shop_items", force: :cascade do |t|
-    t.boolean "auto_approve", default: false, null: false
     t.datetime "created_at", null: false
-    t.datetime "deleted_at"
     t.text "description"
     t.boolean "featured", default: false, null: false
     t.text "fulfilment_instructions"
@@ -739,8 +737,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
     t.integer "status", default: 0, null: false
     t.integer "stock"
     t.integer "tier", default: 0, null: false
-    t.boolean "tutorial_reward", default: false, null: false
     t.datetime "updated_at", null: false
+    t.boolean "tutorial_reward", default: false, null: false
+    t.datetime "deleted_at"
+    t.boolean "auto_approve", default: false, null: false
     t.index ["deleted_at"], name: "index_shop_items_on_deleted_at", where: "(deleted_at IS NOT NULL)"
     t.index ["featured"], name: "index_shop_items_on_featured", where: "featured"
   end
@@ -757,29 +757,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
 
   create_table "shop_orders", force: :cascade do |t|
     t.text "admin_note"
-    t.datetime "approved_at"
-    t.bigint "approved_by_id"
-    t.datetime "cancelled_at"
     t.datetime "created_at", null: false
     t.text "external_note"
     t.datetime "fulfilled_at"
     t.bigint "fulfilled_by_id"
-    t.datetime "held_at"
-    t.bigint "held_by_id"
-    t.string "hold_reason"
     t.string "item_name", null: false
     t.jsonb "option_values", default: [], null: false
     t.integer "quantity", default: 1, null: false
     t.datetime "refunded_at"
     t.bigint "refunded_by_id"
     t.integer "region", null: false
-    t.datetime "rejected_at"
-    t.bigint "rejected_by_id"
-    t.text "shipping_address"
-    t.string "shipping_name"
     t.bigint "shop_item_id", null: false
     t.integer "status", default: 0, null: false
-    t.integer "stock_taken", default: 0, null: false
     t.integer "total_coins", null: false
     t.integer "total_gems", default: 0, null: false
     t.integer "unit_coins", null: false
@@ -787,6 +776,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
     t.text "user_note"
+    t.string "shipping_name"
+    t.text "shipping_address"
+    t.datetime "approved_at"
+    t.bigint "approved_by_id"
+    t.datetime "held_at"
+    t.bigint "held_by_id"
+    t.string "hold_reason"
+    t.datetime "rejected_at"
+    t.bigint "rejected_by_id"
+    t.datetime "cancelled_at"
+    t.integer "stock_taken", default: 0, null: false
     t.index ["approved_by_id"], name: "index_shop_orders_on_approved_by_id"
     t.index ["fulfilled_by_id"], name: "index_shop_orders_on_fulfilled_by_id"
     t.index ["held_by_id"], name: "index_shop_orders_on_held_by_id"
@@ -801,26 +801,26 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
   create_table "shop_sales", force: :cascade do |t|
     t.integer "coins", null: false
     t.datetime "created_at", null: false
-    t.boolean "enabled", default: true, null: false
     t.datetime "ends_at", null: false
     t.string "label"
     t.bigint "shop_item_id", null: false
     t.datetime "starts_at", null: false
     t.datetime "updated_at", null: false
+    t.boolean "enabled", default: true, null: false
     t.index ["shop_item_id"], name: "index_shop_sales_on_shop_item_id"
   end
 
   create_table "slack_drops", force: :cascade do |t|
-    t.string "channel_id", null: false
-    t.datetime "claimed_at"
-    t.bigint "claimed_by_id"
-    t.integer "coins", null: false
-    t.datetime "created_at", null: false
     t.integer "kind", null: false
-    t.string "message_ts"
     t.bigint "slack_huddle_id"
-    t.text "text"
+    t.string "channel_id", null: false
     t.string "thread_ts"
+    t.string "message_ts"
+    t.text "text"
+    t.integer "coins", null: false
+    t.bigint "claimed_by_id"
+    t.datetime "claimed_at"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["claimed_by_id"], name: "index_slack_drops_on_claimed_by_id"
     t.index ["slack_huddle_id"], name: "index_slack_drops_on_slack_huddle_id"
@@ -828,82 +828,82 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
 
   create_table "slack_huddles", force: :cascade do |t|
     t.string "channel_id", null: false
-    t.datetime "created_at", null: false
-    t.datetime "ended_at"
-    t.datetime "next_drop_at"
-    t.jsonb "participants", default: {}, null: false
     t.string "room_id", null: false
     t.string "thread_ts", null: false
+    t.jsonb "participants", default: {}, null: false
+    t.datetime "next_drop_at"
+    t.datetime "ended_at"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["room_id"], name: "index_slack_huddles_on_room_id", unique: true
   end
 
   create_table "solid_queue_batch_executions", force: :cascade do |t|
+    t.bigint "job_id", null: false
     t.bigint "batch_id", null: false
     t.datetime "created_at", null: false
-    t.bigint "job_id", null: false
     t.index ["batch_id"], name: "index_solid_queue_batch_executions_on_batch_id"
     t.index ["job_id"], name: "index_solid_queue_batch_executions_on_job_id", unique: true
   end
 
   create_table "solid_queue_batches", force: :cascade do |t|
     t.string "active_job_batch_id"
-    t.integer "completed_jobs", default: 0, null: false
-    t.datetime "created_at", null: false
     t.string "description"
-    t.datetime "enqueued_at"
-    t.datetime "failed_at"
-    t.integer "failed_jobs", default: 0, null: false
-    t.datetime "finished_at"
-    t.text "metadata"
-    t.text "on_failure"
     t.text "on_finish"
     t.text "on_success"
+    t.text "on_failure"
+    t.text "metadata"
     t.integer "total_jobs", default: 0, null: false
+    t.integer "completed_jobs", default: 0, null: false
+    t.integer "failed_jobs", default: 0, null: false
+    t.datetime "enqueued_at"
+    t.datetime "finished_at"
+    t.datetime "failed_at"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["active_job_batch_id"], name: "index_solid_queue_batches_on_active_job_batch_id", unique: true
     t.index ["finished_at"], name: "index_solid_queue_batches_on_finished_at"
   end
 
   create_table "solid_queue_blocked_executions", force: :cascade do |t|
-    t.string "concurrency_key", null: false
-    t.datetime "created_at", null: false
-    t.datetime "expires_at", null: false
     t.bigint "job_id", null: false
-    t.integer "priority", default: 0, null: false
     t.string "queue_name", null: false
+    t.integer "priority", default: 0, null: false
+    t.string "concurrency_key", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
     t.index ["concurrency_key", "priority", "job_id"], name: "index_solid_queue_blocked_executions_for_release"
     t.index ["expires_at", "concurrency_key"], name: "index_solid_queue_blocked_executions_for_maintenance"
     t.index ["job_id"], name: "index_solid_queue_blocked_executions_on_job_id", unique: true
   end
 
   create_table "solid_queue_claimed_executions", force: :cascade do |t|
-    t.datetime "created_at", null: false
     t.bigint "job_id", null: false
     t.bigint "process_id"
+    t.datetime "created_at", null: false
     t.index ["job_id"], name: "index_solid_queue_claimed_executions_on_job_id", unique: true
     t.index ["process_id", "job_id"], name: "index_solid_queue_claimed_executions_on_process_id_and_job_id"
   end
 
   create_table "solid_queue_failed_executions", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.text "error"
     t.bigint "job_id", null: false
+    t.text "error"
+    t.datetime "created_at", null: false
     t.index ["job_id"], name: "index_solid_queue_failed_executions_on_job_id", unique: true
   end
 
   create_table "solid_queue_jobs", force: :cascade do |t|
-    t.string "active_job_id"
-    t.text "arguments"
-    t.bigint "batch_id"
+    t.string "queue_name", null: false
     t.string "class_name", null: false
+    t.text "arguments"
+    t.integer "priority", default: 0, null: false
+    t.string "active_job_id"
+    t.datetime "scheduled_at"
+    t.datetime "finished_at"
     t.string "concurrency_key"
     t.datetime "created_at", null: false
-    t.datetime "finished_at"
-    t.integer "priority", default: 0, null: false
-    t.string "queue_name", null: false
-    t.datetime "scheduled_at"
     t.datetime "updated_at", null: false
+    t.bigint "batch_id"
     t.index ["active_job_id"], name: "index_solid_queue_jobs_on_active_job_id"
     t.index ["batch_id"], name: "index_solid_queue_jobs_on_batch_id"
     t.index ["class_name"], name: "index_solid_queue_jobs_on_class_name"
@@ -913,89 +913,89 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
   end
 
   create_table "solid_queue_pauses", force: :cascade do |t|
-    t.datetime "created_at", null: false
     t.string "queue_name", null: false
+    t.datetime "created_at", null: false
     t.index ["queue_name"], name: "index_solid_queue_pauses_on_queue_name", unique: true
   end
 
   create_table "solid_queue_processes", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.string "hostname"
     t.string "kind", null: false
     t.datetime "last_heartbeat_at", null: false
-    t.text "metadata"
-    t.string "name", null: false
-    t.integer "pid", null: false
     t.bigint "supervisor_id"
+    t.integer "pid", null: false
+    t.string "hostname"
+    t.text "metadata"
+    t.datetime "created_at", null: false
+    t.string "name", null: false
     t.index ["last_heartbeat_at"], name: "index_solid_queue_processes_on_last_heartbeat_at"
     t.index ["name", "supervisor_id"], name: "index_solid_queue_processes_on_name_and_supervisor_id", unique: true
     t.index ["supervisor_id"], name: "index_solid_queue_processes_on_supervisor_id"
   end
 
   create_table "solid_queue_ready_executions", force: :cascade do |t|
-    t.datetime "created_at", null: false
     t.bigint "job_id", null: false
-    t.integer "priority", default: 0, null: false
     t.string "queue_name", null: false
+    t.integer "priority", default: 0, null: false
+    t.datetime "created_at", null: false
     t.index ["job_id"], name: "index_solid_queue_ready_executions_on_job_id", unique: true
     t.index ["priority", "job_id"], name: "index_solid_queue_poll_all"
     t.index ["queue_name", "priority", "job_id"], name: "index_solid_queue_poll_by_queue"
   end
 
   create_table "solid_queue_recurring_executions", force: :cascade do |t|
-    t.datetime "created_at", null: false
     t.bigint "job_id", null: false
-    t.datetime "run_at", null: false
     t.string "task_key", null: false
+    t.datetime "run_at", null: false
+    t.datetime "created_at", null: false
     t.index ["job_id"], name: "index_solid_queue_recurring_executions_on_job_id", unique: true
     t.index ["task_key", "run_at"], name: "index_solid_queue_recurring_executions_on_task_key_and_run_at", unique: true
   end
 
   create_table "solid_queue_recurring_tasks", force: :cascade do |t|
-    t.text "arguments"
-    t.string "class_name"
-    t.string "command", limit: 2048
-    t.datetime "created_at", null: false
-    t.text "description"
     t.string "key", null: false
-    t.integer "priority", default: 0
-    t.string "queue_name"
     t.string "schedule", null: false
+    t.string "command", limit: 2048
+    t.string "class_name"
+    t.text "arguments"
+    t.string "queue_name"
+    t.integer "priority", default: 0
     t.boolean "static", default: true, null: false
+    t.text "description"
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["key"], name: "index_solid_queue_recurring_tasks_on_key", unique: true
     t.index ["static"], name: "index_solid_queue_recurring_tasks_on_static"
   end
 
   create_table "solid_queue_scheduled_executions", force: :cascade do |t|
-    t.datetime "created_at", null: false
     t.bigint "job_id", null: false
-    t.integer "priority", default: 0, null: false
     t.string "queue_name", null: false
+    t.integer "priority", default: 0, null: false
     t.datetime "scheduled_at", null: false
+    t.datetime "created_at", null: false
     t.index ["job_id"], name: "index_solid_queue_scheduled_executions_on_job_id", unique: true
     t.index ["scheduled_at", "priority", "job_id"], name: "index_solid_queue_dispatch_all"
   end
 
   create_table "solid_queue_semaphores", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.datetime "expires_at", null: false
     t.string "key", null: false
-    t.datetime "updated_at", null: false
     t.integer "value", default: 1, null: false
+    t.datetime "expires_at", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["expires_at"], name: "index_solid_queue_semaphores_on_expires_at"
     t.index ["key", "value"], name: "index_solid_queue_semaphores_on_key_and_value"
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
   create_table "sticker_grants", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "key", null: false
+    t.string "source_type"
+    t.bigint "source_id"
     t.bigint "actor_id"
     t.datetime "created_at", null: false
-    t.string "key", null: false
-    t.bigint "source_id"
-    t.string "source_type"
     t.datetime "updated_at", null: false
-    t.bigint "user_id", null: false
     t.index ["actor_id"], name: "index_sticker_grants_on_actor_id"
     t.index ["source_type", "source_id"], name: "index_sticker_grants_on_source"
     t.index ["user_id", "key"], name: "index_sticker_grants_on_user_id_and_key", unique: true
@@ -1003,66 +1003,55 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
   end
 
   create_table "tbh_games", force: :cascade do |t|
+    t.bigint "user_id", null: false
     t.float "bank", default: 0.0, null: false
-    t.datetime "created_at", null: false
     t.float "lifetime", default: 0.0, null: false
     t.bigint "manual_clicks", default: 0, null: false
     t.integer "prestige", default: 0, null: false
     t.jsonb "producers", default: {}, null: false
-    t.datetime "synced_at"
-    t.datetime "updated_at", null: false
     t.jsonb "upgrades", default: [], null: false
-    t.bigint "user_id", null: false
+    t.datetime "synced_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
     t.index ["lifetime"], name: "index_tbh_games_on_lifetime", order: :desc
     t.index ["user_id"], name: "index_tbh_games_on_user_id", unique: true
   end
 
   create_table "unlocks", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.string "key", null: false
-    t.integer "kind", null: false
-    t.bigint "source_id"
-    t.string "source_type"
     t.bigint "user_id", null: false
+    t.integer "kind", null: false
+    t.string "key", null: false
+    t.string "source_type"
+    t.bigint "source_id"
+    t.datetime "created_at", null: false
     t.index ["source_type", "source_id"], name: "index_unlocks_on_source"
     t.index ["user_id", "kind", "key"], name: "index_unlocks_on_user_id_and_kind_and_key", unique: true
     t.index ["user_id"], name: "index_unlocks_on_user_id"
   end
 
   create_table "users", force: :cascade do |t|
-    t.string "address_first_name"
-    t.string "address_last_name"
     t.string "address_line_1"
     t.string "address_line_2"
     t.boolean "aged_out", default: false, null: false
     t.string "airtable_digest"
     t.datetime "airtable_synced_at"
-    t.datetime "announcements_read_at"
-    t.jsonb "avatar_parts", default: {}, null: false
     t.string "avatar_url"
     t.text "bio"
     t.date "birthday"
-    t.string "card_color", default: "sky", null: false
+    t.string "experience_level"
     t.string "city"
     t.string "country"
     t.datetime "created_at", null: false
     t.datetime "devlog_tour_seen_at"
     t.string "email"
-    t.string "experience_level"
     t.string "first_name"
     t.string "guild"
     t.text "hackatime_access_token"
-    t.datetime "hackatime_ban_overridden_at"
-    t.datetime "hackatime_connected_at"
-    t.datetime "hackatime_nudged_at"
     t.text "hackatime_refresh_token"
     t.date "hackatime_start_on"
     t.datetime "hackatime_token_expires_at"
-    t.datetime "hackatime_trust_checked_at"
-    t.string "hackatime_trust_level"
     t.string "hackatime_user_id"
     t.string "hackatime_username"
-    t.text "hca_access_token"
     t.string "hca_id", null: false
     t.text "lapse_access_token"
     t.string "lapse_handle"
@@ -1072,41 +1061,52 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
     t.integer "longest_streak_days", default: 0, null: false
     t.json "muted_notices", default: [], null: false
     t.string "name"
-    t.datetime "onboarded_at"
-    t.datetime "onboarding_skipped_at"
     t.integer "onboarding_step", default: 0, null: false
     t.string "phone"
     t.string "portrait"
     t.string "postal_code"
-    t.string "profile_frame"
-    t.bigint "referrer_id"
     t.integer "role", default: 0, null: false
     t.string "share_card_digest"
     t.boolean "ship_override", default: false, null: false
-    t.string "shop_region"
-    t.datetime "shopkeeper_met_at"
-    t.string "sigil", null: false
     t.datetime "slack_checked_at"
-    t.datetime "slack_drops_disabled_at"
     t.string "slack_id"
-    t.text "slack_user_token"
-    t.text "staff_note"
     t.string "state"
     t.datetime "streak_computed_at"
     t.integer "streak_days", default: 0, null: false
     t.integer "streak_freezes", default: 0, null: false
     t.datetime "suspended_at"
-    t.text "suspension_reason"
     t.string "tagline"
     t.string "time_zone"
     t.datetime "tour_seen_at"
-    t.datetime "tutorial_reward_declined_at"
     t.datetime "updated_at", null: false
     t.string "username"
-    t.datetime "verification_checked_at"
     t.string "verification_status"
-    t.datetime "win_back_messaged_at"
     t.boolean "ysws_eligible", default: false, null: false
+    t.string "address_first_name"
+    t.string "address_last_name"
+    t.datetime "slack_drops_disabled_at"
+    t.string "hackatime_trust_level"
+    t.datetime "hackatime_trust_checked_at"
+    t.datetime "hackatime_ban_overridden_at"
+    t.datetime "hackatime_nudged_at"
+    t.datetime "win_back_messaged_at"
+    t.datetime "tutorial_reward_declined_at"
+    t.string "card_color", default: "sky", null: false
+    t.string "sigil", null: false
+    t.datetime "announcements_read_at"
+    t.jsonb "avatar_parts", default: {}, null: false
+    t.text "slack_user_token"
+    t.string "profile_frame"
+    t.bigint "referrer_id"
+    t.datetime "shopkeeper_met_at"
+    t.text "hca_access_token"
+    t.datetime "verification_checked_at"
+    t.text "suspension_reason"
+    t.text "staff_note"
+    t.datetime "onboarded_at"
+    t.datetime "onboarding_skipped_at"
+    t.datetime "hackatime_connected_at"
+    t.string "shop_region"
     t.integer "session_version", default: 0, null: false
     t.index ["email"], name: "index_users_on_email"
     t.index ["hackatime_user_id"], name: "index_users_on_hackatime_user_id", unique: true, where: "(hackatime_user_id IS NOT NULL)"
@@ -1122,25 +1122,25 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
   end
 
   create_table "visit_days", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.date "on", null: false
     t.integer "user_id", null: false
+    t.date "on", null: false
+    t.datetime "created_at", null: false
     t.index ["on"], name: "index_visit_days_on_on"
     t.index ["user_id", "on"], name: "index_visit_days_on_user_id_and_on", unique: true
   end
 
   create_table "weekly_quest_completions", force: :cascade do |t|
-    t.datetime "created_at", null: false
-    t.string "quest_key", null: false
     t.bigint "user_id", null: false
+    t.string "quest_key", null: false
     t.date "week_of", null: false
+    t.datetime "created_at", null: false
     t.index ["user_id", "quest_key", "week_of"], name: "index_weekly_quest_completions_on_user_key_and_week", unique: true
   end
 
   create_table "win_back_marks", force: :cascade do |t|
+    t.bigint "user_id", null: false
     t.string "key", null: false
     t.datetime "marked_at", null: false
-    t.bigint "user_id", null: false
     t.index ["user_id", "key"], name: "index_win_back_marks_on_user_id_and_key", unique: true
   end
 

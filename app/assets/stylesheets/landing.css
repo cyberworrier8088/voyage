@@ -1131,7 +1131,7 @@
   }
   #premise {
     background-image: url("landing/clouds-bg.webp"), linear-gradient(to bottom, var(--color-sky-400), var(--color-blue-600));
-    background-size: 100% auto, cover; background-repeat: no-repeat; background-position: center top;
+    background-size: cover; background-repeat: no-repeat; background-position: center top;
     position: relative; overflow-x: clip;
     .pirate-line {
       position: absolute; inset: 0; width: 100%; height: 100%;
@@ -1143,6 +1143,7 @@
       stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 16px 12px;
     }
     >div:first-of-type {
+      position: relative;
       width: 100%; margin: auto 1rem 4rem;
       text-align: center;
       p {
@@ -1202,7 +1203,7 @@
       p { font-size: 1.25rem; color: var(--color-ground-200); text-shadow: var(--landing-outline-sky); }
       #prizeslist {
         position: relative; z-index: 2; height: 40rem; max-width: 22rem; margin: 1rem auto 0;
-        img { position: absolute; width: 50%; height: auto; cursor: grab;}
+        img { position: absolute; width: 50%; height: auto; }
         img:hover { transform: scale(1.05) rotateZ(5deg); }
         img:nth-child(2) { right: 5%; width: 40%; }
         img:nth-child(3) { top: 22%; left: 5%; width: 40%; }
