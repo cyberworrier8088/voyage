@@ -70,7 +70,7 @@ class ShopOrdersController < ApplicationController
 
     message = if order.cancel!
       ShopTransactionJob.perform_later(order.id)
-      { notice: "Order ##{order.id} cancelled. Its coins are back in your balance." }
+      { notice: order.reward? ? "Order ##{order.id} cancelled. You can claim the prize again." : "Order ##{order.id} cancelled. Its coins are back in your balance." }
     else
       { alert: "Order ##{order.id} can't be cancelled any more." }
     end

@@ -51,6 +51,26 @@ class CampaignEnrollmentsTest < ActionDispatch::IntegrationTest
     assert_equal 1, ShopOrder.count
   end
 
+  test "cancelling a claimed reward order lets the reward be claimed again" do
+    campaign = create_published_campaign
+    enrollment = CampaignEnrollment.create!(campaign: campaign, user: @user, status: :completed,
+                                            started_at: 1.day.ago, completed_at: Time.current)
+    post claim_reward_campaign_enrollment_path(enrollment)
+    first = enrollment.reload.reward_order
+
+    post cancel_shop_order_path(first)
+    follow_redirect!
+    assert first.reload.cancelled?
+    assert_nil enrollment.reload.reward_order_id
+    assert enrollment.reward_pending?
+    assert_no_match(/coins are back/, response.body)
+    File.write(Rails.root.join("tmp/screenshots/reward_order_cancelled.html"), response.body)
+
+    post claim_reward_campaign_enrollment_path(enrollment)
+    assert enrollment.reload.reward_order.placed?
+    assert_not_equal first.id, enrollment.reward_order_id
+  end
+
   test "claiming without an address on file is refused" do
     @user.update!(address_line_1: nil)
     campaign = create_published_campaign
