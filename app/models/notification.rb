@@ -37,6 +37,18 @@ class Notification < ApplicationRecord
     note ? note.tap { it.update!(attrs) } : create!(user: user, kind: kind, subject: subject, **attrs)
   end
 
+  # While the row is unread, later comments by the same actor on the same devlog or profile replace it.
+  def self.comment!(user:, actor:, on:, subject:, title:, body:, path:)
+    return if user.nil? || actor.nil? || actor == user
+
+    target = "#{on.class.name}:#{on.id}"
+    note = unread.comment.where(user: user)
+                 .find_by("payload->>'actor_id' = ? AND payload->>'target' = ?", actor.id.to_s, target)
+    attrs = { subject: subject, title: title, body: body, path: path, created_at: Time.current,
+              payload: { "actor_id" => actor.id, "target" => target } }
+    note ? note.tap { it.update!(attrs) } : create!(user: user, kind: :comment, **attrs)
+  end
+
   def self.with_others(name, others)
     others.zero? ? name : "#{name} and #{others} #{others == 1 ? 'other' : 'others'}"
   end
