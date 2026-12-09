@@ -12,8 +12,8 @@ class ProfileCommentsController < ApplicationController
     return reject_form(comment.errors.full_messages.to_sentence, profile_path(@page.username)) unless comment.save
 
     unless Mentions.users_in(comment.body).exists?(id: @page.id)
-      Notification.record!(
-        user: @page, actor: current_user, kind: :comment, subject: comment,
+      Notification.comment!(
+        user: @page, actor: current_user, on: @page, subject: comment,
         title: "#{current_user.display_name} commented on your profile",
         body: comment.body.truncate(140),
         path: profile_path(@page.username, anchor: helpers.dom_id(comment))
