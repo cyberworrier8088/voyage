@@ -1,4 +1,0 @@
-header "🏅 Rank and badges"
-
-section "The villagers have been keeping score. They were very serious about it. Here's where you stand:", markdown: true
-section slack_lines(lines), markdown: true

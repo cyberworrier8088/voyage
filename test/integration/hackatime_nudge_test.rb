@@ -42,6 +42,22 @@ class HackatimeNudgeTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the Slack reminder asks for Lapse too" do
+    user = travel_to(3.days.ago) { create_user(time_zone: "Asia/Tokyo") }
+
+    text = travel_to(Time.current.in_time_zone("Asia/Tokyo").change(hour: 17, min: 20)) do
+      already = enqueued_jobs.size
+      HackatimeNudgeJob.perform_now
+      enqueued_jobs.drop(already).map { |job| job["arguments"].first }
+                   .find { |args| args["user_id"] == user.id }["text"]
+    end
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/hackatime_nudge.txt"), text)
+
+    assert_includes text, "Hackatime"
+    assert_includes text, "Lapse"
+  end
+
   private
 
   def reminders_from

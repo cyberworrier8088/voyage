@@ -21,3 +21,15 @@ end
 
 section slack_quote(reason, label: "The reviewer wrote"), markdown: true if reason.present?
 section slack_lines(extra), markdown: true if extra.any?
+
+if devlogs.any?
+  kept = devlogs.count(&:approved?)
+  rejected = devlogs.select(&:rejected?)
+  section "#{kept} of your #{pluralize(devlogs.size, 'devlog')} #{kept == 1 ? 'was' : 'were'} approved.", markdown: true
+  # Slack refuses a message over 50 blocks.
+  rejected.first(5).each do |devlog|
+    section slack_quote(devlog.review_note.to_s,
+                        label: "Devlog from #{devlog.created_at.strftime('%-d %b')} rejected"), markdown: true
+  end
+  section "#{pluralize(rejected.size - 5, 'more rejected devlog')} on the project page.", markdown: true if rejected.size > 5
+end

@@ -1,4 +1,4 @@
-header "🥇 Your week is gold"
+header "🥇 Your #{week.label_in_sentence} is gold"
 
 section "You're gold for the #{week.label_in_sentence} in *#{slack_escape(week.circuit.name)}*! " \
         "Your hours are approved. Shiny!", markdown: true

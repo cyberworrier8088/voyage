@@ -98,7 +98,7 @@
         <%= form_with url: suspend_admin_user_path(@user), class: "space-y-3",
               data: { turbo_confirm: "Suspend #{@user.display_name}? This signs them out and holds their open orders." } do |f| %>
           <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 2, required: true,
-                maxlength: 1000, note: "staff only") %>
+                maxlength: 1000, note: "sent to the member") %>
           <%= render Ui::ButtonComponent.new(:danger, type: :submit, label: "Suspend account") %>
         <% end %>
       <% end %>

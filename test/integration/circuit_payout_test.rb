@@ -3,6 +3,8 @@
 require "test_helper"
 
 class CircuitPayoutTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
+
   setup do
     @ada = connected_user(name: "Ada", username: "ada", hackatime_start_on: 60.days.ago.to_date)
     @bex = connected_user(name: "Bex", username: "bex", hackatime_start_on: 60.days.ago.to_date)
@@ -37,6 +39,29 @@ class CircuitPayoutTest < ActionDispatch::IntegrationTest
   end
 
   def member(user) = @week.members.find_by(user: user).reload
+
+  def circuit_messages
+    already = enqueued_jobs.size
+    yield
+    enqueued_jobs.drop(already).select { |job| job["job_class"] == "SlackDmJob" }
+                 .map { |job| job["arguments"].first }
+                 .select { |args| args["category"] == "circuit" }
+  end
+
+  def header_of(args) = args["blocks"].find { |block| block["type"] == "header" }.dig("text", "text")
+
+  test "the gold and payout messages name the week in their headers" do
+    week = "week of #{@week.starts_on.strftime('%-d %b')}"
+
+    gold = circuit_messages { approve(@ada_project) }.sole
+    paid = circuit_messages { approve(@bex_project) }.find { |args| args["user_id"] == @bex.id }
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/circuit-week-headers.txt"),
+               [ gold, paid ].map { |args| args["text"] }.join("\n\n"))
+
+    assert_match(/#{week}/i, header_of(gold))
+    assert_match(/#{week}/i, header_of(paid))
+  end
 
   test "approval turns a member gold, the second approval pays the week out, a revert claws one back" do
     approve(@ada_project)

@@ -15,7 +15,7 @@ class SettingsTest < ActionDispatch::IntegrationTest
     @user.reload
     assert_equal %w[streak], @user.muted_notices
     assert_not Notice.wanted?(@user, :streak)
-    assert Notice.wanted?(@user, :devlog)
+    assert Notice.wanted?(@user, :circuit)
   end
 
   test "unticking everything still leaves required categories on" do
