@@ -5,7 +5,6 @@ module HomeBook
   SHEETS = %w[activity circuit].freeze
 
   STICKER_UNLOCKS = {
-    "cecil" => ->(user) { LedgerEntry.exists?(user: user, kind: :onboarding_completed) },
     "annie" => ->(user) { user.shopkeeper_met_at? },
     "logo" => ->(user) { user.projects.real.exists? }
   }.freeze

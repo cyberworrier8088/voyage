@@ -4345,12 +4345,6 @@
     stroke-linecap: round;
     stroke-linejoin: round;
   }
-  .home-book__note--cecil {
-    left: 105%;
-  }
-  .home-book__note--cecil svg {
-    left: -1.75rem;
-  }
   .home-book__note--annie,
   .home-book__note--nova {
     right: 105%;
