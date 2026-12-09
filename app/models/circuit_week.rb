@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
-# One Monday-to-Sunday (UTC) run for a circuit. `coins_per_member` is copied from the settings when the
-# week ends, so a rate change later leaves weeks still waiting on approval as they were.
+# One Monday-to-Sunday (UTC) run for a circuit. `coins_per_member` is no longer read; payouts come from TIERS.
 class CircuitWeek < ApplicationRecord
   belongs_to :circuit
   has_many :members, class_name: "CircuitWeekMember", dependent: :destroy
@@ -37,10 +36,12 @@ class CircuitWeek < ApplicationRecord
 
   def counted_members = members.counted.includes(user: { avatar_attachment: :blob }).order(:id)
 
-  # The rate shown while the week is still open is the live setting; it is only pinned at the end.
-  def rate = open? ? Setting.current.circuit_coins_per_member : coins_per_member
+  # Coins each member gets, by the circuit's total approved hours for the week.
+  TIERS = { 100.hours => 10, 50.hours => 6, 0 => 3 }.freeze
 
-  def payout_each = rate * members.count(&:counted?)
+  def self.coins_for(approved_seconds) = TIERS.find { |seconds, _| approved_seconds >= seconds }.last
+
+  def payout_each = self.class.coins_for(members.select(&:counted?).sum(&:approved_seconds))
 
   def settled? = settled_at.present?
 

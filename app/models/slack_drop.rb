@@ -12,7 +12,8 @@ class SlackDrop < ApplicationRecord
     "limited time only!"
   ].freeze
   MESSAGES_PER_DROP = 250..350
-  DAILY_COIN_LIMIT = 10
+  COIN_LIMIT = 14
+  LIMIT_WINDOW = 7.days
   REPEAT_WINDOW = 5.minutes
   # Someone posting to make a drop appear knows when it lands, so one person's burst only counts this far.
   COUNTED_PER_USER_PER_MINUTE = 5
@@ -110,7 +111,8 @@ class SlackDrop < ApplicationRecord
     transaction do
       # The row lock stops two claims by the same person on different drops from both passing the limit check.
       user.lock!
-      return daily_limit_reached if user.ledger_entries.slack_drop.where(created_at: 24.hours.ago..).sum(:coins) >= DAILY_COIN_LIMIT
+      collected = user.ledger_entries.slack_drop.where(created_at: LIMIT_WINDOW.ago..).sum(:coins)
+      return limit_reached if collected + coins > COIN_LIMIT
 
       won = self.class.where(id: id, claimed_at: nil)
                 .update_all(claimed_by_id: user.id, claimed_at: Time.current, updated_at: Time.current) == 1
@@ -137,9 +139,9 @@ class SlackDrop < ApplicationRecord
 
   def expired = Refusal.new(text: "This drop expired after 24 hours. Keep an eye out for the next one!")
 
-  def daily_limit_reached
-    Refusal.new(text: "You've already collected the #{DAILY_COIN_LIMIT} coins from drops that you can in a 24-hour period. " \
-                      "Try again once some of those drops are more than 24 hours old.")
+  def limit_reached
+    Refusal.new(text: "You've hit the limit of #{COIN_LIMIT} coins from drops in 7 days. " \
+                      "Try again once some of those drops are more than 7 days old.")
   end
 
   def refusal_for(user, slack_id)

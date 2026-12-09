@@ -16,7 +16,7 @@ module Circuits
       Sentry.capture_exception(e, extra: { project_id: project.id })
     end
 
-    # Ends an open week: one last look at the hours, the rate pinned, then blue-or-not decides it.
+    # Ends an open week: one last look at the hours, then blue-or-not decides it.
     def self.close!(week)
       return unless week.open? && week.ended?
 
@@ -38,8 +38,7 @@ module Circuits
           return
         end
 
-        week.update!(coins_per_member: Setting.current.circuit_coins_per_member,
-                     status: counted.all?(&:logged?) ? :pending : :missed)
+        week.update!(status: counted.all?(&:logged?) ? :pending : :missed)
       end
 
       call(week) if week.pending?
@@ -110,7 +109,7 @@ module Circuits
     def complete!(members)
       @week.update!(status: :completed)
       @completed = members
-      coins = @week.coins_per_member * members.size
+      coins = CircuitWeek.coins_for(members.sum(&:approved_seconds))
       members.each do |member|
         next unless member.user.can_earn?
 

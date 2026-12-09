@@ -7,8 +7,8 @@ module Quests
 
     TASKS = [
       Task.new(
-        key: "weekly_devlog", name: "Post a devlog", glyph: "✎", coins: 2, target: 1,
-        count: ->(user, times, _days) { user.devlogs.where(created_at: times).count }
+        key: "weekly_devlog", name: "Post a devlog that gets approved", glyph: "✎", coins: 2, target: 1,
+        count: ->(user, times, _days) { user.devlogs.approved.where(created_at: times).count }
       ),
       Task.new(
         key: "weekly_comments", name: "Comment on 2 others' devlogs", glyph: "✉", coins: 2, target: 2,

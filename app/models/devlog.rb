@@ -56,6 +56,7 @@ class Devlog < ApplicationRecord
   before_validation :stamp_seconds, on: :create
   after_create :record_event
   after_create_commit -> { Quests::Weekly.settle!(user) }
+  after_update_commit :settle_devlog_quest, if: :saved_change_to_status?
   after_destroy_commit -> { Quests::Weekly.unsettle!(user, at: created_at) }
   after_destroy_commit :uncount_from_unfinished_campaign_steps
 
@@ -182,6 +183,15 @@ class Devlog < ApplicationRecord
   def pending_coins = LedgerEntry::COIN_VALUES["devlogged"]
 
   private
+
+  # Review can finish weeks later, so the quest is paid or taken back in the week the devlog was posted.
+  def settle_devlog_quest
+    if approved?
+      Quests::Weekly.settle!(user, on: created_at.in_time_zone(user.time_zone_or_default).to_date)
+    elsif status_before_last_save == "approved"
+      Quests::Weekly.unsettle!(user, at: created_at)
+    end
+  end
 
   # Otherwise posting, deleting and reposting the same devlog fills a devlog step. Finished steps keep their credit.
   def uncount_from_unfinished_campaign_steps
