@@ -235,6 +235,7 @@ export default class extends Controller {
 
     if (!clean && this.fits(box)) {
       scrollBy({ top: box.top - PAD - EDGE - this.ceiling, behavior: "instant" })
+      if (this.docked) this.lift(step.node)
       const moved = step.node.getBoundingClientRect()
       this.ring(moved)
       this.place(step.place, moved, this.avoid(step, moved))
@@ -286,6 +287,19 @@ export default class extends Controller {
 
   pin(box) {
     document.documentElement.classList.toggle("tour-locked", this.fits(box))
+  }
+
+  // A target inside a scrolling panel, like the journal, doesn't move when the window scrolls.
+  lift(node) {
+    const over = node.getBoundingClientRect().bottom + this.constructor.PAD - this.room
+    if (over <= 0) return
+
+    for (let el = node.parentElement; el && el !== document.body; el = el.parentElement) {
+      if (/auto|scroll/.test(getComputedStyle(el).overflowY) && el.scrollHeight > el.clientHeight) {
+        el.scrollBy({ top: over, behavior: "instant" })
+        return
+      }
+    }
   }
 
   fits(box) {
