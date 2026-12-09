@@ -341,6 +341,30 @@ class User < ApplicationRecord
 
   def can_be_viewed_as? = !can_review? && !can_fulfil? && !suspended?
 
+  SESSION_LIFETIME = 30.days
+
+  # A session from before session versions existed carries neither key; it is accepted and stamped on its next request.
+  def self.from_session(session)
+    user = find_by(id: session[:user_id])
+    return nil if user.nil?
+
+    version = session[:session_version]
+    signed_in_at = session[:signed_in_at]
+    return user if version.nil?
+    return nil if version != user.session_version
+    return nil if signed_in_at.nil? || Time.zone.at(signed_in_at) < SESSION_LIFETIME.ago
+
+    user
+  end
+
+  def stamp_session(session)
+    session[:session_version] = session_version
+    session[:signed_in_at] = Time.current.to_i
+  end
+
+  # Signs this account out of every browser holding one of its sessions.
+  def end_sessions! = self.class.where(id: id).update_all("session_version = session_version + 1")
+
   def suspend!(reason: nil)
     update_columns(suspended_at: Time.current, suspension_reason: reason.presence)
     circuit&.leave!(self)

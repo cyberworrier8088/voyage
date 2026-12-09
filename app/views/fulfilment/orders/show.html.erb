@@ -199,7 +199,7 @@
           <% end %>
         <% end %>
 
-        <% if @order.fulfilled? %>
+        <% if @order.fulfilled? && current_user.admin? %>
           <%= render Ui::PanelComponent.new(title: "Reopen", accent: :plain, dense: true) do %>
             <%= form_with url: reopen_fulfilment_order_path(@order), method: :post, class: "space-y-2" do |f| %>
               <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 2,
@@ -209,7 +209,7 @@
           <% end %>
         <% end %>
 
-        <% if @order.fulfillable? || @order.fulfilled? %>
+        <% if @order.fulfillable? || (@order.fulfilled? && current_user.admin?) %>
           <% refund_confirm = "Refund #{@order.price_line} to #{@order.user.display_name}?"
              refund_confirm += " The item has shipped, so its stock isn't returned." if @order.fulfilled? %>
           <%= render Ui::PanelComponent.new(title: "Refund", accent: :plain, dense: true) do %>

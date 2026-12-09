@@ -3,7 +3,8 @@
 class DevlogCommentsController < ApplicationController
   include PublicDevlogs
 
-  throttle to: 10, within: 1.minute, only: :create, with: -> { throttled_form }
+  throttle to: 10, within: 1.minute, only: :create, name: "minute", by: -> { current_user.id }, with: -> { throttled_form }
+  throttle to: 60, within: 1.hour, only: :create, name: "hour", by: -> { current_user.id }, with: -> { throttled_form }
 
   before_action :set_devlog
 

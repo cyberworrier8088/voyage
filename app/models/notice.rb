@@ -17,7 +17,7 @@ module Notice
     Category.new(key: "campaign", name: "Campaigns"),
     Category.new(key: "reviewer", name: "Reviewer messages"),
     Category.new(key: "staff", name: "Messages from staff"),
-    Category.new(key: "mention", name: "Mentions"),
+    Category.new(key: "mention", name: "Mentions", optional: true),
     Category.new(key: "circuit", name: "Circuits", optional: true),
     Category.new(key: "reminder", name: "Reminders", optional: true)
   ].freeze

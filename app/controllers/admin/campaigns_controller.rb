@@ -27,7 +27,7 @@ module Admin
 
       saved = Campaign.transaction { (@campaign.save && save_reward_item) || raise(ActiveRecord::Rollback) }
       if saved
-        AdminAction.record(actor: current_user, target: @campaign, action: "campaign.created")
+        AdminAction.record(actor: current_user, target: @campaign, action: "campaign.created", changes: reward_changes)
         redirect_to edit_admin_campaign_path(@campaign), notice: "Campaign created."
       else
         render :new, status: :unprocessable_content
@@ -40,7 +40,7 @@ module Admin
     def update
       saved = Campaign.transaction { (@campaign.update(campaign_params) && save_reward_item) || raise(ActiveRecord::Rollback) }
       if saved
-        AdminAction.record(actor: current_user, target: @campaign, action: "campaign.updated")
+        AdminAction.record(actor: current_user, target: @campaign, action: "campaign.updated", changes: reward_changes)
         redirect_to edit_admin_campaign_path(@campaign), notice: "Campaign saved."
       else
         render :edit, status: :unprocessable_content
@@ -90,6 +90,15 @@ module Admin
     rescue ActiveRecord::RecordInvalid => error
       error.record.errors.full_messages.each { |m| @campaign.errors.add(:base, "Merch: #{m}") }
       false
+    end
+
+    def reward_changes
+      changes = AdminAction.diff(@campaign, %w[gem_reward])
+      @campaign.steps.each do |step|
+        step_changes = AdminAction.diff(step, %w[coins gems])
+        changes["step #{step.position}"] = step_changes if step_changes.any?
+      end
+      changes
     end
 
     def campaign_params

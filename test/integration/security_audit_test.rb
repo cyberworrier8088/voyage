@@ -143,4 +143,79 @@ class SecurityAuditTest < ActionDispatch::IntegrationTest
     create_user(slack_id: "UALT")
     assert huddle.drop_eligible?
   end
+
+  test "signing out ends the account's other sessions, and a session expires after 30 days" do
+    user = create_user
+    other_browser = open_session
+    sign_in_as user
+    stolen_cookie = cookies[Rails.application.config.session_options[:key]]
+
+    delete sign_out_path
+    other_browser.cookies[Rails.application.config.session_options[:key]] = stolen_cookie
+    other_browser.get "/settings"
+    assert_redirected_to root_path, "a session copied before sign-out still worked"
+
+    sign_in_as user
+    get "/settings"
+    assert_response :success
+    travel User::SESSION_LIFETIME + 1.minute do
+      get "/settings"
+      assert_response :redirect
+    end
+    File.write(ARTIFACTS.join("session_expiry.txt"), "session_version=#{user.reload.session_version}\n")
+  end
+
+  test "one Lapse account can't be linked to two Voyage accounts" do
+    create_user(lapse_user_id: "lp_shared")
+    sign_in_as create_user
+    OmniAuth.config.mock_auth[:lapse] = lapse_auth_hash(uid: "lp_shared")
+    get "/auth/lapse/callback"
+
+    assert_equal 1, User.where(lapse_user_id: "lp_shared").count
+    File.write(ARTIFACTS.join("lapse_duplicate.html"), response.body)
+  end
+
+  test "campaign rewards have a maximum and every change is logged" do
+    campaign = create_published_campaign
+    step = campaign.steps.first
+    sign_in_as create_user(admin: true)
+
+    patch admin_campaign_path(campaign), params: {
+      campaign: { gem_reward: 1_000, steps_attributes: { "0" => { id: step.id, kind: step.kind, coins: 1_000_000 } } }
+    }
+    assert_response :unprocessable_entity
+    assert_equal 0, step.reload.coins
+
+    patch admin_campaign_path(campaign), params: {
+      campaign: { steps_attributes: { "0" => { id: step.id, kind: step.kind, coins: CampaignStep::MAX_COINS } } }
+    }
+    action = AdminAction.where(action: "campaign.updated").last
+    assert_equal({ "from" => "0", "to" => CampaignStep::MAX_COINS.to_s }, action.details.dig("step #{step.position}", "coins"))
+    File.write(ARTIFACTS.join("campaign_reward_log.json"), JSON.pretty_generate(action.details))
+  end
+
+  test "a fulfiller can't refund or reopen an order that has shipped" do
+    item = ShopItem.create!(name: "Pocket Lantern", tier: :micro, kind: :fun, stock: 5)
+    item.shop_item_regions.create!(region: :usa, hours: 1)
+    order = ShopOrder.create!(user: create_veteran(country: "US"), shop_item: item, item_name: item.name, quantity: 1,
+                              status: :fulfilled, region: "usa", unit_coins: 0, total_coins: 0, unit_gems: 0, total_gems: 0)
+    sign_in_as create_user(role: :fulfiller)
+
+    post refund_fulfilment_order_path(order), params: { shop_order: { external_note: "Lost in the post" } }
+    post reopen_fulfilment_order_path(order)
+
+    assert order.reload.fulfilled?
+    assert_match(/Only an admin/, flash[:alert])
+  end
+
+  test "visitors see a rejected project as shipped, not its review verdict" do
+    owner = create_user(username: "hornet")
+    project = create_shipped_project(user: owner)
+    project.reject!(reviewer: create_reviewer, reason: "Needs a README.")
+
+    sign_in_as create_user
+    get project_path(project)
+    assert_no_match(/Rejected/, response.body)
+    File.write(ARTIFACTS.join("public_rejected_project.html"), response.body)
+  end
 end

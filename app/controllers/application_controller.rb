@@ -39,7 +39,9 @@ class ApplicationController < ActionController::Base
   def current_user
     return @current_user if defined?(@current_user)
 
-    @current_user = session[:user_id] && User.find_by(id: session[:user_id])
+    @current_user = session[:user_id] && User.from_session(session)
+    @current_user&.stamp_session(session) if session[:session_version].nil?
+    @current_user
   end
 
   def signed_in? = current_user.present?
@@ -161,6 +163,7 @@ class ApplicationController < ActionController::Base
   def sign_in(user)
     reset_session # rotate the session id across a privilege change
     session[:user_id] = user.id
+    user.stamp_session(session)
     @current_user = user
   end
 end
