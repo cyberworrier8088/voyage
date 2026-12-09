@@ -18,7 +18,7 @@ class AvatarsController < ApplicationController
   # Downloads the picks as they stand in the form, saved or not.
   def export
     parts = Avatar.normalize(avatar_params, unlocked: current_user.unlocked_keys(:avatar_part))
-    send_data Avatar.compose(parts, branded: true), filename: "voyage-avatar.png", type: "image/png",
+    send_data Avatar.compose(parts, overlay: true), filename: "voyage-avatar.png", type: "image/png",
                                                     disposition: "attachment"
   end
 

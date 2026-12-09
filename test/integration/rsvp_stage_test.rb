@@ -153,7 +153,7 @@ class RsvpStageTest < ActionDispatch::IntegrationTest
     assert_equal [ name ], Rsvp.sole.avatar_parts[layer]
   end
 
-  test "a visitor downloads their avatar as a branded PNG before RSVPing" do
+  test "a visitor downloads their avatar with the overlay before RSVPing" do
     get avatar_rsvp_path, params: { avatar: { Rsvp.reward_layer => Rsvp.reward_name, mouth: "3" } }
 
     assert_response :success

@@ -10,7 +10,7 @@ class SlackPhotoJob < SlackApiJob
     user = User.find(user_id)
     return unless user.slack_photo_connected? && user.custom_avatar?
 
-    Slack::Client.new(token: user.slack_user_token).set_photo(Avatar.compose(user.avatar_parts, slack: true))
+    Slack::Client.new(token: user.slack_user_token).set_photo(Avatar.compose(user.avatar_parts, overlay: true))
   rescue Slack::Client::Refused => e
     raise unless EXPIRED.include?(e.code)
 
