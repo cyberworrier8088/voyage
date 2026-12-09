@@ -88,7 +88,7 @@ scenes:
       - speaker: cecil
         you_figure: still
         figure: talk-left
-        text: Before we get there, I should ask. How experienced are you?
+        text: Before we get there, I should ask. This is your first Voyage, right? How experienced are you?
 
     choices:
       - say: I'm very experienced!
@@ -107,7 +107,7 @@ scenes:
         field: user_experience_level
         value: beginner
         submit: character
-        reply: That’s good to hear. The residents of Treasure Island will be there if you need help.
+        reply: That’s good to hear. Don't worry, other Voyagers will be there if you need help.
         reply_figure: talk-left
         reply_you_figure: still
 
@@ -117,7 +117,7 @@ scenes:
         field: user_experience_level
         value: unsure
         submit: character
-        reply: Well, everybody starts somewhere. The residents of Treasure Island will be there to help you along the way.
+        reply: Well, everybody starts somewhere. The other Voyagers and residents of Treasure Island will be there to help you along the way.
         reply_figure: shy
         reply_you_figure: smile
 
@@ -130,14 +130,14 @@ scenes:
     lines:
       - speaker: cecil
         npc_figure: talk-left
-        text: The village islanders like quality projects, so make something you're proud of.
+        text: You'll complete quests for the villagers as part of your Voyage - so make something you're proud of.
 
       - speaker: cecil
         figure: talk-right
         you_figure: gasp
         focus: right
         hold_at: 0.1
-        text: This is our stop. Are you ready?
+        text: Alright, we've arrived. This is our stop. Are you ready?
 
     choices:
       - say: I'm ready!
@@ -166,7 +166,7 @@ scenes:
       - speaker: cecil
         you_figure: still
         npc_figure: talk-right
-        text: Once we hop off, I’ll add you to the Slack chatroom so you can meet the other Voyagers.
+        text: Once we hop off, I’ll add you to the Slack chatroom so you can meet the other Voyagers and ask for help. We don't bite!
 
     choices:
       - say: I'm ready!
@@ -197,7 +197,7 @@ scenes:
       - speaker: cecil
         npc_figure: shy
         hold_at: 0.1
-        text: Almost there. Signing in with Hack Club Auth is what saves your username and your avatar.
+        text: Almost there. Sign in with Hack Club Auth to save your username and avatar!
 
   quest_done:
     background: train
