@@ -33,6 +33,8 @@ module Airtable
         @audiences = AUDIENCES.transform_values { |at| at.call(users) }
         @milestones = Quests.synced.to_h { |task| [ task.key, task.at&.call(ids) || {} ] }
         @earned = LedgerEntry.where(user_id: ids).group(:user_id).sum(:coins)
+        @extras = LedgerEntry.where(user_id: ids, kind: LedgerEntry::EXTRA_KINDS).group(:user_id).sum(:coins)
+        @shipping = LedgerEntry.where(user_id: ids, kind: LedgerEntry::SHIPPING_KINDS).group(:user_id).sum(:coins)
         @spent = ShopOrder.counted.where(user_id: ids).group(:user_id).sum(:total_coins)
         @drafts = Project.real.draft.where(user_id: ids).includes(:hackatime_links)
                          .order(updated_at: :desc).group_by(&:user_id).transform_values(&:first)
@@ -58,7 +60,9 @@ module Airtable
       # The same sum as User#spendable_coins.
       def coins(user)
         declined = user.tutorial_reward_declined? ? ShopItem::TUTORIAL_PRICE : 0
-        @earned.fetch(user.id, 0) - @spent.fetch(user.id, 0) - declined
+        available = @earned.fetch(user.id, 0) - @spent.fetch(user.id, 0) - declined
+        available - LedgerEntry.held_coins(extras: @extras.fetch(user.id, 0), shipping: @shipping.fetch(user.id, 0),
+                                           available: available)
       end
     end
 

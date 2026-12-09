@@ -172,10 +172,28 @@ class LedgerEntry < ApplicationRecord
   end
   private_class_method :live_generation?
 
-  Balances = Data.define(:coins, :gems)
+  # Coins from extras beyond this share of a member's approved shipping coins are held until more is approved.
+  EXTRA_KINDS = %w[slack_drop rainbow_pot weekly_quest weekly_quest_reversed circuit_completed circuit_reversed].freeze
+  SHIPPING_KINDS = %w[approved approval_reversed devlogged devlog_reversed].freeze
+  EXTRAS_PERCENT = 15
+
+  # Never more than the member has left after the shop, so a hold can't show as debt.
+  def self.held_coins(extras:, shipping:, available:)
+    [ [ extras - (shipping * EXTRAS_PERCENT).div(100), 0 ].max, [ available, 0 ].max ].min
+  end
+
+  def self.sum_of_kinds_sql(kinds)
+    values = kinds.map { |kind| self.kinds.fetch(kind) }.join(", ")
+    "COALESCE(SUM(ledger_entries.coins) FILTER (WHERE ledger_entries.kind IN (#{values})), 0)"
+  end
+
+  Balances = Data.define(:coins, :gems, :extras, :shipping)
 
   def self.balances_for(user)
-    coins, gems = where(user: user).pick(Arel.sql("COALESCE(SUM(coins), 0), COALESCE(SUM(gems), 0)"))
-    Balances.new(coins: coins, gems: gems)
+    coins, gems, extras, shipping = where(user: user).pick(
+      Arel.sql("COALESCE(SUM(coins), 0), COALESCE(SUM(gems), 0), " \
+               "#{sum_of_kinds_sql(EXTRA_KINDS)}, #{sum_of_kinds_sql(SHIPPING_KINDS)}")
+    )
+    Balances.new(coins: coins, gems: gems, extras: extras, shipping: shipping)
   end
 end
