@@ -16,6 +16,22 @@ class ShopIntegrityTest < ActionDispatch::IntegrationTest
                       region: "usa", unit_coins: 0, total_coins: 0, unit_gems: 0, total_gems: 0)
   end
 
+  test "placing and cancelling orders in a loop stops after ten tries a minute" do
+    @item.update!(stock: nil)
+    buyer = sign_in_as create_veteran(name: "Sly", address_line_1: "5 Dirtmouth Row", country: "US")
+
+    10.times do
+      post shop_orders_path, params: { item_id: @item.id, region: "usa", quantity: 1 }
+      post cancel_shop_order_path(buyer.shop_orders.last)
+    end
+    assert_no_difference -> { buyer.shop_orders.count } do
+      post shop_orders_path, params: { item_id: @item.id, region: "usa", quantity: 1 }
+    end
+    assert_match(/too fast/, flash[:alert])
+    follow_redirect!
+    File.write(Rails.root.join("tmp/screenshots/shop_order_throttled.html"), response.body)
+  end
+
   test "a held order from a buyer without a verified ID or with a restricted account can't be approved" do
     unverified = order_for(create_user(ysws_eligible: false, verification_status: "pending"), status: :on_hold)
     restricted = order_for(create_veteran, status: :on_hold)
