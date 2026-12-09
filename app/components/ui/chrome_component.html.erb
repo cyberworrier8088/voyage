@@ -54,6 +54,11 @@
                 <dd class="tally"><%= helpers.currency_icon(:sun) %> <%= streak_text %></dd>
               </div>
             </dl>
+            <% if held_coins.positive? %>
+              <p class="balance-popover__rule">
+                Coins from drops, rainbows, quests and circuits are capped at <%= LedgerEntry::EXTRAS_PERCENT %>% of your approved-project coins. The rest is held until more work is approved.
+              </p>
+            <% end %>
             <p class="balance-popover__rule"><%= streak_rule %></p>
           </div>
         </div>

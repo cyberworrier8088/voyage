@@ -115,7 +115,10 @@ class HeaderBalancesTest < ApplicationSystemTestCase
     visit shop_path
     viewport(MobileViewport::WIDTH, MobileViewport::HEIGHT)
     open_popover
-    within(".balance-popover") { assert_row "Held", held }
+    within(".balance-popover") do
+      assert_row "Held", held
+      assert_text "The rest is held until more work is approved."
+    end
     screenshot "extras-hold/popover-390"
 
     visit coins_path
