@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_11_17_140100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -114,6 +114,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_140100) do
     t.datetime "created_at", null: false
     t.text "description"
     t.string "name", null: false
+    t.string "npc_name"
     t.integer "position", null: false
     t.datetime "updated_at", null: false
     t.index ["campaign_id", "position"], name: "index_campaign_paths_on_campaign_id_and_position", unique: true
@@ -174,6 +175,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_140100) do
     t.text "description", null: false
     t.integer "gem_reward", default: 0, null: false
     t.text "lore"
+    t.text "lore_finish"
+    t.string "npc_name"
     t.datetime "published_at"
     t.integer "region_id", null: false
     t.bigint "reward_item_id"
@@ -262,6 +265,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_140100) do
     t.index ["devlog_id"], name: "index_devlog_comments_on_devlog_id"
   end
 
+  create_table "devlog_drafts", force: :cascade do |t|
+    t.text "body"
+    t.datetime "created_at", null: false
+    t.string "link"
+    t.bigint "project_id", null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id"], name: "index_devlog_drafts_on_project_id", unique: true
+  end
+
   create_table "devlogs", force: :cascade do |t|
     t.text "body", null: false
     t.integer "covered_seconds", default: 0, null: false
@@ -319,6 +331,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_140100) do
     t.integer "weight_grams", null: false
     t.index ["cast_id"], name: "index_fish_catches_on_cast_id", unique: true
     t.index ["user_id", "species", "weight_grams"], name: "index_fish_catches_on_user_id_and_species_and_weight_grams"
+  end
+
+  create_table "flipper_features", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "key", null: false
+    t.datetime "updated_at", null: false
+    t.index ["key"], name: "index_flipper_features_on_key", unique: true
+  end
+
+  create_table "flipper_gates", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.string "feature_key", null: false
+    t.string "key", null: false
+    t.datetime "updated_at", null: false
+    t.text "value"
+    t.index ["feature_key", "key", "value"], name: "index_flipper_gates_on_feature_key_and_key_and_value", unique: true
   end
 
   create_table "follows", force: :cascade do |t|
@@ -426,6 +454,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_140100) do
     t.index ["likeable_type", "likeable_id"], name: "index_likes_on_likeable"
     t.index ["liker_type", "liker_id", "likeable_type", "likeable_id"], name: "index_likes_on_liker_and_likeable", unique: true
     t.index ["liker_type", "liker_id"], name: "index_likes_on_liker"
+  end
+
+  create_table "loops_events", force: :cascade do |t|
+    t.datetime "created_at", null: false
+    t.jsonb "data", default: {}, null: false
+    t.string "key", null: false
+    t.datetime "occurred_at", null: false
+    t.datetime "updated_at", null: false
+    t.bigint "user_id", null: false
+    t.datetime "pushed_at"
+    t.index ["user_id", "key", "occurred_at"], name: "index_loops_events_on_user_id_and_key_and_occurred_at", unique: true
   end
 
   create_table "mentions", force: :cascade do |t|
@@ -620,6 +659,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_140100) do
     t.integer "streak_threshold_seconds", default: 900, null: false
     t.boolean "submissions_locked", default: false, null: false
     t.datetime "updated_at", null: false
+    t.boolean "map_cursors_enabled", default: true, null: false
     t.index ["singleton"], name: "index_settings_on_singleton", unique: true
   end
 
@@ -1039,15 +1079,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_140100) do
     t.string "portrait"
     t.string "postal_code"
     t.string "profile_frame"
-    t.boolean "profile_public", default: true, null: false
     t.bigint "referrer_id"
     t.integer "role", default: 0, null: false
     t.string "share_card_digest"
     t.boolean "ship_override", default: false, null: false
+    t.string "shop_region"
     t.datetime "shopkeeper_met_at"
     t.string "sigil", null: false
     t.datetime "slack_checked_at"
-    t.boolean "slack_dms", default: true, null: false
     t.datetime "slack_drops_disabled_at"
     t.string "slack_id"
     t.text "slack_user_token"
@@ -1068,9 +1107,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_140100) do
     t.string "verification_status"
     t.datetime "win_back_messaged_at"
     t.boolean "ysws_eligible", default: false, null: false
+    t.integer "session_version", default: 0, null: false
     t.index ["email"], name: "index_users_on_email"
     t.index ["hackatime_user_id"], name: "index_users_on_hackatime_user_id", unique: true, where: "(hackatime_user_id IS NOT NULL)"
     t.index ["hca_id"], name: "index_users_on_hca_id", unique: true
+    t.index ["lapse_user_id"], name: "index_users_on_lapse_user_id", unique: true, where: "(lapse_user_id IS NOT NULL)"
     t.index ["name"], name: "index_users_on_name_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["onboarding_step"], name: "index_users_on_onboarding_step"
     t.index ["referrer_id"], name: "index_users_on_referrer_id"
@@ -1133,6 +1174,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_140100) do
   add_foreign_key "circuit_weeks", "circuits"
   add_foreign_key "devlog_comments", "devlogs"
   add_foreign_key "devlog_comments", "users", column: "author_id"
+  add_foreign_key "devlog_drafts", "projects"
   add_foreign_key "devlogs", "projects"
   add_foreign_key "devlogs", "users"
   add_foreign_key "devlogs", "users", column: "reviewer_id"
@@ -1146,6 +1188,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_11_17_140100) do
   add_foreign_key "hour_reviews", "users", column: "reviewer_id"
   add_foreign_key "ledger_entries", "users"
   add_foreign_key "ledger_entries", "users", column: "actor_id"
+  add_foreign_key "loops_events", "users"
   add_foreign_key "notifications", "users"
   add_foreign_key "profile_comments", "users"
   add_foreign_key "profile_comments", "users", column: "author_id"
