@@ -119,8 +119,7 @@ class RsvpStageTest < ActionDispatch::IntegrationTest
     body = nil
     assert_requested(:patch, url, times: 1) { |request| body = request.body }
     at = Rsvp.sole.created_at.utc.iso8601
-    assert_equal({ "Email" => "orpheus@example.com", "RSVPed At" => at, "Loops - voyageRsvpAt" => at,
-                   "Loops - voyageFirstName" => "there" },
+    assert_equal({ "Email" => "orpheus@example.com", "RSVPed At" => at, "Loops - voyageRsvpAt" => at },
                  JSON.parse(body).dig("records", 0, "fields"))
     Rails.root.join("tmp/screenshots").mkpath
     File.write(Rails.root.join("tmp/screenshots/rsvp-airtable-request.json"), body)

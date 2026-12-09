@@ -95,8 +95,7 @@ module Airtable
 
     # Not SIGN_UP_PROPERTY: that starts the welcome workflows, which an RSVP must not get before launch.
     def self.rsvp_fields
-      [ { name: RSVP_KEY, type: "email" }, timestamp_field("RSVPed At"), timestamp_field(loops_column(RSVP_PROPERTY)),
-        { name: loops_column(FIRST_NAME_PROPERTY), type: "singleLineText" } ]
+      [ { name: RSVP_KEY, type: "email" }, timestamp_field("RSVPed At"), timestamp_field(loops_column(RSVP_PROPERTY)) ]
     end
 
     def self.tables
