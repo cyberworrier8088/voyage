@@ -11,7 +11,7 @@ class JournalStickersTest < ApplicationSystemTestCase
   test "voyager and logo stickers stay greyed out until earned, then Annie's label shows after talking to her" do
     visit overview_path(book: "home")
 
-    %w[cecil annie logo].each do |key|
+    %w[annie logo].each do |key|
       assert_selector "#home-book-page-home [data-sticker=#{key}].is-locked .home-book__sticker-lock", visible: :all
     end
     assert_no_selector "#home-book-page-home .home-book__note", visible: :all
@@ -35,7 +35,7 @@ class JournalStickersTest < ApplicationSystemTestCase
     visit overview_path(book: "home")
 
     assert_no_selector "#home-book-page-home .home-book__sticker.is-locked", visible: :all
-    assert_selector ".home-book__note--cecil", text: "that's my guide, Cecil!"
+    assert_no_selector "#home-book-page-home [data-sticker=cecil]", visible: :all
     assert_selector ".home-book__note--annie", text: "Annie the shopkeeper"
     screenshot "journal-stickers-unlocked"
 
