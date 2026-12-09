@@ -1,7 +1,7 @@
 <%# locals: (devlog:) %>
 <p class="mt-2 text-xs font-semibold text-ink-500">
   Covers <%= devlog.covered_hours %>h tracked since
-  <%= devlog.covered_seconds == (devlog.project_seconds_at || devlog.seconds_at) ? "they started" : "their last devlog" %>
+  <%= devlog.covered_seconds == (devlog.project_seconds_at || devlog.seconds_at) ? "the project started" : "the last devlog" %>
   <% if devlog.edited? %>
     · <time datetime="<%= devlog.edited_at.iso8601 %>" title="<%= l devlog.edited_at, format: :long %>"
             class="devlog-edited">Edited <%= time_ago_in_words(devlog.edited_at) %> ago</time>

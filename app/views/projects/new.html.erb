@@ -1,5 +1,5 @@
 <% title = if @tutorial then "Tutorial" elsif @first then "Your first project" else "New project" end %>
-<% content_for :title, title %>
+<% content_for :title, "#{title} · #{Keep::NAME}" %>
 
 <%= render Ui::PageHeaderComponent.new(
       title: title,

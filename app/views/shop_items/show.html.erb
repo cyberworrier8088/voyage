@@ -1,4 +1,4 @@
-<% content_for :title, "#{@item.name} · Shop" %>
+<% content_for :title, "#{@item.name} · Shop · #{Keep::NAME}" %>
 
 <%= tag.div class: "shop-item", data: { controller: "till checkout", till_unit_value: @unit_coins.to_i,
                     till_gems_value: @unit_gems.to_i } do %>

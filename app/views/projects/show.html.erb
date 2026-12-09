@@ -1,4 +1,4 @@
-<% content_for :title, @project.title %>
+<% content_for :title, "#{@project.title} · #{Keep::NAME}" %>
 <%= render "projects/open_graph", project: @project, digest: @card_digest %>
 <% tutorial = @project.tutorial? %>
 <% hackatime_lapsed = @project.hackatime_links.any? && !current_user.hackatime_connected? %>
@@ -156,5 +156,5 @@
   <%= render Ui::TourComponent.new(user: current_user, steps: @tour_steps) %>
 <% elsif @devlog_tour && !tutorial %>
   <%= render Ui::TourComponent.new(user: current_user, key: :devlog, force: @devlog_replay,
-        steps: Ui::TourComponent::DEVLOG_STEPS) %>
+        steps: Ui::TourComponent.devlog_steps) %>
 <% end %>

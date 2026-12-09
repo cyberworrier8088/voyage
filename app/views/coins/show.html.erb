@@ -3,7 +3,14 @@
 <%= render Ui::PageHeaderComponent.new(title: "Coin history", dense: true, back: inventory_path,
       back_label: "Inventory",
       description: "#{number_with_delimiter(current_user.spendable_coins)} spendable · " \
-                   "#{number_with_delimiter(current_user.spent_coins)} spent in the shop") %>
+                   "#{number_with_delimiter(current_user.spent_coins)} spent in the shop") do |header| %>
+  <% if current_user.spent_coins.positive? %>
+    <% header.with_action do %>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Shop orders",
+            href: inventory_path(anchor: "inventory-panel-orders")) %>
+    <% end %>
+  <% end %>
+<% end %>
 
 <div class="plate p-4 sm:p-6">
   <% if @entries.any? %>

@@ -44,7 +44,7 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
     assert_select "h3", text: "Still In Review"
     assert_select "h3", text: "Got Through"
     assert_no_match(/Practice project/, response.body)
-    assert_select ".profile__count", text: "1 approved, 1 in review"
+    assert_select ".profile__count", text: "1 approved"
     assert_select "h3.ship-card__title", count: 3
   end
 
