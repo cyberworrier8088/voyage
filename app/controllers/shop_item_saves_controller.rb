@@ -3,7 +3,7 @@
 class ShopItemSavesController < ApplicationController
   include ShopRegionSelection
 
-  throttle to: 30, within: 1.minute, only: :create, with: -> { throttled_form }
+  throttle to: 30, within: 1.minute, only: :create, by: -> { current_user.id }, with: -> { throttled_form }
 
   before_action :set_item
 
