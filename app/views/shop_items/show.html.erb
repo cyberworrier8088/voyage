@@ -18,11 +18,14 @@
               class: class_names("relative h-56 overflow-hidden bg-ground-100",
                                  "sm:h-full sm:min-h-[22rem]",
                                  "shop-foil" => @item.gemmed?)) do %>
-          <%= image_tag @item.picture,
-                alt: @item.pictured? ? @item.name : "No picture of #{@item.name} yet",
-                class: class_names("absolute inset-0 h-full w-full",
-                                   "object-cover" => @item.pictured?,
-                                   "object-contain p-6" => !@item.pictured?) %>
+          <% if @item.pictured? %>
+            <%= image_tag @item.picture, alt: @item.name, class: "absolute inset-0 h-full w-full object-cover" %>
+          <% else %>
+            <div class="absolute inset-0 flex flex-col items-center gap-2 p-6">
+              <p class="font-heading text-lg text-ink-500">No image found</p>
+              <%= image_tag @item.picture, alt: "", class: "min-h-0 w-full flex-1 object-contain" %>
+            </div>
+          <% end %>
           <% if @item.gemmed? %>
             <span class="shop-card__galaxy" aria-hidden="true"></span>
             <span class="shop-card__sheen" aria-hidden="true"></span>
