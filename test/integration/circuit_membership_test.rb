@@ -26,6 +26,23 @@ class CircuitMembershipTest < ActionDispatch::IntegrationTest
     File.write(Rails.root.join("tmp/screenshots/circuit_rejoined.html"), response.body)
   end
 
+  test "deleting a circuit and forming a new one doesn't message the same invitee again" do
+    host = connected_user(name: "Dee", username: "dee")
+    target = connected_user(name: "Eli", username: "eli")
+    sign_in_as host
+
+    3.times do |n|
+      post circuit_path, params: { circuit: { name: "Loop #{n}" } }
+      post circuit_invitations_path, params: { username: "eli" }
+      delete circuit_path
+    end
+
+    assert_equal 3, CircuitInvitation.where(invitee: target).count
+    assert_equal 1, target.notifications.circuit.count
+    File.write(Rails.root.join("tmp/screenshots/circuit_reinvite_notifications.json"),
+               target.notifications.pluck(:title).to_json)
+  end
+
   test "a week isn't closed as missed while Hackatime is down, and closes once the retry day has passed" do
     [ @ada, @bex, @cy ].each do |user|
       create_project(user: user)

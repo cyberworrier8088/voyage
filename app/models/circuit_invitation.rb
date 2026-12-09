@@ -20,8 +20,9 @@ class CircuitInvitation < ApplicationRecord
     raise Circuit::Refused, "#{invitee.display_name} is already in a circuit." if invitee.circuit
     raise Circuit::Refused, "This circuit is full: #{Circuit::MAX_SIZE} is the most it holds." if circuit.full?
 
-    # Inviting, deleting and re-inviting would otherwise send a DM and an email each round.
-    notify = !circuit.invitations.where(invitee: invitee, created_at: EXPIRY.ago..).exists?
+    # Re-inviting, or deleting the circuit and forming a new one, would otherwise send a DM and an email each round.
+    notify = !where(invitee: invitee, created_at: EXPIRY.ago..)
+      .and(where(circuit: circuit).or(where(inviter: inviter))).exists?
 
     invitation = transaction do
       # A lapsed invite to the same person is closed off so a fresh one can go out.
