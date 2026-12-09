@@ -33,7 +33,7 @@
           <% if sticker.removable_by?(viewer) %>
             <%= button_to guestbook_sticker_path(sticker, username: user.username), method: :delete,
                   class: "guestbook__remove", aria: { label: "Remove #{art_name(sticker)}" }, title: "Remove",
-                  form: { class: "guestbook__remove-form" } do %>
+                  form: { class: "guestbook__remove-form", data: { turbo_confirm: "Remove this sticker?" } } do %>
               <%= render Ui::IconComponent.new(:x_mark) %>
             <% end %>
           <% end %>
