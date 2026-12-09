@@ -146,6 +146,7 @@
           <div class="min-w-0">
             <% if (status = FINISH_STATUS[finish_state]) %><p class="campaign-scene__status"><%= status %></p><% end %>
             <p class="campaign-scene__task"><%= item.name %></p>
+            <p class="campaign-scene__prize-tag"><%= CampaignPrize::PHYSICAL_TAG %></p>
             <% if bonus_summary.present? %><p class="campaign-scene__hint">plus <%= bonus_summary %></p><% end %>
             <% if item.description.present? %><p class="campaign-scene__about"><%= item.description %></p><% end %>
             <% if finish_state == :claimed %><p class="campaign-scene__hint">Order <%= enrollment.reward_order.status %></p><% end %>

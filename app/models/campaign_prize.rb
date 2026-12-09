@@ -48,22 +48,21 @@ CampaignPrize = Data.define(:kind, :key, :name) do
     Avatar.thumb_path(*key.split("/", 2))
   end
 
-  ABOUT = {
-    "avatar_part" => "A digital accessory for your voyager. It isn't shipped to you. Put it on in the avatar maker.",
-    "profile_frame" => "A ring that shows around your profile picture.",
-    "sticker" => "A digital sticker for your Voyage journal, plus a physical one shipped to you."
-  }.freeze
-
-  def about = ABOUT.fetch(kind)
+  def about = self.class::ABOUT.fetch(kind)
 
   # Listed beside shipped merch, an accessory's name alone reads like a physical prize.
-  def listed_name = avatar_part? ? "#{name} (avatar only)" : name
+  def listed_name
+    if avatar_part? then "#{name} (avatar only)"
+    elsif sticker? then "#{name} (journal)"
+    else name
+    end
+  end
 
   def tag
     case kind
     when "avatar_part" then "Voyager avatar item, not shipped"
     when "profile_frame" then "Profile frame"
-    else "Journal sticker + physical sticker"
+    else "Digital journal sticker, not shipped"
     end
   end
 
@@ -74,4 +73,15 @@ CampaignPrize = Data.define(:kind, :key, :name) do
     layer, name = key.split("/", 2)
     Avatar.normalize(Avatar::DEFAULT.merge(layer => [ name ]), unlocked: Avatar::ALL_UNLOCKED)
   end
+end
+
+# Constants written inside the Data.define block would land on Object instead.
+class CampaignPrize
+  ABOUT = {
+    "avatar_part" => "A digital accessory for your voyager. It isn't shipped to you. Put it on in the avatar maker.",
+    "profile_frame" => "A ring that shows around your profile picture.",
+    "sticker" => "A digital sticker for your Voyage journal. It isn't shipped to you."
+  }.freeze
+
+  PHYSICAL_TAG = "Physical item, shipped to you"
 end
