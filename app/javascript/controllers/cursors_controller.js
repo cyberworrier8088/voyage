@@ -15,6 +15,7 @@ export default class extends Controller {
   static LEAVE_AFTER = 3000
   static EMOTE_COOLDOWN = 600
   static EMOTE_LIFE = 2200
+  static MAX_OTHERS = 100
 
   connect() {
     this.others = new Map()
@@ -241,7 +242,7 @@ export default class extends Controller {
   update(message) {
     let other = this.others.get(message.id)
     if (!other) {
-      if (!message.name) return
+      if (!message.name || this.others.size >= this.constructor.MAX_OTHERS) return
       other = { name: message.name, portrait: message.portrait, tone: message.tone, node: null }
       this.others.set(message.id, other)
       if (this.inside) this.show(other)
@@ -298,10 +299,9 @@ export default class extends Controller {
   }
 
   emote(event) {
-    if (!this.inside || !this.reactionsValue || this.cooling || !this.subscription) return
+    if (!this.inside || !this.reactionsValue || this.cooling || !this.subscription || !this.last) return
     const index = Number(event.params?.index ?? event)
-    const point = this.last || { x: 0.5, y: 0.5 }
-    this.subscription.perform("emote", { index, x: point.x, y: point.y })
+    this.subscription.perform("emote", { index, x: this.last.x, y: this.last.y })
     this.cool()
   }
 
