@@ -1,4 +1,4 @@
-header "🛍️ Your coins are itching to shop"
+header "🛍️ You've got coins to spend!"
 
 if item
   section "Howdy! You've got 🪙 #{balance} sitting there. That's enough for *#{slack_escape(item.name)}* at my counter. It's been eyeing you.", markdown: true
