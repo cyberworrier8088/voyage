@@ -58,6 +58,9 @@ Rails.application.config.slack.signing_secret =
       ENV["SLACK_SIGNING_SECRET"].presence
   end
 Rails.application.config.slack.drops_channel_id = ENV["SLACK_DROPS_CHANNEL_ID"].presence
+Rails.application.config.slack.join_channel_ids =
+  ENV.fetch("SLACK_JOIN_CHANNEL_IDS") { Rails.env.production? ? "C09JWLZ8Z7D,C0C42UAN44X,C0C5F8JGX4H" : "" }
+     .split(",").map(&:strip).compact_blank
 Rails.application.config.slack.client_id = ENV["SLACK_CLIENT_ID"].presence
 Rails.application.config.slack.client_secret = ENV["SLACK_CLIENT_SECRET"].presence
 Rails.application.config.slack.workspace_url =
