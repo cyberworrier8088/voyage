@@ -1969,7 +1969,7 @@
   @media (width >= 40rem) {
     :root {
       --band: calc(6rem + var(--safe-top));
-      --dock: calc(7rem + var(--safe-bottom));
+        --dock: calc(5.8rem + var(--safe-bottom));
     }
   }
 
@@ -2247,7 +2247,7 @@
     z-index: 40;
     display: flex;
     gap: 0.25rem;
-    padding: 0.5rem;
+    padding: 0.4rem;
     border-radius: 999px;
     transform: translateX(-50%);
   }
@@ -2260,7 +2260,7 @@
     justify-content: center;
     gap: 0.25rem;
     width: 6rem;
-    height: 5rem;
+    height: 4rem;
     border-radius: 999px;
     color: var(--color-ink-900);
     font-family: var(--font-display);
@@ -2293,8 +2293,8 @@
   }
 
   .dock__icon {
-    width: 2rem;
-    height: 2rem;
+    width: 1.6rem;
+    height: 1.6rem;
     stroke-width: 2.25;
   }
 
