@@ -6,4 +6,4 @@ ends = days > 1 ? "in #{days} days" : "today"
 logged = format("%g", member.logged_seconds.fdiv(3600).round(1))
 
 section "*#{slack_escape(week.circuit.name)}*'s week ends #{ends}. You've logged " \
-        "#{logged}h of #{format('%g', needed)}h so far. One session now helps the whole circuit. The conductor is checking his watch.", markdown: true
+        "#{logged}h of #{format('%g', needed)}h so far. Help out your circuit so everyone can win!", markdown: true

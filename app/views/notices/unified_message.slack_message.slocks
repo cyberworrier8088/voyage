@@ -1,8 +1,8 @@
 if to_reviewer
   header "💬 Message about your review"
-  section "Special delivery from an admin about your review of #{slack_title(project)}. I only read the envelope:", markdown: true
+  section "Psst... here's a special delivery from an admin about your review of #{slack_title(project)}:", markdown: true
 else
   header "💬 Message about your project"
-  section "Special delivery from a reviewer about #{slack_title(project)}. I only read the envelope:", markdown: true
+  section "Psst... here's a special delivery from a reviewer about #{slack_title(project)}:", markdown: true
 end
 section slack_quote(message), markdown: true

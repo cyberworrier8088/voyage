@@ -1,6 +1,6 @@
-header "🧭 Next stop reached!"
+header "🧭 Next step reached!"
 
-section "Another stop down the line! The view's lovely. You finished a step on *#{slack_escape(campaign.title)}*: #{slack_escape(step.descriptor)}", markdown: true
+section "You finished a step on *#{slack_escape(campaign.title)}*: #{slack_escape(step.descriptor)}", markdown: true
 
 won = []
 won << mrkdwn_text("*Coins*\n🪙 #{step.coins}") if step.coins.positive?
