@@ -7,6 +7,9 @@ class SlackDrop < ApplicationRecord
   MESSAGES_PER_DROP = 250..350
   DAILY_COIN_LIMIT = 10
   REPEAT_WINDOW = 5.minutes
+  # Someone posting to make a drop appear knows when it lands, so one person's burst only counts this far.
+  COUNTED_PER_USER_PER_MINUTE = 5
+  CLAIMABLE_FOR = 24.hours
   COUNTED_SUBTYPES = [ nil, "thread_broadcast", "file_share" ].freeze
   LINES = YAML.load_file(Rails.root.join("config/slack/drops.yml")).freeze
 
@@ -41,6 +44,11 @@ class SlackDrop < ApplicationRecord
     text = event["text"].to_s.downcase.squish
     key = "slack_drops/recent/#{event['user']}/#{Digest::SHA256.hexdigest(text)}"
     !Rails.cache.write(key, true, expires_in: REPEAT_WINDOW, unless_exist: true)
+  end
+
+  def self.over_user_rate?(event)
+    key = "slack_drops/rate/#{event['user']}/#{Time.current.to_i / 60}"
+    Rails.cache.increment(key, 1, expires_in: 2.minutes).to_i > COUNTED_PER_USER_PER_MINUTE
   end
 
   # Returns true for the one message that crosses the threshold; the conditional reset settles concurrent events.
@@ -86,6 +94,7 @@ class SlackDrop < ApplicationRecord
   # Returns nil when `slack_id` won the drop, otherwise a Refusal to show them.
   def claim(slack_id)
     return already_claimed if claimed?
+    return expired if created_at < CLAIMABLE_FOR.ago
 
     user = User.find_by(slack_id: slack_id)
     refusal = refusal_for(user, slack_id)
@@ -118,6 +127,8 @@ class SlackDrop < ApplicationRecord
   private
 
   def already_claimed = Refusal.new(text: "Someone already claimed this drop. Keep an eye out for the next one!")
+
+  def expired = Refusal.new(text: "This drop expired after 24 hours. Keep an eye out for the next one!")
 
   def daily_limit_reached
     Refusal.new(text: "You've already collected the #{DAILY_COIN_LIMIT} coins from drops that you can in a 24-hour period. " \
