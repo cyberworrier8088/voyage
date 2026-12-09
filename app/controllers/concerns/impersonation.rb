@@ -30,6 +30,7 @@ module Impersonation
     started_at = Time.current
     reset_session
     session[:user_id] = user.id
+    user.stamp_session(session)
     session[IMPERSONATOR_KEY] = admin.id
     session[STARTED_AT_KEY] = started_at.to_i
     @current_user = user

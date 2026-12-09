@@ -36,7 +36,7 @@ class CampaignPathsTest < ActionDispatch::IntegrationTest
     enrollment = CampaignEnrollment.start!(user: @user, campaign: @campaign)
     assert_equal 3, enrollment.route.size, "before choosing, the route runs through the first path"
 
-    create_shipped_project(user: @user)
+    create_released_project(user: @user)
     enrollment.reload
     assert enrollment.at_fork?
     assert_nil enrollment.current_step
@@ -74,6 +74,7 @@ class CampaignPathsTest < ActionDispatch::IntegrationTest
 
     project = create_project(user: @user)
     create_devlog(project)
+    release_project(project)
     enrollment.reload
     assert enrollment.path_locked?
     assert_equal 1, @user.reload.gems
@@ -86,11 +87,13 @@ class CampaignPathsTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select ".toast-stack", text: /can't switch paths/
 
-    create_devlog(project)
+    other = create_project(user: @user)
+    create_devlog(other)
+    release_project(other)
     assert @user.unlocked?(:avatar_part, "neckwear/4")
     assert_not @user.unlocked?(:avatar_part, "headwear/9"), "the other path's prize leaked"
 
-    create_shipped_project(user: @user)
+    create_released_project(user: @user)
     enrollment.reload
     assert enrollment.completed?
     assert @user.badges.exists?(key: @campaign.badge_key)

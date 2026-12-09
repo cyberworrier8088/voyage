@@ -2,7 +2,7 @@ invitee = slack_escape(invitation.invitee.display_name)
 circuit = slack_escape(invitation.circuit.name)
 
 if invitation.accepted?
-  header "#{invitation.invitee.display_name} joined your circuit".truncate(150)
+  header "#{invitee} joined your circuit".truncate(150)
   section "Good news! #{invitee} accepted your invitation to *#{circuit}*. Your carriage just got cozier.", markdown: true
 else
   header "Invitation declined"

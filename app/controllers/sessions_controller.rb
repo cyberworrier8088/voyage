@@ -51,6 +51,7 @@ class SessionsController < ApplicationController
   end
 
   def destroy
+    current_user&.end_sessions! unless impersonating?
     reset_session
     redirect_to root_path, notice: "Signed out."
   end

@@ -19,7 +19,7 @@ class AvatarMakerTest < ApplicationSystemTestCase
     set_colour("face", hue: 4)
     click_button "Mouth"
     choose "Mouth 7", allow_label_click: true
-    assert_equal "fff500", find("#avatar-face_color", visible: :all).value
+    assert_equal "d9d226", find("#avatar-face_color", visible: :all).value
     click_button "Neckwear"
     check "Necktie", allow_label_click: true
     assert_includes find(".avatar-maker__preview .avatar-maker__layer[data-layer='neckwear'][data-item='5'][data-group='neckwear_shade']", visible: :all)[:style], "/neckwear/5"
@@ -55,10 +55,10 @@ class AvatarMakerTest < ApplicationSystemTestCase
 
     eye = find(".avatar-maker__preview .avatar-maker__layer--tone[data-avatar-target=layer][data-layer='left_eye']", visible: :all)
     assert_includes eye[:style], "/left_eye/11"
-    assert_includes eye[:style], "rgb(255, 245, 0)"
-    assert_includes find(".avatar-maker__preview .avatar-maker__layer[data-avatar-target=layer][data-layer='base']", visible: :all)[:style], "rgb(20, 255, 0)"
-    assert_includes find(".avatar-maker__preview .avatar-maker__layer--tone[data-avatar-target=layer][data-layer='left_arm']", visible: :all)[:style], "rgb(255, 0, 0)"
-    assert_includes find(".avatar-maker__preview .avatar-maker__layer[data-avatar-target=layer][data-layer='left_arm'][data-group='arms_ink']", visible: :all)[:style], "rgb(20, 0, 255)"
+    assert_includes eye[:style], "rgb(217, 210, 38)"
+    assert_includes find(".avatar-maker__preview .avatar-maker__layer[data-avatar-target=layer][data-layer='base']", visible: :all)[:style], "rgb(53, 217, 38)"
+    assert_includes find(".avatar-maker__preview .avatar-maker__layer--tone[data-avatar-target=layer][data-layer='left_arm']", visible: :all)[:style], "rgb(217, 38, 38)"
+    assert_includes find(".avatar-maker__preview .avatar-maker__layer[data-avatar-target=layer][data-layer='left_arm'][data-group='arms_ink']", visible: :all)[:style], "rgb(53, 38, 217)"
     assert_includes find(".avatar-maker__preview .avatar-maker__layer[data-avatar-target=layer][data-layer='neckwear'][data-item='5'][data-group='neckwear_shade']", visible: :all)[:style], "rgb(127, 45, 53)"
     assert find(".avatar-maker__preview .avatar-maker__layer--tone[data-avatar-target=layer][data-layer='left_hand']", visible: :all)[:hidden]
     assert find("#avatar-left_hand-none", visible: :all).checked?
@@ -70,7 +70,7 @@ class AvatarMakerTest < ApplicationSystemTestCase
     page.driver.browser.manage.window.resize_to(2000, 800)
     click_button "Background"
     set_colour("backdrop_color", hue: 14)
-    assert_includes find(".avatar-maker__preview")[:style], "rgb(0, 163, 255)"
+    assert_includes find(".avatar-maker__preview")[:style], "rgb(38, 152, 217)"
     screenshot("avatar-maker-wide")
     page.driver.browser.manage.window.resize_to(1400, 720)
     click_button "Eyes"
@@ -88,7 +88,7 @@ class AvatarMakerTest < ApplicationSystemTestCase
     user.reload
     assert user.custom_avatar?
     assert_equal({ "left_eye" => "11", "right_eye" => "11", "mouth" => "7", "neckwear" => [ "5" ], "left_hand" => "none",
-                   "body_color" => "14ff00", "arms_color" => "ff0000", "face_color" => "fff500", "arms_ink" => "1400ff" },
+                   "body_color" => "35d926", "arms_color" => "d92626", "face_color" => "d9d226", "arms_ink" => "3526d9" },
                  user.avatar_parts.slice("left_eye", "right_eye", "mouth", "neckwear", "left_hand", "body_color",
                                          "arms_color", "face_color", "arms_ink"))
     assert user.avatar.attached?

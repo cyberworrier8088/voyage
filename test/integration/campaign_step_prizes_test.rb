@@ -45,7 +45,7 @@ class CampaignStepPrizesTest < ActionDispatch::IntegrationTest
                        postal_code: "28195", address_first_name: "Bram", address_last_name: "Ric")
     sign_in_as user
     CampaignEnrollment.start!(user: user, campaign: @campaign)
-    create_shipped_project(user: user)
+    create_released_project(user: user)
     enrollment = user.campaign_enrollments.sole
     completion = enrollment.step_completions.find_by!(campaign_step: @prize)
     assert completion.reward_pending?
@@ -75,11 +75,11 @@ class CampaignStepPrizesTest < ActionDispatch::IntegrationTest
     @prize.update!(position: 4)
     user = create_user(username: "bramric")
     CampaignEnrollment.start!(user: user, campaign: @campaign)
-    create_shipped_project(user: user)
+    create_released_project(user: user)
     enrollment = user.campaign_enrollments.sole
     assert_not enrollment.done?(@prize)
 
-    create_shipped_project(user: user)
+    create_released_project(user: user)
     enrollment.reload
     assert enrollment.completed?
     assert enrollment.done?(@prize)
@@ -97,7 +97,7 @@ class CampaignStepPrizesTest < ActionDispatch::IntegrationTest
     sign_in_as user
     post campaign_enrollments_path(campaign_id: @campaign.id)
     enrollment = user.campaign_enrollments.sole
-    create_shipped_project(user: user)
+    create_released_project(user: user)
     assert enrollment.reload.at_fork?
 
     post choose_path_campaign_enrollment_path(enrollment), params: { path_id: low.id }
@@ -121,7 +121,7 @@ class CampaignStepPrizesTest < ActionDispatch::IntegrationTest
   test "a declined prize can't be claimed, and nobody else can claim it" do
     user = create_user(username: "bramric")
     CampaignEnrollment.start!(user: user, campaign: @campaign)
-    create_shipped_project(user: user)
+    create_released_project(user: user)
     completion = user.campaign_enrollments.sole.step_completions.find_by!(campaign_step: @prize)
 
     sign_in_as create_user(username: "otherone")

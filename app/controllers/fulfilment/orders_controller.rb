@@ -5,6 +5,7 @@ module Fulfilment
     before_action :require_fulfiller!
     before_action :set_order, except: %i[index export bulk_approve bulk_fulfil]
     before_action :refuse_own_order, except: %i[index export bulk_approve bulk_fulfil show]
+    before_action :require_admin_once_shipped, only: %i[refund reopen]
 
     BULK_LIMIT = 100
 
@@ -59,6 +60,8 @@ module Fulfilment
       if @order.fulfil!(actor: current_user, note: note)
         announce_fulfilled(@order)
         redirect_to fulfilment_order_path(@order), notice: "Marked fulfilled."
+      elsif @order.user.restriction_reason
+        redirect_to fulfilment_order_path(@order), alert: "This order can't be fulfilled because the buyer is suspended or banned on Hackatime."
       else
         redirect_to fulfilment_order_path(@order), alert: "Only a waiting or approved order can be fulfilled."
       end
@@ -214,6 +217,13 @@ module Fulfilment
       return unless @order.user_id == current_user.id && !current_user.super_admin?
 
       redirect_to fulfilment_order_path(@order), alert: "Another fulfiller has to handle your own order."
+    end
+
+    # A shipped order that's refunded or reopened hands back coins for an item the buyer keeps.
+    def require_admin_once_shipped
+      return unless @order.fulfilled? && !current_user.admin?
+
+      redirect_to fulfilment_order_path(@order), alert: "Only an admin can refund or reopen an order that has shipped."
     end
   end
 end

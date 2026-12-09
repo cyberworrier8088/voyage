@@ -19,7 +19,7 @@ class MapRegionsTest < ActionDispatch::IntegrationTest
     add_path.(1)
     add_path.(2)
     CampaignEnrollment.start!(user: @user, campaign: campaign)
-    2.times { create_shipped_project(user: @user) }
+    2.times { create_released_project(user: @user) }
     assert @user.campaign_enrollments.sole.at_fork?
     get map_region_path(1)
     two = attachment_queries { get map_region_path(1) }

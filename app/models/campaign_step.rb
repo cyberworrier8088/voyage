@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 class CampaignStep < ApplicationRecord
+  # Any admin can edit a step, while a coin adjustment needs a super admin, so a step can't pay out more than this.
+  MAX_COINS = 50
+  MAX_GEMS = 5
+
   KIND_LABELS = {
     "ship_project" => "Ship a project",
     "write_devlogs" => "Write devlogs",
@@ -36,7 +40,8 @@ class CampaignStep < ApplicationRecord
             numericality: { greater_than_or_equal_to: 1, only_integer: true }
   validates :requirement, numericality: { greater_than_or_equal_to: 1, only_integer: true }
   validates :descriptor, presence: true, length: { maximum: 200 }
-  validates :coins, :gems, numericality: { greater_than_or_equal_to: 0, only_integer: true }
+  validates :coins, numericality: { in: 0..MAX_COINS, only_integer: true }
+  validates :gems, numericality: { in: 0..MAX_GEMS, only_integer: true }
   validates :min_members, numericality: { only_integer: true, in: Circuit::MIN_SIZE..Circuit::MAX_SIZE,
                                           message: "must be between #{Circuit::MIN_SIZE} and #{Circuit::MAX_SIZE}" },
             if: :circuit_streak?

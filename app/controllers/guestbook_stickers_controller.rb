@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 class GuestbookStickersController < ApplicationController
-  throttle to: 30, within: 1.minute, with: -> { head :too_many_requests }
+  throttle to: 30, within: 1.minute, name: "minute", by: -> { current_user.id }, with: -> { head :too_many_requests }
+  throttle to: 200, within: 1.hour, name: "hour", by: -> { current_user.id }, with: -> { head :too_many_requests }
 
   before_action :set_page
 

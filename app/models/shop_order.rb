@@ -229,6 +229,7 @@ class ShopOrder < ApplicationRecord
   def fulfil!(actor:, note: nil)
     with_lock do
       return false unless placed? || approved?
+      return false if user.restriction_reason
 
       update!(status: :fulfilled, fulfilled_by: actor, fulfilled_at: Time.current,
              external_note: note.presence)

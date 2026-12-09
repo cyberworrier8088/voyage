@@ -23,6 +23,9 @@ class LapseConnectionsController < ApplicationController
     )
 
     finish_connection(true, "Lapse connected.")
+  rescue ActiveRecord::RecordNotUnique
+    finish_connection(false, "Lapse wasn't connected.", status: :unprocessable_content,
+                      reason: "That Lapse account is already linked to another Voyage account.")
   rescue ActiveRecord::RecordInvalid => e
     Rails.logger.error("Lapse connect failed: #{e.message}")
     finish_connection(false, "Lapse wasn't connected. Try again.", status: :unprocessable_content)
