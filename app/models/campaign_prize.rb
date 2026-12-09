@@ -47,4 +47,28 @@ CampaignPrize = Data.define(:kind, :key, :name) do
 
     Avatar.thumb_path(*key.split("/", 2))
   end
+
+  ABOUT = {
+    "avatar_part" => "An accessory you can put on your voyager avatar in the avatar maker.",
+    "profile_frame" => "A ring that shows around your profile picture.",
+    "sticker" => "A sticker you can place in guestbooks."
+  }.freeze
+
+  def about = ABOUT.fetch(kind)
+
+  def tag
+    case kind
+    when "avatar_part" then "Avatar #{key.split('/', 2).first}"
+    when "profile_frame" then "Profile frame"
+    else "Sticker"
+    end
+  end
+
+  # The default voyager wearing only this accessory, so the part is shown in place rather than as a bare mask.
+  def avatar_parts
+    return nil unless avatar_part?
+
+    layer, name = key.split("/", 2)
+    Avatar.normalize(Avatar::DEFAULT.merge(layer => [ name ]), unlocked: Avatar::ALL_UNLOCKED)
+  end
 end

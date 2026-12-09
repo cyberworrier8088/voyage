@@ -10,6 +10,7 @@ class Like < Socialization::ActiveRecordStores::Like
 
   after_create_commit :notify_owner
   after_create_commit -> { Quests::Weekly.settle!(liker) }
+  after_create_commit -> { Campaigns::Progress.record!(user: liker, kind: :like_devlog, subject: likeable) }
   # Only the liker's own unlike takes the coin back; an owner deleting the devlog shouldn't cost the liker.
   after_destroy_commit -> { Quests::Weekly.unsettle!(liker, at: created_at) }, unless: :destroyed_by_association
 

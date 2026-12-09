@@ -8,6 +8,8 @@ class FishCatch < ApplicationRecord
 
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
 
+  after_create_commit -> { Campaigns::Progress.record!(user: user, kind: :catch_fish, subject: self) }
+
   def fish = Fish.find(species)
 
   # The heaviest catch of each species, heaviest first.
