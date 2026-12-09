@@ -191,7 +191,7 @@ export default class extends Controller {
   // one tab, so every slider set for it follows the change. The slider being dragged keeps its own values.
   tint(event) {
     const wrapper = event.target.closest(".avatar-maker__color")
-    this.paintGroup(wrapper.dataset.group, hslToHex(hueValue(Number(event.target.value)), 100, 50), wrapper)
+    this.paintGroup(wrapper.dataset.group, hslToHex(hueValue(Number(event.target.value)), 70, 50), wrapper)
   }
 
   paintGroup(group, hex, source = null) {
