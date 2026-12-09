@@ -43,6 +43,17 @@ class TbhSystemTest < ApplicationSystemTestCase
     assert_selector ".tbh-spot__rate", text: "0.1 per second"
     screenshot "tbh-bought"
 
+    page.execute_script(<<~JS)
+      window.__realFetch = window.fetch
+      window.fetch = async (url, init) => url.includes("buy") ? new Response("", { status: 429 }) : window.__realFetch(url, init)
+    JS
+    within(".tbh-shop__row[data-producer=plush]") { find(".tbh-shop__buy").execute_script("this.disabled = false; this.click()") }
+    assert_selector ".tbh-spot__away", text: "That didn't go through."
+    page.execute_script("window.fetch = window.__realFetch")
+    within(".tbh-shop__row[data-producer=plush]") { find(".tbh-shop__buy").execute_script("this.disabled = false; this.click()") }
+    assert_selector ".tbh-spot__away", text: "You don't have enough tbhs for that yet."
+    screenshot "tbh-buy-refused"
+
     click_on "upgrades"
     assert_selector ".tbh-shop__row[data-upgrade=plush_1]", visible: :visible, text: "tbh plush, polished"
     assert_no_selector ".tbh-shop__row[data-producer=plush]", visible: :visible
