@@ -22,8 +22,9 @@ class RsvpsController < ApplicationController
   end
 
   def avatar
-    send_data Avatar.compose(avatar_params, overlay: true), filename: "voyage-avatar.png", type: "image/png",
-                                                             disposition: "attachment"
+    parts = Avatar.normalize(avatar_params, unlocked: [ Rsvp::REWARD ])
+    send_data Avatar.compose(parts, overlay: true), filename: "voyage-avatar.png", type: "image/png",
+                                                    disposition: "attachment"
   end
 
   private
