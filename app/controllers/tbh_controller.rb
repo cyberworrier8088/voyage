@@ -3,7 +3,7 @@
 # Every request first pays what the clock owes and claims the clicks the page is holding, so a
 # purchase can spend tbhs clicked a moment ago without a separate sync.
 class TbhController < ApplicationController
-  throttle to: 120, within: 1.minute, with: -> { head :too_many_requests }
+  throttle to: 120, within: 1.minute, by: -> { current_user.id }, with: -> { head :too_many_requests }
 
   around_action :settle
 

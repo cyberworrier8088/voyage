@@ -12,7 +12,7 @@ class FishingController < ApplicationController
   # One shrink per 800 ms off the bar; a reel-in can't last long enough for more than this.
   MAX_SHRINKS = 120
 
-  throttle to: 30, within: 1.minute, only: :cast, with: -> { head :too_many_requests }
+  throttle to: 30, within: 1.minute, only: :cast, by: -> { current_user.id }, with: -> { head :too_many_requests }
 
   def cast
     fish = Fish.roll

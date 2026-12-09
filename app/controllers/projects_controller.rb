@@ -16,7 +16,7 @@ class ProjectsController < ApplicationController
   before_action :block_when_aged_out, only: %i[new create]
   before_action :require_owner_editable!, only: %i[update destroy]
 
-  throttle to: 6, within: 1.minute, only: :refresh, name: "refresh",
+  throttle to: 6, within: 1.minute, only: :refresh, name: "refresh", by: -> { current_user.id },
            with: -> { throttled_form }
   throttle to: 20, within: 1.minute, only: %i[create update], name: "write", by: -> { current_user.id },
            with: -> { throttled_form }

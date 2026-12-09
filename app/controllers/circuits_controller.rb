@@ -3,7 +3,7 @@
 class CircuitsController < ApplicationController
   include CurrentCircuit
 
-  throttle to: 10, within: 1.minute, only: :join, with: -> { throttled_form }
+  throttle to: 10, within: 1.minute, only: :join, by: -> { current_user.id }, with: -> { throttled_form }
 
   # Notifications and older links still point at /circuit; the page itself lives in the journal on /home.
   def show
