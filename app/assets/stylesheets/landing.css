@@ -1130,14 +1130,9 @@
     .landing-home__locked { margin-top: 1rem; text-align: center; }
   }
   #premise {
-    background-image: linear-gradient(to bottom, var(--color-sky-400), var(--color-blue-600));
-    background-size: cover; background-repeat: no-repeat; background-position: center top;
-    position: relative; overflow-x: clip; isolation: isolate;
-    &::before {
-      content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none;
-      background: url("landing/clouds-bg.webp") center top / 100% auto repeat-y;
-      opacity: 0.25;
-    }
+    background-image: url("landing/clouds-bg.webp"), linear-gradient(to bottom, var(--color-sky-400), var(--color-blue-600));
+    background-size: 100% auto, cover; background-repeat: no-repeat; background-position: center top;
+    position: relative; overflow-x: clip;
     .pirate-line {
       position: absolute; inset: 0; width: 100%; height: 100%;
       display: none; pointer-events: none; mix-blend-mode: multiply;
