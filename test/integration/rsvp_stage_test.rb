@@ -30,6 +30,24 @@ class RsvpStageTest < ActionDispatch::IntegrationTest
     assert_response :not_acceptable
   end
 
+  test "the home page deals a new random avatar on each load until the visitor RSVPs" do
+    avatar_on_page = lambda do
+      get root_path
+      css_select("input[name^='avatar[']").filter_map do |input|
+        "#{input['name']}=#{input['value']}" if input["type"] == "hidden" || input["checked"]
+      end
+    end
+
+    dealt = Array.new(5) { avatar_on_page.() }
+    assert_operator dealt.uniq.size, :>, 1
+    dealt.each { |fields| assert_includes Avatar::PALETTE.keys, fields.find { it.start_with?("avatar[body_color]=") }.split("=").last }
+
+    post rsvp_path, params: { email: "orpheus@example.com", avatar: { mouth: "3", body_color: "123456" } }
+    assert_equal avatar_on_page.(), avatar_on_page.()
+    assert_includes avatar_on_page.(), "avatar[body_color]=123456"
+    File.write(Rails.root.join("tmp/screenshots/rsvp-random-avatar.txt"), dealt.map { it.join("&") }.join("\n"))
+  end
+
   test "an RSVP stores the email and the avatar once" do
     post rsvp_path, params: { email: " Orpheus@Example.com ", avatar: { headwear: [ "1" ], mouth: "3" } }
     assert_redirected_to root_path
