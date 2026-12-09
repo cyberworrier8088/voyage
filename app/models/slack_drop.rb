@@ -140,7 +140,7 @@ class SlackDrop < ApplicationRecord
   def expired = Refusal.new(text: "This drop expired after 24 hours. Keep an eye out for the next one!")
 
   def limit_reached
-    Refusal.new(text: "You've already collected the #{COIN_LIMIT} coins from drops that you can in 7 days. " \
+    Refusal.new(text: "You've hit the limit of #{COIN_LIMIT} coins from drops in 7 days. " \
                       "Try again once some of those drops are more than 7 days old.")
   end
 
