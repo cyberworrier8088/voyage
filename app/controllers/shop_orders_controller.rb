@@ -3,6 +3,11 @@
 # Trusts nothing shown by ShopItemsController#show: region, price, stock and balance are all
 # judged again inside the locked transaction in ShopOrder.place.
 class ShopOrdersController < ApplicationController
+  throttle to: 10, within: 1.minute, only: :create, name: "place", by: -> { current_user.id },
+           with: -> { throttled_form }
+  throttle to: 10, within: 1.minute, only: :cancel, name: "cancel", by: -> { current_user.id },
+           with: -> { throttled_form }
+
   # A stable link for an order: the buyer lands on the inventory page it sits on, and a
   # fulfiller opening someone else's order lands on the fulfilment view instead.
   def show
