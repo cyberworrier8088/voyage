@@ -1,9 +1,8 @@
 section text, markdown: true
 
 context [
-  mrkdwn_text(drop.huddle? ? "🎧 For anyone who's been in this huddle for over five minutes" :
-                             "✅ For any verified #{Keep::NAME} member"),
-  mrkdwn_text("🪙 First claim wins")
+  mrkdwn_text(drop.huddle? ? "🎧 #{SlackDrop::TAGLINES.sample} (only if you've been in this huddle for over five minutes)" :
+                             "🪙 #{SlackDrop::TAGLINES.sample}")
 ]
 
 actions [ button("Claim #{drop.coins} coins", SlackDrop::CLAIM_ACTION, value: drop.id.to_s, style: "primary") ]
