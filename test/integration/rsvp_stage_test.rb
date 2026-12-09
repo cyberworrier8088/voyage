@@ -52,7 +52,8 @@ class RsvpStageTest < ActionDispatch::IntegrationTest
     post rsvp_path, params: { email: " Orpheus@Example.com ", avatar: { headwear: [ "1" ], mouth: "3" } }
     assert_redirected_to root_path
     follow_redirect!
-    assert_select ".landing-rsvp__done"
+    assert_select ".landing-rsvp__done", text: /orpheus@example\.com/
+    File.write(Rails.root.join("tmp/screenshots/rsvp-done-email.html"), response.body)
 
     rsvp = Rsvp.sole
     assert_equal "orpheus@example.com", rsvp.email
