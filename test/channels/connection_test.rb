@@ -18,6 +18,9 @@ class ConnectionTest < ActionCable::Connection::TestCase
     assert_broadcast_on("action_cable/#{other.to_gid_param}", disconnect) do
       other.record_hackatime_trust!(User::HACKATIME_BANNED_LEVEL)
     end
+
+    other.override_hackatime_ban!
+    assert_broadcast_on("action_cable/#{other.to_gid_param}", disconnect) { other.clear_hackatime_ban_override! }
   end
 
   test "a stranger is turned away" do

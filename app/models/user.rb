@@ -389,7 +389,10 @@ class User < ApplicationRecord
 
   def override_hackatime_ban! = update_column(:hackatime_ban_overridden_at, Time.current)
 
-  def clear_hackatime_ban_override! = update_column(:hackatime_ban_overridden_at, nil)
+  def clear_hackatime_ban_override!
+    update_column(:hackatime_ban_overridden_at, nil)
+    close_cable_connections if hackatime_restricted?
+  end
 
   def role_label = role.humanize
 
