@@ -75,6 +75,8 @@ module Ui
 
     def debt_coins = @debt_coins ||= current_user.debt_coins
 
+    def held_coins = @held_coins ||= current_user.held_coins
+
     def spendable_gems = @spendable_gems ||= current_user.spendable_gems
 
     def latest_project = @latest_project ||= current_user.projects.newest_first.first

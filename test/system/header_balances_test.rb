@@ -105,6 +105,25 @@ class HeaderBalancesTest < ApplicationSystemTestCase
     screenshot "ui-edge-cases/debt-popover-390"
   end
 
+  test "extras over 15% of approved coins show as held in the popover and on the coin history page" do
+    @buyer.update_columns(streak_days: 0, streak_freezes: 0)
+    LedgerEntry.grant!(user: @buyer, kind: :slack_drop, coins: 30)
+    held = 30 - (ShopItem.coins_for_hours(10) * LedgerEntry::EXTRAS_PERCENT).div(100)
+    assert_equal held, @buyer.reload.held_coins
+
+    sign_in_as @buyer
+    visit shop_path
+    viewport(MobileViewport::WIDTH, MobileViewport::HEIGHT)
+    open_popover
+    within(".balance-popover") { assert_row "Held", held }
+    screenshot "extras-hold/popover-390"
+
+    visit coins_path
+    assert_text "#{held} held"
+    assert_text "#{held} coins are held because"
+    screenshot "extras-hold/coins-390"
+  end
+
   test "the balance popover closes when keyboard focus leaves it, without pulling focus back" do
     sign_in_as @buyer
     visit shop_path

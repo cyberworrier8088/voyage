@@ -29,6 +29,12 @@
                 <dt>Spendable</dt>
                 <dd class="tally"><%= helpers.currency_icon(:coin) %> <%= number_with_delimiter(spendable_coins) %></dd>
               </div>
+              <% if held_coins.positive? %>
+                <div class="balance-popover__row">
+                  <dt>Held</dt>
+                  <dd class="tally"><%= helpers.currency_icon(:coin) %> <%= number_with_delimiter(held_coins) %></dd>
+                </div>
+              <% end %>
               <% if debt_coins.positive? %>
                 <div class="balance-popover__row">
                   <dt>Debt</dt>

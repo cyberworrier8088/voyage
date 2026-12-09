@@ -90,12 +90,17 @@ class User < ApplicationRecord
   # SQL form of spendable_coins.
   def self.spendable_coins_sql
     returned = ShopOrder.statuses.values_at(*ShopOrder::RETURNED_STATUSES)
-    Arel::Nodes::Grouping.new(Arel.sql(sanitize_sql_array([ <<~SQL.squish, { returned: returned, tutorial: ShopItem::TUTORIAL_PRICE } ])))
-      (SELECT COALESCE(SUM(ledger_entries.coins), 0) FROM ledger_entries WHERE ledger_entries.user_id = users.id)
+    available = sanitize_sql_array([ <<~SQL.squish, { returned: returned, tutorial: ShopItem::TUTORIAL_PRICE } ])
+      ((SELECT COALESCE(SUM(ledger_entries.coins), 0) FROM ledger_entries WHERE ledger_entries.user_id = users.id)
       - (SELECT COALESCE(SUM(shop_orders.total_coins), 0) FROM shop_orders
          WHERE shop_orders.user_id = users.id AND shop_orders.status NOT IN (:returned))
-      - CASE WHEN users.tutorial_reward_declined_at IS NULL THEN 0 ELSE :tutorial END
+      - CASE WHEN users.tutorial_reward_declined_at IS NULL THEN 0 ELSE :tutorial END)
     SQL
+    extras = LedgerEntry.sum_of_kinds_sql(LedgerEntry::EXTRA_KINDS)
+    shipping = LedgerEntry.sum_of_kinds_sql(LedgerEntry::SHIPPING_KINDS)
+    over = "(SELECT GREATEST(#{extras} - FLOOR(#{shipping} * #{LedgerEntry::EXTRAS_PERCENT} / 100.0)::integer, 0) " \
+           "FROM ledger_entries WHERE ledger_entries.user_id = users.id)"
+    Arel::Nodes::Grouping.new(Arel.sql("#{available} - LEAST(#{over}, GREATEST(#{available}, 0))"))
   end
 
   scope :in_debt, -> { where(spendable_coins_sql.lt(0)) }
@@ -552,7 +557,14 @@ class User < ApplicationRecord
       (tutorial_reward_declined? ? ShopItem::TUTORIAL_PRICE : 0)
   end
 
-  def spendable_coins = coins - spent_coins
+  def spendable_coins
+    available = coins - spent_coins
+    available - held_coins(available)
+  end
+
+  def held_coins(available = coins - spent_coins)
+    LedgerEntry.held_coins(extras: balances.extras, shipping: balances.shipping, available: available)
+  end
 
   # A reversal after the coins were spent leaves the balance below zero; nothing more can be bought until it climbs back.
   def in_debt? = spendable_coins.negative?

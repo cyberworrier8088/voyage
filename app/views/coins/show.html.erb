@@ -2,14 +2,21 @@
 
 <%= render Ui::PageHeaderComponent.new(title: "Coin history", dense: true, back: inventory_path,
       back_label: "Inventory",
-      description: "#{number_with_delimiter(current_user.spendable_coins)} spendable · " \
-                   "#{number_with_delimiter(current_user.spent_coins)} spent in the shop") do |header| %>
+      description: [ "#{number_with_delimiter(current_user.spendable_coins)} spendable",
+                     ("#{number_with_delimiter(current_user.held_coins)} held" if current_user.held_coins.positive?),
+                     "#{number_with_delimiter(current_user.spent_coins)} spent in the shop" ].compact.join(" · ")) do |header| %>
   <% if current_user.spent_coins.positive? %>
     <% header.with_action do %>
       <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Shop orders",
             href: inventory_path(anchor: "inventory-panel-orders")) %>
     <% end %>
   <% end %>
+<% end %>
+
+<% if (held = current_user.held_coins).positive? %>
+  <p class="mb-3 text-sm text-ink-700">
+    <%= held %> <%= held == 1 ? "coin is" : "coins are" %> held because drops, rainbows, weekly quests and circuits can only add up to <%= LedgerEntry::EXTRAS_PERCENT %>% of what you've earned from approved projects and devlogs. They'll become spendable on their own once more of your work is approved.
+  </p>
 <% end %>
 
 <div class="plate p-4 sm:p-6">
