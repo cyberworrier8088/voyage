@@ -12360,6 +12360,42 @@
     }
   }
 
+  .avatar-maker__option--prize {
+    background-color: var(--color-gold-100);
+    box-shadow: inset 0 0 0 var(--line) var(--color-gold-500);
+  }
+
+  @media (hover: hover) {
+    .avatar-maker__option--prize:hover,
+    .avatar-maker__option--prize.avatar-maker__option--locked:hover {
+      background-color: var(--color-gold-300);
+    }
+  }
+
+  .avatar-maker__star {
+    position: absolute;
+    top: 0.1rem;
+    left: 0.3rem;
+    z-index: 1;
+    font-size: 0.85rem;
+    line-height: 1;
+    color: var(--color-gold-700);
+    animation: avatar-maker-twinkle 2.4s var(--ease-key) infinite;
+  }
+
+  .avatar-maker__option--prize:nth-child(3n + 2) .avatar-maker__star { animation-delay: -0.8s; }
+  .avatar-maker__option--prize:nth-child(3n) .avatar-maker__star { animation-delay: -1.6s; }
+
+  @keyframes avatar-maker-twinkle {
+    0%, 70%, 100% { transform: scale(1) rotate(0deg); }
+    80% { transform: scale(1.35) rotate(20deg); }
+    90% { transform: scale(0.9) rotate(0deg); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .avatar-maker__star { animation: none; }
+  }
+
   .avatar-maker__lock {
     position: absolute;
     top: 0.2rem;
