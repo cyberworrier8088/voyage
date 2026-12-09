@@ -45,6 +45,22 @@ class CableLimitsSystemTest < ApplicationSystemTestCase
     assert_equal 1009, result["code"]
   end
 
+  test "one member's sockets past the cap are closed" do
+    mallory = User.find_by!(username: "mallory")
+    assert eventually { ActionCable.server.connections.count { |c| c.current_user == mallory } == 1 },
+           "the map page opens its own socket first"
+
+    results = using_wait_time(10) do
+      page.evaluate_async_script(<<~JS)
+        Promise.all(Array.from({ length: 9 }, () => cableProbe(() => {}))).then(arguments[0])
+      JS
+    end
+    save_result("cable_limits_sockets", results)
+
+    turned_away = results.count { |r| r["events"].include?("type" => "disconnect", "reason" => "too_many_connections", "reconnect" => false) }
+    assert_equal 9 - (ApplicationCable::Connection::SOCKETS_PER_USER - 1), turned_away
+  end
+
   test "an ordinary page's traffic is untouched" do
     result = probe(<<~JS)
       socket.send(JSON.stringify({ command: "subscribe", identifier: JSON.stringify({ channel: "MapWeatherChannel" }) }))

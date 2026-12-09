@@ -6,9 +6,17 @@ module ApplicationCable
 
     # A map page sends about 12 commands a second at most; well past that is a script.
     COMMANDS_PER_SECOND = 50
+    # A tab opens one socket, so this is how many map tabs one member can have open on one web
+    # process. Counted per process, so the limit across all replicas is this times the replicas.
+    SOCKETS_PER_USER = 8
 
     def connect
       self.current_user = find_user || reject_unauthorized_connection
+      # This connection joins server.connections only after connect returns.
+      return if ActionCable.server.connections.count { |other| other.current_user&.id == current_user.id } < SOCKETS_PER_USER
+
+      close(reason: "too_many_connections", reconnect: false)
+      reject_unauthorized_connection
     end
 
     # Counted before the command is queued, so a flood costs one comparison per frame, not a decode.
