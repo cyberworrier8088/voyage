@@ -7,6 +7,8 @@ module Ui
         body: "This is Treasure Island. The villagers need help, so build technical projects for them." },
       { target: nil, title: "Treasure Island needs your help!", place: "center", pose: "sit",
         body: "Team up with other voyagers, or work solo, to complete the villagers' campaigns. You'll be rewarded with accessories, merch and coins to spend in the shop!" },
+      { target: ".home-book__cover, .journal-open", title: "Open your journal", place: "left", hold: true, await_journal: true,
+        body: "Click your journal to open it. Your quests are inside." },
       { target: ".quests__task--first", title: "First quest done!", place: "left", pose: "cheer",
         body: "You finished the tutorial and earned your first coins! Now start a real project." },
       { target: ".campaign-summary li[data-region=\"#{WorldMap.region_id("quicksand-island")}\"]", title: "Start a campaign", place: "left",

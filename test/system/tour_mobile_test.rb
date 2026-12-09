@@ -20,6 +20,8 @@ class TourMobileTest < ApplicationSystemTestCase
       click_on "Next"
     end
     find("#tour-title").click
+    find(".journal-open").click
+    find("#tour-title").click
     assert_selector ".tour__title", text: "Your first quest"
     assert_no_button "Next"
     settle_the_screen

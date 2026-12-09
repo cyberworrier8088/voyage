@@ -83,6 +83,34 @@ class TourSystemTest < ApplicationSystemTestCase
     screenshot("tour-escape-keeps-tutorial")
   end
 
+  test "the walk waits for the journal to open before the quest step" do
+    visit overview_path
+    2.times { next_step }
+
+    assert_selector ".tour__card", text: "Open your journal"
+    assert_no_button "Next"
+    assert_selector ".tour__card span[aria-hidden]", text: "Click your journal to open it"
+    screenshot("tour-journal-step")
+
+    find(".home-book__cover").click
+    assert_selector ".home-book.is-open"
+    assert_selector ".tour__card", text: steps.find { |step| step[:target] == ".quests__task--first" }[:title]
+  end
+
+  test "a journal step passes with Next when the journal is already open" do
+    visit overview_path(book: "weekly")
+    assert_selector ".home-book.is-open"
+
+    2.times do
+      find("#tour-title").click
+      click_on "Next"
+    end
+    assert_selector ".tour__card", text: "Open your journal"
+    click_on "Next"
+
+    assert_selector ".tour__card", text: steps.find { |step| step[:target] == ".quests__task--first" }[:title]
+  end
+
   test "the last step ends it" do
     visit overview_path
 
@@ -151,6 +179,8 @@ class TourSystemTest < ApplicationSystemTestCase
 
   def next_step(label = "Next")
     find("#tour-title").click
+    return find(".home-book__cover").click if has_css?(".tour__title", text: "Open your journal", wait: 0)
+
     click_on label
   end
 end
