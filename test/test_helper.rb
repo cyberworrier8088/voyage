@@ -139,7 +139,10 @@ module ActiveSupport
                               project_type: :software, platforms: %w[web] }.merge(attrs))
       project.user = user || create_user
       project.screenshot.attach(screenshot_upload)
-      hackatime_names.each { |name| project.hackatime_links.build(hackatime_project_name: name) }
+      hackatime_names.each_with_index do |name, index|
+        project.hackatime_links.build(hackatime_project_name: name,
+                                      counted_seconds: index.zero? ? Project::MIN_SHIP_HOURS * 3600 : 0)
+      end
       project.bypass_submission_lock = true
       project.save!
       record_check_run(project) if checks_passed

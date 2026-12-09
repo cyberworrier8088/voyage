@@ -9,6 +9,7 @@ class Project < ApplicationRecord
   SCREENSHOT_MAX_BYTES = 10.megabytes
 
   CLAIM_LENGTH = 30.minutes
+  MIN_SHIP_HOURS = 3
 
   belongs_to :user
   belongs_to :claimed_by, class_name: "User", optional: true
@@ -291,6 +292,8 @@ class Project < ApplicationRecord
       "Your Hack Club account needs your full last name before you can ship. See the banner at the top of the page."
     elsif !user.can_ship?
       "Your identity needs to be verified before you can ship. See the banner at the top of the page."
+    elsif tracked_seconds < MIN_SHIP_HOURS * 3600
+      "A project needs at least #{MIN_SHIP_HOURS} tracked hours before you can ship it. It has #{(tracked_seconds / 360) / 10.0} so far."
     elsif shipped_before? && summary.blank?
       "Write what's new since your last ship before reshipping."
     elsif check_run.nil? || !check_run.usable_for?(self)
