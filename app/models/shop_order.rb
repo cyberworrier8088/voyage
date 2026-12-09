@@ -382,9 +382,12 @@ class ShopOrder < ApplicationRecord
 
       update!(status: :cancelled, cancelled_at: Time.current)
       return_stock!
+      release_reward_claims!
     end
     true
   end
+
+  def reward? = total_coins.zero? && total_gems.zero? && !shop_item&.tutorial_reward?
 
   def refundable? = status.in?(OPEN_STATUSES) || fulfilled?
 
@@ -433,6 +436,11 @@ class ShopOrder < ApplicationRecord
     return :approved if approved_at && !user.restriction_reason
 
     :placed
+  end
+
+  def release_reward_claims!
+    CampaignEnrollment.where(reward_order_id: id).update_all(reward_order_id: nil)
+    CampaignStepCompletion.where(reward_order_id: id).update_all(reward_order_id: nil)
   end
 
   def return_stock!
