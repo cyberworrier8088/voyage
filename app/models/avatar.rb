@@ -211,17 +211,18 @@ module Avatar
     normalize(parts)
   end
 
-  # Copies that leave the site (downloads, the Slack photo) carry the spiral and wordmark in opposite corners.
+  # Downloads carry the spiral and wordmark in opposite corners; the Slack photo gets SLACK_OVERLAY instead.
   # Measured on the 1500px source canvas.
   BRAND_MARGIN = 48
   SPIRAL_WIDTH = 240
   WORDMARK_WIDTH = 520
+  SLACK_OVERLAY = Rails.root.join("app/assets/images/slack_photo_overlay.png")
 
   # Decoding every CANVAS-sized layer for each compose took several hundred MB and got the web pod OOM-killed, so each
   # file is shrunk to SIZE once and kept as png bytes (about 1MB for every file).
   SHRUNK = Concurrent::Map.new
 
-  def self.compose(parts, branded: false)
+  def self.compose(parts, branded: false, slack: false)
     parts = normalize(parts, unlocked: ALL_UNLOCKED)
     layers = LAYERS.flat_map do |layer|
       names = if layer == "base" then [ "body" ]
@@ -232,7 +233,10 @@ module Avatar
     end
     paper = Vips::Image.black(SIZE, SIZE).new_from_image(parts.fetch(BACKDROP).scan(/../).map(&:hex)).copy(interpretation: :srgb)
     image = paper.composite(layers, Array.new(layers.size, :over))
-    image = brand(image) if branded
+    image = if slack then image.composite2(shrunk_layer(SLACK_OVERLAY), :over)
+            elsif branded then brand(image)
+            else image
+            end
     image.cast(:uchar).write_to_buffer(".png")
   ensure
     # Ruby can't see libvips memory, so without this the finished images pile up between requests until the pod OOMs.
