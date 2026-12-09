@@ -7,3 +7,7 @@ else
   section "Could you connect Hackatime in settings? Your projects need it to count hours. " \
           "Approved hours earn coins. I do love a coin.", markdown: true
 end
+
+unless user.lapse_connected?
+  section "Connect Lapse in settings too, so your timelapses show up on your projects.", markdown: true
+end

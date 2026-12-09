@@ -1,4 +1,4 @@
-header "🔗 A seat on a circuit!"
+header "🔗 #{invitation.inviter.display_name} invited you to a circuit".truncate(150)
 
 section "*#{slack_escape(invitation.inviter.display_name)}* invited you to their circuit, " \
         "*#{slack_escape(invitation.circuit.name)}*! Pretty fancy. " \

@@ -34,14 +34,14 @@ module Notices
         path: routes.project_path(project, anchor: anchor),
         project: project, approved: approved, held: approved && project.integrity_blocking?,
         check_failed: project.integrity_failed?, hours: hours, coins: coins, gems: gems,
-        reason: reason, extra: extra
+        reason: reason, extra: extra, devlogs: approved ? answered_devlogs(project) : []
       )
     end
 
-    # The suspension reason is a staff record and never goes in this message.
     def account_suspended(user, orders_held: 0)
       Notice.deliver(user: user, category: :staff, template: :account_suspended, path: routes.root_path,
-                     link_label: "Open #{Keep::NAME}", orders_held: orders_held)
+                     link_label: "Open #{Keep::NAME}", orders_held: orders_held,
+                     reason: user.suspension_reason)
     end
 
     def account_unsuspended(user, orders_released: 0)
@@ -140,16 +140,11 @@ module Notices
                      from: from, message: text)
     end
 
-    # `paid:` distinguishes "paid now" from "counted, waiting on the verdict"; this is the only place that's said.
-    def devlog(devlog, approved:, note: nil, paid: false, extra: [])
+    # Slack hears about devlogs only in the project's approval message; see #answered_devlogs.
+    def devlog(devlog, approved:, note: nil)
       bell(devlog.user, :project, devlog.project,
            "A devlog on #{devlog.project.title} was #{approved ? 'approved' : 'rejected'}", note,
            routes.project_path(devlog.project, anchor: devlog.event&.anchor))
-      Notice.deliver(
-        user: devlog.user, category: :devlog, template: :devlog,
-        path: routes.project_path(devlog.project, anchor: devlog.event&.anchor),
-        project: devlog.project, approved: approved, paid: paid, note: note, extra: extra
-      )
     end
 
     def mention(user, by:, path:, text:, where:)
@@ -365,8 +360,11 @@ module Notices
 
     def deliver_standing(user, lines)
       bell(user, :project, nil, "You've earned a new level or badge", lines.join(" "), routes.inventory_path)
-      Notice.deliver(user: user, category: :standing, template: :standing, path: routes.inventory_path,
-                     lines: lines)
+    end
+
+    # Devlogs can't be answered once a verdict is in, and a ship resets shipped_at, so this is the current round's.
+    def answered_devlogs(project)
+      project.devlogs.where.not(status: :pending).where(reviewed_at: project.shipped_at..).oldest_first.to_a
     end
 
     def standing_lines(user, before)

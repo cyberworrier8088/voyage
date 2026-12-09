@@ -28,7 +28,7 @@ class MissingNoticesTest < ActionDispatch::IntegrationTest
                       region: "usa", unit_coins: 0, total_coins: 0, unit_gems: 0, total_gems: 0)
   end
 
-  test "a suspension sends one message with a contact address and never the staff reason" do
+  test "a suspension sends one message with the reason and a contact address" do
     member = create_veteran(name: "Tiso")
     order = open_order(member)
     sign_in_as create_user(admin: true)
@@ -45,7 +45,7 @@ class MissingNoticesTest < ActionDispatch::IntegrationTest
     assert_includes sent[:text], "suspended"
     assert_includes sent[:text], CONTACT
     assert_includes sent[:text], "on hold"
-    assert_no_match(/alt account|banned member/i, sent[:text])
+    assert_includes sent[:text], "Alt account of a banned member."
   end
 
   test "a suspended member who opens the app is told how to reach the team" do
@@ -82,21 +82,19 @@ class MissingNoticesTest < ActionDispatch::IntegrationTest
 
   def bell_titles(user) = user.notifications.order(:id).pluck(:title)
 
-  test "an approved devlog sends a message and a bell row" do
+  test "an approved devlog writes a bell row and leaves Slack to the project verdict" do
     project = create_shipped_project(hackatime_names: %w[thing], title: "Tide Clock")
     record_ship_hours(project, seconds: 3600)
     devlog = create_devlog(project)
     sign_in_as create_reviewer
 
-    sent = messages_from("devlog") do
+    sent = messages_from do
       patch review_project_devlog_path(project, devlog), params: { verdict: "approve" }
-    end.sole
-    save("devlog-approved.txt", sent[:text])
+    end
+    save("devlog-approved-bells.txt", bell_titles(project.user).join("\n"))
 
     assert devlog.reload.approved?
-    assert_includes sent[:text], "Tide Clock"
-    assert_includes sent[:text], "approved"
-    assert_includes sent[:text], "/settings?tab=preferences|Choose which messages you get"
+    assert_empty sent
     assert_includes bell_titles(project.user), "A devlog on Tide Clock was approved"
   end
 

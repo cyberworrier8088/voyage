@@ -1,4 +1,4 @@
-header "🎉 Circuit week complete"
+header "🎉 Circuit #{week.label_in_sentence} complete"
 
 section "Everyone's hours are approved! The whole carriage is celebrating. Somebody brought a kazoo. " \
         "*#{slack_escape(week.circuit.name)}* finished the #{week.label_in_sentence}.", markdown: true,

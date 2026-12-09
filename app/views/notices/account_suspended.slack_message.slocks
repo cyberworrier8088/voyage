@@ -5,3 +5,4 @@ lines << "Your open shop orders are on hold." if orders_held.positive?
 lines << "Think this is a mistake? Email #{Keep::CONTACT_EMAIL}."
 
 section lines.join(" "), markdown: true
+section slack_quote(reason, label: "Reason"), markdown: true if reason.present?

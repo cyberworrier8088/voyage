@@ -54,12 +54,61 @@ class NoticesTest < ActiveSupport::TestCase
     assert_match(/New badge/, sent.sole[:text])
   end
 
-  test "shipping sends its own standing message because nothing else carries one" do
+  test "a circuit invitation's header names the inviter" do
+    ada = connected_user(name: "Ada")
+    circuit = create_circuit(ada)
+
+    sent = messages_from do
+      CircuitInvitation.invite!(circuit: circuit, inviter: ada, invitee: connected_user(name: "Bex"))
+    end.find { |m| m[:category] == "circuit" }
+    header = sent[:blocks].find { |block| block["type"] == "header" }.dig("text", "text")
+
+    assert_includes header, "Ada"
+  end
+
+  test "a badge earned by shipping goes to the bell, not Slack" do
     project = create_project
 
     sent = messages_from { project.ship!(actor: project.user) }
 
-    assert_equal [ "standing" ], sent.map { |m| m[:category] }
-    assert_equal "/inventory", sent.sole[:path]
+    assert_empty sent
+    assert project.user.notifications.exists?(title: "You've earned a new level or badge")
+  end
+
+  test "approving a project sums up its devlogs and quotes only the rejected ones" do
+    project = create_shipped_project
+    reviewer = create_reviewer
+    kept = Array.new(2) { create_devlog(project) }
+    dropped = create_devlog(project)
+    kept.each { |devlog| devlog.approve!(reviewer: reviewer, note: "Nice detail.") }
+
+    rejected = messages_from { dropped.reject!(reviewer: reviewer, note: "This repeats the last devlog.") }
+    sent = messages_from do
+      project.approve!(reviewer: reviewer, message: "Good.", justification: "It works.")
+    end.find { |m| m[:category] == "verdict" }
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/verdict-devlog-summary.txt"), sent[:text])
+
+    assert_empty rejected
+    assert_includes sent[:text], "2 of your 3 devlogs were approved"
+    assert_includes sent[:text], "This repeats the last devlog."
+    assert_not_includes sent[:text], "Nice detail."
+  end
+
+  test "a reship counts only the devlogs answered since it" do
+    project = create_shipped_project
+    reviewer = create_reviewer
+    create_devlog(project).approve!(reviewer: reviewer)
+    project.approve!(reviewer: reviewer, message: "Good.", justification: "It works.")
+    travel 1.minute
+    project.ship!(actor: project.user)
+    record_ship_hours(project, seconds: 0)
+    create_devlog(project).approve!(reviewer: reviewer)
+
+    sent = messages_from do
+      project.approve!(reviewer: reviewer, message: "Again.", justification: "Still works.")
+    end.find { |m| m[:category] == "verdict" }
+
+    assert_includes sent[:text], "1 of your 1 devlog was approved"
   end
 end

@@ -9,8 +9,6 @@ module Notice
   CATALOGUE = [
     Category.new(key: "welcome", name: "Welcome"),
     Category.new(key: "verdict", name: "Reviews"),
-    Category.new(key: "devlog", name: "Devlogs", optional: true),
-    Category.new(key: "standing", name: "Badges and ranks", optional: true),
     Category.new(key: "grant", name: "Admin grants"),
     Category.new(key: "streak", name: "Streaks", optional: true),
     Category.new(key: "shop", name: "Shop orders"),
@@ -35,7 +33,7 @@ module Notice
 
   SENDER_BY_CATEGORY = {
     "shop" => ANNIE, "grant" => ANNIE,
-    "welcome" => CECIL, "verdict" => CECIL, "devlog" => CECIL, "standing" => CECIL, "streak" => CECIL,
+    "welcome" => CECIL, "verdict" => CECIL, "streak" => CECIL,
     "campaign" => CECIL, "circuit" => CECIL, "reminder" => CECIL, "reviewer" => CECIL, "mention" => CECIL
   }.freeze
   SENDER_BY_TEMPLATE = { "win_back_coins_unspent" => ANNIE, "staff_message" => CECIL }.freeze
