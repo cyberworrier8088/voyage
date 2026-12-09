@@ -98,6 +98,11 @@ module Slack
       call(:post, "chat.update", **body)
     end
 
+    # The bot must already be in the channel, with channels:write.invites (groups:write.invites for private ones).
+    def invite(channel:, user:)
+      call(:post, "conversations.invite", channel: channel, users: user)
+    end
+
     def history(channel:, oldest:, limit: 100)
       call(:get, "conversations.history", channel: channel, oldest: oldest.to_f.to_s, limit: limit)["messages"] || []
     end

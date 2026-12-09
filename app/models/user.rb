@@ -140,6 +140,9 @@ class User < ApplicationRecord
 
   after_update :record_admin_edit
 
+  after_commit -> { SlackChannelJoinJob.perform_later(user_id: id) },
+               if: -> { saved_change_to_slack_id? && slack_id.present? && Rails.application.config.slack.join_channel_ids.any? }
+
   def self.from_omniauth(auth)
     hca_id = auth.uid.presence or raise ArgumentError, "Hack Club Auth returned no uid"
     raw = auth.dig(:extra, :raw_info) || {}
