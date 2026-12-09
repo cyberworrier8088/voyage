@@ -31,6 +31,21 @@ class MapPartySystemTest < ApplicationSystemTestCase
       assert_selector ".map-cursor__name", text: "@birch", wait: 10
       assert_selector "[data-cursors-target=count]", exact_text: "1 other voyager", wait: 5
     end
+    birch_at = -> { using_session(:ash) { find(".map-cursor:not(.map-cursor--self)")[:style] } }
+    joined_at = birch_at.call
+
+    using_session(:birch) do
+      sleep 0.3
+      page.execute_script(<<~JS)
+        const stage = document.querySelector('.overview__stage')
+        const box = stage.getBoundingClientRect()
+        stage.dispatchEvent(new PointerEvent('pointermove', {
+          clientX: box.left + box.width / 4, clientY: box.top + box.height / 4, bubbles: true, pointerType: 'mouse'
+        }))
+      JS
+    end
+
+    assert eventually(timeout: 5) { birch_at.call != joined_at }, "a later move reaches the other browser"
 
     using_session(:birch) do
       page.execute_script("window.dispatchEvent(new Event('blur'))")

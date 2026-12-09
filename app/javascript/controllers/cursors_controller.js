@@ -234,6 +234,7 @@ export default class extends Controller {
     if (message.type === "you") { this.me = message.id; return }
     if (message.type === "roster") return message.cursors.forEach(cursor => this.update(cursor))
     if (message.type === "emote") return this.showEmote(message)
+    if (message.type === "moves") return message.cursors.forEach(cursor => { if (cursor.id !== this.me) this.update(cursor) })
     if (message.id === this.me) return
     if (message.type === "leave") return this.drop(message.id)
     if (message.type === "join" || message.type === "move") this.update(message)

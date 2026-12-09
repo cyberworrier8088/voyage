@@ -27,6 +27,20 @@ class ApplicationSystemTestCase < ActionDispatch::SystemTestCase
     page.current_window.resize_to(1400, 1100) if page.current_window.size != [ 1400, 1100 ]
   end
 
+  # The browser's sockets close as the session resets, and the server's goodbyes (a cursor's leave)
+  # would otherwise be broadcast during whichever test runs next in this process.
+  def after_teardown
+    super
+    deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 3
+    sleep 0.05 until cable_idle? || Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+  end
+
+  # A connection is dropped from the list before its unsubscribe callbacks run on the worker pool.
+  def cable_idle?
+    pool = ActionCable.server.worker_pool.executor
+    ActionCable.server.connections.empty? && pool.active_count.zero? && pool.queue_length.zero?
+  end
+
   # OmniAuth's request phase is POST-only, but in test mode the callback alone
   # is enough to establish the session.
   def sign_in_as(user)

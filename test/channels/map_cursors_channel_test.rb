@@ -9,12 +9,16 @@ require "test_helper"
 class MapCursorsChannelTest < ActionCable::Channel::TestCase
   setup do
     MapParty::Roster.clear
+    MapParty::Moves.interval = nil
     @user = create_veteran(name: "Ash", email: "ash@example.com", username: "ash")
     stub_connection current_user: @user
     subscribe
   end
 
-  teardown { MapParty::Roster.clear }
+  teardown do
+    MapParty::Roster.clear
+    MapParty::Moves.reset!
+  end
 
   def last_sent = JSON.parse(broadcasts(MapCursorsChannel::STREAM).last)
 
@@ -29,12 +33,39 @@ class MapCursorsChannelTest < ActionCable::Channel::TestCase
 
       travel 1.second
       perform :move, x: 0.3, y: 0.4
-      assert_equal %w[id p type x y], last_sent.keys.sort
-      assert_equal "move", last_sent["type"]
+      assert_equal "moves", last_sent["type"]
+      assert_equal %w[id p x y], last_sent["cursors"].sole.keys.sort
 
       travel MapCursorsChannel::INTRODUCE_AFTER
       perform :move, x: 0.5, y: 0.5
       assert_equal "join", last_sent["type"], "a cursor quiet long enough for browsers to drop it is introduced again"
+    end
+  end
+
+  test "moves within one tick reach the room as one message, keeping each cursor's latest position" do
+    MapParty::Moves.interval = 60
+    birch = create_veteran(name: "Birch", email: "birch@example.com", username: "birch")
+    ash_sub = subscription
+    stub_connection current_user: birch
+    subscribe
+    birch_sub = subscription
+
+    [ ash_sub, birch_sub ].each { |s| s.perform_action("action" => "move", "x" => 0.1, "y" => 0.1) }
+    travel 1.second do
+      assert_no_broadcasts(MapCursorsChannel::STREAM) do
+        ash_sub.perform_action("action" => "move", "x" => 0.2, "y" => 0.2)
+        birch_sub.perform_action("action" => "move", "x" => 0.3, "y" => 0.3)
+      end
+      travel 1.second
+      ash_sub.perform_action("action" => "move", "x" => 0.4, "y" => 0.4)
+
+      assert_broadcasts(MapCursorsChannel::STREAM, 1) { MapParty::Moves.flush }
+      assert_equal [ [ 0.3, 0.3 ], [ 0.4, 0.4 ] ], last_sent["cursors"].map { |c| c.values_at("x", "y") }.sort
+
+      travel 1.second
+      ash_sub.perform_action("action" => "move", "x" => 0.5, "y" => 0.5)
+      ash_sub.perform_action("action" => "away")
+      assert_no_broadcasts(MapCursorsChannel::STREAM) { MapParty::Moves.flush }
     end
   end
 
@@ -94,6 +125,60 @@ class MapCursorsChannelTest < ActionCable::Channel::TestCase
     end
     assert_equal MapParty.emotes[1][:url], last_sent["emote"]
     assert_nil last_sent["portrait"]
+  end
+
+  test "values of the wrong type are dropped without raising" do
+    junk = [ [ 1 ], { "a" => 1 }, "NaN", "Infinity", nil, true ]
+    assert_no_broadcasts(MapCursorsChannel::STREAM) do
+      junk.each do |value|
+        perform :move, x: value, y: 0.5
+        perform :move, x: 0.5, y: value
+      end
+    end
+
+    perform :move, x: 0.5, y: 0.5
+    travel 1.second do
+      assert_no_broadcasts(MapCursorsChannel::STREAM) do
+        junk.each { |value| perform :emote, index: value, x: 0.5, y: 0.5 }
+      end
+      assert_broadcasts(MapCursorsChannel::STREAM, 1) { perform :emote, index: 0, x: [ 1 ], y: {} }
+    end
+
+    [ [ "move" ], "move", 1 ].each { |data| subscription.perform_action(data) }
+  end
+
+  test "a member without a username can watch but never shows a cursor, so their full name is never sent" do
+    nameless = create_veteran(name: "Ada Lovelace", email: "ada@example.com", username: "ada")
+    nameless.update_column(:username, nil)
+    stub_connection current_user: nameless
+    subscribe
+    assert transmissions.any? { |t| t["type"] == "roster" }
+
+    assert_no_broadcasts(MapCursorsChannel::STREAM) do
+      perform :move, x: 0.5, y: 0.5
+      perform :emote, index: 0, x: 0.5, y: 0.5
+    end
+    assert_empty MapParty::Roster.all
+  end
+
+  test "the subscribe and unsubscribe callbacks can't be called as actions" do
+    perform :move, x: 0.5, y: 0.5
+    rosters = transmissions.count { |t| t["type"] == "roster" }
+
+    assert_no_broadcasts(MapCursorsChannel::STREAM) do
+      3.times { perform :subscribed }
+      perform :unsubscribed
+    end
+    assert_equal rosters, transmissions.count { |t| t["type"] == "roster" }
+    assert_equal [ MapCursorsChannel::STREAM ], subscription.streams
+    assert_empty MapCursorsChannel.action_methods & %w[subscribed unsubscribed]
+    assert_empty MapWeatherChannel.action_methods & %w[subscribed unsubscribed]
+  end
+
+  test "two members never share a cursor id" do
+    ids = 2000.times.map { |i| MapParty.cursor_id(User.new(id: i + 1)) }
+    assert_equal ids.size, ids.uniq.size
+    assert_equal 16, ids.first.size
   end
 
   test "a reaction from a subscription with no cursor on the map is dropped" do

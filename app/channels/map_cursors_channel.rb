@@ -27,14 +27,16 @@ class MapCursorsChannel < ApplicationCable::Channel
 
     @joined = false
     MapParty::Roster.remove(@tag)
+    MapParty::Moves.discard(@tag)
     broadcast(type: "leave", id: @tag)
   end
 
   # Positions are fractions of the map, never pixels, so every screen agrees where a cursor is.
   def move(data)
-    x = data["x"].to_f
-    y = data["y"].to_f
-    return unless x.between?(0, 1) && y.between?(0, 1)
+    x = fraction(data["x"])
+    y = fraction(data["y"])
+    # Without a username display_name falls back to the member's full legal name.
+    return unless x && y && current_user.username.present?
     return unless MapParty::Roster.claim("move:#{@tag}", MOVE_EVERY)
 
     known = @joined && Time.current - @introduced_at < INTRODUCE_AFTER
@@ -42,24 +44,31 @@ class MapCursorsChannel < ApplicationCable::Channel
     @introduced_at = Time.current unless known
     cursor = identity.merge(x: x.round(4), y: y.round(4), p: data["pointer"] == "touch" ? "touch" : "mouse")
     MapParty::Roster.put(@tag, cursor)
-    broadcast(known ? cursor.slice(:id, :x, :y, :p).merge(type: "move") : cursor.merge(type: "join"))
+    known ? MapParty::Moves.add(cursor.slice(:id, :x, :y, :p)) : broadcast(cursor.merge(type: "join"))
   end
 
   # The cooldown is enforced here as well as in the browser, so a tampered client cannot flood the map.
   # Only a cursor on the map can react, so every reaction is shown under a name.
   def emote(data)
-    index = data["index"].to_i
+    index = Integer(data["index"], exception: false)
     emotes = MapParty.emotes
-    return unless @joined && index.between?(0, emotes.size - 1)
+    return unless @joined && index&.between?(0, emotes.size - 1)
     return unless MapParty::Roster.claim("emote:#{@tag}", EMOTE_COOLDOWN)
 
-    x = data["x"].to_f.clamp(0, 1)
-    y = data["y"].to_f.clamp(0, 1)
+    x = fraction(data["x"]) || 0.5
+    y = fraction(data["y"]) || 0.5
     broadcast(type: "emote", id: @tag, emote: emotes[index][:url], label: emotes[index][:name],
               x: x.round(4), y: y.round(4))
   end
 
   private
+
+  # Anything a client sends that isn't a number from 0 to 1 is nil, never an exception: Sentry
+  # reports every exception raised in a channel, so a junk payload must not cost an event.
+  def fraction(value)
+    number = Float(value, exception: false)
+    number if number&.between?(0, 1)
+  end
 
   def identity
     @identity ||= { id: @tag, name: current_user.display_name, portrait: current_user.portrait_url,
