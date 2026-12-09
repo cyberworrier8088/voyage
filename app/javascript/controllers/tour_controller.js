@@ -41,6 +41,8 @@ export default class extends Controller {
     document.addEventListener("tour:changed", this.rebuild)
     for (const type of this.constructor.GUARDED) document.addEventListener(type, this.guard, { capture: true })
     addEventListener(SETTINGS_CHANGED, this.onSettingsChanged)
+    document.addEventListener("book:toggle", this.onBookToggle)
+    document.addEventListener("transitionend", this.schedule)
 
     // Marks the tour seen as soon as it's shown, not only on finish, so leaving mid-tour doesn't show it again.
     if (this.seenOnOpenValue) this.markSeen()
@@ -58,6 +60,8 @@ export default class extends Controller {
     document.removeEventListener("tour:changed", this.rebuild)
     for (const type of this.constructor.GUARDED) document.removeEventListener(type, this.guard, { capture: true })
     removeEventListener(SETTINGS_CHANGED, this.onSettingsChanged)
+    document.removeEventListener("book:toggle", this.onBookToggle)
+    document.removeEventListener("transitionend", this.schedule)
   }
 
   // An open step lets clicks through the shade; only the target (and any dialog it opens) may take them.
@@ -74,8 +78,14 @@ export default class extends Controller {
 
   resolve() {
     return this.stepsValue
-      .map((step) => ({ ...step, node: step.target ? document.querySelector(step.target) : null }))
+      .map((step) => ({ ...step, node: step.target ? this.locate(step.target) : null }))
       .filter((step) => step.node || !step.target)
+  }
+
+  // A selector list can match a control that is only shown on some screen sizes; take the one shown.
+  locate(selector) {
+    const nodes = [...document.querySelectorAll(selector)]
+    return nodes.find((node) => node.checkVisibility({ visibilityProperty: true })) ?? nodes[0] ?? null
   }
 
   rebuild = () => {
@@ -174,8 +184,18 @@ export default class extends Controller {
     if (this.typing && !enabled(SETTINGS.typing)) this.settle()
   }
 
+  onBookToggle = (event) => {
+    if (!event.detail.open || !this.steps[this.index]?.await_journal) return
+
+    this.settle()
+    this.next()
+  }
+
   get held() {
-    return Boolean(this.steps[this.index]?.hold)
+    const step = this.steps[this.index]
+    if (step?.await_journal && document.querySelector(".home-book.is-open")) return false
+
+    return Boolean(step?.hold)
   }
 
   get required() {
