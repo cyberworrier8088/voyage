@@ -117,7 +117,7 @@ class HeaderBalancesTest < ApplicationSystemTestCase
     open_popover
     within(".balance-popover") do
       assert_row "Held", held
-      assert_text "The rest is held until more work is approved."
+      assert_text "The rest is held until more of your work is approved."
     end
     screenshot "extras-hold/popover-390"
 

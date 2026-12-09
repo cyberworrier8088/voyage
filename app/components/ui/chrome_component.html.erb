@@ -56,7 +56,7 @@
             </dl>
             <% if held_coins.positive? %>
               <p class="balance-popover__rule">
-                Coins from drops, rainbows, quests and circuits are capped at <%= LedgerEntry::EXTRAS_PERCENT %>% of your approved-project coins. The rest is held until more work is approved.
+                Drops, rainbows, quests and circuits can pay up to <%= LedgerEntry::EXTRAS_PERCENT %>% of what you've earned from approved projects. The rest is held until more of your work is approved.
               </p>
             <% end %>
             <p class="balance-popover__rule"><%= streak_rule %></p>
