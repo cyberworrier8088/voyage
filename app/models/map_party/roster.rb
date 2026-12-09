@@ -14,6 +14,10 @@ module MapParty
 
       def remove(tag) = backend.delete(tag)
 
+      # True once per window per name, across every process, so a limit can't be dodged by
+      # opening more subscriptions or landing on the other web replica.
+      def claim(name, seconds) = backend.claim(name, seconds)
+
       # Most recent first, capped, and pruned of cursors whose socket died without unsubscribing.
       def all(except: nil)
         cutoff = (Time.current - FRESH).to_f
@@ -56,6 +60,8 @@ module MapParty
 
       def delete(tag) = @redis.hdel(@key, tag)
 
+      def claim(name, seconds) = @redis.set("#{@key}:claim:#{name}", 1, nx: true, px: (seconds * 1000).ceil)
+
       def read_all = @redis.hgetall(@key)
 
       def clear = @redis.del(@key)
@@ -64,6 +70,7 @@ module MapParty
     class MemoryBackend
       def initialize
         @entries = {}
+        @claims = {}
         @lock = Mutex.new
       end
 
@@ -73,7 +80,18 @@ module MapParty
 
       def read_all = @lock.synchronize { @entries.dup }
 
-      def clear = @lock.synchronize { @entries.clear }
+      def claim(name, seconds)
+        @lock.synchronize do
+          now = Time.current.to_f
+          next false if @claims[name].to_f > now
+
+          @claims.delete_if { |_, until_at| until_at <= now }
+          @claims[name] = now + seconds
+          true
+        end
+      end
+
+      def clear = @lock.synchronize { @entries.clear; @claims.clear }
     end
   end
 end

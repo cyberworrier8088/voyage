@@ -4,7 +4,8 @@ require "test_helper"
 
 # Ways the cursor list could go wrong: a newcomer missing someone already on the map or seeing
 # themselves, a cursor that left (or went quiet) still being handed out, identity resent with every
-# move, or a tampered client flooding the room faster than the throttle.
+# move, a tampered client flooding the room faster than the throttle, one member opening many
+# subscriptions to get many cursors or a throttle each, or a reaction sent with no cursor to name it.
 class MapCursorsChannelTest < ActionCable::Channel::TestCase
   setup do
     MapParty::Roster.clear
@@ -83,6 +84,7 @@ class MapCursorsChannelTest < ActionCable::Channel::TestCase
   end
 
   test "a reaction needs a real index and waits out its cooldown" do
+    perform :move, x: 0.5, y: 0.5
     assert_no_broadcasts(MapCursorsChannel::STREAM) { perform :emote, index: 9, x: 0.5, y: 0.5 }
     freeze_time do
       assert_broadcasts(MapCursorsChannel::STREAM, 1) do
@@ -92,5 +94,39 @@ class MapCursorsChannelTest < ActionCable::Channel::TestCase
     end
     assert_equal MapParty.emotes[1][:url], last_sent["emote"]
     assert_nil last_sent["portrait"]
+  end
+
+  test "a reaction from a subscription with no cursor on the map is dropped" do
+    assert_no_broadcasts(MapCursorsChannel::STREAM) { perform :emote, index: 1, x: 0.5, y: 0.5 }
+
+    perform :move, x: 0.5, y: 0.5
+    perform :away
+    assert_no_broadcasts(MapCursorsChannel::STREAM) { perform :emote, index: 1, x: 0.5, y: 0.5 }
+  end
+
+  test "extra subscriptions from one member share one cursor, one roster entry and one throttle" do
+    first = subscription
+    you = -> { transmissions.find { |t| t["type"] == "you" }["id"] }
+    ids = [ you.call ]
+    stub_connection current_user: @user
+    subscribe({ "copy" => 1 })
+    second = subscription
+    ids << you.call
+    assert_equal 1, ids.uniq.size
+
+    freeze_time do
+      assert_broadcasts(MapCursorsChannel::STREAM, 1) do
+        first.perform_action("action" => "move", "x" => 0.1, "y" => 0.1)
+        second.perform_action("action" => "move", "x" => 0.2, "y" => 0.2)
+      end
+      travel 0.2.seconds
+      second.perform_action("action" => "move", "x" => 0.2, "y" => 0.2)
+      first.perform_action("action" => "emote", "index" => 0, "x" => 0.1, "y" => 0.1)
+      second.perform_action("action" => "emote", "index" => 0, "x" => 0.2, "y" => 0.2)
+    end
+    sent = broadcasts(MapCursorsChannel::STREAM).map { |b| JSON.parse(b) }
+    assert_equal 1, sent.count { |b| b["type"] == "emote" }
+    assert_equal ids.uniq, sent.map { |b| b["id"] }.uniq
+    assert_equal 1, MapParty::Roster.all.size
   end
 end

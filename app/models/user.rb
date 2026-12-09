@@ -342,6 +342,7 @@ class User < ApplicationRecord
 
   def suspend!(reason: nil)
     update_columns(suspended_at: Time.current, suspension_reason: reason.presence)
+    close_cable_connections
     circuit&.leave!(self)
     Notices.account_suspended(self, orders_held: hold_open_orders!(restriction_reason, announce: false))
   end
@@ -382,6 +383,7 @@ class User < ApplicationRecord
     release_restriction_holds!(announce: true) if ban_lifted
     return unless newly_banned && hackatime_restricted?
 
+    close_cable_connections
     Notices.hackatime_banned(self, orders_held: hold_open_orders!(restriction_reason, announce: false))
   end
 
@@ -633,6 +635,14 @@ class User < ApplicationRecord
   end
 
   private
+
+  # The cable connection checks the account only when it opens. Sent after commit so the
+  # reconnect check can't read the account from before the change.
+  def close_cable_connections
+    ActiveRecord.after_all_transactions_commit do
+      ActionCable.server.remote_connections.where(current_user: self).disconnect(reconnect: false)
+    end
+  end
 
   def profile_frame_is_unlocked
     return if profile_frame.nil? || !profile_frame_changed? || unlocked?(:profile_frame, profile_frame)

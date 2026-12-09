@@ -12,7 +12,7 @@ class MapCursorsChannel < ApplicationCable::Channel
   INTRODUCE_AFTER = 20
 
   def subscribed
-    @tag = SecureRandom.hex(4)
+    @tag = MapParty.cursor_id(current_user)
     stream_from STREAM
     transmit({ type: "you", id: @tag })
     transmit({ type: "roster", cursors: MapParty::Roster.all(except: @tag) })
@@ -35,27 +35,26 @@ class MapCursorsChannel < ApplicationCable::Channel
     x = data["x"].to_f
     y = data["y"].to_f
     return unless x.between?(0, 1) && y.between?(0, 1)
-    return if @last_move && Time.current - @last_move < MOVE_EVERY
+    return unless MapParty::Roster.claim("move:#{@tag}", MOVE_EVERY)
 
     known = @joined && Time.current - @introduced_at < INTRODUCE_AFTER
     @joined = true
-    @last_move = Time.current
-    @introduced_at = @last_move unless known
+    @introduced_at = Time.current unless known
     cursor = identity.merge(x: x.round(4), y: y.round(4), p: data["pointer"] == "touch" ? "touch" : "mouse")
     MapParty::Roster.put(@tag, cursor)
     broadcast(known ? cursor.slice(:id, :x, :y, :p).merge(type: "move") : cursor.merge(type: "join"))
   end
 
   # The cooldown is enforced here as well as in the browser, so a tampered client cannot flood the map.
+  # Only a cursor on the map can react, so every reaction is shown under a name.
   def emote(data)
     index = data["index"].to_i
     emotes = MapParty.emotes
-    return unless index.between?(0, emotes.size - 1)
-    return if @last_emote && Time.current - @last_emote < EMOTE_COOLDOWN
+    return unless @joined && index.between?(0, emotes.size - 1)
+    return unless MapParty::Roster.claim("emote:#{@tag}", EMOTE_COOLDOWN)
 
     x = data["x"].to_f.clamp(0, 1)
     y = data["y"].to_f.clamp(0, 1)
-    @last_emote = Time.current
     broadcast(type: "emote", id: @tag, emote: emotes[index][:url], label: emotes[index][:name],
               x: x.round(4), y: y.round(4))
   end
