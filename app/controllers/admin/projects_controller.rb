@@ -9,7 +9,7 @@ module Admin
 
     before_action :set_project, only: %i[show edit update destroy restore release reopen]
     before_action :set_available_hackatime_projects, only: %i[edit update]
-    before_action :refuse_own_project, only: %i[release reopen]
+    before_action :refuse_own_project, only: %i[update destroy restore release reopen]
 
     def index
       @projects = Project.including_deleted.newest_first

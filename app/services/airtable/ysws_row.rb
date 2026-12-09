@@ -65,13 +65,14 @@ module Airtable
     end
 
     # Blank cells are dropped, not written: avoids overwriting a hand-filled cell with "" when a value is missing.
+    # Read from what was shipped, since the member can edit the project between approval and payout.
     def submission_fields
-      SUBMISSION_FIELDS.transform_values { |attribute| project.public_send(attribute).presence }
+      SUBMISSION_FIELDS.transform_values { |attribute| shipped.public_send(attribute).presence }
         .merge(GITHUB_FIELD => github_username)
     end
 
     def github_username
-      project.repo_url.to_s[%r{\Ahttps?://(?:www\.)?github\.com/([A-Za-z0-9-]+)(?:/|\z)}i, 1]
+      shipped.repo_url.to_s[%r{\Ahttps?://(?:www\.)?github\.com/([A-Za-z0-9-]+)(?:/|\z)}i, 1]
     end
 
     def participant_fields
@@ -80,9 +81,10 @@ module Airtable
     end
 
     def screenshot_field
-      return {} unless project.screenshot.attached? && Rails.application.config.app_url.present?
+      screenshot = shipped.screenshot.attached? ? shipped.screenshot : project.screenshot
+      return {} unless screenshot.attached? && Rails.application.config.app_url.present?
 
-      { "Screenshot" => [ { url: url(routes.rails_blob_path(project.screenshot, only_path: true)) } ] }
+      { "Screenshot" => [ { url: url(routes.rails_blob_path(screenshot, only_path: true)) } ] }
     end
 
     # Corrected text from a returned review replaces it.
@@ -94,6 +96,8 @@ module Airtable
     private
 
     attr_reader :review, :project, :user
+
+    def shipped = review.ship_snapshot || project
 
     # The format the base asks for: "name M/D/YYYY-M/D/YYYY, name2 M/D/YYYY-M/D/YYYY".
     def hackatime_projects_with_dates

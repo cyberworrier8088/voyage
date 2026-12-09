@@ -75,7 +75,11 @@ class SlackHuddle < ApplicationRecord
     joined.present? && Time.iso8601(joined) <= duration.ago
   end
 
+  # Only people with a verified account count, since anyone can make a second Slack account to sit in the huddle.
   def drop_eligible?
-    participants.keys.count { |slack_id| present_for?(slack_id, MIN_PRESENCE) } >= MIN_PEOPLE_FOR_DROP
+    present = participants.keys.select { |slack_id| present_for?(slack_id, MIN_PRESENCE) }
+    return false if present.size < MIN_PEOPLE_FOR_DROP
+
+    User.where(slack_id: present, suspended_at: nil).count(&:id_verified?) >= MIN_PEOPLE_FOR_DROP
   end
 end

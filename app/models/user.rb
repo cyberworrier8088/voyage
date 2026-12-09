@@ -114,6 +114,7 @@ class User < ApplicationRecord
 
   validates :guild, inclusion: { in: Onboarding::GUILD_NAMES }, allow_nil: true
   validates :tagline, length: { maximum: 120 }
+  validates :phone, length: { maximum: 50 }
   # Each key has a .profile-card--<key> rule carrying the fill and text colours.
   CARD_COLORS = {
     "sky" => "Pearl aqua", "gold" => "Light gold", "straw" => "Straw gold", "eggshell" => "Eggshell",
@@ -490,10 +491,13 @@ class User < ApplicationRecord
   def tutorial_reward_available? = tutorial_finished? && !tutorial_reward_claimed? && !tutorial_reward_declined?
 
   # Skipping the stickers spends their coins all the same: the tutorial payout is earmarked for them.
+  # Locked like a shop order, so a skip and a sticker order sent together can't both take the coins.
   def decline_tutorial_reward!
-    return false unless tutorial_reward_available?
+    with_lock do
+      return false unless tutorial_reward_available?
 
-    update!(tutorial_reward_declined_at: Time.current)
+      update!(tutorial_reward_declined_at: Time.current)
+    end
   end
 
   def coins = balances.coins

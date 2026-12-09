@@ -222,6 +222,8 @@ class Devlog < ApplicationRecord
     return if project.blank? || user.blank?
     return if project.user_id != user_id
 
+    # Validation runs inside the save's transaction, so this lock holds until the devlog is written.
+    project.lock!
     reason = self.class.gate(project)
     errors.add(:base, reason) if reason
   end

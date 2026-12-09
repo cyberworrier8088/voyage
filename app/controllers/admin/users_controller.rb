@@ -7,6 +7,8 @@ module Admin
 
     before_action :set_user, only: %i[show edit update suspend unsuspend disable_drops enable_drops
                                       override_hackatime_ban clear_hackatime_ban_override staff_note message]
+    before_action :refuse_admin_target, only: %i[override_hackatime_ban clear_hackatime_ban_override]
+    before_action :refuse_other_admin, only: %i[update]
 
     BULK_MESSAGE_LIMIT = 1_000
 
@@ -179,6 +181,19 @@ module Admin
       raise ActiveRecord::RecordNotFound if @user.super_admin? && !current_user.super_admin?
     end
 
+    # Includes the admin's own account, so no admin can lift their own Hackatime ban.
+    def refuse_admin_target
+      return unless @user.admin? && !current_user.super_admin?
+
+      redirect_to admin_user_path(@user), alert: "Only a super admin can override or clear a Hackatime ban on an admin account."
+    end
+
+    def refuse_other_admin
+      return unless @user.admin? && @user != current_user && !current_user.super_admin?
+
+      redirect_to admin_user_path(@user), alert: "Only a super admin can edit another admin's account details."
+    end
+
     # `verification_status`, `ysws_eligible` and `slack_id` come from Hack Club Auth and `hackatime_user_id`
     # from the Hackatime handshake; none is editable here, since each one redirects a payout.
     def user_params
@@ -187,6 +202,10 @@ module Admin
 
       if permitted.key?(:hackatime_start_on) && permitted[:hackatime_start_on].blank?
         permitted[:hackatime_start_on] = nil
+      end
+      # These change what an account can be paid or shipped, so an admin can't set them on themselves.
+      if @user == current_user && !current_user.super_admin?
+        permitted = permitted.except(:aged_out, :ship_override, :hackatime_start_on)
       end
 
       guard_role(permitted)

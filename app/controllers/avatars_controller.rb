@@ -2,6 +2,9 @@
 
 # The maker is on the profile tab of the settings page; this path takes its saves.
 class AvatarsController < ApplicationController
+  # Both compose an image with libvips.
+  throttle to: 20, within: 1.minute, only: %i[update export], by: -> { current_user.id }, with: -> { throttled_form }
+
   def update
     current_user.save_avatar!(avatar_params)
     push = params[:slack_photo].present? && current_user.slack_photo_connected?

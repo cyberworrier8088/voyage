@@ -78,6 +78,8 @@ class SlackDropsTest < ActionDispatch::IntegrationTest
   end
 
   test "a due huddle drop posts a claim button in the huddle thread" do
+    create_user(slack_id: "UALICE")
+    create_user(slack_id: "UBOB")
     start_huddle(participants: %w[UALICE UBOB], started: 20.minutes.ago)
     huddle = SlackHuddle.find_by!(room_id: "R1")
     huddle.update!(next_drop_at: 1.minute.ago)
@@ -108,6 +110,19 @@ class SlackDropsTest < ActionDispatch::IntegrationTest
     assert_empty SlackDrop.all
     assert_empty @posted
     assert_operator huddle.reload.next_drop_at, :>, Time.current
+  end
+
+  test "a huddle with one verified member and a Slack account without one gets no drop" do
+    create_user(slack_id: "UALICE")
+    start_huddle(participants: %w[UALICE UALT], started: 20.minutes.ago)
+    huddle = SlackHuddle.find_by!(room_id: "R1")
+    huddle.update!(next_drop_at: 1.minute.ago)
+    stub_huddle_history(participants: %w[UALICE UALT])
+
+    perform_enqueued_jobs { SlackHuddleDropJob.perform_now(huddle.id) }
+
+    assert_empty SlackDrop.all
+    assert_empty @posted
   end
 
   test "a huddle drop is not posted once the huddle has ended" do

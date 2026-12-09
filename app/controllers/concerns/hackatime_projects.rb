@@ -42,6 +42,8 @@ module HackatimeProjects
   def project_params
     params.expect(project: [ :title, :description, :screenshot, :repo_url, :demo_url, :project_type,
                              { hackatime_project_names: [] } ]).then do |permitted|
+      # A string here would be read as a signed blob id, which attaches someone else's upload.
+      permitted.delete(:screenshot) unless permitted[:screenshot].is_a?(ActionDispatch::Http::UploadedFile)
       names = hackatime_names_from(permitted)
       permitted.merge(hackatime_links_attributes: hackatime_links_attributes_for(names, project: @project),
                       unknown_hackatime_project_names: unknown_hackatime_names(names, project: @project))

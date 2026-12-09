@@ -94,6 +94,8 @@ class Project < ApplicationRecord
   validates :repo_url, :demo_url, allow_blank: true,
             format: { with: HttpUrl::FORMAT, message: HttpUrl::MESSAGE }
   validate :tutorial_links_must_be_urls
+  validates :tutorial_links, length: { maximum: 10, too_long: "can have at most %{count} links" }
+  validates :elsewhere_programs, length: { maximum: 500 }
   validates :screenshot, :repo_url, :demo_url, presence: { message: "is needed to ship" }, on: :ship
   validates :project_type, presence: { message: "is needed to ship: software or hardware" }, on: :ship
   validate :hackatime_project_must_be_linked, on: :ship
@@ -1012,7 +1014,7 @@ class Project < ApplicationRecord
   end
 
   def tutorial_links_must_be_urls
-    bad = tutorial_links.reject { |link| link.match?(HttpUrl::FORMAT) }
+    bad = tutorial_links.reject { |link| link.length <= 2_000 && link.match?(HttpUrl::FORMAT) }
     errors.add(:tutorial_links, "must be http:// or https:// URLs: #{bad.join(', ')}") if bad.any?
   end
 

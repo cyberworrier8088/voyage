@@ -3,6 +3,8 @@
 class CircuitInvitationsController < ApplicationController
   include CurrentCircuit
 
+  throttle to: 10, within: 1.hour, only: :create, by: -> { current_user.id }, with: -> { throttled_form }
+
   def create
     circuit = current_user.circuit
     return redirect_to circuit_page_path, alert: "Form or join a circuit before inviting anyone." if circuit.nil?

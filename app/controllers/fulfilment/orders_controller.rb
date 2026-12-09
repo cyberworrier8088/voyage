@@ -59,6 +59,8 @@ module Fulfilment
       if @order.fulfil!(actor: current_user, note: note)
         announce_fulfilled(@order)
         redirect_to fulfilment_order_path(@order), notice: "Marked fulfilled."
+      elsif @order.user.restriction_reason
+        redirect_to fulfilment_order_path(@order), alert: "This order can't be fulfilled because the buyer is suspended or banned on Hackatime."
       else
         redirect_to fulfilment_order_path(@order), alert: "Only a waiting or approved order can be fulfilled."
       end
