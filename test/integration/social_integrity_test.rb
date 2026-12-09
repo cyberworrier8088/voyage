@@ -22,6 +22,24 @@ class SocialIntegrityTest < ActionDispatch::IntegrationTest
     assert @owner.notifications.sole.mention?
   end
 
+  test "a comment made only of invisible characters is refused, but emoji joined by them still post" do
+    sign_in_as @visitor
+    invisible = "​⁠ ﻿‍"
+
+    assert_no_difference -> { DevlogComment.count } do
+      post devlog_comments_path(@devlog), params: { body: invisible }
+    end
+    assert_no_difference -> { ProfileComment.count } do
+      post profile_comments_path(username: "bramric"), params: { body: invisible }
+    end
+    assert_empty @owner.notifications
+
+    family = "\u{1F469}‍\u{1F467}"
+    post devlog_comments_path(@devlog), params: { body: family }
+    assert_equal family, DevlogComment.last.body
+    File.write(Rails.root.join("tmp/screenshots/invisible_comment_refused.html"), response.body)
+  end
+
   test "a mention added by editing a devlog is recorded and linked" do
     project = create_project(user: @owner)
     devlog = create_devlog(project)

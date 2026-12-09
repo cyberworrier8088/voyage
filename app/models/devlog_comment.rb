@@ -9,6 +9,7 @@ class DevlogComment < ApplicationRecord
 
   attr_accessor :removed_by
 
+  normalizes :body, with: ->(body) { body.match?(/\A[\p{Cf}[:space:]]*\z/) ? "" : body }
   validates :body, presence: { message: "is empty." },
             length: { maximum: 500 }
   validate :the_page_is_readable, on: :create
