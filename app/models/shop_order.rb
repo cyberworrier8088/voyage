@@ -58,7 +58,7 @@ class ShopOrder < ApplicationRecord
                  shipping_address: nil, expected_unit_coins: nil, expected_unit_gems: nil)
     region_row = item.region_row(region)
     order = new(user: user, shop_item: item, item_name: item.name, region: region,
-                quantity: quantity.to_i, status: :placed, user_note: user_note.presence,
+                quantity: quantity.to_i, status: :placed, user_note: user_note.to_s.gsub("\r\n", "\n").presence,
                 shipping_name: user.shipping_name)
 
     if (refusal = user.order_refusal(tutorial: item.tutorial_reward?))
@@ -73,7 +73,7 @@ class ShopOrder < ApplicationRecord
     end
     # Outside the home region the buyer types the address at checkout; inside it the one on file is used.
     order.shipping_address = if order.region_mismatch?
-      shipping_address.to_s.strip.presence
+      shipping_address.to_s.gsub("\r\n", "\n").strip.presence
     else
       user.address_lines.join("\n").presence
     end

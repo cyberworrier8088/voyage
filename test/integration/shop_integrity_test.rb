@@ -72,6 +72,17 @@ class ShopIntegrityTest < ActionDispatch::IntegrationTest
     assert_equal %w[Blue S], buyer.shop_orders.last.option_values
   end
 
+  test "a note at the textarea's 500-character limit with line breaks places the order" do
+    buyer = sign_in_as create_veteran(name: "Elderbug", address_line_1: "3 Dirtmouth Row", country: "US")
+    note = Array.new(3) { "x" * 166 }.join("\r\n")
+    assert_equal 500, note.gsub("\r\n", "\n").length
+
+    assert_difference -> { buyer.shop_orders.count }, 1 do
+      post shop_orders_path, params: { item_id: @item.id, region: "usa", quantity: 1, user_note: note }
+    end
+    assert_equal note.gsub("\r\n", "\n"), buyer.shop_orders.last.user_note
+  end
+
   test "an order from a country no region covers is held for an admin to check" do
     buyer = sign_in_as create_veteran(name: "Quirrel", address_line_1: "4 Lake Road", country: "Iceland")
 
