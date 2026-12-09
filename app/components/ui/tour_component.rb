@@ -4,16 +4,15 @@ module Ui
   class TourComponent < BaseComponent
     HOME_STEPS = [
       { target: nil, title: "Welcome to #{Keep::NAME}", place: "center",
-        body: "Welcome to Treasure Island! Help out the villagers by building technical projects for them." },
+        body: "This is Treasure Island. The villagers need help, so build technical projects for them." },
       { target: nil, title: "Treasure Island needs your help!", place: "center", pose: "sit",
         body: "Team up with other voyagers, or work solo, to complete the villagers' campaigns. You'll be rewarded with accessories, merch and coins to spend in the shop!" },
       { target: ".quests__task--first", title: "First quest done!", place: "left", pose: "cheer",
         body: "You finished the tutorial and earned your first coins! Now start a real project." },
       { target: ".campaign-summary li[data-region=\"#{WorldMap.region_id("quicksand-island")}\"]", title: "Start a campaign", place: "left",
-        body: "The villagers on Treasure Island need help! Click a region and finish its campaign " \
-              "to get gifts and prizes from them." },
+        body: "The villagers need help! Open this campaign and finish it to earn gifts and prizes from them." },
       { target: ".next-step", title: "Ever unsure what to do?", place: "bottom", pose: "crouch",
-        body: "Head home and this will show you what to do next." }
+        body: "This note shows your next step. Whenever you come back home, check it to see what to do next." }
     ].freeze
 
     FIRST_QUEST_STEP = {
@@ -77,8 +76,8 @@ module Ui
       { target: ".project-devlogs", title: "Devlogs", place: "left", pose: "sit",
         body: "Devlogs are journal entries about how your project is going. They're fully optional, but they'll help other Voyagers see what you're working on! " \
               "Write a few paragraphs about what you built and the bugs you ran into, then show off what it looks like." },
-      { target: ".project-devlogs", title: "Post frequently", place: "left",
-        body: "You can post devlogs about every 8 hours." },
+      { target: ".project-devlogs", title: "Post often", place: "left",
+        body: "Your first devlog can go up any time. After that, each new devlog needs %{hours} more of tracked coding time on the project." },
       { target: ".project-devlogs", title: "What a devlog earns", place: "left", pose: "crouch",
         body: "Approved devlogs earn #{LedgerEntry::COIN_VALUES['devlogged']} coins each. Your hours earn coins too!" }
     ].freeze
@@ -90,6 +89,11 @@ module Ui
 
     # Only safe for walks with no `hold` steps, or a hold could be marked seen before the person acts on it.
     MARK_ON_OPEN = %i[devlog].freeze
+
+    def self.devlog_steps
+      hours = Devlog.spell(Devlog.interval_seconds)
+      DEVLOG_STEPS.map { |step| step.merge(body: format(step[:body], hours: hours)) }
+    end
 
     def self.show_steps(project, user)
       if project.tutorial?

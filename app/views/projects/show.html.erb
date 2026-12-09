@@ -156,5 +156,5 @@
   <%= render Ui::TourComponent.new(user: current_user, steps: @tour_steps) %>
 <% elsif @devlog_tour && !tutorial %>
   <%= render Ui::TourComponent.new(user: current_user, key: :devlog, force: @devlog_replay,
-        steps: Ui::TourComponent::DEVLOG_STEPS) %>
+        steps: Ui::TourComponent.devlog_steps) %>
 <% end %>
