@@ -147,7 +147,7 @@ export default class extends Controller {
     const gain = this.state.prestige_gain
     if (!gain) return
     const message = `Prestige now? You'll gain ${gain} prestige point${gain === 1 ? "" : "s"}. ` +
-      "Your producers and upgrades will reset. Your lifetime tbhs and your leaderboard rank won't."
+      "Your tbhs, producers and upgrades will reset. Your lifetime tbhs and your leaderboard rank won't."
     if (!window.confirm(message)) return
     const result = await this.post(this.prestigeUrlValue, {})
     if (!result) return
