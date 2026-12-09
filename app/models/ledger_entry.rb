@@ -52,7 +52,7 @@ class LedgerEntry < ApplicationRecord
     "slack_drop" => SlackDrop::COINS,
     "circuit_completed" => 0,
     "circuit_reversed" => 0,
-    "rainbow_pot" => 8,
+    "rainbow_pot" => 3,
     "weekly_quest" => 0,
     "weekly_quest_reversed" => 0,
     "campaign_step_completed" => 0

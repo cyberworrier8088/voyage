@@ -213,11 +213,12 @@ class SlackDropsTest < ActionDispatch::IntegrationTest
     save_artifact("unverified_refusal", @ephemerals.last)
   end
 
-  test "refuses claims once someone has collected the drop limit in the last 24 hours" do
+  test "refuses a claim that would take someone past the drop limit for the last 7 days" do
+    assert_equal 14, SlackDrop::COIN_LIMIT
     alice = create_user(slack_id: "UALICE")
     old = message_drop("1700000060.000001")
-    LedgerEntry.grant!(user: alice, kind: :slack_drop, source: old, coins: SlackDrop::DAILY_COIN_LIMIT)
-    alice.ledger_entries.slack_drop.update_all(created_at: 25.hours.ago)
+    LedgerEntry.grant!(user: alice, kind: :slack_drop, source: old, coins: SlackDrop::COIN_LIMIT)
+    alice.ledger_entries.slack_drop.update_all(created_at: 8.days.ago)
 
     first = message_drop("1700000070.000001")
     perform_enqueued_jobs { claim(first, "UALICE") }
@@ -225,13 +226,15 @@ class SlackDropsTest < ActionDispatch::IntegrationTest
 
     topped_up = message_drop("1700000080.000001")
     LedgerEntry.grant!(user: alice, kind: :slack_drop, source: topped_up,
-                       coins: SlackDrop::DAILY_COIN_LIMIT - first.coins)
+                       coins: SlackDrop::COIN_LIMIT - first.coins - 1)
     second = message_drop("1700000090.000001")
     perform_enqueued_jobs { claim(second, "UALICE") }
 
     assert_nil second.reload.claimed_at
+    assert_equal SlackDrop::COIN_LIMIT - 1, alice.ledger_entries.slack_drop.where(created_at: 7.days.ago..).sum(:coins)
     assert_equal "UALICE", @ephemerals.last["user"]
-    assert_includes @ephemerals.last["text"], "#{SlackDrop::DAILY_COIN_LIMIT} coins"
+    assert_includes @ephemerals.last["text"], "#{SlackDrop::COIN_LIMIT} coins"
+    assert_includes @ephemerals.last["text"], "7 days"
     save_artifact("drop_limit_refusal", @ephemerals.last)
   end
 

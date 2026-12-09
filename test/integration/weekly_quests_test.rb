@@ -47,11 +47,26 @@ class WeeklyQuestsTest < ActionDispatch::IntegrationTest
     assert_equal 3, LedgerEntry.find_by!(source: completion).coins
   end
 
-  test "a devlog pays once no matter how many are posted that week" do
+  test "the devlog quest pays the week a devlog was posted, once it's approved, however long review takes" do
     project = create_project(user: @user)
-    2.times { create_devlog(project) }
+    devlogs = Array.new(2) { create_devlog(project) }
+    assert_equal 0, weekly_paid("weekly_devlog")
 
+    rejected = create_devlog(create_project(user: @user))
+    rejected.update!(status: :rejected)
+    assert_equal 0, weekly_paid("weekly_devlog")
+
+    travel 3.weeks do
+      devlogs.each { it.update!(status: :approved) }
+    end
     assert_equal 1, weekly_paid("weekly_devlog")
+    assert_equal Date.new(2026, 10, 5), WeeklyQuestCompletion.find_by!(quest_key: "weekly_devlog").week_of
+
+    devlogs.each { it.update!(status: :pending) }
+    assert_nil LedgerEntry.live_grant(user: @user, kind: :weekly_quest,
+                                      source: WeeklyQuestCompletion.find_by!(quest_key: "weekly_devlog"))
+    File.write(Rails.root.join("tmp/screenshots/weekly_devlog_quest_ledger.json"),
+               @user.ledger_entries.oldest_first.pluck(:kind, :coins).to_json)
   end
 
   test "a liker keeps the like quest coin when the owner deletes a liked devlog" do
