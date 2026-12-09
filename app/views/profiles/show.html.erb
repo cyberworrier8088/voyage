@@ -26,9 +26,8 @@
       <section class="profile__section profile__section--cards" aria-labelledby="profile-projects">
         <div class="profile__section-head">
           <h2 id="profile-projects" class="pill-heading pill-heading--inline profile__heading">Projects</h2>
-          <% if @approved_count.positive? || @in_review_count.positive? %>
-            <span class="profile__count"><%= [ ("#{@approved_count} approved" if @approved_count.positive?),
-                                               ("#{@in_review_count} in review" if @in_review_count.positive?) ].compact.join(", ") %></span>
+          <% if @approved_count.positive? %>
+            <span class="profile__count"><%= @approved_count %> approved</span>
           <% end %>
           <% if @project_count > @projects.size %>
             <%= link_to "See all #{@project_count}", profile_projects_path(@user.username), class: "link profile__more" %>

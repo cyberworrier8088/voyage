@@ -24,7 +24,6 @@ class ProfilesController < ApplicationController
   def render_profile(user)
     profile_sidebar(user)
     @approved_count = user.projects.kept.real.approved.count
-    @in_review_count = user.projects.kept.real.submitted.count
     @project_count = user.projects.kept.real.count
     @projects = profile_projects(user).limit(PROJECT_PREVIEW)
     @activity = ProfileActivity.for(user)
