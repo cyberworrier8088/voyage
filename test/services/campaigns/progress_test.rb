@@ -72,11 +72,12 @@ class CampaignsProgressTest < ActiveSupport::TestCase
     devlog_step = campaign.steps.second
 
     project = create_project(user: user)
-    2.times { create_devlog(project) }
+    devlogs = Array.new(3) { create_devlog(project) }
+    devlogs.first(2).each { Campaigns::Progress.record!(user: user, kind: :write_devlogs, subject: it) }
     assert_not enrollment.reload.done?(devlog_step)
     assert_equal 2, enrollment.progress_on(devlog_step)
 
-    create_devlog(project)
+    Campaigns::Progress.record!(user: user, kind: :write_devlogs, subject: devlogs.last)
     assert enrollment.reload.done?(devlog_step)
   end
 

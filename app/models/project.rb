@@ -339,7 +339,6 @@ class Project < ApplicationRecord
     ShipSnapshotFetchJob.perform_later(snapshot.id)
     HackatimeRefreshJob.perform_later(id)
     FraudSubmissionJob.perform_later(id)
-    Campaigns::Progress.record!(user: user, kind: :ship_project, subject: self)
     if rejected_by&.can_review?
       Notification.record!(user: rejected_by, actor: actor, kind: :review, subject: self,
                            title: "#{title} was shipped again after you rejected it",
@@ -952,8 +951,19 @@ class Project < ApplicationRecord
       paid.compact
     end
 
-    export_hours! unless entries.nil?
+    unless entries.nil?
+      export_hours!
+      count_toward_campaign(entries)
+    end
     entries
+  end
+
+  # Campaign steps count work once it's reviewed and paid, so unreviewed drafts and devlogs can't complete them.
+  def count_toward_campaign(entries)
+    entries.select(&:devlogged?).each do |entry|
+      Campaigns::Progress.record!(user: user, kind: :write_devlogs, subject: entry.source)
+    end
+    Campaigns::Progress.record!(user: user, kind: :ship_project, subject: self)
   end
 
   def export_hours!

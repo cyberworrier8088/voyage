@@ -55,7 +55,6 @@ class Devlog < ApplicationRecord
   before_validation :inherit_user, on: :create
   before_validation :stamp_seconds, on: :create
   after_create :record_event
-  after_create_commit -> { Campaigns::Progress.record!(user: user, kind: :write_devlogs, subject: self) }
   after_create_commit -> { Quests::Weekly.settle!(user) }
   after_destroy_commit -> { Quests::Weekly.unsettle!(user, at: created_at) }
   after_destroy_commit :uncount_from_unfinished_campaign_steps

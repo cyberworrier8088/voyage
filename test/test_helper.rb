@@ -98,6 +98,18 @@ module ActiveSupport
       attrs.key?(:hackatime_names) ? project.reload : record_ship_hours(project, seconds: 0)
     end
 
+    # Ships if needed, approves the pending devlogs and the round, and so pays it out; campaign steps count from here.
+    def release_project(project, reviewer: create_reviewer)
+      project.ship!(actor: project.user) unless project.submitted?
+      record_ship_hours(project.reload, seconds: 0)
+      project.devlogs.pending.each { it.approve!(reviewer: reviewer) }
+      project.approve!(reviewer: reviewer, message: "Nice.", justification: "Checked.",
+                       hours: project.next_hour_review(reviewer: reviewer))
+      project.reload
+    end
+
+    def create_released_project(user: nil, **attrs) = release_project(create_shipped_project(user: user, **attrs))
+
     # Fills the current ship's snapshot as a fetch would, one row per linked name.
     def record_ship_hours(project, seconds:, ai_seconds: 0, names: nil)
       snapshot = project.current_ship_snapshot
