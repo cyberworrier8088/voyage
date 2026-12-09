@@ -49,7 +49,7 @@ module WorldMap
   def self.region_id(sigil) = STATES.find { |state| state["sigil"] == sigil }&.fetch("id")
 
   # Campaigns open one region at a time, in this order.
-  UNLOCK_ORDER = %w[quicksand-island ferris-city pyrospokes merino-fields mount-blair lighthouse]
+  UNLOCK_ORDER = %w[quicksand-island ferris-city pyrospokes merino-fields mount-blair hotspot]
                  .map { |sigil| region_id(sigil) }.freeze
 
   def self.unlock_rank(region_id) = UNLOCK_ORDER.index(region_id) || UNLOCK_ORDER.size

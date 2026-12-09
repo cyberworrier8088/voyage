@@ -1,5 +1,5 @@
 {
-  "name": "Lighthouse",
+  "name": "Hotspot",
   "standalone": false,
   "art": "public/map3/home.webp",
   "mapRect": { "x": 583.73, "y": 326.13, "width": 320.27, "height": 294.67, "layer": 3 },

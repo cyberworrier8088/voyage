@@ -1969,7 +1969,7 @@
   @media (width >= 40rem) {
     :root {
       --band: calc(6rem + var(--safe-top));
-        --dock: calc(5.8rem + var(--safe-bottom));
+      --dock: calc(5.8rem + var(--safe-bottom));
     }
   }
 
