@@ -7,6 +7,7 @@ class ProfileComment < ApplicationRecord
   belongs_to :user
   belongs_to :author, class_name: "User"
 
+  normalizes :body, with: ->(body) { body.match?(/\A[\p{Cf}[:space:]]*\z/) ? "" : body }
   validates :body, presence: { message: "is empty." },
             length: { maximum: 500 }
   # A page nobody can read shouldn't be writable either, or a hidden page becomes a private inbox.
