@@ -391,7 +391,7 @@ export default class extends Controller {
 
     const html = document.documentElement
     html.classList.toggle("tour-docked", this.docked)
-    html.style.setProperty("--tour-docked-height", `${card.height}px`)
+    html.style.setProperty("--tour-docked-height", `${card.height + innerHeight - this.floor}px`)
 
     if (this.docked) {
       const at = { top: this.floor - card.height, left: 0 }

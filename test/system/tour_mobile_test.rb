@@ -38,4 +38,27 @@ class TourMobileTest < ApplicationSystemTestCase
     first(".quests__task--lit").click
     assert_current_path(/\A\/projects\/new/)
   end
+
+  test "on a phone the last tutorial form step leaves Create project uncovered" do
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride",
+                                    width: MobileViewport::WIDTH, height: MobileViewport::HEIGHT,
+                                    deviceScaleFactor: 1, mobile: true)
+    maker = create_user(name: "Tiso", tour_seen_at: nil)
+    sign_in_as maker
+    visit new_project_path
+    fill_in "Title", with: "Practice project"
+    fill_in "Description", with: "A page about me."
+    3.times do
+      find("#tour-title").click
+      click_on "Next"
+    end
+    find("#tour-title").click
+    assert_selector ".tour__card", text: Ui::TourComponent::FORM_STEPS.last[:title]
+    settle_the_screen
+    screenshot "tour-mobile-create-project"
+
+    click_on "Create project"
+    assert_selector ".tour__card", text: Ui::TourComponent::TUTORIAL_SHOW_STEPS.first[:title]
+    assert maker.projects.sole.tutorial?
+  end
 end
