@@ -22,4 +22,18 @@ namespace :slack do
 
     puts "asked Slack about #{asked} of #{scope.count}, matched #{found}"
   end
+
+  desc "Invite every member with a Slack id to the channels in SLACK_JOIN_CHANNEL_IDS"
+  task invite_to_join_channels: :environment do
+    abort "No Slack token. Set SLACK_BOT_TOKEN or credentials `slack.bot_token`." unless Slack::Client.configured?
+    abort "SLACK_JOIN_CHANNEL_IDS is empty." if Rails.application.config.slack.join_channel_ids.empty?
+
+    queued = 0
+    User.where.not(slack_id: [ nil, "" ]).find_each do |user|
+      SlackChannelJoinJob.set(wait: SlackChannelJoinJob::BACKFILL_SPACING * queued).perform_later(user_id: user.id)
+      queued += 1
+    end
+
+    puts "queued invites for #{queued} members"
+  end
 end
