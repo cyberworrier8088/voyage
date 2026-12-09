@@ -94,7 +94,7 @@ class TourSystemTest < ApplicationSystemTestCase
 
     find(".home-book__cover").click
     assert_selector ".home-book.is-open"
-    assert_selector ".tour__card", text: steps.find { |step| step[:target] == ".quests__task--first" }[:title]
+    assert_selector ".tour__card", text: steps[steps.index { |step| step[:await_journal] } + 1][:title]
   end
 
   test "a journal step passes with Next when the journal is already open" do
@@ -108,7 +108,7 @@ class TourSystemTest < ApplicationSystemTestCase
     assert_selector ".tour__card", text: "Open your journal"
     click_on "Next"
 
-    assert_selector ".tour__card", text: steps.find { |step| step[:target] == ".quests__task--first" }[:title]
+    assert_selector ".tour__card", text: steps[steps.index { |step| step[:await_journal] } + 1][:title]
   end
 
   test "the last step ends it" do
