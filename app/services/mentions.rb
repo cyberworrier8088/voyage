@@ -30,9 +30,16 @@ module Mentions
   end
 
   def self.record!(record, text:, author:)
+    # The limit counts every edit too, or swapping the names on each edit would message five new people every time.
+    remaining = LIMIT - Mention.where(mentioner: record).count
+    return if remaining <= 0
+
     # `and`, not `merge`: merge would replace the username list with publicly_visible's username condition.
     users_in(text).and(User.publicly_visible).where.not(id: author&.id).find_each do |user|
+      break if remaining <= 0
       next unless record.mention!(user)
+
+      remaining -= 1
 
       path = record.mention_path
       Notification.record!(
