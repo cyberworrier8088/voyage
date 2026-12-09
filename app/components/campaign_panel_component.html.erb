@@ -16,14 +16,20 @@
 
 <% visuals = proc do |list| %>
   <% list.each do |visual| %>
-    <span class="campaign-scene__prize">
-      <% if visual.src %>
+    <%= tag.span class: "campaign-scene__prize", tabindex: (0 if visual.about) do %>
+      <% if visual.avatar %>
+        <%= render "avatars/figure", parts: visual.avatar, css_class: "campaign-scene__thumb campaign-scene__thumb--avatar" %>
+      <% elsif visual.src %>
         <%= image_tag visual.src, alt: "", loading: "lazy", class: "campaign-scene__thumb" %>
       <% else %>
         <span class="campaign-scene__thumb" aria-hidden="true"><%= icon(:chest) %></span>
       <% end %>
-      <span><%= visual.name %></span>
-    </span>
+      <span class="campaign-scene__prize-text">
+        <span><%= visual.name %></span>
+        <% if visual.tag %><span class="campaign-scene__prize-tag"><%= visual.tag %></span><% end %>
+        <% if visual.about %><span class="campaign-scene__about"><%= visual.about %></span><% end %>
+      </span>
+    <% end %>
   <% end %>
 <% end %>
 
@@ -135,15 +141,16 @@
       <% item = campaign.reward_item %>
       <article class="campaign-scene__card campaign-scene__reward <%= "campaign-scene__card--ready" if finish_state == :pending %>"
                data-step-view-target="reward">
-        <div class="campaign-scene__reward-head">
-          <% if item.pictured? %><%= image_tag item.picture, alt: "", loading: "lazy", class: "campaign-scene__picture" %><% end %>
+        <%= tag.div class: "campaign-scene__reward-head", tabindex: (0 if item.description.present?) do %>
+          <%= image_tag item.picture, alt: "", loading: "lazy", class: "campaign-scene__picture" %>
           <div class="min-w-0">
             <% if (status = FINISH_STATUS[finish_state]) %><p class="campaign-scene__status"><%= status %></p><% end %>
             <p class="campaign-scene__task"><%= item.name %></p>
             <% if bonus_summary.present? %><p class="campaign-scene__hint">plus <%= bonus_summary %></p><% end %>
+            <% if item.description.present? %><p class="campaign-scene__about"><%= item.description %></p><% end %>
             <% if finish_state == :claimed %><p class="campaign-scene__hint">Order <%= enrollment.reward_order.status %></p><% end %>
           </div>
-        </div>
+        <% end %>
         <% if finish_state == :pending %>
           <%= render "campaigns/claim_form", item: item, url: claim_reward_campaign_enrollment_path(enrollment),
                 decline_url: decline_reward_campaign_enrollment_path(enrollment), note_id: "user_note_reward_#{enrollment.id}",
@@ -180,7 +187,7 @@
       <% pending_prizes.each do |completion| %>
         <% item = completion.campaign_step.prize_item %>
         <article class="campaign-scene__card campaign-scene__card--ready">
-          <div class="campaign-scene__prizes"><% visuals.([ Visual.new(name: item.name, src: (item.picture if item.pictured?)) ]) %></div>
+          <div class="campaign-scene__prizes"><% visuals.([ item_visual(item) ]) %></div>
           <%= render "campaigns/claim_form", item: item, url: claim_campaign_step_prize_path(completion),
                 decline_url: decline_campaign_step_prize_path(completion), note_id: "user_note_#{completion.id}",
                 origin: helpers.map_region_path(campaign.region_id), address_missing: address_missing? %>

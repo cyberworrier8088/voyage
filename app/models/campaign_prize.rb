@@ -47,4 +47,31 @@ CampaignPrize = Data.define(:kind, :key, :name) do
 
     Avatar.thumb_path(*key.split("/", 2))
   end
+
+  ABOUT = {
+    "avatar_part" => "A digital accessory for your voyager. It isn't shipped to you. Put it on in the avatar maker.",
+    "profile_frame" => "A ring that shows around your profile picture.",
+    "sticker" => "A digital sticker for your Voyage journal, plus a physical one shipped to you."
+  }.freeze
+
+  def about = ABOUT.fetch(kind)
+
+  # Listed beside shipped merch, an accessory's name alone reads like a physical prize.
+  def listed_name = avatar_part? ? "#{name} (avatar only)" : name
+
+  def tag
+    case kind
+    when "avatar_part" then "Voyager avatar item, not shipped"
+    when "profile_frame" then "Profile frame"
+    else "Journal sticker + physical sticker"
+    end
+  end
+
+  # The default voyager wearing only this accessory, so the part is shown in place rather than as a bare mask.
+  def avatar_parts
+    return nil unless avatar_part?
+
+    layer, name = key.split("/", 2)
+    Avatar.normalize(Avatar::DEFAULT.merge(layer => [ name ]), unlocked: Avatar::ALL_UNLOCKED)
+  end
 end

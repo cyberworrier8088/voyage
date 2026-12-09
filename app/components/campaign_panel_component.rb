@@ -6,7 +6,9 @@ class CampaignPanelComponent < Ui::BaseComponent
   Stop = Data.define(:index, :kind, :step, :state, :number, :label)
   Speaker = Data.define(:name, :portrait, :tone)
   Scene = Data.define(:index, :speaker, :line)
-  Visual = Data.define(:name, :src)
+  Visual = Data.define(:name, :src, :tag, :about, :avatar) do
+    def initialize(name:, src: nil, tag: nil, about: nil, avatar: nil) = super
+  end
 
   ACTIONS = {
     "ship_project" => [ "Open projects", :projects_path ],
@@ -17,7 +19,10 @@ class CampaignPanelComponent < Ui::BaseComponent
     "follow_project" => [ "Open feed", :feed_path ],
     "mutual_follow" => [ "Open feed", :feed_path ],
     "leave_guestbook_sticker" => [ "Open feed", :feed_path ],
-    "circuit_streak" => [ "Open circuit", :circuit_path ]
+    "circuit_streak" => [ "Open circuit", :circuit_path ],
+    "like_devlog" => [ "Open feed", :feed_path ],
+    "save_shop_item" => [ "Open shop", :shop_path ],
+    "catch_fish" => [ "Open map", :overview_path ]
   }.freeze
 
   FINISH_STATUS = { ahead: "Finish to earn", claimed: "Earned", declined: "Declined" }.freeze
@@ -218,26 +223,24 @@ class CampaignPanelComponent < Ui::BaseComponent
 
   def prize_visuals(step)
     list = []
-    if (item = step.prize_item)
-      list << Visual.new(name: item.name, src: (item.picture if item.pictured?))
-    end
+    list << item_visual(step.prize_item) if step.prize_item
     if (entry = step.prize_entry)
-      src = if entry.avatar_part? then entry.thumb_path
-      elsif entry.sticker? then Stickers.special.find { |s| s.key == entry.key }&.url
-      end
-      list << Visual.new(name: entry.name, src: src)
+      src = Stickers.special.find { |s| s.key == entry.key }&.url if entry.sticker?
+      list << Visual.new(name: entry.name, src: src, tag: entry.tag, about: entry.about, avatar: entry.avatar_parts)
     end
-    list << Visual.new(name: "#{step.coins} coins", src: nil) if step.coins.positive?
-    list << Visual.new(name: pluralize(step.gems, "gem"), src: nil) if step.gems.positive?
+    list << Visual.new(name: "#{step.coins} coins") if step.coins.positive?
+    list << Visual.new(name: pluralize(step.gems, "gem"), about: "A premium shop currency.") if step.gems.positive?
     list
   end
+
+  def item_visual(item) = Visual.new(name: item.name, src: item.picture, about: item.description.presence)
 
   def path_tasks(path) = campaign.steps_on(path).reject(&:prize?)
 
   def path_prizes(path)
     steps = campaign.steps_on(path)
     steps.select(&:prize?).flat_map { |step| prize_visuals(step) } +
-      steps.reject(&:prize?).flat_map { |step| step.prize_names.map { |name| Visual.new(name: name, src: nil) } }
+      steps.reject(&:prize?).flat_map { |step| step.prize_names.map { |name| Visual.new(name: name) } }
   end
 
   def done_on(step)
@@ -257,6 +260,8 @@ class CampaignPanelComponent < Ui::BaseComponent
       when Project then action.subject.title
       when User then ("@#{action.subject.username}" if action.subject.username.present?)
       when Devlog then "a devlog on #{action.subject.project.title}"
+      when ShopItem then action.subject.name
+      when FishCatch then action.subject.fish&.name
       end
     end.uniq
   end

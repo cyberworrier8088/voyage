@@ -5,7 +5,7 @@ section "You finished a step on *#{slack_escape(campaign.title)}*: #{slack_escap
 won = []
 won << mrkdwn_text("*Coins*\n🪙 #{step.coins}") if step.coins.positive?
 won << mrkdwn_text("*Gems*\n💎 #{step.gems}") if step.gems.positive?
-won << mrkdwn_text("*Prize*\n🎁 #{slack_escape(step.prize_entry.name)}") if step.prize_entry
+won << mrkdwn_text("*Prize*\n🎁 #{slack_escape(step.prize_entry.listed_name)}") if step.prize_entry
 section "The villagers sent you a few things. Don't ask how they got them on the train:", markdown: true, fields: won if won.any?
 
 if fork

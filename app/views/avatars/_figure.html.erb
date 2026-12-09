@@ -1,0 +1,22 @@
+<%# locals: (parts:, css_class: nil) %>
+<span class="<%= class_names("avatar-figure", css_class) %>" style="background-color: #<%= parts[Avatar::BACKDROP] %>;" aria-hidden="true">
+  <% Avatar::LAYERS.each do |layer| %>
+    <% names = layer == "base" ? [ "body" ] : Array(parts[layer]) - [ Avatar::NONE ] %>
+    <% next if names.empty? %>
+    <% flipped = Avatar::FLIPPABLE.include?(layer) && parts[Avatar.flip_key(layer)] == "1" %>
+    <span class="<%= class_names("avatar-maker__part", "avatar-maker__part--flipped" => flipped) %>">
+      <% names.each do |name| %>
+        <% mask = "mask-image: url(#{image_path(Avatar.path(layer, name))});" %>
+        <% if Avatar::TWO_TONE.include?(layer) %>
+          <span class="avatar-maker__layer" style="<%= mask %> background-color: #<%= Avatar.ink_of(parts, layer) %>;"></span>
+        <% end %>
+        <span class="<%= class_names("avatar-maker__layer", "avatar-maker__layer--tone" => Avatar::TWO_TONE.include?(layer)) %>"
+              style="<%= mask %> background-color: #<%= Avatar.color_of(parts, layer) %>;"></span>
+        <% if Avatar::CHOSEN.include?(layer) && Avatar.fixed?(layer, name) %>
+          <span class="avatar-maker__layer avatar-maker__layer--fixed"
+                style="background-image: url(<%= image_path(Avatar.fixed_path(layer, name)) %>);"></span>
+        <% end %>
+      <% end %>
+    </span>
+  <% end %>
+</span>

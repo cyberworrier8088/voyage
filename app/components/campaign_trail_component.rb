@@ -6,7 +6,8 @@ class CampaignTrailComponent < Ui::BaseComponent
   KIND_ICONS = { "ship_project" => :sailboat, "write_devlogs" => :quill, "comment_on_profile" => :bottle,
                  "comment_on_project" => :bottle, "follow_user" => :spyglass, "follow_project" => :compass,
                  "mutual_follow" => :arrow_path, "leave_guestbook_sticker" => :star, "find_rainbow_pot" => :sun,
-                 "circuit_streak" => :circuit }.freeze
+                 "circuit_streak" => :circuit, "like_devlog" => :heart, "save_shop_item" => :shopping_bag,
+                 "catch_fish" => :map_pin }.freeze
 
   CROWD_SHOWN = 3
 

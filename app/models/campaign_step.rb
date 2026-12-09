@@ -15,7 +15,10 @@ class CampaignStep < ApplicationRecord
     "mutual_follow" => "Follow someone who follows you back",
     "leave_guestbook_sticker" => "Leave a guestbook sticker",
     "find_rainbow_pot" => "Find the pot of gold at a rainbow's end",
-    "circuit_streak" => "Keep a circuit streak going"
+    "circuit_streak" => "Keep a circuit streak going",
+    "like_devlog" => "Like someone's devlog",
+    "save_shop_item" => "Save a shop item",
+    "catch_fish" => "Catch a fish"
   }.freeze
 
   belongs_to :campaign, inverse_of: :steps
@@ -34,7 +37,8 @@ class CampaignStep < ApplicationRecord
   # A prize step has no action: the member collects it on reaching it, see Campaigns::Progress.collect_prizes!.
   enum :kind, { ship_project: 0, write_devlogs: 1, comment_on_profile: 2,
                 comment_on_project: 3, follow_user: 4, follow_project: 5, prize: 6,
-                mutual_follow: 7, leave_guestbook_sticker: 8, find_rainbow_pot: 9, circuit_streak: 10 }, validate: true
+                mutual_follow: 7, leave_guestbook_sticker: 8, find_rainbow_pot: 9, circuit_streak: 10,
+                like_devlog: 11, save_shop_item: 12, catch_fish: 13 }, validate: true
 
   validates :position, presence: true,
             numericality: { greater_than_or_equal_to: 1, only_integer: true }
@@ -64,7 +68,7 @@ class CampaignStep < ApplicationRecord
 
   def rewarding? = coins.positive? || gems.positive? || prize.present? || prize_item_id.present?
 
-  def prize_names = [ prize_item&.name, prize_entry&.name ].compact
+  def prize_names = [ prize_item&.name, prize_entry&.listed_name ].compact
 
   private
 
