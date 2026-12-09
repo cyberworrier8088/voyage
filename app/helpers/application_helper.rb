@@ -45,8 +45,9 @@ module ApplicationHelper
   def region_sigil(region, **options)
     return unless region&.dig("sigil")
 
+    icon = region["icon"] || region["sigil"]
     tag.span(class: token_list("sigil", options[:class]), aria: { hidden: true },
-             style: "--sigil: url(#{image_path("landing/#{region["sigil"]}.png")})")
+             style: "--sigil: url(#{image_path("landing/#{icon}.png")})")
   end
 
   def page_column_classes
