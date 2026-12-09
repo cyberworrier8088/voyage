@@ -31,7 +31,7 @@ class CampaignLongRouteSystemTest < ApplicationSystemTestCase
     find(".campaign-route__stop--prize").click
     prize = find(".campaign-scene__prize", text: "Fish hat", visible: true)
     assert_selector ".campaign-scene__thumb--avatar .avatar-maker__layer", minimum: 3
-    assert_text "Avatar headwear"
+    assert_text "Voyager avatar item, not shipped"
     prize.hover
     assert_selector ".campaign-scene__about", text: "accessory", visible: true
 

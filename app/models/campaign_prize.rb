@@ -49,18 +49,21 @@ CampaignPrize = Data.define(:kind, :key, :name) do
   end
 
   ABOUT = {
-    "avatar_part" => "An accessory you can put on your voyager avatar in the avatar maker.",
+    "avatar_part" => "A digital accessory for your voyager. It isn't shipped to you. Put it on in the avatar maker.",
     "profile_frame" => "A ring that shows around your profile picture.",
-    "sticker" => "A sticker you can place in guestbooks."
+    "sticker" => "A digital sticker for your Voyage journal, plus a physical one shipped to you."
   }.freeze
 
   def about = ABOUT.fetch(kind)
 
+  # Listed beside shipped merch, an accessory's name alone reads like a physical prize.
+  def listed_name = avatar_part? ? "#{name} (avatar only)" : name
+
   def tag
     case kind
-    when "avatar_part" then "Avatar #{key.split('/', 2).first}"
+    when "avatar_part" then "Voyager avatar item, not shipped"
     when "profile_frame" then "Profile frame"
-    else "Sticker"
+    else "Journal sticker + physical sticker"
     end
   end
 

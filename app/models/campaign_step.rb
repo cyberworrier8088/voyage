@@ -68,7 +68,7 @@ class CampaignStep < ApplicationRecord
 
   def rewarding? = coins.positive? || gems.positive? || prize.present? || prize_item_id.present?
 
-  def prize_names = [ prize_item&.name, prize_entry&.name ].compact
+  def prize_names = [ prize_item&.name, prize_entry&.listed_name ].compact
 
   private
 
