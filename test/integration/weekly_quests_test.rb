@@ -56,6 +56,23 @@ class WeeklyQuestsTest < ActionDispatch::IntegrationTest
 
   private
 
+  test "a liker keeps the like quest coin when the owner deletes a liked devlog" do
+    owners = %w[hornet zote elderbug].map { |name| create_user(username: name) }
+    devlogs = owners.map { |owner| create_devlog(create_project(user: owner)) }
+    sign_in_as(@user)
+    devlogs.each { |devlog| post devlog_like_path(devlog) }
+    assert_equal 1, weekly_paid("weekly_cheer")
+
+    sign_in_as(owners[0])
+    delete project_devlog_path(devlogs[0].project, devlogs[0])
+    assert_not Devlog.exists?(devlogs[0].id)
+
+    completion = WeeklyQuestCompletion.find_by!(user: @user, quest_key: "weekly_cheer")
+    assert LedgerEntry.live_grant(user: @user, kind: :weekly_quest, source: completion)
+    File.write(Rails.root.join("tmp/screenshots/like_quest_after_devlog_delete.txt"),
+               LedgerEntry.where(user: @user).pluck(:kind, :coins).inspect)
+  end
+
   def weekly_paid(key)
     LedgerEntry.where(user: @user, kind: :weekly_quest, source: WeeklyQuestCompletion.where(quest_key: key)).count
   end
