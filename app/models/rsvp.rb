@@ -17,7 +17,7 @@ class Rsvp < ApplicationRecord
 
   def self.record!(email, avatar_parts)
     create_or_find_by!(email: email) do |rsvp|
-      rsvp.avatar_parts = avatar_parts.present? ? Avatar.normalize(avatar_parts, unlocked: Avatar::ALL_UNLOCKED) : {}
+      rsvp.avatar_parts = avatar_parts.present? ? Avatar.normalize(avatar_parts, unlocked: [ REWARD ]) : {}
     end
   end
 

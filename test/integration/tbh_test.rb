@@ -76,5 +76,9 @@ class TbhTest < ActionDispatch::IntegrationTest
     assert_equal 1, board["rank"]
     assert_equal "@clicker", board["rows"].first["name"]
     assert board["rows"].first["me"]
+
+    get overview_path
+    assert_select ".tbh-prestige__text", text: /resets your tbhs, producers and upgrades/
+    File.write(Rails.root.join("tmp/screenshots/tbh-prestige-panel.html"), response.body)
   end
 end

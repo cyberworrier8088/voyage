@@ -15,15 +15,16 @@ class RsvpsController < ApplicationController
     email = params[:email].to_s.strip
     return redirect_to root_path, alert: "That email doesn't look right. Check it and try again." unless email.match?(URI::MailTo::EMAIL_REGEXP)
 
-    Rsvp.record!(email, avatar_params)
+    rsvp = Rsvp.record!(email, avatar_params)
     Onboarding::Applicant.new(session, current_user).save_avatar!(avatar_params) if avatar_params.present? && !signed_in?
-    session[:rsvped] = true
+    session[:rsvped] = rsvp.email
     redirect_to root_path
   end
 
   def avatar
-    send_data Avatar.compose(avatar_params, overlay: true), filename: "voyage-avatar.png", type: "image/png",
-                                                             disposition: "attachment"
+    parts = Avatar.normalize(avatar_params, unlocked: [ Rsvp::REWARD ])
+    send_data Avatar.compose(parts, overlay: true), filename: "voyage-avatar.png", type: "image/png",
+                                                    disposition: "attachment"
   end
 
   private

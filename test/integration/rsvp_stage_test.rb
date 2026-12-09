@@ -52,7 +52,8 @@ class RsvpStageTest < ActionDispatch::IntegrationTest
     post rsvp_path, params: { email: " Orpheus@Example.com ", avatar: { headwear: [ "1" ], mouth: "3" } }
     assert_redirected_to root_path
     follow_redirect!
-    assert_select ".landing-rsvp__done"
+    assert_select ".landing-rsvp__done", text: /orpheus@example\.com/
+    File.write(Rails.root.join("tmp/screenshots/rsvp-done-email.html"), response.body)
 
     rsvp = Rsvp.sole
     assert_equal "orpheus@example.com", rsvp.email
@@ -151,6 +152,17 @@ class RsvpStageTest < ActionDispatch::IntegrationTest
     post rsvp_path, params: { email: "orpheus@example.com", avatar: { layer => name } }
 
     assert_equal [ name ], Rsvp.sole.avatar_parts[layer]
+  end
+
+  test "a visitor can't download or RSVP with prize parts other than the RSVP reward" do
+    get avatar_rsvp_path, params: { avatar: { mouth: "3" } }
+    plain = response.body
+    get avatar_rsvp_path, params: { avatar: { mouth: "3", headwear: [ "17" ], neckwear: [ "4" ] } }
+    assert_equal plain, response.body
+    File.binwrite(Rails.root.join("tmp/screenshots/rsvp-avatar-locked-dropped.png"), response.body)
+
+    post rsvp_path, params: { email: "hornet@example.com", avatar: { headwear: [ "17", Rsvp.reward_name ] } }
+    assert_equal [ Rsvp.reward_name ], Rsvp.sole.avatar_parts["headwear"]
   end
 
   test "a visitor downloads their avatar with the overlay before RSVPing" do

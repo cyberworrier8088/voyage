@@ -86,6 +86,32 @@ class NotificationsTest < ActionDispatch::IntegrationTest
     assert_no_match(/Look at this/, response.body)
   end
 
+  test "repeated comments from one member stay one unread row per devlog or profile" do
+    owner = create_user(username: "bramric")
+    devlog = create_devlog(create_shipped_project(user: owner))
+    earlier = create_user(username: "cornifer")
+    sign_in_as earlier
+    post devlog_comments_path(devlog), params: { body: "First." }
+
+    sign_in_as create_user(username: "zote")
+    3.times { |n| post devlog_comments_path(devlog), params: { body: "Spam #{n}." } }
+    3.times { |n| post profile_comments_path(username: "bramric"), params: { body: "Profile spam #{n}." } }
+
+    assert_equal 1, earlier.notifications.comment.count
+    assert_equal 3, owner.notifications.comment.count
+    assert_equal [ "Spam 2.", "Profile spam 2.", "First." ].sort, owner.notifications.comment.pluck(:body).sort
+
+    sign_in_as owner
+    post read_notifications_path
+    sign_in_as User.find_by(username: "zote")
+    post devlog_comments_path(devlog), params: { body: "After reading." }
+    assert_equal 4, owner.notifications.comment.count
+
+    sign_in_as owner
+    get notifications_path
+    File.write(Rails.root.join("tmp/screenshots/notifications_comment_collapse.html"), response.body)
+  end
+
   test "likes on one devlog in a day become one notification that names the latest fan" do
     owner = create_user(username: "bramric", time_zone: "UTC")
     project = create_shipped_project(user: owner)

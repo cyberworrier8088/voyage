@@ -33,9 +33,13 @@ class RsvpPageTest < ApplicationSystemTestCase
 
     click_button "RSVP"
 
-    assert_selector ".landing-rsvp__done", text: "You're on the list."
+    assert_selector ".landing-rsvp__done", text: "You're on the list as orpheus@example.com."
     assert_equal [ "2" ], Rsvp.sole.avatar_parts["headwear"]
     screenshot("rsvp-done")
+    page.current_window.resize_to(MobileViewport::WIDTH, MobileViewport::HEIGHT)
+    screenshot("rsvp-done-phone")
+    done = find(".landing-rsvp__done")
+    assert_operator done.rect.x + done.rect.width, :<=, evaluate_script("innerWidth")
   end
 
   test "the RSVP form fits a phone screen" do

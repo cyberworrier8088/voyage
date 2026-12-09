@@ -133,7 +133,13 @@
   <% if rsvp %>
     <div class="landing-ticket-stack landing-maker__ticket">
       <% if rsvped %>
-        <p class="landing-ticket landing-rsvp__done plate">You're on the list. We'll see you at launch.</p>
+        <p class="landing-ticket landing-rsvp__done plate">
+          <% if rsvped.is_a?(String) %>
+            <span>You're on the list as <strong class="break-all"><%= rsvped %></strong>. Sign in with that address at launch.</span>
+          <% else %>
+            You're on the list. We'll see you at launch.
+          <% end %>
+        </p>
       <% else %>
         <div class="landing-peek is-seen" aria-hidden="true">
           <% sticker_images.first(5).each_with_index do |file, i| %>

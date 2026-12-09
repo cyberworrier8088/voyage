@@ -137,16 +137,17 @@ export default class extends Controller {
     const { producer, upgrade } = event.params
     const body = producer ? { producer, amount: this.amount } : { upgrade }
     const result = await this.post(this.buyUrlValue, body)
-    if (!result) return
+    if (!result) return this.notice("That didn't go through. Try again in a bit.")
     this.apply(result.payload)
     if (result.ok) chime()
+    else this.notice("You don't have enough tbhs for that yet.")
   }
 
   async prestige() {
     const gain = this.state.prestige_gain
     if (!gain) return
     const message = `Prestige now? You'll gain ${gain} prestige point${gain === 1 ? "" : "s"}. ` +
-      "Your producers and upgrades will reset. Your lifetime tbhs and your leaderboard rank won't."
+      "Your tbhs, producers and upgrades will reset. Your lifetime tbhs and your leaderboard rank won't."
     if (!window.confirm(message)) return
     const result = await this.post(this.prestigeUrlValue, {})
     if (!result) return
@@ -285,9 +286,13 @@ export default class extends Controller {
     if (!this.opened) return
     this.opened = false
     if (seconds < AWAY_MIN_SECONDS || passive < 1) return
-    this.awayTarget.textContent = `While you were away, your tbhs made ${formatCount(passive)} in ${formatSpan(seconds)}.`
+    this.notice(`While you were away, your tbhs made ${formatCount(passive)} in ${formatSpan(seconds)}.`, 8000)
+  }
+
+  notice(text, ms = 4000) {
+    this.awayTarget.textContent = text
     this.awayTarget.hidden = false
     clearTimeout(this.awayTimer)
-    this.awayTimer = setTimeout(() => { this.awayTarget.hidden = true }, 8000)
+    this.awayTimer = setTimeout(() => { this.awayTarget.hidden = true }, ms)
   }
 }
