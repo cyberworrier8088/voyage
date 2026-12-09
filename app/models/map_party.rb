@@ -16,7 +16,7 @@ module MapParty
   # Keyed to the user so every tab and subscription shares one cursor, and keyed with the app
   # secret so the id can't be traced back to a user id.
   def self.cursor_id(user)
-    OpenSSL::HMAC.hexdigest("SHA256", Rails.application.secret_key_base, "map-cursor:#{user.id}").first(8)
+    OpenSSL::HMAC.hexdigest("SHA256", Rails.application.secret_key_base, "map-cursor:#{user.id}").first(16)
   end
 
   def self.emotes = EMOTES

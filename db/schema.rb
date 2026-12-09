@@ -659,6 +659,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_09_130100) do
     t.integer "streak_threshold_seconds", default: 900, null: false
     t.boolean "submissions_locked", default: false, null: false
     t.datetime "updated_at", null: false
+    t.boolean "map_cursors_enabled", default: true, null: false
     t.index ["singleton"], name: "index_settings_on_singleton", unique: true
   end
 

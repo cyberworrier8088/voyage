@@ -10,9 +10,13 @@ module MapParty
     KEY = "map_party:roster"
 
     class << self
-      def put(tag, cursor) = backend.write(tag, cursor.merge(seen: Time.current.to_f).to_json)
+      # A member's tabs share one cursor, so each entry records the subscription that last moved it.
+      # True when the cursor wasn't on the list, meaning browsers have to be told who it is.
+      def put(tag, cursor, owner:) = backend.write(tag, cursor.merge(seen: Time.current.to_f, owner: owner).to_json)
 
-      def remove(tag) = backend.delete(tag)
+      # Only the subscription that last moved the cursor can take it off, so a tab closing
+      # doesn't hide the cursor another tab is still moving. True when it was removed.
+      def remove(tag, owner:) = backend.delete_if_owner(tag, owner)
 
       # True once per window per name, across every process, so a limit can't be dodged by
       # opening more subscriptions or landing on the other web replica.
@@ -24,7 +28,7 @@ module MapParty
         stale, fresh = backend.read_all.map { |tag, json| [ tag, JSON.parse(json) ] }
                               .partition { |_, cursor| cursor["seen"] < cutoff }
         stale.each { |tag, _| backend.delete(tag) }
-        fresh.reject { |tag, _| tag == except }.map(&:last)
+        fresh.reject { |tag, _| tag == except }.map { |_, cursor| cursor.except("owner") }
              .sort_by { |cursor| -cursor["seen"] }.first(LIMIT)
       end
 
@@ -51,14 +55,23 @@ module MapParty
         @key = key
       end
 
+      DELETE_IF_OWNER = <<~LUA
+        local json = redis.call("HGET", KEYS[1], ARGV[1])
+        if json and cjson.decode(json).owner == ARGV[2] then return redis.call("HDEL", KEYS[1], ARGV[1]) end
+        return 0
+      LUA
+
       def write(tag, json)
-        @redis.pipelined do |pipe|
+        added, _ = @redis.pipelined do |pipe|
           pipe.hset(@key, tag, json)
           pipe.expire(@key, EXPIRES_IN)
         end
+        added == 1
       end
 
       def delete(tag) = @redis.hdel(@key, tag)
+
+      def delete_if_owner(tag, owner) = @redis.eval(DELETE_IF_OWNER, keys: [ @key ], argv: [ tag, owner ]) == 1
 
       def claim(name, seconds) = @redis.set("#{@key}:claim:#{name}", 1, nx: true, px: (seconds * 1000).ceil)
 
@@ -74,9 +87,24 @@ module MapParty
         @lock = Mutex.new
       end
 
-      def write(tag, json) = @lock.synchronize { @entries[tag] = json }
+      def write(tag, json)
+        @lock.synchronize do
+          added = !@entries.key?(tag)
+          @entries[tag] = json
+          added
+        end
+      end
 
       def delete(tag) = @lock.synchronize { @entries.delete(tag) }
+
+      def delete_if_owner(tag, owner)
+        @lock.synchronize do
+          next false unless @entries[tag] && JSON.parse(@entries[tag])["owner"] == owner
+
+          @entries.delete(tag)
+          true
+        end
+      end
 
       def read_all = @lock.synchronize { @entries.dup }
 

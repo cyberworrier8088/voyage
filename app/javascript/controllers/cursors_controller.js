@@ -58,7 +58,7 @@ export default class extends Controller {
   // Switching the setting off drops the room at once; on rejoins where the page was.
   applySetting() {
     const on = this.allowed()
-    this.element.toggleAttribute("data-cursors-off", !on)
+    this.element.toggleAttribute("data-cursors-off", !on || Boolean(this.staffOff))
     if (!on) {
       this.stop()
       this.pause()
@@ -107,7 +107,7 @@ export default class extends Controller {
   }
 
   start() {
-    if (this.inside || this.journalOpen || this.islandOpen || !this.allowed()) return
+    if (this.inside || this.journalOpen || this.islandOpen || this.staffOff || !this.allowed()) return
     this.inside = true
     this.listen()
     this.element.addEventListener("pointermove", this.onMove)
@@ -230,13 +230,30 @@ export default class extends Controller {
   }
 
   // A join or the roster carries who a cursor is; a move carries only its id and position.
+  // Staff can switch cursors off for everyone. A new subscription hears "off" before its roster if
+  // they still are, so a roster with no "off" before it means they were switched back on meanwhile.
   receive(message) {
-    if (message.type === "you") { this.me = message.id; return }
+    if (message.type === "you") { this.me = message.id; this.heardOff = false; return }
+    if (message.type === "off") { this.heardOff = true; return this.switchedByStaff(true) }
+    if (message.type === "on") return this.switchedByStaff(false)
+    if (message.type === "roster" && !this.heardOff) this.switchedByStaff(false)
+    if (this.staffOff) return
     if (message.type === "roster") return message.cursors.forEach(cursor => this.update(cursor))
     if (message.type === "emote") return this.showEmote(message)
+    if (message.type === "moves") return message.cursors.forEach(cursor => { if (cursor.id !== this.me) this.update(cursor) })
     if (message.id === this.me) return
     if (message.type === "leave") return this.drop(message.id)
     if (message.type === "join" || message.type === "move") this.update(message)
+  }
+
+  // The subscription stays open while off, so switching back on reaches this page.
+  switchedByStaff(off) {
+    if (Boolean(this.staffOff) === off) return
+    this.staffOff = off
+    if (!off) return this.applySetting()
+    this.stop()
+    this.forget()
+    this.element.toggleAttribute("data-cursors-off", true)
   }
 
   update(message) {

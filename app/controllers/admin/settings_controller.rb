@@ -3,7 +3,7 @@
 module Admin
   class SettingsController < BaseController
     SETTING_FIELDS = %w[default_hackatime_start_on program_ends_on locked_message submissions_locked circuit_coins_per_member circuit_threshold_seconds
-                        project_checks_blocking map_weather launch_stage].freeze
+                        project_checks_blocking map_weather map_cursors_enabled launch_stage].freeze
 
     def update
       setting = Setting.current
@@ -40,7 +40,8 @@ module Admin
     def settings_params
       permitted = params.expect(setting: [ :default_hackatime_start_on, :program_ends_on, :locked_message,
                                            :circuit_coins_per_member, :circuit_threshold_hours,
-                                           :project_checks_blocking, :map_weather, :launch_stage ])
+                                           :project_checks_blocking, :map_weather, :map_cursors_enabled,
+                                           :launch_stage ])
       return permitted if current_user.super_admin? || !permitted.key?(:launch_stage)
 
       flash[:alert] = "Only a super admin can change the launch stage."
