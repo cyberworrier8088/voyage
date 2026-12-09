@@ -38,6 +38,8 @@ class CampaignLongRouteSystemTest < ApplicationSystemTestCase
     find(".campaign-scene__reward-head").hover
     assert_selector ".campaign-scene__reward-head .campaign-scene__about", text: "acrylic standee", visible: true
     assert_selector ".campaign-scene__picture[src*='no-image']"
+    assert_selector ".campaign-scene__reward .campaign-scene__prize-tag", text: "Physical item, shipped to you"
+    assert_selector ".campaign-scene__prize", text: /Acrylic standee\s+Physical item, shipped to you/
     screenshot "campaign_long_route_desktop"
 
     page.driver.browser.manage.window.resize_to(390, 844)

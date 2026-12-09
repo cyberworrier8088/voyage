@@ -15,7 +15,7 @@ class CampaignStepPrizesTest < ActionDispatch::IntegrationTest
   end
 
   test "an admin links a campaign-only item to a prize node and it stays out of the shop" do
-    assert_equal "Kiverian patch and #{@sticker.name} sticker", @prize.descriptor
+    assert_equal "Kiverian patch and #{@sticker.name} sticker (journal)", @prize.descriptor
 
     admin = create_user(admin: true, username: "warden")
     sign_in_as admin
@@ -113,7 +113,7 @@ class CampaignStepPrizesTest < ActionDispatch::IntegrationTest
       campaign: { steps_attributes: { "0" => { id: @prize.id, kind: "prize", _destroy: "1" } } }
     }
     assert_response :unprocessable_entity
-    assert_select "[role=alert]", text: /Kiverian patch and #{@sticker.name} sticker can't be removed/
+    assert_select "[role=alert]", text: /Kiverian patch and #{@sticker.name} sticker \(journal\) can't be removed/
     File.write(Rails.root.join("tmp/screenshots/campaign_step_removal_blocked.html"), response.body)
     assert @prize.reload.persisted?
   end

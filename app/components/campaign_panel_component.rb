@@ -233,7 +233,9 @@ class CampaignPanelComponent < Ui::BaseComponent
     list
   end
 
-  def item_visual(item) = Visual.new(name: item.name, src: item.picture, about: item.description.presence)
+  def item_visual(item)
+    Visual.new(name: item.name, src: item.picture, tag: CampaignPrize::PHYSICAL_TAG, about: item.description.presence)
+  end
 
   def path_tasks(path) = campaign.steps_on(path).reject(&:prize?)
 
