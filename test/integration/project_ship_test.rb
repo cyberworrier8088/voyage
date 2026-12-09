@@ -28,6 +28,10 @@ class ProjectShipTest < ActionDispatch::IntegrationTest
     assert project.reload.draft?
     assert_match(/at least 3 tracked hours/, flash[:alert])
     File.write(Rails.root.join("tmp/ship_minimum_hours_alert.txt"), flash[:alert])
+
+    get project_path(project)
+    assert_select ".project-links-wanted", text: /Needs 3 tracked hours before you can ship/
+    assert_select "a.project-ship[href='#ship']", count: 0
   end
 
   test "the ship form needs an answer to the tutorial question" do
