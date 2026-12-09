@@ -40,6 +40,12 @@ class CircuitsTest < ApplicationSystemTestCase
     assert_selector ".circuit-members__row", text: "@ada"
     assert_selector ".circuit-members__row", text: "@bex"
     screenshot "circuit-members"
+
+    page.current_window.resize_to(MobileViewport::WIDTH, MobileViewport::HEIGHT)
+    visit circuit_path
+    find("button[aria-label='How circuits work']").click
+    assert_text "approved hours that week add up to 50 or more"
+    screenshot "circuit-how-phone"
   end
 
   test "an expired invitation shows as expired and cannot be accepted" do
@@ -106,7 +112,7 @@ class CircuitsTest < ApplicationSystemTestCase
     assert_no_selector "[aria-label='Invitations for you']"
   end
 
-  test "an admin sees the stats and changes the payout" do
+  test "an admin sees the stats and changes the threshold" do
     admin = create_user(admin: true, username: "quirrel")
     circuit = create_circuit(@ada, @bex, name: "Lantern Bearers")
     week = circuit.weeks.create!(starts_on: CircuitWeek.current_starts_on - 7, status: :completed, coins_per_member: 5)
@@ -123,12 +129,11 @@ class CircuitsTest < ApplicationSystemTestCase
     assert_selector ".stat", text: /coins paid/i
     assert_selector ".stat", text: "20"
     assert_selector ".stat", text: "100%"
-    fill_in "Coins per member", with: 8
+    assert_no_field "Coins per member"
     fill_in "Hours a week", with: 4.5
     click_on "Save"
 
-    assert_field "Coins per member", with: "8"
-    assert_equal 8, Setting.current.circuit_coins_per_member
+    assert_field "Hours a week", with: "4.5"
     assert_equal 16_200, Setting.current.circuit_threshold_seconds
     screenshot "admin-circuits"
   end

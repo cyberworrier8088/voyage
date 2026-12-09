@@ -58,14 +58,10 @@
     <%= render Ui::PagerComponent.new(paged: @leaderboard, noun: "circuit") %>
   </div>
 
-  <%= render Ui::PanelComponent.new(title: "Payout and threshold", accent: :gold,
-        subtitle: "A rate change only reaches weeks that end after it.") do %>
+  <%= render Ui::PanelComponent.new(title: "Threshold", accent: :gold) do %>
     <%= form_with model: @setting, url: admin_settings_path, method: :patch, scope: :setting,
           class: "space-y-4" do |f| %>
       <%= hidden_field_tag :return_to, "circuits" %>
-      <%= render Ui::FieldComponent.new(form: f, name: :circuit_coins_per_member, as: :number_field,
-            label: "Coins per member", min: 0, step: 1,
-            hint: "Each member gets this × the number of members when the week completes.") %>
       <%= render Ui::FieldComponent.new(form: f, name: :circuit_threshold_hours, as: :number_field,
             label: "Hours a week", min: 0.5, step: 0.5,
             hint: "Logged hours for blue, approved hours for gold.") %>

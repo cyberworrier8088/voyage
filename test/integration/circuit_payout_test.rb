@@ -77,8 +77,8 @@ class CircuitPayoutTest < ActionDispatch::IntegrationTest
     approve(@bex_project)
 
     assert @week.reload.completed?
-    assert_equal [ 10, 10 ], LedgerEntry.circuit_completed.where(source: @week).pluck(:coins)
-    assert_equal 10, @ada.reload.coins - LedgerEntry.where(user: @ada).where.not(kind: :circuit_completed).sum(:coins)
+    assert_equal [ 3, 3 ], LedgerEntry.circuit_completed.where(source: @week).pluck(:coins)
+    assert_equal 3, @ada.reload.coins - LedgerEntry.where(user: @ada).where.not(kind: :circuit_completed).sum(:coins)
     assert_equal 1, @circuit.reload.current_streak
     assert_equal 1, @circuit.completed_weeks_count
     assert_match(/finished the week/, @bex.notifications.circuit.last.title)
@@ -88,11 +88,32 @@ class CircuitPayoutTest < ActionDispatch::IntegrationTest
 
     assert_not member(@ada).gold?
     assert member(@bex).gold?
-    assert_equal(-10, LedgerEntry.circuit_reversed.where(user: @ada, source: @week).sum(:coins))
+    assert_equal(-3, LedgerEntry.circuit_reversed.where(user: @ada, source: @week).sum(:coins))
     assert_equal 0, LedgerEntry.circuit_reversed.where(user: @bex).count
     assert @week.reload.pending?
     assert_equal 0, @circuit.reload.current_streak
     assert_equal 1, @circuit.best_streak
+  end
+
+  test "the payout grows with the circuit's total approved hours for the week" do
+    assert_equal [ 3, 3, 6, 10 ], [ 0, 49.9, 50, 100 ].map { CircuitWeek.coins_for((it * 3600).to_i) }
+
+    [ @ada_project, @bex_project ].each { record_ship_hours(it, seconds: 30 * 3600) }
+    @week.members.each do |member|
+      member.update!(breakdown: member.breakdown.map { it.merge("seconds" => 25 * 3600) })
+    end
+    approve(@ada_project)
+    approve(@bex_project)
+
+    assert @week.reload.completed?
+    assert_equal 50 * 3600, @week.members.sum(:approved_seconds)
+    assert_equal [ 6, 6 ], LedgerEntry.circuit_completed.where(source: @week).pluck(:coins)
+    assert_equal 6, @week.payout_each
+    sign_in_as @ada
+    get circuit_path
+    follow_redirect!
+    assert_includes response.body, "6 coins"
+    File.write(Rails.root.join("tmp/screenshots/circuit_tier_payout.html"), response.body)
   end
 
   test "a member who aged out mid-week isn't paid when the week completes, and the others still are" do

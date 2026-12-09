@@ -6,7 +6,6 @@ class Setting < ApplicationRecord
   LAUNCH_STAGES = { "rsvp" => "RSVP only", "live" => "Live" }.freeze
 
   validates :singleton, inclusion: { in: [ SINGLETON ] }, uniqueness: true
-  validates :circuit_coins_per_member, numericality: { greater_than_or_equal_to: 0, only_integer: true }
   validates :circuit_threshold_seconds, numericality: { greater_than: 0, only_integer: true }
   validates :map_weather, inclusion: { in: MapWeather::KINDS.map(&:key) }, allow_nil: true
   validates :launch_stage, inclusion: { in: LAUNCH_STAGES.keys }
