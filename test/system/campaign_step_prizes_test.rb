@@ -32,7 +32,7 @@ class CampaignStepPrizesSystemTest < ApplicationSystemTestCase
     user = create_user(username: "bramric", country: "germany", address_line_1: "Marktplatz 1", city: "Bremen",
                        postal_code: "28195", address_first_name: "Bram", address_last_name: "Ric")
     CampaignEnrollment.start!(user: user, campaign: @campaign)
-    create_shipped_project(user: user)
+    create_released_project(user: user)
     sign_in_as user
     visit "/map/1"
     within(".campaign-scene__card--ready") { assert_button "Claim Kiverian patch" }

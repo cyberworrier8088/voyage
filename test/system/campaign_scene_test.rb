@@ -49,7 +49,7 @@ class CampaignSceneSystemTest < ApplicationSystemTestCase
     screenshot "campaign_scene_before_start"
     click_on "Start campaign"
 
-    create_shipped_project(user: @user)
+    create_released_project(user: @user)
     visit "/map/1"
     within(".map-panel__card") do
       assert_selector ".campaign-scene__line", text: "Your ship is the freshest thing at market!"
@@ -77,7 +77,7 @@ class CampaignSceneSystemTest < ApplicationSystemTestCase
       assert_selector ".campaign-scene__card", text: "Ship for Odile"
     end
 
-    2.times { create_shipped_project(user: @user) }
+    2.times { create_released_project(user: @user) }
     enrollment = @user.campaign_enrollments.sole.reload
     assert enrollment.completed?
     visit "/map/1"
@@ -107,9 +107,9 @@ class CampaignSceneSystemTest < ApplicationSystemTestCase
   test "an item prize waits in the panel with the line of the step that gave it" do
     page.driver.browser.manage.window.resize_to(1280, 800)
     enrollment = CampaignEnrollment.start!(user: @user, campaign: @campaign)
-    create_shipped_project(user: @user)
+    create_released_project(user: @user)
     assert enrollment.reload.choose_path!(@shepherd)
-    create_shipped_project(user: @user)
+    create_released_project(user: @user)
     sign_in_as @user
     visit "/map/1"
 
@@ -151,7 +151,7 @@ class CampaignSceneSystemTest < ApplicationSystemTestCase
     assert ending.publish!, ending.errors.full_messages.to_sentence
     CampaignEnrollment.create!(user: @user, campaign: @campaign, started_at: 1.day.ago, status: :completed)
     CampaignEnrollment.start!(user: @user, campaign: ending)
-    create_shipped_project(user: @user)
+    create_released_project(user: @user)
     finisher = create_user(username: "tiso")
     CampaignEnrollment.create!(user: finisher, campaign: @campaign, started_at: 1.day.ago, status: :completed)
     @campaign.update_column(:reward_item_id, nil)
@@ -199,7 +199,7 @@ class CampaignSceneSystemTest < ApplicationSystemTestCase
     screenshot "campaign_scene_phone_before_start"
 
     CampaignEnrollment.start!(user: @user, campaign: @campaign)
-    create_shipped_project(user: @user)
+    create_released_project(user: @user)
     visit "/map/1"
     page.execute_script("document.querySelector('.map-panel:not([hidden]) .campaign-fork').scrollIntoView({ block: 'center' })")
     all(".campaign-fork__reply").each { |reply| assert_operator reply.rect.height, :>=, 44 }
