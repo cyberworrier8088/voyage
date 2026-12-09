@@ -1,6 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" role="img" aria-label="No picture of this prize yet">
-  <!-- Local because the CSP allows images from self, data and blob only. -->
-  <rect width="600" height="400" fill="#e7d9c1"/>
-  <path d="M188 250l52-64 40 46 30-32 62 76z" fill="#baa284"/>
-  <circle cx="238" cy="164" r="18" fill="#baa284"/>
-</svg>

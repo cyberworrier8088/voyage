@@ -87,7 +87,7 @@ class ShopItem < ApplicationRecord
 
   def kind_label = KIND_LABELS.fetch(kind, kind.to_s.humanize)
 
-  UNPICTURED = "/shop/unpictured.svg"
+  UNPICTURED = "/shop/no-image.webp"
   TUTORIAL_PICTURE = "/shop/tutorial-stickers.webp"
 
   def image_resizable? = resizable_attachment?(:image)

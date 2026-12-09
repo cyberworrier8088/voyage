@@ -7953,6 +7953,27 @@
     object-fit: cover;
   }
 
+  .shop-card__art--empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.5rem;
+  }
+
+  .shop-card__art--empty img {
+    min-height: 0;
+    flex: 1;
+    object-fit: contain;
+  }
+
+  .shop-card__empty {
+    font-family: var(--font-heading);
+    align-self: flex-start;
+    font-size: 0.75rem;
+    color: var(--color-ink-500);
+  }
+
   .shop-card__flag {
     position: absolute;
     z-index: 3;

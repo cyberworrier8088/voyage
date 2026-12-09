@@ -9,7 +9,8 @@
     <span class="shop-card__galaxy" aria-hidden="true"></span>
     <span class="shop-card__sheen" aria-hidden="true"></span>
   <% end %>
-  <span class="shop-card__art">
+  <span class="<%= class_names("shop-card__art", "shop-card__art--empty" => !item.pictured?) %>">
+    <% unless item.pictured? %><span class="shop-card__empty">No image found</span><% end %>
     <%= image_tag item.picture, alt: "", loading: "lazy" %>
     <% if item.active_sale %>
       <span class="shop-card__flag shop-card__flag--sale">Sale</span>
