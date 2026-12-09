@@ -111,7 +111,10 @@ class GuestbookStickersTest < ApplicationSystemTestCase
     assert_in_delta 0.3, sticker.x.to_f, 0.03
     placed.hover
     screenshot "guestbook-owner-unlocked"
-    find("#guestbook .guestbook__remove").click
+    dismiss_confirm { find("#guestbook .guestbook__remove").click }
+    assert_selector "#guestbook .guestbook__sticker"
+    assert GuestbookSticker.exists?(sticker.id)
+    accept_confirm("Remove this sticker?") { find("#guestbook .guestbook__remove").click }
     assert_no_selector "#guestbook .guestbook__sticker"
     assert_selector "#guestbook:not(.is-locked) .guestbook__lock[aria-pressed=true]"
     screenshot "guestbook-owner-removed"
