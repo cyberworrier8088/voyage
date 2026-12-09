@@ -37,6 +37,24 @@ class SocialIntegrityTest < ActionDispatch::IntegrationTest
     assert_equal 1, @visitor.notifications.count
   end
 
+  test "editing a devlog with new names each time mentions at most five people in total" do
+    names = %w[alpha bravo charlie delta echo foxtrot golf hotel india juliet]
+    names.each { |name| create_user(username: name) }
+    project = create_project(user: @owner)
+    devlog = create_devlog(project)
+    sign_in_as @owner
+
+    names.each_slice(5).with_index do |batch, round|
+      patch project_devlog_path(project, devlog),
+            params: { devlog: { body: "Round #{round} of ledger fixes, thanks #{batch.map { "@#{_1}" }.join(' ')}." } }
+    end
+
+    assert_equal 5, Mention.where(mentioner: devlog).count
+    assert_equal 5, Notification.where(kind: :mention, subject: devlog).count
+    File.write(Rails.root.join("tmp/screenshots/mention_cap_per_devlog.txt"),
+               Mention.where(mentioner: devlog).map { _1.mentionable.username }.sort.join("\n"))
+  end
+
   test "a suspended member's comment drops out of the owner's notifications" do
     sign_in_as @visitor
     post devlog_comments_path(@devlog), params: { body: "Something nasty about the ledger." }
