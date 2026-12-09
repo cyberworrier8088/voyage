@@ -212,6 +212,7 @@ module Avatar
   end
 
   OVERLAY = Rails.root.join("app/assets/images/avatar_overlay.png")
+  OVERLAY_SIZE = (SIZE * 0.8).round
 
   # Decoding every CANVAS-sized layer for each compose took several hundred MB and got the web pod OOM-killed, so each
   # file is shrunk to SIZE once and kept as png bytes (about 1MB for every file).
@@ -228,16 +229,16 @@ module Avatar
     end
     paper = Vips::Image.black(SIZE, SIZE).new_from_image(parts.fetch(BACKDROP).scan(/../).map(&:hex)).copy(interpretation: :srgb)
     image = paper.composite(layers, Array.new(layers.size, :over))
-    image = image.composite2(shrunk_layer(OVERLAY), :over) if overlay
+    image = image.composite2(shrunk_layer(OVERLAY, OVERLAY_SIZE), :over, x: SIZE - OVERLAY_SIZE, y: SIZE - OVERLAY_SIZE) if overlay
     image.cast(:uchar).write_to_buffer(".png")
   ensure
     # Ruby can't see libvips memory, so without this the finished images pile up between requests until the pod OOMs.
     GC.start
   end
 
-  def self.shrunk_layer(path)
+  def self.shrunk_layer(path, size = SIZE)
     png = SHRUNK.compute_if_absent(path.to_s) do
-      Vips::Image.thumbnail(path.to_s, SIZE, height: SIZE, size: :force).write_to_buffer(".png")
+      Vips::Image.thumbnail(path.to_s, size, height: size, size: :force).write_to_buffer(".png")
     end
     Vips::Image.new_from_buffer(png, "")
   end
