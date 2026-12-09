@@ -4,6 +4,13 @@
 class SlackDrop < ApplicationRecord
   COINS = 2
   CLAIM_ACTION = "claim_drop"
+  TAGLINES = [
+    "ooo you wanna click me so bad",
+    "free coins (not clickbait)",
+    "free coins in YOUR area",
+    "first come first serve!",
+    "limited time only!"
+  ].freeze
   MESSAGES_PER_DROP = 250..350
   DAILY_COIN_LIMIT = 10
   REPEAT_WINDOW = 5.minutes
