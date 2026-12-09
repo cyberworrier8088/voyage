@@ -1,4 +1,4 @@
-<% content_for :title, "Your projects" %>
+<% content_for :title, "Projects · #{Keep::NAME}" %>
 
 <%= render Ui::PageHeaderComponent.new(title: "Projects") do |header| %>
   <% if @projects.total >= 4 %>

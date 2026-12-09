@@ -1,4 +1,4 @@
-<% content_for :title, "Edit devlog" %>
+<% content_for :title, "Edit devlog · #{Keep::NAME}" %>
 
 <%= render Ui::PageHeaderComponent.new(title: "Edit devlog", back: project_path(@project, anchor: "devlog_#{@devlog.id}"),
       back_label: @project.title) %>

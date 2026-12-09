@@ -1,4 +1,4 @@
-<% content_for :title, "Editing #{@project.title}" %>
+<% content_for :title, "Edit #{@project.title} · #{Keep::NAME}" %>
 
 <%= render Ui::PageHeaderComponent.new(title: "Edit #{@project.title}", back: project_path(@project),
       back_label: @project.title_in_database) %>

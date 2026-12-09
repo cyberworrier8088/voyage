@@ -1,4 +1,4 @@
-<% content_for :title, @connected ? "Hackatime connected" : "Hackatime not connected" %>
+<% content_for :title, "#{@connected ? "Hackatime connected" : "Hackatime not connected"} · #{Keep::NAME}" %>
 
 <div class="flex min-h-[60vh] items-center justify-center">
   <%= render Ui::PanelComponent.new(padded: false) do %>

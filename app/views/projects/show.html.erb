@@ -1,4 +1,4 @@
-<% content_for :title, @project.title %>
+<% content_for :title, "#{@project.title} · #{Keep::NAME}" %>
 <%= render "projects/open_graph", project: @project, digest: @card_digest %>
 <% tutorial = @project.tutorial? %>
 <% hackatime_lapsed = @project.hackatime_links.any? && !current_user.hackatime_connected? %>
