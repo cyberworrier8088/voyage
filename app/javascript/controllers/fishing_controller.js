@@ -303,8 +303,10 @@ export default class extends Controller {
     if (!catchData) return this.say("The line tangled on the way in. Hold to cast again.")
 
     this.show(catchData)
-    const unlocked = catchData.unlocked.map(({ name }) => name)
-    this.say(unlocked.length ? `${unlocked.join(" and ")} unlocked. Hold to cast again.` : "Hold to cast again.")
+    const { species, unlocked } = catchData
+    const names = unlocked.map(({ name }) => name)
+    this.say([`You caught ${/^[aeiou]/i.test(species) ? "an" : "a"} ${species}!`,
+      names.length && `${names.join(" and ")} unlocked.`, "Hold to cast again."].filter(Boolean).join(" "))
   }
 
   show({ species, grams, color, sprite, perfect, record }) {

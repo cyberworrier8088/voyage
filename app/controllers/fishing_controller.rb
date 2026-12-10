@@ -38,7 +38,7 @@ class FishingController < ApplicationController
     bait = FishingGear.bait(params[:bait].to_s) if params.key?(:bait)
     return head :unprocessable_content unless rod&.unlocked?(counts) && bait&.unlocked?(counts)
 
-    current_user.update!(fishing_rod: rod.key, fishing_bait: bait.key)
+    current_user.update_columns(fishing_rod: rod.key, fishing_bait: bait.key, updated_at: Time.current)
     render json: { rod: rod.key, bait: bait.key }
   end
 
