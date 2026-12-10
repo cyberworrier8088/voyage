@@ -35,9 +35,15 @@ class Circuit < ApplicationRecord
     "You'll need #{setting.circuit_threshold_hours}h by Sunday, #{days_left} #{'day'.pluralize(days_left)} left this week."
   end
 
+  def self.ineligible_reason(user)
+    return "You're over 18, so you can't join or start a circuit." if user.aged_out?
+
+    "Your account is suspended, so you can't join or start a circuit."
+  end
+
   def self.form!(user, name:)
     raise Refused, "The round has ended, so circuits are closed." if round_over?
-    raise Refused, "You're over 18, so you can't join a circuit." unless user.can_earn?
+    raise Refused, ineligible_reason(user) unless user.can_earn?
     raise Refused, "Connect Hackatime first: a circuit counts your tracked hours." unless user.hackatime_connected?
     raise Refused, "You're already in a circuit. Leave it before starting another." if user.circuit
 
@@ -73,7 +79,7 @@ class Circuit < ApplicationRecord
   def admit!(user)
     raise Refused, "This circuit has dissolved." if dissolved?
     raise Refused, "The round has ended, so circuits are closed." if self.class.round_over?
-    raise Refused, "You're over 18, so you can't join a circuit." unless user.can_earn?
+    raise Refused, self.class.ineligible_reason(user) unless user.can_earn?
     raise Refused, "Connect Hackatime first: a circuit counts your tracked hours." unless user.hackatime_connected?
     raise Refused, "You're already in a circuit. Leave it before joining another." if user.circuit
     raise Refused, "This circuit is full: #{MAX_SIZE} is the most it holds." if full?

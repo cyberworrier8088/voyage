@@ -31,7 +31,7 @@ class CircuitsController < ApplicationController
     circuit = current_user.circuit
     deleting = circuit&.sole_member?(current_user)
     if circuit&.leave!(current_user)
-      notice = deleting ? "Deleted #{circuit.name}." : "You left #{circuit.name}. Your coins from finished weeks stay yours."
+      notice = deleting ? "Deleted #{circuit.name}." : "You left #{circuit.name}. You keep coins you've already been paid."
       redirect_to circuit_page_path, notice: notice
     else
       redirect_to circuit_page_path, alert: "You're not in a circuit."

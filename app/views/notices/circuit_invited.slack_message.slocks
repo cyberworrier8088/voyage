@@ -2,8 +2,8 @@ header "🔗 #{invitation.inviter.display_name} invited you to a circuit".trunca
 
 section "*#{slack_escape(invitation.inviter.display_name)}* invited you to their circuit, " \
         "*#{slack_escape(invitation.circuit.name)}*! Pretty fancy. " \
-        "Keep up a streak on Voyage projects, and the whole circuit earns coins once every week's hours are approved.", markdown: true,
+        "Keep up a streak on Voyage projects. Every week that all members' hours are approved, each member earns coins.", markdown: true,
         fields: [
-          mrkdwn_text("*Each member logs*\n⏱️ #{Setting.current.circuit_threshold_hours}h a week"),
+          mrkdwn_text("*Each member needs*\n⏱️ #{Setting.current.circuit_threshold_hours}h approved a week"),
           mrkdwn_text("*Invite open for*\n⌛ #{CircuitInvitation::EXPIRY.inspect}")
         ]
