@@ -1107,7 +1107,7 @@
     background-image: linear-gradient(to bottom, color-mix(in srgb, var(--color-ink-900) 20%, transparent) 55%, var(--color-ink-900)), url("landing/hero-1280.webp");
     background-repeat: no-repeat;
     background-size: cover; background-position: 55% 25%;
-    height: 110vh; position: relative; margin-bottom: -5vh;
+    height: 110vh; position: relative; margin-bottom: -5vh; overflow-x: clip;
     padding: 16vh 10% 0;
     h1>img {
       width: 100%; max-width: 30rem; margin: auto auto 1rem;
