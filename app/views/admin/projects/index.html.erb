@@ -21,6 +21,10 @@
                        [ "Approved, payout not released", "payout_held" ], [ "Flagged", "flagged" ],
                        [ "Deleted", "deleted" ] ]) %>
     </div>
+    <label class="flex h-10 items-center gap-2 text-sm">
+      <%= check_box_tag :hide_practice, "1", params[:hide_practice] == "1" %>
+      Hide unedited practice projects
+    </label>
     <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Search") %>
   <% end %>
 <% end %>

@@ -15,6 +15,7 @@ module Admin
       @projects = Project.including_deleted.newest_first
                          .includes(:user, :hackatime_links, screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD)
       @projects = attention_filtered(@projects, params[:filter])
+      @projects = @projects.without_default_tutorials if params[:hide_practice] == "1"
 
       if params[:q].present?
         @projects = @projects.joins(:user).where(

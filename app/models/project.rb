@@ -265,6 +265,8 @@ class Project < ApplicationRecord
   TUTORIAL_FIELDS = { title: "Practice project",
                       description: "A practice project for the tutorial. Nobody reviews it." }.freeze
 
+  scope :without_default_tutorials, -> { where.not(id: Project.unscoped.where(tutorial: true, **TUTORIAL_FIELDS).select(:id)) }
+
   TUTORIAL_SCREENSHOT = Rails.root.join("public/tutorial-screenshot.png")
 
   def attach_tutorial_screenshot

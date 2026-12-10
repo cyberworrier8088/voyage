@@ -35,4 +35,25 @@ class AdminProjectFiltersTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", admin_projects_path(filter: "flagged"), text: /1/
     File.write(Rails.root.join("tmp/screenshots/admin_needs_attention.html"), response.body)
   end
+
+  test "an admin hides practice projects still using the default title and description" do
+    admin = create_user(admin: true)
+    create_project(tutorial: true, hackatime_names: [], **Project::TUTORIAL_FIELDS)
+    create_project(tutorial: true, title: "Renamed Practice", description: Project::TUTORIAL_FIELDS[:description],
+                   hackatime_names: [])
+    create_project(title: "Real One")
+    sign_in_as admin
+
+    get admin_projects_path(view: "list")
+    shown = css_select("span.font-display").map { it.text.strip }
+    assert_includes shown, Project::TUTORIAL_FIELDS[:title]
+
+    get admin_projects_path(view: "list", hide_practice: "1")
+    assert_response :success
+    shown = css_select("span.font-display").map { it.text.strip }
+    assert_equal [ "Real One", "Renamed Practice" ],
+                 (shown & [ "Real One", "Renamed Practice", Project::TUTORIAL_FIELDS[:title] ]).sort
+    assert_select "input[type=checkbox][name=hide_practice][checked]"
+    File.write(Rails.root.join("tmp/screenshots/admin_hide_practice.html"), response.body)
+  end
 end
