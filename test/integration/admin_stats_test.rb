@@ -80,7 +80,9 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
     assert_equal "1 · 50%", rows.fetch("Finished the tutorial")
     assert_equal "1 · 50%", rows.fetch("Claimed or skipped the stickers")
     assert_equal "1 · 50%", rows.fetch("Shipped")
-    assert_operator labels.index("Started the tutorial"), :<, labels.index("Linked Hackatime")
+    assert_equal [ "Signed up", "Finished onboarding", "Started the tutorial", "Linked Hackatime", "Finished the tutorial",
+                   "Claimed or skipped the stickers", "Took the tour", "Joined a campaign", "Created a project",
+                   "Wrote a devlog", "Shipped", "Got an approval", "Ordered from the shop" ], labels
   end
 
   test "retention shows the share who came back, per window" do
