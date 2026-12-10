@@ -47,6 +47,16 @@ class MapCursorsChannelTest < ActionCable::Channel::TestCase
     assert_empty MapChatMessage.all
   end
 
+  test "styled letters reach the room and the log as plain letters" do
+    freeze_time
+    perform :move, x: 0.5, y: 0.5
+
+    type_out("𝓯𝓻𝓮𝓮 ｃｏｉｎｓ")
+    assert_equal "free coins", last_sent["text"]
+    perform :done, keep: true
+    assert_equal "free coins", MapChatMessage.sole.body
+  end
+
   test "a bubble that only grew is saved once with nothing in shown, and Enter leaves it on screen" do
     freeze_time
     perform :move, x: 0.5, y: 0.5

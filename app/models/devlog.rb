@@ -32,6 +32,7 @@ class Devlog < ApplicationRecord
     attachable.variant :display, resize_to_limit: [ 1200, 1200 ], format: :webp, preprocessed: :media_resizable?
   end
 
+  normalizes :body, with: ->(body) { StyledText.plain(body) }
   validates :body, presence: { message: "is empty. Try writing a bit about what you completed!" },
             length: { minimum: BODY_MIN, maximum: BODY_MAX, allow_blank: true,
                       too_short: "needs at least %{count} characters" }

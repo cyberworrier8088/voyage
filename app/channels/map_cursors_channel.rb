@@ -93,7 +93,7 @@ class MapCursorsChannel < ApplicationCable::Channel
     text = data["text"]
     return unless @cursor && !@off && text.is_a?(String) && text.valid_encoding? && !text.include?("\0")
 
-    text = text.squish
+    text = StyledText.plain(text).squish
     return if text.length > CHAT_LIMIT
     return unless MapParty::Roster.claim("draft:#{@tag}", MOVE_EVERY)
 
