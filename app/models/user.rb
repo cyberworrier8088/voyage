@@ -115,7 +115,8 @@ class User < ApplicationRecord
     validates :portrait, inclusion: { in: Onboarding::PORTRAITS }
   end
 
-  normalizes :shop_region, with: ->(value) { value.presence }
+  # Onboarding sessions from before the rename can still hold "india".
+  normalizes :shop_region, with: ->(value) { value == "india" ? "south_asia" : value.presence }
   validates :shop_region, inclusion: { in: ShopItemRegion::LABELS.keys }, allow_nil: true
 
   validates :guild, inclusion: { in: Onboarding::GUILD_NAMES }, allow_nil: true

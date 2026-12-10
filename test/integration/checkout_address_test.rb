@@ -43,19 +43,19 @@ class CheckoutAddressTest < ActionDispatch::IntegrationTest
   end
 
   test "an order outside the home region ships to the address typed at checkout, not the one on file" do
-    @item.shop_item_regions.create!(region: :india, hours: 1)
+    @item.shop_item_regions.create!(region: :south_asia, hours: 1)
     buyer = create_veteran(name: "Cornifer", address_line_1: "1 Crossroads Way", country: "US")
     sign_in_as buyer
 
-    get shop_item_path(@item, region: "india")
+    get shop_item_path(@item, region: "south_asia")
     assert_select "textarea[name=shipping_address][required]"
-    assert_select "div", text: /Orders from the India shop only ship to addresses in India/
+    assert_select "div", text: /Orders from the South Asia shop only ship to addresses in South Asia/
 
-    post shop_orders_path, params: { item_id: @item.id, region: "india", quantity: 1 }
+    post shop_orders_path, params: { item_id: @item.id, region: "south_asia", quantity: 1 }
     assert_empty buyer.shop_orders
-    assert_match(/Add a shipping address in India/, flash[:alert])
+    assert_match(/Add a shipping address in South Asia/, flash[:alert])
 
-    post shop_orders_path, params: { item_id: @item.id, region: "india", quantity: 1,
+    post shop_orders_path, params: { item_id: @item.id, region: "south_asia", quantity: 1,
                                      shipping_address: "12 Lotus Road\nMumbai 400001", user_note: "Ring the bell" }
     order = buyer.shop_orders.sole
     assert_equal "12 Lotus Road\nMumbai 400001", order.shipping_address

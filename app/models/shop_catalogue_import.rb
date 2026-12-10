@@ -6,7 +6,8 @@ module ShopCatalogueImport
   REGIONS = {
     "USA" => :usa,
     "Canada" => :canada,
-    "India" => :india,
+    "India" => :south_asia,
+    "South Asia" => :south_asia,
     "Asia (gen.)" => :asia,
     "Europe (EU)" => :europe,
     "UK" => :uk,

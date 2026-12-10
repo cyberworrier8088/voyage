@@ -9,25 +9,25 @@ class ShopCategoryTest < ActionDispatch::IntegrationTest
 
     @everywhere = ShopItem.create!(name: "Pocket Lantern", tier: :micro, kind: :fun)
     @everywhere.shop_item_regions.create!(region: :usa, hours: 4)
-    @everywhere.shop_item_regions.create!(region: :india, hours: 4)
+    @everywhere.shop_item_regions.create!(region: :south_asia, hours: 4)
 
-    @banned_in_india = ShopItem.create!(name: "Contraband Needle", tier: :micro, kind: :fun)
-    @banned_in_india.shop_item_regions.create!(region: :usa, hours: 6)
-    @banned_in_india.shop_item_regions.create!(region: :india, hours: 0,
+    @banned_in_south_asia = ShopItem.create!(name: "Contraband Needle", tier: :micro, kind: :fun)
+    @banned_in_south_asia.shop_item_regions.create!(region: :usa, hours: 6)
+    @banned_in_south_asia.shop_item_regions.create!(region: :south_asia, hours: 0,
                                                unavailable_reason: "BANNED — test")
   end
 
   test "a region that can buy it gets a card" do
     get shop_path(region: "usa")
 
-    assert_select "a[href=?]", shop_item_path(@banned_in_india, region: "usa")
+    assert_select "a[href=?]", shop_item_path(@banned_in_south_asia, region: "usa")
     assert_select "#category-panel-fun li", 2
   end
 
   test "a region that cannot buy it gets no card and no gap" do
-    get shop_path(region: "india")
+    get shop_path(region: "south_asia")
 
-    assert_select "a[href=?]", shop_item_path(@banned_in_india, region: "india"), count: 0
+    assert_select "a[href=?]", shop_item_path(@banned_in_south_asia, region: "south_asia"), count: 0
     assert_select "#category-panel-fun li", 1
     assert_select ".shop-category li:empty", count: 0
   end

@@ -8,7 +8,7 @@ class ShopOrderTest < ActiveSupport::TestCase
     LedgerEntry.grant!(user: @user, kind: :granted, coins: 1_000, reason: "Test funds")
     @item = ShopItem.create!(name: "Test Shark", tier: :small)
     @item.shop_item_regions.create!(region: :usa, hours: 6)
-    @item.shop_item_regions.create!(region: :india, hours: 0,
+    @item.shop_item_regions.create!(region: :south_asia, hours: 0,
                                     unavailable_reason: "BANNED - test")
   end
 
@@ -31,7 +31,7 @@ class ShopOrderTest < ActiveSupport::TestCase
   end
 
   test "an order is refused when the region has a ban verdict" do
-    order = ShopOrder.place(user: @user, item: @item, region: "india", quantity: 1)
+    order = ShopOrder.place(user: @user, item: @item, region: "south_asia", quantity: 1)
 
     assert_not order.persisted?
     assert_match(/doesn't ship/, order.errors.full_messages.to_sentence)

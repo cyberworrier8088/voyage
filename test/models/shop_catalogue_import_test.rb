@@ -19,11 +19,11 @@ class ShopCatalogueImportTest < ActiveSupport::TestCase
   test "a region with no price carries its verdict and cannot be bought" do
     import
     flipper = ShopItem.find_by!(name: "Flipper Zero")
-    row = flipper.region_row("india")
+    row = flipper.region_row("south_asia")
 
     assert_not row.available?
     assert_equal "BANNED — no WPC approval", row.unavailable_reason
-    assert_nil flipper.price_in("india")
+    assert_nil flipper.price_in("south_asia")
     assert_equal %w[usa canada europe uk oceania], flipper.available_regions
   end
 
@@ -40,11 +40,11 @@ class ShopCatalogueImportTest < ActiveSupport::TestCase
   test "a stale region row from a previous run does not survive" do
     import
     item = ShopItem.find_by!(name: "Flipper Zero")
-    item.shop_item_regions.create!(region: :india, hours: 1) if item.region_row("india").nil?
-    item.region_row("india").update!(unavailable_reason: nil, hours: 3)
+    item.shop_item_regions.create!(region: :south_asia, hours: 1) if item.region_row("south_asia").nil?
+    item.region_row("south_asia").update!(unavailable_reason: nil, hours: 3)
 
     import
 
-    assert_not item.reload.region_row("india").available?
+    assert_not item.reload.region_row("south_asia").available?
   end
 end
