@@ -32,14 +32,24 @@ class StyledTextTest < ActionDispatch::IntegrationTest
     assert_equal "h#{"́" * 3}i #{ordinary}", ProfileComment.sole.body
   end
 
-  test "a project description in styled letters is saved as plain letters" do
+  test "a project title and description in styled letters are saved as plain letters" do
     @project.approve!(reviewer: create_reviewer, message: "Good.", justification: "Checks out.")
     sign_in_as @owner
-    patch project_path(@project), params: { project: { description: "𝔪𝔲𝔩𝔱𝔦𝔭𝔩𝔞𝔶𝔢𝔯 in O(n²)" } }
+    patch project_path(@project), params: { project: { title: "𝐋𝐨𝐨𝐦™", description: "𝔪𝔲𝔩𝔱𝔦𝔭𝔩𝔞𝔶𝔢𝔯 in O(n²)" } }
 
-    assert_equal "multiplayer in O(n²)", @project.reload.description
+    @project.reload
+    assert_equal [ "Loom™", "multiplayer in O(n²)" ], [ @project.title, @project.description ]
     follow_redirect!
     save_page("styled-text-project-description.html")
+  end
+
+  test "a devlog in styled letters is saved as plain letters" do
+    project = create_project(user: @visitor, hackatime_names: %w[loom])
+    project.hackatime_links.first.update!(counted_seconds: 8.hours.to_i)
+    post project_devlogs_path(project),
+         params: { devlog: { body: "𝐖𝐢𝐫𝐞𝐝 𝐭𝐡𝐞 𝐥𝐞𝐝𝐠𝐞𝐫 up to the coins page and fixed the streak count." } }
+
+    assert_equal "Wired the ledger up to the coins page and fixed the streak count.", project.devlogs.sole.body
   end
 
   private

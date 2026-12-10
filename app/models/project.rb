@@ -90,7 +90,7 @@ class Project < ApplicationRecord
 
   TRAILED_FIELDS = %w[title description repo_url demo_url project_type].freeze
 
-  normalizes :description, with: ->(description) { StyledText.plain(description) }
+  normalizes :title, :description, with: ->(text) { StyledText.plain(text) }
   validates :title, presence: true, length: { maximum: 120 }
   validates :description, presence: true, length: { maximum: 5_000 }
   validates :repo_url, :demo_url, allow_blank: true,
