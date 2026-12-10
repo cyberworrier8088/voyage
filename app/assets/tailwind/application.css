@@ -4291,7 +4291,10 @@
     border-radius: inherit;
     scrollbar-width: thin;
   }
-  .home-book__panel:focus-visible {
+  .home-book__panel:focus-visible,
+  .home-book__spread:focus-visible,
+  .home-book__pages:focus-visible,
+  .home-book__paper:focus-visible {
     outline: none;
   }
   .home-book__pages[data-turn="forward"] .home-book__panel.is-leaving,
