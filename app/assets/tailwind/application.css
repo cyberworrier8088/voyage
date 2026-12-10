@@ -491,6 +491,25 @@
     transition-duration: 80ms;
   }
 
+  /* A press moves the control down; this strip covers the spot it left, or a click that starts there ends on the parent and never fires.
+     --press-border matches the top border, since an absolute child is placed from inside it. */
+  .key { --press-travel: var(--key-lift); --press-border: var(--line); }
+  .plate.lift { --press-travel: var(--line); --press-border: var(--line); }
+  .band__button, .dock__item { --press-travel: var(--line); }
+  .markdown-bar__key, .announcements__close { --press-travel: 2px; }
+  .choice { --press-travel: var(--drop-key); }
+  .tbh-shop__buy { --press-travel: 1px; }
+
+  :is(.key, .plate.lift, .band__button, .dock__item, .markdown-bar__key, .announcements__close,
+      .choice:not(.is-said), .tbh-shop__buy)::after {
+    content: "";
+    position: absolute;
+    top: calc(-1 * (var(--press-travel) + var(--press-border, 0px)));
+    right: 0;
+    left: 0;
+    height: var(--press-travel);
+  }
+
   .key.is-sprung {
     animation: key-spring var(--dur-travel) var(--ease-pop);
   }
@@ -2159,6 +2178,7 @@
   }
 
   .band__button {
+    position: relative;
     display: grid;
     place-items: center;
     width: 2.75rem;
@@ -5618,6 +5638,7 @@
   }
 
   .markdown-bar__key {
+    position: relative;
     display: flex;
     min-width: 2.25rem;
     height: 2.25rem;
@@ -6681,6 +6702,7 @@
     content: " ✓";
   }
   .choice {
+    position: relative;
     display: block;
     width: 100%;
     text-align: left;
@@ -10136,6 +10158,7 @@
     grid-column: 2;
   }
   .tbh-shop__buy {
+    position: relative;
     min-width: 5.5rem;
     padding: 0.25rem 0.625rem;
     border-radius: 999px;
