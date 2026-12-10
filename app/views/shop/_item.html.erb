@@ -1,5 +1,6 @@
 <%# locals: (item:, region:, coins_held:, gems_held:, saved_ids:) %>
-<li class="shop-slot" data-shop-search-target="item" data-name="<%= item.name.downcase %>">
+<li class="shop-slot" data-shop-search-target="item" data-name="<%= item.name.downcase %>"
+    data-price="<%= item.price_in(region) %>">
   <%= render list_view("gallery") == "list" ? "shop/item_rows" : "shop/item_card",
         item: item, region: region, coins_held: coins_held, gems_held: gems_held %>
   <%= render SaveItemButtonComponent.new(viewer: current_user, item: item,

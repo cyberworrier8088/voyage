@@ -43,7 +43,7 @@
             <input type="search" class="field field--sm" placeholder="Search" autocomplete="off"
                    data-shop-search-target="input" data-action="input->shop-search#filter">
           </label>
-          <%= form_with url: shop_path, method: :get, class: "region-select",
+          <%= form_with url: shop_path, method: :get, id: "shop_region_form", class: "region-select",
                 data: { controller: "submit-on-change", turbo_frame: "shop_book" } do %>
             <label for="shop_region" class="sr-only">Region</label>
             <%= render Ui::IconComponent.new(:map_pin, class: "region-select__icon") %>
@@ -52,6 +52,11 @@
                   class: "field--sm", data: { action: "change->submit-on-change#submit" }) %>
             <noscript><%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Go") %></noscript>
           <% end %>
+          <label for="shop_sort" class="sr-only">Sort</label>
+          <%= render Ui::InputComponent.new(name: :sort, as: :select, id: "shop_sort", html_form: "shop_region_form",
+                choices: [ [ "Featured", "" ], [ "Lowest price", "price_asc" ], [ "Highest price", "price_desc" ] ],
+                selected: params[:sort].presence_in(%w[price_asc price_desc]).to_s,
+                class: "field--sm shop-sort", data: { shop_search_target: "sort", action: "shop-search#sort" }) %>
           <%= render Ui::ViewSwitchComponent.new(current: list_view("gallery")) %>
         </div>
       </div>
