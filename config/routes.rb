@@ -87,6 +87,7 @@ Rails.application.routes.draw do
       constraints: { id: /\d+/ }, format: false
 
   resource :profile_settings, only: [ :show, :update ], path: "profile"
+  resource :username, only: :update
   resource :avatar, only: %i[update destroy], controller: "avatars" do
     get :export
   end

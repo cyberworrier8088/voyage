@@ -72,7 +72,7 @@ class User < ApplicationRecord
                                           "and has to start with a letter or a digit" },
                        length: { in: Usernames::MIN_LENGTH..Usernames::MAX_LENGTH },
                        uniqueness: true, allow_nil: true
-  validates :username, presence: true, on: :first_project_step
+  validates :username, presence: true, on: %i[first_project_step rename]
   validate :username_is_not_spoken_for
 
   enum :role, { participant: 0, reviewer: 1, admin: 2, super_admin: 3, fulfiller: 4 },
@@ -623,7 +623,7 @@ class User < ApplicationRecord
 
     transaction do
       self.username = to
-      return false unless save
+      return false unless save(context: :rename)
 
       if previous.present? && previous != username
         FormerUsername.find_or_create_by!(username: previous) { it.user = self }
