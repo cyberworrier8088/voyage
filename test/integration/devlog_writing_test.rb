@@ -34,6 +34,37 @@ class DevlogWritingTest < ActionDispatch::IntegrationTest
     assert @project.events.reload.last.devlogged?
   end
 
+  test "a devlog counts the time Hackatime has now, not the stale cached total" do
+    user = connected_user
+    project = create_project(user: user, hackatime_names: %w[thing])
+    project.hackatime_links.first.update!(counted_seconds: 1.hour.to_i, counted_at: 3.hours.ago)
+    stub_hackatime_projects([ { name: "thing", total_seconds: 2.hours.to_i } ])
+    sign_in_as(user)
+
+    post project_devlogs_path(project), params: { devlog: { body: body } }
+
+    assert_redirected_to project_path(project)
+    assert_equal 2.hours.to_i, project.devlogs.last.covered_seconds
+    assert_equal 0, Devlog.seconds_since_last(project.reload)
+
+    follow_redirect!
+    File.write(Rails.root.join("tmp/screenshots/devlog_fresh_hours.html"), response.body)
+  end
+
+  test "a devlog still posts on the cached total when Hackatime is down" do
+    user = connected_user
+    project = create_project(user: user, hackatime_names: %w[thing])
+    project.hackatime_links.first.update!(counted_seconds: 1.hour.to_i, counted_at: 3.hours.ago)
+    stub_request(:get, hackatime_url("/api/v1/authenticated/projects"))
+      .with(query: hash_including({})).to_return(status: 503)
+    sign_in_as(user)
+
+    assert_difference "Devlog.count", 1 do
+      post project_devlogs_path(project), params: { devlog: { body: body } }
+    end
+    assert_equal 1.hour.to_i, project.devlogs.last.covered_seconds
+  end
+
   test "a devlog can be drafted before the interval opens but not posted" do
     create_devlog(@project)
     get project_path(@project)

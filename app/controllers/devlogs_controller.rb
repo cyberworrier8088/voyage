@@ -12,6 +12,8 @@ class DevlogsController < ApplicationController
   throttle to: 10, within: 1.minute, only: %i[create update], by: -> { current_user.id }, with: -> { throttled_form }
 
   def create
+    # The cached total can be hours old, and stamping it would count earlier time as time after this devlog.
+    Hackatime::Refresher.call(@project)
     @devlog = @project.devlogs.new(devlog_params)
 
     if choose_timelapses(@devlog) && @devlog.save
