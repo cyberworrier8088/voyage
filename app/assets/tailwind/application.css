@@ -3510,13 +3510,11 @@
     to { opacity: 0; transform: translateY(-0.4rem); }
   }
   .map-chat-hint {
-    position: absolute;
-    left: 0.75rem;
-    bottom: 0.75rem;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.25rem 0.7rem;
+    min-height: 2rem;
+    padding: 0.1rem 0.7rem;
     border-radius: var(--radius-chip);
     background: color-mix(in srgb, var(--color-ink-900) 72%, transparent);
     color: var(--color-paper-50);
@@ -3540,12 +3538,6 @@
     color: var(--color-ink-900);
     font-family: var(--font-display);
     font-weight: 700;
-  }
-  @media (width >= 64rem) {
-    .map-chat-hint {
-      left: var(--gutter-x);
-      bottom: var(--gutter-bottom);
-    }
   }
   @media (pointer: coarse) {
     .map-chat-hint { display: none; }

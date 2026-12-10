@@ -114,7 +114,7 @@ class MapCursorsChannelTest < ActionCable::Channel::TestCase
     freeze_time
     perform :move, x: 0.5, y: 0.5
     10.times do |i|
-      travel 0.1.seconds
+      travel_to Time.current + 0.1.seconds, with_usec: true
       perform :draft, text: "spam #{i}"
       perform :done, keep: true
     end

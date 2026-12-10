@@ -63,6 +63,34 @@ class MapPartySystemTest < ApplicationSystemTestCase
     using_session(:ash) do
       assert_selector ".map-cursor__name", text: "@birch", wait: 5
     end
+
+    using_session(:birch) do
+      assert_selector ".map-chat-hint:not(.is-faded)", visible: :visible
+      screenshot("map_chat_hint")
+      find("body").send_keys("t")
+      assert_selector ".map-chat-hint.is-faded"
+      find(".map-chat__input").send_keys("hello")
+    end
+
+    using_session(:ash) do
+      assert_selector ".map-cursor:not(.map-cursor--self) .map-chat", exact_text: "hello", wait: 5
+      screenshot("map_chat_typing")
+    end
+
+    using_session(:birch) do
+      find(".map-chat__input").send_keys(*Array.new(3, :backspace))
+    end
+    using_session(:ash) do
+      assert_selector ".map-cursor:not(.map-cursor--self) .map-chat", exact_text: "he", wait: 5
+    end
+    using_session(:birch) do
+      find(".map-chat__input").send_keys("y", :enter)
+      assert_no_selector ".map-chat__input"
+      assert_selector ".map-cursor--self .map-chat", exact_text: "hey"
+    end
+
+    assert eventually(timeout: 5) { MapChatMessage.exists?(user: birch, body: "hey") }, "the bubble is logged when Enter ends it"
+    assert_includes MapChatMessage.find_by(user: birch, body: "hey").shown, "hello"
   end
 
   test "staff switching cursors off clears every open map at once and holds against a tampered client" do

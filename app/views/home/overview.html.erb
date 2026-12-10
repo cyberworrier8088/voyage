@@ -158,9 +158,6 @@
     <canvas class="map-weather" data-weather-target="canvas" aria-hidden="true"></canvas>
     <div class="map-weather__flash" data-weather-target="flash" aria-hidden="true"></div>
     <div class="map-cursors" data-cursors-target="layer" aria-hidden="true"></div>
-    <% if signed_in? %>
-      <span class="map-chat-hint" data-cursors-target="hint" aria-hidden="true" hidden>Press <kbd class="map-chat-hint__key">T</kbd> to chat</span>
-    <% end %>
   </div>
 
   <% if signed_in? %>
@@ -174,6 +171,9 @@
   <%# The explore controller reads both targets on every depth change, so a signed-out page keeps them empty. %>
   <div class="overview__explore" data-explore-target="controls" hidden>
     <span class="chip chip--gold text-sm" data-cursors-target="count" hidden></span>
+    <% if signed_in? %>
+      <span class="map-chat-hint" data-cursors-target="hint" aria-hidden="true" hidden>Press <kbd class="map-chat-hint__key">T</kbd> to chat</span>
+    <% end %>
   </div>
 
   <div class="emote-bar" role="group" aria-label="React on the map" data-explore-target="bar"
