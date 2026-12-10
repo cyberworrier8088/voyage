@@ -9,7 +9,7 @@ class ProjectPageHackatimeSystemTest < ApplicationSystemTestCase
 
   test "a member without Hackatime is told to connect it, and the actions sit beside the title on wide screens" do
     user = create_user(username: "bramric")
-    project = create_project(user: user, title: "Lighthouse lamp", hackatime_names: [])
+    project = create_project(user: user, title: "Hotspot lamp", hackatime_names: [])
     sign_in_as user
 
     page.driver.browser.manage.window.resize_to(1280, 800)
@@ -31,10 +31,10 @@ class ProjectPageHackatimeSystemTest < ApplicationSystemTestCase
 
   test "a member with Hackatime connected sees no notice" do
     user = connected_user(username: "wren")
-    project = create_project(user: user, title: "Lighthouse lamp")
+    project = create_project(user: user, title: "Hotspot lamp")
     sign_in_as user
     visit project_path(project)
-    assert_selector ".project-head__title", text: "Lighthouse lamp"
+    assert_selector ".project-head__title", text: "Hotspot lamp"
     assert_no_text "Connect Hackatime to post devlogs"
   end
 end
