@@ -67,6 +67,7 @@ class AdminCampaignsTest < ActionDispatch::IntegrationTest
   end
 
   test "paths and step rewards round-trip through the form, and publishing checks every path" do
+    sign_in_as create_user(role: :super_admin)
     post admin_campaigns_path, params: {
       campaign: {
         region_id: 1, title: "The Kiverian Road", description: "A road.",
@@ -193,6 +194,63 @@ class AdminCampaignsTest < ActionDispatch::IntegrationTest
     }
     assert_response :unprocessable_entity
     assert_select "[role=alert]", text: /name/i
+  end
+
+  test "step coins and gems are capped over the shared steps plus the costliest path" do
+    sign_in_as create_user(role: :super_admin)
+    campaign = Campaign.create!(region_id: 1, title: "The Kiverian Road", description: "A road.",
+                                paths_attributes: [ { key: "low", position: 1, name: "Low" },
+                                                    { key: "high", position: 2, name: "High" } ])
+    low, high = campaign.paths.to_a
+    shared = campaign.steps.create!(position: 1, kind: :ship_project, descriptor: "Ship", coins: 20)
+    on_low = campaign.steps.create!(position: 2, kind: :ship_project, descriptor: "Low ship", path: low, coins: 30)
+    on_high = campaign.steps.create!(position: 3, kind: :ship_project, descriptor: "High ship", path: high,
+                                     coins: 30, gems: 5)
+
+    patch admin_campaign_path(campaign), params: { campaign: { steps_attributes: {
+      "0" => { id: on_high.id, descriptor: on_high.descriptor, coins: 31 }
+    } } }
+    assert_response :unprocessable_entity
+    assert_select "body", text: /Step coins can't exceed 50 for the shared steps plus the costliest path \(currently 51\)/
+    assert_equal 30, on_high.reload.coins
+
+    patch admin_campaign_path(campaign), params: { campaign: { steps_attributes: {
+      "0" => { id: shared.id, descriptor: shared.descriptor, gems: 5 },
+      "1" => { id: on_low.id, descriptor: on_low.descriptor, gems: 5 },
+      "2" => { id: on_high.id, descriptor: on_high.descriptor, gems: 1 }
+    } } }
+    assert_redirected_to edit_admin_campaign_path(campaign)
+    assert_equal [ 5, 5, 1 ], [ shared, on_low, on_high ].map { it.reload.gems }
+
+    patch admin_campaign_path(campaign), params: { campaign: { steps_attributes: {
+      "0" => { id: on_high.id, descriptor: on_high.descriptor, gems: 5 },
+      "1" => { id: on_low.id, descriptor: on_low.descriptor, gems: 0 }
+    } } }
+    assert_redirected_to edit_admin_campaign_path(campaign)
+
+    on_low.update_columns(coins: 50)
+    patch admin_campaign_path(campaign), params: { campaign: { title: "The Kiverian Road, again" } }
+    assert_redirected_to edit_admin_campaign_path(campaign), "a campaign already over the cap still saves other edits"
+  end
+
+  test "a plain admin can't set step coins or gems, and their edits keep the saved values" do
+    campaign = Campaign.create!(region_id: 1, title: "The Kiverian Road", description: "A road.")
+    step = campaign.steps.create!(position: 1, kind: :ship_project, descriptor: "Ship", coins: 5, gems: 1)
+
+    get edit_admin_campaign_path(campaign)
+    assert_select "input[name='campaign[steps_attributes][0][coins]'][disabled]"
+    assert_select "input[name='campaign[steps_attributes][0][gems]'][disabled]"
+    assert_select "body", text: /Only super admins can change step coins and gems\./
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/admin_campaign_step_rewards_plain_admin.html"), response.body)
+
+    patch admin_campaign_path(campaign), params: { campaign: { steps_attributes: {
+      "0" => { id: step.id, descriptor: "Ship it", coins: 50, gems: 5 },
+      "1" => { position: 2, kind: "ship_project", requirement: 1, descriptor: "Ship again", coins: 50 }
+    } } }
+    assert_redirected_to edit_admin_campaign_path(campaign)
+    assert_equal [ [ "Ship it", 5, 1 ], [ "Ship again", 0, 0 ] ],
+                 campaign.steps.reload.map { [ it.descriptor, it.coins, it.gems ] }
   end
 
   test "the index lists every region and new opens the region's existing campaign" do

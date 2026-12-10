@@ -69,6 +69,19 @@ class WeeklyQuestsTest < ActionDispatch::IntegrationTest
                @user.ledger_entries.oldest_first.pluck(:kind, :coins).to_json)
   end
 
+  test "weeks after the program ends pay nothing, while the last week still pays once its devlog is approved" do
+    Setting.current.update!(program_ends_on: Date.new(2026, 10, 9))
+    last_week = create_devlog(create_project(user: @user))
+
+    travel_to Time.zone.local(2026, 10, 14, 12)
+    late = create_devlog(create_project(user: @user))
+    ActivityDay.record!(user: @user, on: Date.new(2026, 10, 13), seconds: 6 * 3600)
+    [ last_week, late ].each { it.update!(status: :approved) }
+
+    assert_equal [ Date.new(2026, 10, 5) ], WeeklyQuestCompletion.where(user: @user).pluck(:week_of)
+    assert_equal 2, @user.ledger_entries.weekly_quest.sum(:coins)
+  end
+
   test "a liker keeps the like quest coin when the owner deletes a liked devlog" do
     owners = %w[hornet zote elderbug].map { |name| create_user(username: name) }
     devlogs = owners.map { |owner| create_devlog(create_project(user: owner)) }

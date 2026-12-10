@@ -7,6 +7,10 @@ class RainbowsController < ApplicationController
   def claim
     return redirect_to overview_path, alert: "Sign up to collect the pot of gold." unless signed_in?
 
+    if Setting.current.program_over?
+      return redirect_to overview_path, alert: "The program has ended. You can't collect the pot of gold anymore."
+    end
+
     rainbow = Rainbow.current
     return redirect_to overview_path, alert: "The rainbow has faded." unless rainbow
     return redirect_to overview_path, alert: "You're over 18, so the pot of gold isn't yours to take." unless current_user.can_earn?

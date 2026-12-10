@@ -108,9 +108,12 @@ module Admin
                                 :merch_fulfilment_instructions,
                                 { paths_attributes: [ [ :id, :key, :position, :name, :description, :npc_name,
                                                         :npc_portrait, :_destroy ] ],
-                                  steps_attributes: [ [ :id, :position, :kind, :requirement, :min_members, :descriptor,
-                                                        :lore_after, :path_key, :coins, :gems,
-                                                        :prize, :prize_item_id, :_destroy ] ] } ])
+                                  steps_attributes: [ step_fields ] } ])
+    end
+
+    def step_fields
+      fields = %i[id position kind requirement min_members descriptor lore_after path_key prize prize_item_id _destroy]
+      current_user.super_admin? ? fields + %i[coins gems] : fields
     end
   end
 end

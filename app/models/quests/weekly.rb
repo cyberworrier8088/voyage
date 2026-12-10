@@ -49,6 +49,8 @@ module Quests
       return unless user.can_earn?
 
       monday = week_of(on)
+      return if Setting.current.program_over?(monday)
+
       board(user, on: on).select(&:complete?).each do |standing|
         completion = WeeklyQuestCompletion.create_or_find_by!(user: user, quest_key: standing.key, week_of: monday)
         LedgerEntry.grant!(user: user, kind: :weekly_quest, source: completion, coins: standing.coins,

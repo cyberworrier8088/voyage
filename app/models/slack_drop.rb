@@ -38,7 +38,7 @@ class SlackDrop < ApplicationRecord
   def self.lines(key) = LINES.fetch(key.to_s)
 
   def self.enabled?
-    Slack::Client.configured? && channel_id.present? && !Setting.current.rsvp_stage?
+    Slack::Client.configured? && channel_id.present? && !Setting.current.rsvp_stage? && !Setting.current.program_over?
   end
 
   def self.channel_id = Rails.application.config.slack.drops_channel_id
@@ -103,6 +103,7 @@ class SlackDrop < ApplicationRecord
   def claim(slack_id)
     return already_claimed if claimed?
     return expired if created_at < CLAIMABLE_FOR.ago
+    return program_over if Setting.current.program_over?
 
     user = User.find_by(slack_id: slack_id)
     refusal = refusal_for(user, slack_id)
@@ -138,6 +139,8 @@ class SlackDrop < ApplicationRecord
   def already_claimed = Refusal.new(text: "Someone already claimed this drop. Keep an eye out for the next one!")
 
   def expired = Refusal.new(text: "This drop expired after 24 hours. Keep an eye out for the next one!")
+
+  def program_over = Refusal.new(text: "The program has ended. Coin drops can't be claimed anymore.")
 
   def limit_reached
     Refusal.new(text: "You've hit the limit of #{COIN_LIMIT} coins from drops in 7 days. " \

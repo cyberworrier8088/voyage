@@ -44,6 +44,19 @@ class AdminCoinAdjustmentsTest < ActionDispatch::IntegrationTest
     assert_equal 0, @maker.reload.coins
   end
 
+  test "one adjustment is capped either way, and a super admin can adjust their own balance" do
+    post admin_user_coin_adjustments_path(@maker), params: { adjustment: { coins: "501", reason: "Prize." } }
+    assert_redirected_to admin_user_path(@maker)
+    assert_equal "Coins must be between -500 and 500", flash[:alert]
+
+    post admin_user_coin_adjustments_path(@maker), params: { adjustment: { coins: "-501", reason: "Clawback." } }
+    assert_equal "Coins must be between -500 and 500", flash[:alert]
+    assert_equal 0, @maker.reload.coins
+
+    post admin_user_coin_adjustments_path(@boss), params: { adjustment: { coins: "500", reason: "Ran the event." } }
+    assert_equal 500, @boss.reload.coins
+  end
+
   test "a plain admin cannot adjust coins or see the form" do
     sign_in_as create_user(admin: true)
 
