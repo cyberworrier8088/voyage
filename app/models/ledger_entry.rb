@@ -38,7 +38,7 @@ class LedgerEntry < ApplicationRecord
 
   COIN_VALUES = {
     "onboarding_completed" => 3,
-    "first_project_created" => 3,
+    "first_project_created" => 1,
     "shipped" => 0,
     "reshipped" => 0,
     "approved" => 0,
