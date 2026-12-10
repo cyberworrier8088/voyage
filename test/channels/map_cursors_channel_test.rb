@@ -22,6 +22,133 @@ class MapCursorsChannelTest < ActionCable::Channel::TestCase
 
   def last_sent = JSON.parse(broadcasts(MapCursorsChannel::STREAM).last)
 
+  def type_out(*texts)
+    texts.each do |text|
+      travel 1.second
+      perform :draft, text: text
+    end
+  end
+
+  # Ways chat could go wrong: text other members saw missing from the log (deleted before Enter,
+  # left idle, socket closed), a row written per keystroke, oversized or junk text broadcast or
+  # raising, a member with no cursor (or with staff switched off) chatting under no name.
+  test "each draft reaches the room under the cursor id, squished, and nothing is written while typing" do
+    freeze_time
+    perform :move, x: 0.5, y: 0.5
+    me = transmissions.find { |t| t["type"] == "you" }["id"]
+
+    type_out("  hi   there ")
+    assert_equal({ "type" => "draft", "id" => me, "text" => "hi there" }, last_sent)
+    assert_no_broadcasts(MapCursorsChannel::STREAM) { perform :draft, text: "hi there!" }
+
+    travel 1.second
+    assert_no_broadcasts(MapCursorsChannel::STREAM) { perform :draft, text: "a" * 61 }
+    assert_broadcasts(MapCursorsChannel::STREAM, 1) { perform :draft, text: "😀" * 60 }
+    assert_empty MapChatMessage.all
+  end
+
+  test "a bubble that only grew is saved once with nothing in shown, and Enter leaves it on screen" do
+    freeze_time
+    perform :move, x: 0.5, y: 0.5
+    type_out("hel", "hello")
+
+    assert_no_broadcasts(MapCursorsChannel::STREAM) { perform :done, keep: true }
+    row = MapChatMessage.sole
+    assert_equal [ @user, "hello", [] ], [ row.user, row.body, row.shown ]
+    assert_no_difference(-> { MapChatMessage.count }) { perform :done, keep: true }
+  end
+
+  test "text shortened or replaced before sending is kept in shown, and Esc clears the bubble" do
+    freeze_time
+    perform :move, x: 0.5, y: 0.5
+    type_out("hello", "he", "hey")
+
+    perform :done
+    assert_equal "clear", last_sent["type"]
+    row = MapChatMessage.sole
+    assert_equal [ "hey", [ "hello" ] ], [ row.body, row.shown ]
+  end
+
+  test "deleting every letter clears the bubble but keeps the same row" do
+    freeze_time
+    perform :move, x: 0.5, y: 0.5
+    type_out("hi", "")
+    assert_equal "clear", last_sent["type"]
+    type_out("yo")
+    perform :done, keep: true
+
+    type_out("oops", "")
+    perform :done
+
+    assert_equal [ [ "yo", [ "hi" ] ], [ "", [ "oops" ] ] ],
+                 MapChatMessage.order(:started_at).map { |m| [ m.body, m.shown ] }
+  end
+
+  test "a bubble left idle is saved by the next draft, ending when it disappeared from screens" do
+    freeze_time
+    perform :move, x: 0.5, y: 0.5
+    type_out("first")
+    last_draft = Time.current
+    travel 6.seconds
+    type_out("second")
+
+    row = MapChatMessage.sole
+    assert_equal "first", row.body
+    assert_equal last_draft + 5.seconds, row.ended_at
+    perform :done
+    assert_equal %w[first second], MapChatMessage.order(:started_at).pluck(:body)
+  end
+
+  test "a bubble nobody ends is saved by the idle check, not held until the socket closes" do
+    freeze_time
+    perform :move, x: 0.5, y: 0.5
+    type_out("still here")
+    subscription.send(:save_idle_bubble)
+    assert_empty MapChatMessage.all
+
+    travel 6.seconds
+    subscription.send(:save_idle_bubble)
+    assert_equal "still here", MapChatMessage.sole.body
+  end
+
+  test "a pending bubble is saved when the member steps away or the socket closes" do
+    freeze_time
+    perform :move, x: 0.5, y: 0.5
+    type_out("brb")
+    perform :away
+    type_out("bye")
+    unsubscribe
+
+    assert_equal %w[brb bye], MapChatMessage.order(:started_at).pluck(:body)
+  end
+
+  test "a client alternating draft and done writes at most one row a second and loses no text" do
+    freeze_time
+    perform :move, x: 0.5, y: 0.5
+    10.times do |i|
+      travel_to Time.current + 0.1.seconds, with_usec: true
+      perform :draft, text: "spam #{i}"
+      perform :done, keep: true
+    end
+    travel 1.second
+    perform :done, keep: true
+
+    rows = MapChatMessage.order(:started_at)
+    assert_equal 2, rows.size
+    assert_equal (0..9).map { |i| "spam #{i}" }, rows.flat_map { |m| m.shown + [ m.body ] }
+  end
+
+  test "a member rewriting one bubble many times has every version kept across rows" do
+    freeze_time
+    perform :move, x: 0.5, y: 0.5
+    versions = 120.times.map { |i| "line #{i}." }
+    type_out(*versions)
+    perform :done
+
+    logged = MapChatMessage.order(:started_at).flat_map { |m| m.shown + [ m.body ] }
+    assert_equal versions, logged
+  end
+
   test "the first move introduces the cursor, later moves carry only the position" do
     freeze_time do
       perform :move, x: 0.1, y: 0.2
@@ -144,6 +271,16 @@ class MapCursorsChannelTest < ActionCable::Channel::TestCase
       assert_broadcasts(MapCursorsChannel::STREAM, 1) { perform :emote, index: 0, x: [ 1 ], y: {} }
     end
 
+    travel 2.seconds do
+      assert_no_broadcasts(MapCursorsChannel::STREAM) do
+        [ [ "hi" ], { "a" => "hi" }, nil, true, 5, "a\u0000b", "\xFF".dup.force_encoding(Encoding::UTF_8) ].each do |value|
+          perform :draft, text: value
+          perform :done, keep: value
+        end
+      end
+    end
+    assert_empty MapChatMessage.all
+
     [ [ "move" ], "move", 1, { "action" => [ 1 ] }, { "action" => 5 }, { "action" => true } ].each do |data|
       subscription.perform_action(data)
     end
@@ -191,7 +328,10 @@ class MapCursorsChannelTest < ActionCable::Channel::TestCase
     assert_no_broadcasts(MapCursorsChannel::STREAM) do
       perform :move, x: 0.5, y: 0.5
       perform :emote, index: 0, x: 0.5, y: 0.5
+      perform :draft, text: "hi"
+      perform :done
     end
+    assert_empty MapChatMessage.all
   end
 
   test "an old subscription leaving doesn't take away the cursor a newer one of the same member placed" do
@@ -254,8 +394,22 @@ class MapCursorsChannelTest < ActionCable::Channel::TestCase
     assert_empty MapParty::Roster.all
   end
 
-  test "a reaction from a subscription that never placed a cursor is dropped" do
-    assert_no_broadcasts(MapCursorsChannel::STREAM) { perform :emote, index: 1, x: 0.5, y: 0.5 }
+  test "a reaction or chat from a subscription that never placed a cursor is dropped" do
+    assert_no_broadcasts(MapCursorsChannel::STREAM) do
+      perform :emote, index: 1, x: 0.5, y: 0.5
+      perform :draft, text: "hi"
+      perform :done
+    end
+    assert_empty MapChatMessage.all
+  end
+
+  test "a draft after stepping away puts the cursor back first, so it's still shown under a name" do
+    freeze_time
+    perform :move, x: 0.4, y: 0.4
+    perform :away
+    type_out("back")
+    sent = broadcasts(MapCursorsChannel::STREAM).last(2).map { |b| JSON.parse(b) }
+    assert_equal %w[join draft], sent.map { |b| b["type"] }
   end
 
   test "extra subscriptions from one member share one cursor, one roster entry and one throttle" do

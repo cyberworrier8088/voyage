@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_021019) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -465,6 +465,16 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_021019) do
     t.bigint "user_id", null: false
     t.datetime "pushed_at"
     t.index ["user_id", "key", "occurred_at"], name: "index_loops_events_on_user_id_and_key_and_occurred_at", unique: true
+  end
+
+  create_table "map_chat_messages", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "body", limit: 60, null: false
+    t.string "shown", default: [], null: false, array: true
+    t.datetime "started_at", null: false
+    t.datetime "ended_at", null: false
+    t.index ["ended_at"], name: "index_map_chat_messages_on_ended_at"
+    t.index ["user_id", "started_at"], name: "index_map_chat_messages_on_user_id_and_started_at"
   end
 
   create_table "mentions", force: :cascade do |t|
@@ -1189,6 +1199,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_021019) do
   add_foreign_key "ledger_entries", "users"
   add_foreign_key "ledger_entries", "users", column: "actor_id"
   add_foreign_key "loops_events", "users"
+  add_foreign_key "map_chat_messages", "users"
   add_foreign_key "notifications", "users"
   add_foreign_key "profile_comments", "users"
   add_foreign_key "profile_comments", "users", column: "author_id"
