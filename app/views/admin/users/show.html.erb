@@ -63,6 +63,9 @@
         <% list.with_row(label: "Referred by") do %>
           <%= @user.referrer ? link_to(@user.referrer.display_name, admin_user_path(@user.referrer), class: "link") : "—" %>
         <% end %>
+        <% list.with_row(label: "UTM") do %>
+          <span data-testid="utm-values"><%= UtmTracking::PARAMS.filter_map { @user[_1].presence }.join(" / ").presence || "—" %></span>
+        <% end %>
         <% list.with_row(label: "Referrals") do %>
           <span data-testid="referral-count"><%= @user.referrals.count %></span>
         <% end %>

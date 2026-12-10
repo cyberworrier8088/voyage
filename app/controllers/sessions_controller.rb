@@ -32,12 +32,16 @@ class SessionsController < ApplicationController
     destination = refreshing ? local_path(request.env["omniauth.origin"]) : session[:return_to]
     applicant = session[Onboarding::Applicant::KEY]
     referrer_id = session[ReferralLinks::SESSION_KEY]
+    utm = session[UtmTracking::SESSION_KEY]
     signed_in_as = current_user
     user = User.from_omniauth(auth)
     return redirect_to root_path, alert: SUSPENDED_ALERT if user.suspended?
     return redirect_to(destination || overview_path, address_result(user)) if refreshing && signed_in_as == user
 
-    record_referrer(user, referrer_id) if user.previously_new_record?
+    if user.previously_new_record?
+      record_referrer(user, referrer_id)
+      record_utm(user, utm)
+    end
     sign_in(user)
     Rsvp.claim!(user)
     session[Onboarding::Applicant::KEY] = applicant if applicant.present?
