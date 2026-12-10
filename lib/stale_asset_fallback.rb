@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 # During a rolling deploy, pages from one image ask for digests that only the other image has.
-# Serving the current build of the same asset keeps the page styled. no-store stops browsers and
-# Thruster from caching that file under a digest URL whose real contents differ.
+# Serving the current build of the same asset keeps the page styled. no-store stops browsers,
+# Thruster and Cloudflare from caching that file, or a 404 for an asset only the other image has,
+# under a URL that will soon serve something else.
 class StaleAssetFallback
   PREFIX = "/assets/"
 
@@ -11,20 +12,18 @@ class StaleAssetFallback
   end
 
   def call(env)
-    current = current_path(env)
-    return @app.call(env) unless current
+    path = env["PATH_INFO"].to_s
+    return @app.call(env) unless path.start_with?(PREFIX) && %w[GET HEAD].include?(env["REQUEST_METHOD"])
 
-    status, headers, body = @app.call(env.merge("PATH_INFO" => current))
-    headers["cache-control"] = "no-store" if status == 200
+    current = current_path(path)
+    status, headers, body = @app.call(current ? env.merge("PATH_INFO" => current) : env)
+    headers["cache-control"] = "no-store" if status == 404 || (current && status == 200)
     [ status, headers, body ]
   end
 
   private
 
-  def current_path(env)
-    path = env["PATH_INFO"].to_s
-    return unless path.start_with?(PREFIX) && %w[GET HEAD].include?(env["REQUEST_METHOD"])
-
+  def current_path(path)
     logical, digest = Propshaft::Asset.extract_path_and_digest(path.delete_prefix(PREFIX))
     return unless digest
 

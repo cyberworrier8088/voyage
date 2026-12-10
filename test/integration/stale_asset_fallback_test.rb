@@ -22,9 +22,10 @@ class StaleAssetFallbackTest < ActionDispatch::IntegrationTest
     assert_includes response.headers["cache-control"], "max-age="
   end
 
-  test "an unknown asset still answers 404" do
-    get "/assets/nothing-here-00000000.css"
+  test "an asset only another build has answers an uncached 404" do
+    get "/assets/controllers/only_in_next_build-00000000.js"
 
     assert_response :not_found
+    assert_equal "no-store", response.headers["cache-control"]
   end
 end
