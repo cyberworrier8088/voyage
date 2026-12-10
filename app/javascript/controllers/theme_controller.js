@@ -8,7 +8,9 @@ export default class extends Controller {
     const choice = target.value
     document.cookie = `theme=${choice}; path=/; max-age=${YEAR}; samesite=lax`
 
-    if (choice === "system") {
+    if (document.body.dataset.themeForced) {
+      // Saved in the cookie for other pages only.
+    } else if (choice === "system") {
       document.documentElement.removeAttribute("data-theme")
     } else {
       document.documentElement.dataset.theme = choice
