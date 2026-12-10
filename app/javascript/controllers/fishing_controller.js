@@ -14,10 +14,10 @@ const TILE = 18
 const REST = [178, 1094]
 
 export default class extends Controller {
-  static targets = ["stage", "status", "power", "powerFill", "alert", "marker", "result", "resultFish", "resultName",
-    "resultWeight", "resultTags", "reel", "reelBody", "track", "bar", "fish", "progress", "handle", "perfect",
-    "water", "line", "bobber", "records", "caught", "total"]
-  static values = { castUrl: String, reelUrl: String }
+  static targets = ["stage", "status", "power", "powerFill", "alert", "marker", "result", "resultFish", "resultSprite",
+    "resultName", "resultWeight", "resultTags", "reel", "reelBody", "track", "bar", "fish", "progress", "handle", "perfect",
+    "water", "line", "bobber", "caught", "zoneCaught", "total", "rod", "bait", "rodEffect", "baitEffect"]
+  static values = { castUrl: String, reelUrl: String, gearUrl: String }
 
   connect() {
     const region = this.element.dataset.exploreRegion
@@ -126,7 +126,7 @@ export default class extends Controller {
     this.bobberTarget.toggleAttribute("hidden", false)
     this.bobberTarget.classList.remove("is-bobbing", "is-nibbling")
 
-    const request = this.post(this.castUrlValue, { power: this.power })
+    const request = this.request("POST", this.castUrlValue, { power: this.power })
     const started = performance.now()
     const flight = 450
     const step = (now) => {
@@ -294,52 +294,74 @@ export default class extends Controller {
     this.stop()
     this.state = "sending"
     this.reelTarget.hidden = true
-    const catchData = await this.post(this.reelUrlValue, { token: this.line.token, toggles: this.game.toggles })
-    if (this.state !== "sending") {
-      if (catchData?.record) this.remember(catchData.key, catchData.species, catchData.grams, catchData.color)
-      if (catchData) this.tally(catchData.key, catchData.count)
-      return
-    }
+    const catchData = await this.request("POST", this.reelUrlValue, { token: this.line.token, toggles: this.game.toggles })
+    if (catchData) this.log(catchData)
+    if (this.state !== "sending") return
+
     this.state = "done"
     this.placeMarker(...REST)
     if (!catchData) return this.say("The line tangled on the way in. Hold to cast again.")
 
     this.show(catchData)
-    this.say(`You caught ${/^[aeiou]/i.test(catchData.species) ? "an" : "a"} ${catchData.species}! Hold to cast again.`)
+    const { species, unlocked } = catchData
+    const names = unlocked.map(({ name }) => name)
+    this.say([`You caught ${/^[aeiou]/i.test(species) ? "an" : "a"} ${species}!`,
+      names.length && `${names.join(" and ")} unlocked.`, "Hold to cast again."].filter(Boolean).join(" "))
   }
 
-  show({ species, key, grams, color, perfect, record, count }) {
+  show({ species, grams, color, sprite, perfect, record }) {
     this.resultTarget.style.setProperty("--fish-color", color)
+    this.resultFishTarget.toggleAttribute("hidden", sprite !== null)
+    this.resultSpriteTarget.hidden = sprite === null
+    this.resultSpriteTarget.style.setProperty("--sprite", sprite)
     this.resultNameTarget.textContent = species
     this.resultWeightTarget.textContent = this.weight(grams)
     this.resultTagsTarget.textContent = [perfect && "Perfect", record && "New record"].filter(Boolean).join(" · ")
     this.resultTarget.hidden = false
-    if (record) this.remember(key, species, grams, color)
-    this.tally(key, count)
   }
 
-  tally(key, count) {
-    const badge = this.recordsTarget.querySelector(`[data-species="${key}"] .fishing__record-count`)
-    if (!badge || !Number.isInteger(count)) return
+  log({ key, species, grams, zone, entry, record, count, unlocked }) {
+    const tile = this.element.querySelector(`#fish-tile-${key}`)
+    const detail = this.element.querySelector(`#fish-${key}`)
+    if (!tile || !detail) return
 
-    badge.dataset.count = count
-    badge.firstElementChild.textContent = `×${count}`
-    badge.lastElementChild.textContent = `Caught ${count} ${count === 1 ? "time" : "times"}`
-    if (!this.hasTotalTarget) return
-    const total = [...this.recordsTarget.querySelectorAll(".fishing__record-count")]
-      .reduce((sum, el) => sum + Number(el.dataset.count), 0)
-    this.totalTarget.textContent = `${total} fish`
+    const field = (name) => detail.querySelector(`[data-field=${name}]`)
+    if (!tile.classList.contains("is-caught")) {
+      tile.classList.add("is-caught")
+      tile.setAttribute("aria-label", species)
+      detail.classList.add("is-caught")
+      field("name").textContent = species
+      field("entry").textContent = entry
+      field("entry").hidden = false
+      detail.querySelector(".fishing__stats").hidden = false
+      this.bump(this.caughtTarget)
+      this.bump(this.zoneCaughtTargets.find((target) => target.dataset.zone === zone))
+    }
+    if (record) field("best").textContent = this.weight(grams)
+    field("count").textContent = count
+    this.totalTarget.dataset.count = Number(this.totalTarget.dataset.count) + 1
+    this.totalTarget.textContent = `${this.totalTarget.dataset.count} fish`
+
+    unlocked.forEach(({ kind, key }) => {
+      const option = this[`${kind}Target`].querySelector(`option[value="${key}"]`)
+      option.disabled = false
+      option.textContent = option.dataset.name
+    })
   }
 
-  remember(key, species, grams, color) {
-    const item = this.recordsTarget.querySelector(`[data-species="${key}"]`)
-    if (!item) return
+  bump(target) {
+    if (target) target.textContent = Number(target.textContent) + 1
+  }
 
-    item.classList.add("is-caught")
-    item.style.setProperty("--fish-color", color)
-    item.querySelector(".fishing__record-name").textContent = species
-    item.querySelector(".fishing__record-weight").textContent = this.weight(grams)
-    if (this.hasCaughtTarget) this.caughtTarget.textContent = this.recordsTarget.querySelectorAll(".is-caught").length
+  async equip({ currentTarget: select }) {
+    const kind = select.name
+    const saved = await this.request("PATCH", this.gearUrlValue, { [kind]: select.value })
+    if (!saved) {
+      select.value = select.dataset.equipped
+      return this.say("Couldn't switch gear. Try again.")
+    }
+    select.dataset.equipped = saved[kind]
+    this[`${kind}EffectTarget`].textContent = select.selectedOptions[0].dataset.effect
   }
 
   placeBobber(x, y) {
@@ -398,10 +420,10 @@ export default class extends Controller {
     })
   }
 
-  async post(url, body) {
+  async request(method, url, body) {
     try {
       const response = await fetch(url, {
-        method: "POST",
+        method,
         headers: {
           "Content-Type": "application/json",
           Accept: "application/json",

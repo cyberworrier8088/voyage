@@ -23,7 +23,7 @@
 
 <% player = {} %>
 <% if signed_in? %>
-  <% player = { fishing_cast_url_value: fishing_cast_path, fishing_reel_url_value: fishing_reel_path,
+  <% player = { fishing_cast_url_value: fishing_cast_path, fishing_reel_url_value: fishing_reel_path, fishing_gear_url_value: fishing_gear_path,
                 tbh_sync_url_value: tbh_sync_path, tbh_buy_url_value: tbh_buy_path, tbh_prestige_url_value: tbh_prestige_path,
                 tbh_state_value: @tbh_game.as_state.to_json,
                 cursors_name_value: current_user.display_name, cursors_portrait_value: current_user.portrait_url,

@@ -7,7 +7,8 @@ class UserDataExport
                    address_first_name address_last_name address_line_1 address_line_2 bio tagline
                    time_zone slack_id hackatime_username lapse_handle verification_status ysws_eligible
                    streak_days longest_streak_days avatar_parts portrait sigil card_color profile_frame
-                   guild experience_level muted_notices muted_notification_kinds created_at].freeze
+                   guild experience_level muted_notices muted_notification_kinds fishing_rod fishing_bait
+                   created_at].freeze
   PROJECT_FIELDS = %w[id title description repo_url demo_url project_type platforms status
                       shipped_at released_at deleted_at created_at updated_at].freeze
   DEVLOG_FIELDS = %w[id project_id body link status covered_seconds created_at edited_at].freeze
