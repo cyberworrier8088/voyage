@@ -1,5 +1,6 @@
-<%# locals: (records:) %>
+<%# locals: (records:, counts:) %>
 <% best = records.index_by(&:species) %>
+<% total = counts.values.sum %>
 <%= render layout: "map/panel", locals: { region: "fishing", title: "The jetty" } do %>
   <h3 class="fishing__heading">
     Catches <span class="fishing__tally"><span data-fishing-target="caught"><%= best.size %></span>/<%= Fish.all.size %></span>
@@ -10,6 +11,7 @@
         <li>Hold to lift the green bar and keep the fish inside it until the meter beside it fills.</li>
       </ol>
     <% end %>
+    <span class="fishing__total" data-fishing-target="total"><%= "#{total} fish" if total.positive? %></span>
   </h3>
 
   <ol class="fishing__record-list" data-fishing-target="records">
@@ -20,7 +22,11 @@
         <span class="fishing__record-name">
           <% if record %><%= fish.name %><% else %><span aria-hidden="true">?</span><span class="sr-only">Not caught yet</span><% end %>
         </span>
-        <span class="fishing__record-weight"><%= fish_weight(record.weight_grams) if record %></span>
+        <% count = counts.fetch(fish.key, 0) %>
+        <span class="fishing__record-stats">
+          <span class="fishing__record-weight"><%= fish_weight(record.weight_grams) if record %></span>
+          <span class="fishing__record-count" data-count="<%= count %>"><span aria-hidden="true"><%= "×#{count}" if count.positive? %></span><span class="sr-only"><%= "Caught #{pluralize(count, "time")}" if count.positive? %></span></span>
+        </span>
       </li>
     <% end %>
   </ol>

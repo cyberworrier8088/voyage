@@ -10141,6 +10141,12 @@
     font-weight: 500;
     color: var(--color-ink-700);
   }
+  .fishing__total {
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+    color: var(--color-ink-700);
+  }
   .fishing__record-list {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -10183,9 +10189,19 @@
     font-size: var(--text-lg);
     color: var(--color-gold-700);
   }
+  .fishing__record-stats {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 0.25rem;
+  }
   .fishing__record-weight {
     font-variant-numeric: tabular-nums;
     color: var(--color-ink-700);
+  }
+  .fishing__record-count {
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-500);
   }
 
   .map-tbh {

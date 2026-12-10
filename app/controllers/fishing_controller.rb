@@ -51,7 +51,8 @@ class FishingController < ApplicationController
       perfect: result.perfect, cast_id: cast["id"]
     )
     render json: { species: fish.name, key: fish.key, grams: fish_catch.weight_grams, color: fish.color,
-                   perfect: fish_catch.perfect, record: record.nil? || fish_catch.weight_grams > record }
+                   perfect: fish_catch.perfect, record: record.nil? || fish_catch.weight_grams > record,
+                   count: current_user.fish_catches.where(species: fish.key).count }
   rescue ActiveSupport::MessageEncryptor::InvalidMessage
     head :unprocessable_content
   rescue ActiveRecord::RecordNotUnique
