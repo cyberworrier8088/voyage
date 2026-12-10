@@ -97,14 +97,21 @@ class ThemeTest < ApplicationSystemTestCase
     assert_button "Empty fallen star", disabled: true
   end
 
-  test "a clear night is a starry night" do
-    Setting.current.update!(map_weather: "clear")
+  test "every weather shows its day label in light and its night label in dark" do
     visit overview_path
-    open_settings_panel
-    choose "Dark", allow_label_click: true
-    find("body").send_keys(:escape)
-    within("[data-weather-chip]") { assert_text "Starry night" }
-    screenshot "theme/night-clear"
+    %w[Light Dark].each do |theme|
+      open_settings_panel
+      choose theme, allow_label_click: true
+
+      MapWeather::KINDS.each do |kind|
+        Setting.current.update!(map_weather: kind.key)
+        visit overview_path
+        assert_selector ".overview--explored"
+        label = theme == "Dark" ? kind.night_label : kind.label
+        within("[data-weather-chip]") { assert_text label }
+        screenshot "theme/weather-#{theme.downcase}-#{kind.key}"
+      end
+    end
   end
 
   private
