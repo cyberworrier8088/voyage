@@ -7842,6 +7842,11 @@
     border-radius: 999px;
   }
 
+  .shop-sort.field--sm {
+    width: auto;
+    border-radius: 999px;
+  }
+
   .shop-search {
     position: relative;
     display: flex;
@@ -11954,7 +11959,8 @@
       margin-left: 0;
     }
     .book__tools .region-select,
-    .book__tools .shop-search {
+    .book__tools .shop-search,
+    .book__tools .shop-sort {
       flex: 1 1 0;
       min-width: 6rem;
     }
