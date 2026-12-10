@@ -9,7 +9,8 @@ module SettingsHelper
                  "Opens a chest when a review is returned." ],
     "sound" => [ "Sound", "Plays button sounds and other site audio." ],
     "cursors" => [ "Multiplayer cursors",
-                   "Shows other people's cursors and reactions on the map and shares yours with them." ]
+                   "Shows other people's cursors and reactions on the map and shares yours with them." ],
+    "chat" => [ "Map chat", "Shows other people's chat bubbles on the map and lets you press T to type a message." ]
   }.freeze
 
   def playback_switch(key, data:)

@@ -11,6 +11,12 @@ class MapCursorsChannel < ApplicationCable::Channel
   # stream was still attaching, so identity is re-sent every 20s whether the cursor paused or not.
   INTRODUCE_AFTER = 20
   SWITCH_STREAM = "map_cursors:switch"
+  CHAT_LIMIT = 60
+  # Browsers hide a bubble this long after its last draft.
+  CHAT_LINGER = 5
+  # A bubble rewritten this many times is saved and the next draft starts a new row, so no version is dropped.
+  CHAT_VERSIONS = 50
+  DONE_EVERY = 1
 
   # Staff turning cursors off reaches every subscription through its own stream, so moves are
   # refused without reading the setting from the database each time.
@@ -42,6 +48,7 @@ class MapCursorsChannel < ApplicationCable::Channel
   end
 
   def away(_data = nil)
+    save_bubble
     return unless @joined
 
     @joined = false
@@ -80,7 +87,49 @@ class MapCursorsChannel < ApplicationCable::Channel
               x: x.round(4), y: y.round(4))
   end
 
+  # Drafts are broadcast as typed and kept in memory; the bubble is written once, when it ends.
+  def draft(data)
+    text = data["text"]
+    return unless @cursor && !@off && text.is_a?(String) && text.valid_encoding? && !text.include?("\0")
+
+    text = text.squish
+    return if text.length > CHAT_LIMIT
+    return unless MapParty::Roster.claim("draft:#{@tag}", MOVE_EVERY)
+
+    save_bubble if @bubble && (Time.current - @bubble[:at] > CHAT_LINGER || @bubble[:shown].size >= CHAT_VERSIONS)
+    @bubble ||= { body: "", shown: [], started_at: Time.current }
+    @bubble[:shown] << @bubble[:body] if @bubble[:body].present? && !text.start_with?(@bubble[:body])
+    @bubble[:body] = text
+    @bubble[:at] = Time.current
+
+    place unless @joined
+    broadcast(text.empty? ? { type: "clear", id: @tag } : { type: "draft", id: @tag, text: text })
+  end
+
+  # Enter sends keep, leaving the last text on screens until it fades; Esc clears it now.
+  def done(data)
+    return unless @bubble
+
+    # Alternating draft and done would otherwise write a row per draft; a bubble that isn't saved
+    # here stays open and is saved when it next ends.
+    save_bubble if MapParty::Roster.claim("done:#{@tag}", DONE_EVERY)
+    broadcast(type: "clear", id: @tag) unless data["keep"] == true
+  end
+
   private
+
+  # A channel exception reaches Sentry once per payload, so a database error is logged instead of
+  # raised on every keystroke.
+  def save_bubble
+    bubble = @bubble
+    @bubble = nil
+    return unless bubble && (bubble[:body].present? || bubble[:shown].any?)
+
+    MapChatMessage.create!(user: current_user, body: bubble[:body], shown: bubble[:shown], started_at: bubble[:started_at],
+                           ended_at: [ bubble[:at] + CHAT_LINGER, Time.current ].min)
+  rescue ActiveRecord::ActiveRecordError => e
+    Rails.logger.warn("[map chat] couldn't save a message from user #{current_user.id}: #{e.message}")
+  end
 
   # A cursor missing from the list (first move, stepped away, taken off by another tab or by staff)
   # is sent with who it is; one already there goes out with the next batch of positions.
@@ -96,6 +145,7 @@ class MapCursorsChannel < ApplicationCable::Channel
 
   def switched(message)
     @off = message["type"] == "off"
+    save_bubble if @off
     @joined = false
     @cursor = nil if @off
     transmit(message)

@@ -158,6 +158,9 @@
     <canvas class="map-weather" data-weather-target="canvas" aria-hidden="true"></canvas>
     <div class="map-weather__flash" data-weather-target="flash" aria-hidden="true"></div>
     <div class="map-cursors" data-cursors-target="layer" aria-hidden="true"></div>
+    <% if signed_in? %>
+      <span class="map-chat-hint" data-cursors-target="hint" aria-hidden="true" hidden>Press <kbd class="map-chat-hint__key">T</kbd> to chat</span>
+    <% end %>
   </div>
 
   <% if signed_in? %>
@@ -183,8 +186,22 @@
           <kbd class="emote-bar__digit" aria-hidden="true"><%= i + 1 %></kbd>
         </button>
       <% end %>
+      <button type="button" class="key key--gold emote-bar__key emote-bar__key--chat" data-action="cursors#chat"
+              aria-label="Chat, key T">
+        <%= render Ui::IconComponent.new(:chat_bubble, class: "emote-bar__icon") %>
+        <kbd class="emote-bar__digit" aria-hidden="true">T</kbd>
+      </button>
     <% end %>
   </div>
+
+  <% if signed_in? %>
+    <form class="plate map-chat-dock" data-cursors-target="dock" data-action="submit->cursors#dockSend" hidden>
+      <input type="text" class="field map-chat-dock__input" placeholder="Say something" aria-label="Chat message"
+             autocomplete="off" enterkeyhint="send" data-cursors-target="dockInput"
+             data-action="input->cursors#dockInput compositionend->cursors#dockInput keydown->cursors#dockKey keyup->cursors#stopKey blur->cursors#dockBlur">
+      <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Send", type: :submit) %>
+    </form>
+  <% end %>
 
   <% if signed_in? %>
     <button type="button" class="key key--secondary key--md journal-open" data-action="explore#openJournal">Open journal</button>

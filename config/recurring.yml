@@ -29,6 +29,9 @@ production:
     class: RefreshVerificationsJob
     args: [ { scope: "waiting" } ]
     schedule: every hour at minute 45
+  prune_map_chat_messages:
+    class: PruneMapChatMessagesJob
+    schedule: "0 4 * * * UTC"
   # Matches MapWeather::SLOT, so maps left open follow the automatic weather.
   broadcast_map_weather:
     command: "MapWeatherChannel.broadcast_current"

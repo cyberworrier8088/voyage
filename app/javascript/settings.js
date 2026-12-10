@@ -3,7 +3,8 @@ export const SETTINGS = {
   transitions: "keep:transitions",
   sound: "keep:sound",
   chest: "keep:chest",
-  cursors: "keep:cursors"
+  cursors: "keep:cursors",
+  chat: "keep:map-chat"
 }
 
 export const SETTINGS_CHANGED = "keep:settings-changed"
