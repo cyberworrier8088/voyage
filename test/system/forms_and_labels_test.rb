@@ -6,7 +6,7 @@ module FormsAndLabelsScreens
   def create_member
     create_veteran(
       name: "Wilhelmina Featherstonehaugh-Abernathy", address_first_name: "Wilhelmina",
-      address_last_name: "Featherstonehaugh-Abernathy", address_line_1: "Flat 14, Lighthouse Keeper's Cottage",
+      address_last_name: "Featherstonehaugh-Abernathy", address_line_1: "Flat 14, Hotspot Keeper's Cottage",
       address_line_2: "Old Harbour Road, Upper Saltmarsh", city: "Kingsbridge", state: "Devon",
       postal_code: "TQ7 1AA", country: "GB"
     )
@@ -37,7 +37,7 @@ module FormsAndLabelsScreens
     sign_in_as member
 
     visit settings_path(tab: "profile")
-    assert_text "Flat 14, Lighthouse Keeper's Cottage"
+    assert_text "Flat 14, Hotspot Keeper's Cottage"
     center(find_field("Phone"))
     screenshot "forms-and-labels/settings_#{label}"
 
