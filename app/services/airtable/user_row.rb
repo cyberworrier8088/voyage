@@ -6,7 +6,7 @@ module Airtable
     VERSION = 8
 
     # Loops skips an email when one of its tags has no value, so the first name always needs one.
-    NAME_FALLBACK = "there"
+    NAME_FALLBACK = "fellow traveller"
 
     # An upper bound, so the first sync after deploy doesn't put every old account in an audience.
     LOOK_BACK = WinBack::LOOK_BACK
