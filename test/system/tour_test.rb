@@ -97,6 +97,17 @@ class TourSystemTest < ApplicationSystemTestCase
     assert_selector ".tour__card", text: steps[steps.index { |step| step[:await_journal] } + 1][:title]
   end
 
+  test "clicking anywhere on the page finishes the typed text" do
+    visit overview_path
+    assert_selector ".tour--typing"
+
+    find("body").click(x: 20, y: 20)
+
+    assert_no_selector ".tour--typing"
+    assert_selector ".tour__card", text: first_step[:body]
+    screenshot("tour-click-finishes-text")
+  end
+
   test "back from the journal's content step closes the journal" do
     visit overview_path
     2.times { next_step }
