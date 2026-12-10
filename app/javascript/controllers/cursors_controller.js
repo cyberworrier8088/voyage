@@ -356,13 +356,12 @@ export default class extends Controller {
     if (index >= 0 && index < 5) this.emote(index)
   }
 
-  // T opens the composer only with the pointer over the map and focus on the map or the page, so
-  // a dialog, the tour or the fishing game keeps the key.
+  // T opens the composer only with the pointer over the map, so a dialog, menu or the tour that
+  // holds focus keeps the key.
   chatKey(event) {
     if (event.ctrlKey || event.metaKey || event.altKey || event.repeat || !this.chatAllowed() || !this.self) return
     if (!this.pointer || this.pointer.pointerType === "touch" || !this.onStage(this.pointer.x, this.pointer.y)) return
-    const target = event.target
-    if (target !== document.body && target !== document.documentElement && !this.stageTarget.contains(target)) return
+    if (event.target.closest?.("dialog, [role=dialog], [role=alertdialog], [role=menu], [role=listbox], .tour")) return
     event.preventDefault()
     this.openComposer()
   }
