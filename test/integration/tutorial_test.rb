@@ -19,7 +19,7 @@ class TutorialTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "h1", "Tutorial"
-    assert_select ".tutorial-note", text: /practice project/
+    assert_select ".tutorial-note", text: /after the tutorial/
     assert_select ".gate", count: 0
     assert_select "#project_repo_url", count: 0
     assert_select "#project_demo_url", count: 0
