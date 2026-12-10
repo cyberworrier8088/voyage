@@ -7,6 +7,10 @@ class Notification < ApplicationRecord
   enum :kind, { review: 0, delivery: 1, streak: 2, comment: 3, mention: 4, circuit: 5, like: 6, follow: 7,
                 welcome: 8, coins: 9, campaign: 10, message: 11, project: 12 }
 
+  # Reviews, deliveries, coins, welcome, campaign and staff messages report money or decisions, so they can't be muted.
+  MUTABLE_KINDS = { "like" => "Likes", "follow" => "Follows", "comment" => "Comments", "mention" => "Mentions",
+                    "circuit" => "Circuits", "streak" => "Streaks", "project" => "Projects" }.freeze
+
   validates :title, :path, presence: true
 
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
@@ -16,7 +20,7 @@ class Notification < ApplicationRecord
 
   # Never for the person who caused it: a comment on your own page is not news to you.
   def self.record!(user:, kind:, title:, path:, subject: nil, body: nil, payload: {}, actor: nil)
-    return if user.nil? || (actor.present? && actor == user)
+    return if user.nil? || (actor.present? && actor == user) || user.muted_notification_kind?(kind)
 
     create!(user: user, kind: kind, subject: subject, title: title, body: body, path: path,
             payload: payload)
@@ -24,7 +28,7 @@ class Notification < ApplicationRecord
 
   # One row per subject per local day; later actors update it. The block gets how many others joined the first actor.
   def self.batch!(user:, kind:, subject:, actor:, path:, &title)
-    return if user.nil? || actor.nil? || actor == user
+    return if user.nil? || actor.nil? || actor == user || user.muted_notification_kind?(kind)
 
     day = user.today.iso8601
     note = where(user: user, kind: kind, subject: subject).find_by("payload->>'on' = ?", day)
@@ -39,7 +43,7 @@ class Notification < ApplicationRecord
 
   # While the row is unread, later comments by the same actor on the same devlog or profile replace it.
   def self.comment!(user:, actor:, on:, subject:, title:, body:, path:)
-    return if user.nil? || actor.nil? || actor == user
+    return if user.nil? || actor.nil? || actor == user || user.muted_notification_kind?(:comment)
 
     target = "#{on.class.name}:#{on.id}"
     note = unread.comment.where(user: user)

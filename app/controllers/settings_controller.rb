@@ -13,7 +13,10 @@ class SettingsController < ApplicationController
   end
 
   def update
-    current_user.keep_notices!(params.permit(notices: [])[:notices])
+    # Each panel is its own form, so a param that wasn't sent leaves that panel's settings alone.
+    wanted = params.permit(notices: [], notification_kinds: [])
+    current_user.keep_notices!(wanted[:notices]) if wanted.key?(:notices)
+    current_user.keep_notification_kinds!(wanted[:notification_kinds]) if wanted.key?(:notification_kinds)
 
     redirect_to settings_path(tab: "preferences"), notice: "Saved."
   end

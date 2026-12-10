@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_100000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1149,6 +1149,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_200000) do
     t.string "utm_campaign"
     t.string "utm_term"
     t.string "utm_content"
+    t.string "muted_notification_kinds", default: [], null: false, array: true
     t.index ["email"], name: "index_users_on_email"
     t.index ["hackatime_user_id"], name: "index_users_on_hackatime_user_id", unique: true, where: "(hackatime_user_id IS NOT NULL)"
     t.index ["hca_id"], name: "index_users_on_hca_id", unique: true
