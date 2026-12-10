@@ -24,7 +24,8 @@ module Usernames
     status terms u user users
   ].freeze
 
-  PROFANITY = %w[fuck].freeze
+  # Somebody set their username to epstein.. so.... filter :sob:
+  PROFANITY = %w[fuck shit ass dick penis fag slut cunt epstein trump bitch piss bastard sex].freeze
 
   # Computed from routes.routes rather than hand-listed, so a route added later can't become claimable as a username.
   def self.routed
