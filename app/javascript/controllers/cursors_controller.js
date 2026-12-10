@@ -1,6 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { consumer } from "cable"
 import { SETTINGS, SETTINGS_CHANGED, chosen } from "settings"
+import { PerfectCursor } from "perfect-cursors"
 
 export default class extends Controller {
   static targets = ["stage", "map", "layer", "count", "emotes", "hint", "dock", "dockInput"]
@@ -22,6 +23,7 @@ export default class extends Controller {
   connect() {
     this.others = new Map()
     this.chatTimers = new Map()
+    this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
     this.onMove = (event) => this.track(event)
     this.onLeave = () => {
       // Typing with the pointer outside the window is still being here.
@@ -102,7 +104,10 @@ export default class extends Controller {
   }
 
   forget() {
-    this.others.forEach(other => this.unshow(other))
+    this.others.forEach(other => {
+      this.unshow(other)
+      other.path?.dispose()
+    })
     this.others.clear()
     this.count()
   }
@@ -291,8 +296,22 @@ export default class extends Controller {
       if (this.inside) this.show(other)
       this.count()
     }
-    other.x = message.x
-    other.y = message.y
+    // Points are in map units because PerfectCursor treats a move under 4 units as a stop.
+    const x = message.x * this.mapWidthValue
+    const y = message.y * this.mapHeightValue
+    if (this.reducedMotion.matches) {
+      other.x = x
+      other.y = y
+      if (this.inside) this.schedule()
+    } else {
+      // dispose() leaves a running animation going, so a dropped cursor must not schedule.
+      other.path ||= new PerfectCursor(([ px, py ]) => {
+        other.x = px
+        other.y = py
+        if (other.node) this.schedule()
+      })
+      other.path.addPoint([ x, y ])
+    }
     other.seen = Date.now()
     other.node?.classList.toggle("map-cursor--touch", message.p === "touch")
     if (other.idle) {
@@ -300,7 +319,6 @@ export default class extends Controller {
       other.node?.classList.remove("map-cursor--idle")
       this.count()
     }
-    if (this.inside) this.schedule()
   }
 
   // Positions are written once per frame, however many messages arrived, from one layout read.
@@ -322,6 +340,7 @@ export default class extends Controller {
     const other = this.others.get(id)
     if (!other) return
     this.unshow(other)
+    other.path?.dispose()
     this.others.delete(id)
     this.count()
   }
@@ -705,7 +724,7 @@ export default class extends Controller {
     const box = this.box
     this.others.forEach(other => {
       if (!other.node) return
-      const client = new DOMPoint(other.x * this.mapWidthValue, other.y * this.mapHeightValue).matrixTransform(matrix)
+      const client = new DOMPoint(other.x, other.y).matrixTransform(matrix)
       other.node.style.transform = `translate(${(client.x - box.left).toFixed(1)}px, ${(client.y - box.top).toFixed(1)}px)`
     })
   }

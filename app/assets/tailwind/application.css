@@ -3379,7 +3379,7 @@
     display: flex;
     align-items: flex-start;
     gap: 0.15rem;
-    transition: transform 100ms linear, opacity 400ms;
+    transition: opacity 400ms;
     will-change: transform;
   }
   .map-cursor--idle { opacity: 0.4; }
@@ -3389,7 +3389,6 @@
   .map-cursor--pink { --cursor-ink: var(--color-pink-500); }
   .map-cursor--green { --cursor-ink: var(--color-green-400); }
   .map-cursor--red { --cursor-ink: var(--color-red-500); }
-  .map-cursor--self { transition: none; }
   /* The native pointer is the arrow; the self node only carries the portrait and name beside it. */
   .map-cursor--self .map-cursor__arrow { visibility: hidden; }
   .map-cursor__face {
@@ -3511,8 +3510,7 @@
     100% { opacity: 0; scale: 0.9; translate: 0 -1.8rem; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .overview__stage-svg,
-    .map-cursor { transition: opacity 400ms; }
+    .overview__stage-svg { transition: opacity 400ms; }
     .overview__explore,
     .emote-bar { animation: none; }
     .map-emote { animation: emote-still calc(var(--dur-jump) - 200ms) step-end both; }
