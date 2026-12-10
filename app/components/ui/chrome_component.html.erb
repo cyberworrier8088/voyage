@@ -191,6 +191,16 @@
         </section>
 
         <section class="settings-group">
+          <h3 class="settings-group__title">Display</h3>
+          <ul class="settings-list">
+            <li class="settings-row">
+              <span class="settings-row__label" id="theme-panel-label">Theme</span>
+              <%= helpers.theme_picker(id: "theme-panel") %>
+            </li>
+          </ul>
+        </section>
+
+        <section class="settings-group">
           <h3 class="settings-group__title">Map</h3>
           <ul class="settings-list">
             <%= helpers.playback_switch("cursors", data: { menu_target: "switch", menu_setting_param: "cursors",

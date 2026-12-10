@@ -7,72 +7,72 @@
 }
 
 @theme {
-  --color-ink-900: #231339;
-  --color-ink-700: #363255;
-  --color-ink-500: #555171;
-  --color-ink-300: #a9afd0;
-  --color-ink-200: #cacbd5;
+  --color-ink-900: light-dark(#231339, #f3eedb);
+  --color-ink-700: light-dark(#363255, #d8d2e6);
+  --color-ink-500: light-dark(#555171, #aca7c6);
+  --color-ink-300: light-dark(#a9afd0, #6c6689);
+  --color-ink-200: light-dark(#cacbd5, #4c4668);
 
-  --color-paper-50: #fdfaf1;
-  --color-paper-100: #f3eedb;
-  --color-paper-200: #ece2cd;
-  --color-paper-300: #baa284;
+  --color-paper-50: light-dark(#fdfaf1, #2a1c43);
+  --color-paper-100: light-dark(#f3eedb, #201537);
+  --color-paper-200: light-dark(#ece2cd, #362957);
+  --color-paper-300: light-dark(#baa284, #4a3d68);
 
-  --color-ground-100: #f8f4e6;
-  --color-ground-200: #f3eedb;
-  --color-ground-300: #e7d9c1;
+  --color-ground-100: light-dark(#f8f4e6, #1d1230);
+  --color-ground-200: light-dark(#f3eedb, #170d27);
+  --color-ground-300: light-dark(#e7d9c1, #2a1c43);
 
-  --color-red-50: #f4ded2;
-  --color-red-100: #f5d0cb;
-  --color-red-200: #f6b8be;
-  --color-red-400: #ee848f;
-  --color-red-500: #e65160;
-  --color-red-600: #ce3944;
-  --color-red-700: #b72128;
+  --color-red-50: light-dark(#f4ded2, #3d1a24);
+  --color-red-100: light-dark(#f5d0cb, #4a1d29);
+  --color-red-200: light-dark(#f6b8be, #5e2430);
+  --color-red-400: light-dark(#ee848f, #c4505c);
+  --color-red-500: light-dark(#e65160, #ee6b78);
+  --color-red-600: light-dark(#ce3944, #f08a94);
+  --color-red-700: light-dark(#b72128, #f6b8be);
 
-  --color-gold-100: #f2eab1;
-  --color-gold-300: #f1e78e;
-  --color-gold-400: #ecda7a;
+  --color-gold-100: light-dark(#f2eab1, #3a3118);
+  --color-gold-300: light-dark(#f1e78e, #5c4a1c);
+  --color-gold-400: light-dark(#ecda7a, #8a7230);
   --color-gold-500: #e7cd65;
-  --color-gold-600: #cfa04d;
-  --color-gold-700: #8b5636;
-  --color-wood-300: #e7d9c1;
+  --color-gold-600: light-dark(#cfa04d, #ecda7a);
+  --color-gold-700: light-dark(#8b5636, #f1e78e);
+  --color-wood-300: light-dark(#e7d9c1, #3b2f57);
   --color-wood-500: #baa284;
-  --color-wood-700: #926850;
+  --color-wood-700: light-dark(#926850, #e7d9c1);
 
-  --color-yellow-100: #f2ecc4;
+  --color-yellow-100: light-dark(#f2ecc4, #3a3118);
   --color-yellow-500: #e7cd65;
-  --color-yellow-600: #b77235;
+  --color-yellow-600: light-dark(#b77235, #e8b77a);
 
-  --color-green-50: #e1ecc2;
-  --color-green-100: #d2ebae;
-  --color-green-200: #b7e889;
-  --color-green-400: #93d36f;
-  --color-green-500: #6fbe55;
-  --color-green-600: #237a19;
-  --color-green-700: #236b1e;
+  --color-green-50: light-dark(#e1ecc2, #1c3320);
+  --color-green-100: light-dark(#d2ebae, #23401f);
+  --color-green-200: light-dark(#b7e889, #2f5a26);
+  --color-green-400: light-dark(#93d36f, #5fa847);
+  --color-green-500: light-dark(#6fbe55, #7fcc63);
+  --color-green-600: light-dark(#237a19, #93d36f);
+  --color-green-700: light-dark(#236b1e, #b7e889);
 
-  --color-sky-100: #c4e1e6;
-  --color-sky-400: #9dd7ef;
-  --color-sky-500: #9dd7ef;
-  --color-sky-600: #2150a7;
+  --color-sky-100: light-dark(#c4e1e6, #183a4f);
+  --color-sky-400: light-dark(#9dd7ef, #2a6f91);
+  --color-sky-500: light-dark(#9dd7ef, #4fb3e3);
+  --color-sky-600: light-dark(#2150a7, #9dd7ef);
 
-  --color-blue-100: #c4e1e6;
-  --color-blue-500: #2494cc;
-  --color-blue-600: #2272ba;
-  --color-blue-700: #2150a7;
-  --color-blue-800: #2150a7;
+  --color-blue-100: light-dark(#c4e1e6, #183a4f);
+  --color-blue-500: light-dark(#2494cc, #4fb3e3);
+  --color-blue-600: light-dark(#2272ba, #6cc2ea);
+  --color-blue-700: light-dark(#2150a7, #9dd7ef);
+  --color-blue-800: light-dark(#2150a7, #c4e1e6);
 
-  --color-grape-100: #eed7d8;
-  --color-grape-300: #e4a0d0;
-  --color-grape-400: #c26ca8;
-  --color-grape-500: #9f3880;
+  --color-grape-100: light-dark(#eed7d8, #43213f);
+  --color-grape-300: light-dark(#e4a0d0, #5e2a55);
+  --color-grape-400: light-dark(#c26ca8, #a8508f);
+  --color-grape-500: light-dark(#9f3880, #d067ac);
   --color-grape-600: #902c76;
-  --color-grape-700: #801f6d;
+  --color-grape-700: light-dark(#801f6d, #e4a0d0);
 
-  --color-pink-100: #ebc3d5;
-  --color-pink-500: #e4a0d0;
-  --color-pink-600: #9f3880;
+  --color-pink-100: light-dark(#ebc3d5, #43213f);
+  --color-pink-500: light-dark(#e4a0d0, #5e2a55);
+  --color-pink-600: light-dark(#9f3880, #e4a0d0);
 
   --font-heading: "Balsamiq Sans", ui-rounded, system-ui, sans-serif;
   --font-hand: "Rock Salt", "Balsamiq Sans", cursive;
@@ -121,15 +121,15 @@
 @theme inline {
   --shadow-focus: 0 0 0 3px var(--color-paper-50), 0 0 0 6px var(--color-blue-700);
   --shadow-shine: inset 0 2px 0 rgb(255 255 255 / 0.4);
-  --shadow-well: inset 0 3px 0 rgb(35 19 57 / 0.12);
-  --shadow-lift: 0 10px 18px -6px rgb(35 19 57 / 0.22);
-  --shadow-lift-sm: 0 8px 10px -4px rgb(35 19 57 / 0.25);
-  --shadow-soft: 0 1px 2px rgb(35 19 57 / 0.06), 0 10px 28px rgb(35 19 57 / 0.08);
-  --shadow-soft-sm: 0 1px 2px rgb(35 19 57 / 0.1), 0 4px 10px rgb(35 19 57 / 0.08);
-  --shadow-soft-edge: inset 0 -3px 0 rgb(35 19 57 / 0.12);
-  --shadow-soft-press: inset 0 2px 4px rgb(35 19 57 / 0.16);
-  --shadow-chat: 0 2px 0 rgb(35 19 57 / 0.35);
-  --color-soft-fill: #e7d9c1;
+  --shadow-well: inset 0 3px 0 light-dark(rgb(35 19 57 / 0.12), rgb(0 0 0 / 0.35));
+  --shadow-lift: 0 10px 18px -6px light-dark(rgb(35 19 57 / 0.22), rgb(0 0 0 / 0.5));
+  --shadow-lift-sm: 0 8px 10px -4px light-dark(rgb(35 19 57 / 0.25), rgb(0 0 0 / 0.5));
+  --shadow-soft: 0 1px 2px light-dark(rgb(35 19 57 / 0.06), rgb(0 0 0 / 0.3)), 0 10px 28px light-dark(rgb(35 19 57 / 0.08), rgb(0 0 0 / 0.35));
+  --shadow-soft-sm: 0 1px 2px light-dark(rgb(35 19 57 / 0.1), rgb(0 0 0 / 0.3)), 0 4px 10px light-dark(rgb(35 19 57 / 0.08), rgb(0 0 0 / 0.3));
+  --shadow-soft-edge: inset 0 -3px 0 light-dark(rgb(35 19 57 / 0.12), rgb(0 0 0 / 0.3));
+  --shadow-soft-press: inset 0 2px 4px light-dark(rgb(35 19 57 / 0.16), rgb(0 0 0 / 0.4));
+  --shadow-chat: 0 2px 0 light-dark(rgb(35 19 57 / 0.35), rgb(0 0 0 / 0.35));
+  --color-soft-fill: light-dark(#e7d9c1, #3b2f57);
 }
 
 @utility cursor-pointer {
@@ -221,10 +221,12 @@
 @layer base {
 
   html {
-    color-scheme: light;
+    color-scheme: light dark;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
   }
+  html[data-theme="light"] { color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
 
   :is(a[href], button, label[for], select, input:is([type="checkbox"], [type="radio"], [type="submit"], [type="button"])) {
     touch-action: manipulation;
@@ -2382,6 +2384,37 @@
     min-height: 2.25rem;
     font-size: var(--text-sm);
     font-weight: 600;
+  }
+
+  .theme-picker {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: var(--radius-chip);
+    background: var(--color-paper-100);
+  }
+  .theme-picker__option {
+    position: relative;
+    padding: 0.3rem 0.8rem;
+    border-radius: var(--radius-chip);
+    color: var(--color-ink-500);
+    font-family: var(--font-display);
+    font-weight: 600;
+    cursor: var(--cursor-pointer);
+  }
+  .theme-picker__option:has(:checked) {
+    background: var(--color-soft-fill);
+    color: var(--color-ink-900);
+  }
+  .theme-picker__option:has(:focus-visible) {
+    box-shadow: var(--shadow-focus);
+  }
+  .theme-picker__input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
   }
 
   .settings-group + .settings-group {
