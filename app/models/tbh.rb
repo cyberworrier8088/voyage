@@ -33,7 +33,7 @@ module Tbh
 
   PRODUCER_UPGRADES = PRODUCERS.flat_map do |producer|
     TIERS.each_with_index.map do |(owned, multiple, suffix), tier|
-      Upgrade.new(key: "#{producer.key}_#{tier + 1}", name: "#{producer.name}, #{suffix}", blurb: "Doubles the tbhs from #{producer.name}.",
+      Upgrade.new(key: "#{producer.key}_#{tier + 1}", name: "#{producer.name} (#{suffix})", blurb: "Doubles the tbhs from #{producer.name}.",
                   cost: producer.cost * multiple, producer: producer.key, owned: owned, effect: "double_producer")
     end
   end.freeze

@@ -31,6 +31,10 @@ class TbhSystemTest < ApplicationSystemTestCase
     assert_selector ".tbh-spot__bank", text: "0"
     screenshot "tbh-islet"
 
+    click_on "upgrades"
+    assert_selector ".tbh-shop__empty", visible: :visible, text: "Buy a tbh plush in the shop"
+    click_on "shop"
+
     creature = find(".tbh-spot__creature")
     15.times { creature.click }
     assert_selector ".tbh-spot__bank", text: "15"
@@ -55,7 +59,7 @@ class TbhSystemTest < ApplicationSystemTestCase
     screenshot "tbh-buy-refused"
 
     click_on "upgrades"
-    assert_selector ".tbh-shop__row[data-upgrade=plush_1]", visible: :visible, text: "tbh plush, polished"
+    assert_selector ".tbh-shop__row[data-upgrade=plush_1]", visible: :visible, text: "tbh plush (polished)"
     assert_no_selector ".tbh-shop__row[data-producer=plush]", visible: :visible
     screenshot "tbh-upgrades"
 

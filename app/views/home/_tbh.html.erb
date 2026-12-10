@@ -41,7 +41,7 @@
                   data-cost="<%= upgrade.cost %>" disabled><%= tbh_number(upgrade.cost) %></button>
         </li>
       <% end %>
-      <li class="tbh-shop__empty" data-tbh-target="noUpgrades" <%= "hidden" if Tbh::UPGRADES.any? { |u| game.available?(u) } %>>Nothing to buy yet.</li>
+      <li class="tbh-shop__empty" data-tbh-target="noUpgrades" <%= "hidden" if Tbh::UPGRADES.any? { |u| game.available?(u) } %>>Buy a tbh plush in the shop or click the tbh 100 times to unlock upgrades.</li>
     </ul>
   </section>
 
