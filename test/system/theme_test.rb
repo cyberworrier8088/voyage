@@ -59,6 +59,20 @@ class ThemeTest < ApplicationSystemTestCase
     end
   end
 
+  test "admin pages follow the dark theme" do
+    sign_in_as create_user(username: "elderbug", admin: true)
+    visit admin_root_path
+    execute_script("document.cookie = 'theme=dark; path=/'")
+
+    { "dashboard" => admin_root_path, "users" => admin_users_path,
+      "projects" => admin_projects_path, "config" => admin_config_path }.each do |name, path|
+      visit path
+      assert_equal "dark", theme_attribute
+      assert_equal DARK_GROUND, ground_color
+      screenshot "theme/dark-admin-#{name}"
+    end
+  end
+
   test "the map art darkens at night and returns to day colours on switching back" do
     visit overview_path
     assert_selector ".overview--explored"

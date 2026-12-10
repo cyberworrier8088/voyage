@@ -196,8 +196,7 @@ export default class extends Controller {
 
   // Clouds and twinkling stars change a few pixels a second, so 15fps looks the same as 60.
   #frameInterval() {
-    const moving = this.recipe.drops || this.recipe.flakes || (this.night && this.recipe.shootingStars)
-    return moving ? 0 : 1000 / 15
+    return this.recipe.drops || this.recipe.flakes || this.shootingStar ? 0 : 1000 / 15
   }
 
   #draw(dt) {

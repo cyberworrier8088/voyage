@@ -2,13 +2,12 @@
 
 module ThemeHelper
   THEMES = { "light" => "Light", "dark" => "Dark", "system" => "System" }.freeze
+  THEME_COLORS = { "light" => "#f3eedb", "dark" => "#170d27" }.freeze
 
   # A cookie rather than a user column, so the theme also applies when signed out and the server can render it.
   def theme_choice
     THEMES.key?(cookies[:theme]) ? cookies[:theme] : "system"
   end
-
-  THEME_COLORS = { "light" => "#f3eedb", "dark" => "#170d27" }.freeze
 
   # nil leaves the colour scheme to prefers-color-scheme. landing.css has no dark colours, so its pages set :forced_theme.
   def theme_attribute
