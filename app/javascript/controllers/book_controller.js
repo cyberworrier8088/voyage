@@ -65,12 +65,12 @@ export default class extends Controller {
     this.open({ instant: this.fromKeyboard(event) })
   }
 
-  close(event) {
+  close(event, { instant = false } = {}) {
     if (!this.opened || this.element.inert) return
 
     const hadFocus = [ this.spreadTarget, ...this.sheets ].some((el) => el.contains(document.activeElement))
     this.opened = false
-    this.element.classList.toggle(this.constructor.INSTANT, this.fromKeyboard(event) || !this.animated)
+    this.element.classList.toggle(this.constructor.INSTANT, instant || this.fromKeyboard(event) || !this.animated)
     this.sync()
     if (hadFocus) this.coverTarget.focus({ preventScroll: true })
   }

@@ -115,7 +115,7 @@ export default class extends Controller {
 
   closeJournal() {
     const book = document.querySelector(".home-book.is-open")
-    if (book) this.application.getControllerForElementAndIdentifier(book, "book")?.close()
+    if (book) this.application.getControllerForElementAndIdentifier(book, "book")?.close(null, { instant: true })
   }
 
   move(by) {

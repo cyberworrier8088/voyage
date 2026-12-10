@@ -105,7 +105,7 @@ class TourSystemTest < ApplicationSystemTestCase
     assert_selector ".tour__card", text: "Your journal"
 
     click_on "Back"
-    assert_no_selector ".home-book.is-open"
+    assert_selector ".home-book.is-instant:not(.is-open)"
     assert_selector ".tour__card", text: "Open your journal"
     screenshot("tour-back-closes-journal")
   end
