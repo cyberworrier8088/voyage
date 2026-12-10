@@ -1,4 +1,4 @@
-<%= tag.aside class: "plate profile-card profile-card--#{user.card_color}", data: share_data do %>
+<%= tag.aside class: "plate profile-card profile-card--#{user.card_color}", data: root_data do %>
   <svg class="profile-card__sigil" aria-hidden="true" data-sigil="<%= user.sigil %>">
     <defs>
       <mask id="profile-sigil-mask" style="mask-type: alpha">
@@ -14,15 +14,16 @@
     </defs>
     <rect width="100%" height="100%" fill="url(#profile-sigil-tile)"/>
   </svg>
-  <span class="profile-card__frame<%= " profile-card__frame--#{user.profile_frame}" if user.profile_frame %>">
+  <%= tag.span class: class_names("profile-card__frame", "profile-card__frame--#{user.profile_frame}" => user.profile_frame),
+        data: preview_target("frame") do %>
     <%= image_tag user.portrait_url, alt: "", class: "profile-card__portrait" %>
-  </span>
-  <h1 class="profile-card__name">@<%= user.username %></h1>
-  <% if user.tagline.present? %>
-    <p class="profile-card__tagline"><%= user.tagline %></p>
   <% end %>
-  <% if user.bio.present? %>
-    <p class="profile-card__bio"><%= user.bio %></p>
+  <%= content_tag (preview ? :p : :h1), "@#{user.username}", class: "profile-card__name" %>
+  <% if preview || user.tagline.present? %>
+    <%= tag.p user.tagline, class: "profile-card__tagline", hidden: user.tagline.blank?, data: preview_target("tagline") %>
+  <% end %>
+  <% if preview || user.bio.present? %>
+    <%= tag.p user.bio, class: "profile-card__bio", hidden: user.bio.blank?, data: preview_target("bio") %>
   <% end %>
 
   <div class="profile-card__level">
@@ -33,7 +34,7 @@
     <%= render Ui::MeterComponent.new(value: rung.progress, max: rung.span, tone: :gold, label: level_label) %>
   </div>
 
-  <% if user.in_debt? %>
+  <% if user.in_debt? && !preview %>
     <p class="profile-card__debt">
       A reversal removed coins you had already spent. You owe <%= helpers.pluralize(user.debt_coins, "coin") %>. The shop is closed until new coins cover it.
     </p>
@@ -59,6 +60,7 @@
     <span>Joined <%= helpers.short_date(user.created_at.to_date) %></span>
   </div>
 
+  <% unless preview %>
   <div class="profile-card__actions">
     <% if owner %>
       <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Edit", href: helpers.profile_settings_path) %>
@@ -89,5 +91,6 @@
   <% end %>
   <% if user.profile_visible? %>
     <p class="profile-card__status" role="status" aria-live="polite" data-share-target="status"></p>
+  <% end %>
   <% end %>
 <% end %>

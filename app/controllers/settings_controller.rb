@@ -10,6 +10,7 @@ class SettingsController < ApplicationController
     @tab = params[:tab].presence_in(TABS) || TABS.first
     @avatar_parts = Avatar.normalize(current_user.avatar_parts.presence || Avatar::DEFAULT,
                                      unlocked: current_user.unlocked_keys(:avatar_part))
+    @pinned = current_user.badges.pinned
   end
 
   def update
