@@ -4,6 +4,7 @@ module Admin
   class StatsController < BaseController
     TABS = {
       "activity" => "Activity",
+      "online" => "Online",
       "funnel" => "Funnel",
       "retention" => "Retention",
       "churn" => "Churn",
@@ -12,6 +13,7 @@ module Admin
 
     PARTIALS = {
       "activity" => "admin/stats/activity",
+      "online" => "admin/stats/online",
       "funnel" => "admin/stats/funnel",
       "retention" => "admin/stats/retention",
       "churn" => "admin/stats/churn",
@@ -24,6 +26,9 @@ module Admin
 
       case @tab
       when "activity" then @overview = Stats::Overview.call(@filter)
+      when "online"
+        @online = Stats::Online.call(@filter)
+        @online_now = Stats::Online.now(@filter)
       when "funnel" then @funnel = Stats::Funnel.call(@filter)
       when "retention" then @retention = Stats::Retention.call(@filter)
       when "churn" then @churn = Stats::Churn.call(@filter)

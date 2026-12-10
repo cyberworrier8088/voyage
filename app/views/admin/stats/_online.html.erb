@@ -1,0 +1,32 @@
+<% o = @online %>
+<% count = ->(v) { v == v.round ? v.round.to_s : v.round(2).to_s } %>
+<div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+  <%= render Ui::StatComponent.new(label: "Online now", value: @online_now, tone: :sky, data: { testid: "online-now" }) %>
+  <%= render Ui::StatComponent.new(label: "Peak in range", value: o[:hourly].map { |h| h[:online] }.max.to_i) %>
+</div>
+
+<%= render Ui::PanelComponent.new(title: "Online at once, by hour (UTC)", class: "mt-4", accent: :sky, dense: true) do %>
+  <%= render Ui::LineChartComponent.new(
+        title: "Most members online at once in each hour",
+        x_labels: o[:hourly].map { |h| h[:at].strftime("%-d %b %H:00") },
+        format: count,
+        series: [ { label: "Online", values: o[:hourly].map { |h| h[:online] }, tone: :sky } ]) %>
+<% end %>
+
+<%= render Ui::PanelComponent.new(title: "Average by hour of day (UTC)", class: "mt-4", accent: :grape, dense: true) do %>
+  <%= render Ui::LineChartComponent.new(
+        title: "Average members online at once by hour of day",
+        x_labels: o[:by_hour_of_day].map { |h| format("%02d:00", h[:hour]) },
+        format: count,
+        series: [ { label: "Online", values: o[:by_hour_of_day].map { |h| h[:online] }, tone: :grape } ]) %>
+<% end %>
+
+<%= render Ui::PanelComponent.new(title: "Pages by time spent", class: "mt-4", accent: :gold, dense: true) do %>
+  <% if o[:pages].empty? %>
+    <p class="text-sm text-ink-700">No activity yet.</p>
+  <% else %>
+    <%= render Ui::BarListComponent.new(tone: :gold,
+          rows: o[:pages].map { |p| { label: p[:page], value: p[:seconds], display: stat_duration(p[:seconds]),
+                                      note: pluralize(p[:members], "member") } }) %>
+  <% end %>
+<% end %>

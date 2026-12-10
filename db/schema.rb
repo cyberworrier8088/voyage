@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -504,6 +504,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_140000) do
     t.index ["user_id", "created_at"], name: "index_notifications_on_user_id_and_created_at"
     t.index ["user_id", "read_at"], name: "index_notifications_on_user_id_and_read_at"
     t.index ["user_id"], name: "index_notifications_on_user_id"
+  end
+
+  create_table "page_activities", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.datetime "bucket_at", null: false
+    t.string "page", null: false
+    t.integer "seconds", default: 0, null: false
+    t.index ["bucket_at"], name: "index_page_activities_on_bucket_at"
+    t.index ["user_id", "bucket_at", "page"], name: "index_page_activities_on_user_id_and_bucket_at_and_page", unique: true
   end
 
   create_table "profile_comments", force: :cascade do |t|
@@ -1206,6 +1215,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_140000) do
   add_foreign_key "loops_events", "users"
   add_foreign_key "map_chat_messages", "users"
   add_foreign_key "notifications", "users"
+  add_foreign_key "page_activities", "users", on_delete: :cascade
   add_foreign_key "profile_comments", "users"
   add_foreign_key "profile_comments", "users", column: "author_id"
   add_foreign_key "project_assignments", "projects"

@@ -32,6 +32,9 @@ production:
   prune_map_chat_messages:
     class: PruneMapChatMessagesJob
     schedule: "0 4 * * * UTC"
+  prune_page_activities:
+    class: PrunePageActivitiesJob
+    schedule: "15 4 * * * UTC"
   # Matches MapWeather::SLOT, so maps left open follow the automatic weather.
   broadcast_map_weather:
     command: "MapWeatherChannel.broadcast_current"

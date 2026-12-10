@@ -39,7 +39,8 @@
   </head>
 
   <%# On <body>, not <html>: Turbo's cached snapshots keep only the body. %>
-  <body class="antialiased" data-cursors <%= tag.attributes(data: { theme_forced: content_for(:forced_theme) }) %>>
+  <body class="antialiased" data-cursors <%= tag.attributes(data: { theme_forced: content_for(:forced_theme) }) %>
+        <%= tag.attributes(data: { controller: "heartbeat", heartbeat_url_value: heartbeat_path }) if signed_in? && !impersonating? %>>
     <a href="#main" class="skip-link">Skip to content</a>
     <%= render "layouts/background_pattern" unless landing? %>
     <div class="flex min-h-dvh min-w-0 flex-col">

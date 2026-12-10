@@ -3,6 +3,8 @@
 module StatsHelper
   def stat_percent(ratio) = ratio.nil? ? "—" : "#{(ratio * 100).round}%"
 
+  def stat_duration(seconds) = seconds < 3600 ? "#{(seconds / 60.0).round}m" : "#{(seconds / 3600.0).round(1)}h"
+
   def stat_delta(figure)
     return "no earlier data" if figure.change.nil?
 
