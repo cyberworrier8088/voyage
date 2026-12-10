@@ -1,15 +1,8 @@
 import { Controller } from "@hotwired/stimulus"
+import { createReel, stepReel, TRACK, BAR_HEIGHT, TICK } from "fishing_reel"
 
-// Stardew Valley's FishingRod and BobberBar rules: positions are in the game's 568-unit track, every
-// constant below is the game's own at fishing level 0, and the reel-in runs at its 60 ticks a second.
-const TRACK = 568
-const FISH_ROOM = 548
-const FISH_MAX = 532
-const BAR_HEIGHT = 136
-const TICK = 1000 / 60
-const MOTIONS = { mixed: 0, dart: 1, smooth: 2, sinker: 3, floater: 4 }
+// Stardew Valley's FishingRod rules at fishing level 0; the reel-in runs at the game's 60 ticks a second.
 const NIBBLE_MS = 800
-const SIZE_MS = 800
 const SHAKE_MS = 500
 const PERFECT_MS = 1500
 
@@ -19,8 +12,6 @@ const CAST_DIRECTION = [-0.39, 0.92]
 const TILE = 18
 // Where the status and catch card rest between casts: open water just past the jetty tip.
 const REST = [178, 1094]
-
-const between = (min, max) => min + Math.floor(Math.random() * (max - min))
 
 export default class extends Controller {
   static targets = ["stage", "status", "power", "powerFill", "alert", "marker", "result", "resultFish", "resultName",
@@ -198,13 +189,10 @@ export default class extends Controller {
     this.perfectTarget.hidden = true
     this.reelTarget.style.setProperty("--fish-color", this.line.color)
 
-    const { difficulty, motion } = this.line
+    const { difficulty, motion, seed } = this.line
     this.game = {
-      difficulty, motion: MOTIONS[motion] ?? 0,
-      barPos: TRACK - BAR_HEIGHT, barSpeed: 0,
-      fishPos: 508, fishSpeed: 0, fishTarget: (100 - difficulty) / 100 * FISH_ROOM, fishAcceleration: 0,
-      floaterSinker: 0, progress: 0.3, perfect: true, inBar: false,
-      scale: 0, fading: "in", shrinks: 0, sizeTimer: SIZE_MS, reelRotation: 0, shake: 0, ending: null
+      ...createReel({ difficulty, motion, seed }),
+      holding: false, toggles: [], scale: 0, fading: "in", reelRotation: 0, shake: 0, ending: null
     }
     this.run()
   }
@@ -249,67 +237,18 @@ export default class extends Controller {
     this.play()
   }
 
+  // The server replays the reel-in from the ticks where the button changed state.
   play() {
     const g = this.game
-    const d = g.difficulty
-
-    if (Math.random() < d * (g.motion === 2 ? 20 : 1) / 4000 && (g.motion !== 2 || g.fishTarget === -1)) {
-      const below = FISH_ROOM - g.fishPos
-      const above = g.fishPos
-      const percent = Math.min(99, d + between(10, 45)) / 100
-      g.fishTarget = g.fishPos + between(Math.floor(Math.min(-above, below)), Math.floor(below)) * percent
+    if (this.holding !== g.holding) {
+      g.holding = this.holding
+      g.toggles.push(g.ticks)
     }
-    if (g.motion === 4) g.floaterSinker = Math.max(g.floaterSinker - 0.01, -1.5)
-    if (g.motion === 3) g.floaterSinker = Math.min(g.floaterSinker + 0.01, 1.5)
-
-    if (Math.abs(g.fishPos - g.fishTarget) > 3 && g.fishTarget !== -1) {
-      g.fishAcceleration = (g.fishTarget - g.fishPos) / (between(10, 30) + (100 - Math.min(100, d)))
-      g.fishSpeed += (g.fishAcceleration - g.fishSpeed) / 5
-    } else if (g.motion !== 2 && Math.random() < d / 2000) {
-      g.fishTarget = g.fishPos + (Math.random() < 0.5 ? between(-100, -51) : between(50, 101))
-    } else {
-      g.fishTarget = -1
-    }
-    if (g.motion === 1 && Math.random() < d / 1000) {
-      g.fishTarget = g.fishPos + (Math.random() < 0.5 ? between(-100 - d * 2, -51) : between(50, 101 + d * 2))
-    }
-    g.fishTarget = Math.max(-1, Math.min(g.fishTarget, FISH_ROOM))
-    g.fishPos = Math.min(FISH_MAX, Math.max(0, g.fishPos + g.fishSpeed + g.floaterSinker))
-
-    let inBar = g.fishPos + 12 <= g.barPos - 32 + BAR_HEIGHT && g.fishPos - 16 >= g.barPos - 32
-    if (g.fishPos >= FISH_ROOM - BAR_HEIGHT && g.barPos >= TRACK - BAR_HEIGHT - 4) inBar = true
-
-    let gravity = this.holding ? -0.25 : 0.25
-    if (this.holding && gravity < 0 && (g.barPos === 0 || g.barPos === TRACK - BAR_HEIGHT)) g.barSpeed = 0
-    if (inBar) gravity *= 0.6
-    g.barSpeed += gravity
-    g.barPos += g.barSpeed
-    if (g.barPos + BAR_HEIGHT > TRACK) {
-      g.barPos = TRACK - BAR_HEIGHT
-      g.barSpeed = -g.barSpeed * 2 / 3
-    } else if (g.barPos < 0) {
-      g.barPos = 0
-      g.barSpeed = -g.barSpeed * 2 / 3
-    }
-
-    if (inBar) {
-      g.progress += 0.002
-      g.reelRotation += Math.PI / 8
-    } else {
-      g.perfect = false
-      g.progress -= 0.003
-      g.reelRotation -= Math.PI / Math.max(10, 200 - Math.abs(g.fishPos - (g.barPos + BAR_HEIGHT / 2)))
-      g.sizeTimer -= TICK
-      if (g.sizeTimer <= 0) {
-        g.shrinks += 1
-        g.sizeTimer = SIZE_MS
-      }
-    }
-    g.progress = Math.min(1, Math.max(0, g.progress))
-    g.inBar = inBar
-
-    if (g.progress >= 1) this.end("caught")
-    else if (g.progress <= 0) this.end("escaped")
+    const result = stepReel(g, g.holding)
+    g.reelRotation += g.inBar
+      ? Math.PI / 8
+      : -Math.PI / Math.max(10, 200 - Math.abs(g.fishPos - (g.barPos + BAR_HEIGHT / 2)))
+    if (result) this.end(result)
   }
 
   end(result) {
@@ -355,8 +294,7 @@ export default class extends Controller {
     this.stop()
     this.state = "sending"
     this.reelTarget.hidden = true
-    const { perfect, shrinks } = this.game
-    const catchData = await this.post(this.reelUrlValue, { token: this.line.token, perfect, shrinks })
+    const catchData = await this.post(this.reelUrlValue, { token: this.line.token, toggles: this.game.toggles })
     if (this.state !== "sending") {
       if (catchData?.record) this.remember(catchData.key, catchData.species, catchData.grams, catchData.color)
       return
