@@ -17,7 +17,9 @@ class LedgerComponent < Ui::BaseComponent
     "slack_drop" => { glyph: "✚", tone: :gold, text: "Claimed a coin drop in Slack" },
     "rainbow_pot" => { glyph: "◈", tone: :gold, text: "Found the pot of gold at the end of a rainbow" },
     "weekly_quest" => { glyph: "☼", tone: :gold, text: "Finished a weekly quest" },
-    "weekly_quest_reversed" => { glyph: "⊘", tone: :red, text: "A weekly quest payout was reversed" }
+    "weekly_quest_reversed" => { glyph: "⊘", tone: :red, text: "A weekly quest payout was reversed" },
+    "circuit_streak_bonus" => { glyph: "◆", tone: :grape, text: "Earned a gem for a circuit streak" },
+    "circuit_streak_bonus_reversed" => { glyph: "⊘", tone: :red, text: "A circuit streak gem was reversed" }
   }.freeze
 
   FALLBACK = { glyph: "·", tone: :neutral, text: "Other activity" }.freeze

@@ -165,6 +165,103 @@ class CircuitPayoutTest < ActionDispatch::IntegrationTest
     assert_equal 5 * 3600, member(@ada).breakdown.first.dig("windows", @ada_project.hour_reviews.live.first.id.to_s)
   end
 
+  def week_at(offset_days, status: :completed)
+    @circuit.weeks.create!(starts_on: @week.starts_on + offset_days, status: status, coins_per_member: 5)
+  end
+
+  def streak_gem(week)
+    [ @ada, @bex ].each { LedgerEntry.grant!(user: it, kind: :circuit_streak_bonus, source: week) }
+  end
+
+  test "a third week in a row pays each member a gem" do
+    week_at(-7)
+    week_at(-14)
+
+    approve(@ada_project)
+    approve(@bex_project)
+
+    assert_equal 3, @circuit.reload.current_streak
+    gems = LedgerEntry.circuit_streak_bonus.where(source: @week)
+    assert_equal [ @ada.id, @bex.id ].sort, gems.pluck(:user_id).sort
+    assert_equal [ 1, 1 ], gems.pluck(:gems)
+    assert_match(/gem/, @bex.notifications.circuit.last.body)
+    get circuit_path
+    File.write(Rails.root.join("tmp/screenshots/circuit_streak_gem.html"), response.body)
+  end
+
+  test "a streak that isn't a multiple of three pays no gem" do
+    week_at(-7)
+    week_at(-14)
+    week_at(-21)
+
+    approve(@ada_project)
+    approve(@bex_project)
+
+    assert_equal 4, @circuit.reload.current_streak
+    assert_equal 0, LedgerEntry.circuit_streak_bonus.count
+  end
+
+  test "the sixth week pays a second gem when the third already paid one" do
+    (1..5).each { week_at(-7 * it) }
+    streak_gem(@circuit.weeks.find_by(starts_on: @week.starts_on - 21))
+
+    approve(@ada_project)
+    approve(@bex_project)
+
+    assert_equal 6, @circuit.reload.current_streak
+    assert_equal 2, LedgerEntry.circuit_streak_bonus.where(source: @week).count
+  end
+
+  test "a week completing after a later missed week pays no gem" do
+    week_at(-7)
+    week_at(-14)
+    week_at(7, status: :missed)
+
+    approve(@ada_project)
+    approve(@bex_project)
+
+    assert @week.reload.completed?
+    assert_equal 0, @circuit.reload.current_streak
+    assert_equal 0, LedgerEntry.circuit_streak_bonus.count
+  end
+
+  test "a week completing late outside the current run pays no gem for that run" do
+    week_at(7, status: :missed)
+    [ 14, 21, 28 ].each { week_at(it) }
+
+    travel_to(4.weeks.from_now) do
+      approve(@ada_project)
+      approve(@bex_project)
+
+      assert @week.reload.completed?
+      assert_equal 3, @circuit.reload.current_streak
+      assert_equal 0, LedgerEntry.circuit_streak_bonus.where(source: @week).count
+    end
+  end
+
+  test "a revert takes back that member's gem and the teammate keeps theirs" do
+    week_at(-7)
+    week_at(-14)
+    approve(@ada_project)
+    approve(@bex_project)
+
+    @ada_project.reload.revert!(actor: create_user(admin: true), reason: "The hours were not theirs.")
+
+    assert_equal(-1, LedgerEntry.circuit_streak_bonus_reversed.where(user: @ada, source: @week).sum(:gems))
+    assert_equal 0, LedgerEntry.circuit_streak_bonus_reversed.where(user: @bex).count
+  end
+
+  test "a member who aged out gets no streak gem" do
+    week_at(-7)
+    week_at(-14)
+    @bex.update_columns(aged_out: true)
+
+    approve(@ada_project)
+    approve(@bex_project)
+
+    assert_equal [ @ada.id ], LedgerEntry.circuit_streak_bonus.where(source: @week).pluck(:user_id)
+  end
+
   test "pending weeks stop settling once the round is over" do
     Setting.current.update!(program_ends_on: Date.yesterday)
     approve(@ada_project)

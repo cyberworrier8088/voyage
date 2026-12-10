@@ -7,6 +7,7 @@ class Circuit < ApplicationRecord
 
   MIN_SIZE = 2
   MAX_SIZE = 5
+  STREAK_GEM_WEEKS = 3
   # No 0/O or 1/I, since the code is read out loud and typed in.
   CODE_ALPHABET = %w[A B C D E F G H J K L M N P Q R S T U V W X Y Z 2 3 4 5 6 7 8 9].freeze
   CODE_LENGTH = 6

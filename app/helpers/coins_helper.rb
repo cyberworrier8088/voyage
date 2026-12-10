@@ -17,6 +17,8 @@ module CoinsHelper
     "slack_drop" => "Slack drop",
     "circuit_completed" => "Circuit week completed",
     "circuit_reversed" => "Circuit reward reversed",
+    "circuit_streak_bonus" => "Circuit streak gem",
+    "circuit_streak_bonus_reversed" => "Streak gem reversed",
     "rainbow_pot" => "Rainbow pot",
     "weekly_quest" => "Weekly quest",
     "weekly_quest_reversed" => "Weekly quest reversed"

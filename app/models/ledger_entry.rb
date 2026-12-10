@@ -25,7 +25,9 @@ class LedgerEntry < ApplicationRecord
     rainbow_pot: 17,
     weekly_quest: 18,
     weekly_quest_reversed: 19,
-    campaign_step_completed: 20
+    campaign_step_completed: 20,
+    circuit_streak_bonus: 21,
+    circuit_streak_bonus_reversed: 22
   }, validate: true
 
   REVERSALS = {
@@ -33,7 +35,8 @@ class LedgerEntry < ApplicationRecord
     "high_quality" => "quality_reversed",
     "devlogged" => "devlog_reversed",
     "circuit_completed" => "circuit_reversed",
-    "weekly_quest" => "weekly_quest_reversed"
+    "weekly_quest" => "weekly_quest_reversed",
+    "circuit_streak_bonus" => "circuit_streak_bonus_reversed"
   }.freeze
 
   COIN_VALUES = {
@@ -55,11 +58,14 @@ class LedgerEntry < ApplicationRecord
     "rainbow_pot" => 2,
     "weekly_quest" => 0,
     "weekly_quest_reversed" => 0,
-    "campaign_step_completed" => 0
+    "campaign_step_completed" => 0,
+    "circuit_streak_bonus" => 0,
+    "circuit_streak_bonus_reversed" => 0
   }.freeze
 
   GEM_VALUES = {
-    "high_quality" => 1
+    "high_quality" => 1,
+    "circuit_streak_bonus" => 1
   }.freeze
 
   # Not deduplicated: an admin paying the same person twice is two decisions.
