@@ -85,6 +85,12 @@
       <%= helpers.content_for(:menu_bar_status) %>
 
       <div class="plate band__menu">
+        <% if Ui::PaletteComponent.available_to?(current_user) %>
+          <button type="button" class="band__button" aria-label="Search" aria-haspopup="dialog"
+                  aria-keyshortcuts="Control+K Meta+K" data-palette-open>
+            <%= render Ui::IconComponent.new(:magnifying_glass, class: "band__button-icon") %>
+          </button>
+        <% end %>
         <% if current_user %>
           <span class="band__slot">
             <%= icon_button(:bell, panel: "alerts", label: alerts_label) %>

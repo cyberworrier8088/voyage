@@ -1,0 +1,40 @@
+<% if @users.empty? && @projects.empty? && @devlogs.empty? %>
+  <p class="palette__empty">Nothing matches.</p>
+<% end %>
+
+<% if @users.any? %>
+  <p class="palette__heading caps-label">Members</p>
+  <% @users.each do |user| %>
+    <a href="<%= profile_path(user.username) %>" class="palette__row" role="option"
+       aria-selected="false" data-palette-target="row">
+      <%= image_tag user.portrait_url, alt: "", class: "avatar h-6 w-6 shrink-0" %>
+      <span class="palette__primary"><%= user.display_name %></span>
+    </a>
+  <% end %>
+<% end %>
+
+<% if @projects.any? %>
+  <p class="palette__heading caps-label">Projects</p>
+  <% @projects.each do |project| %>
+    <a href="<%= project_path(project.id) %>" class="palette__row" role="option"
+       aria-selected="false" data-palette-target="row">
+      <%= render Ui::IconComponent.new(:folder, class: "palette__icon") %>
+      <span class="palette__primary"><%= project.title %></span>
+      <%= render Ui::BadgeComponent.new("Draft", tone: :neutral, class: "shrink-0") if project.draft? %>
+      <span class="palette__context max-w-[40%] truncate">@<%= project.owner %></span>
+    </a>
+  <% end %>
+<% end %>
+
+<% if @devlogs.any? %>
+  <p class="palette__heading caps-label">Devlogs</p>
+  <% @devlogs.each do |devlog| %>
+    <a href="<%= devlog_link_path(devlog) %>" class="palette__row" role="option"
+       aria-selected="false" data-palette-target="row">
+      <%= render Ui::IconComponent.new(:newspaper, class: "palette__icon") %>
+      <span class="palette__primary"><%= excerpt(devlog.body.squish, @query, radius: 60) || devlog.body.squish.first(120) %></span>
+      <%= render Ui::BadgeComponent.new("Draft", tone: :neutral, class: "shrink-0") if devlog.project_draft %>
+      <span class="palette__context max-w-[40%] truncate"><%= devlog.project_title %></span>
+    </a>
+  <% end %>
+<% end %>

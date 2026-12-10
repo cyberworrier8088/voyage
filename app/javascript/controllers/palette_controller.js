@@ -28,7 +28,14 @@ export default class extends Controller {
     }
   }
 
+  openFrom(event) {
+    if (!this.element.hidden || !event.target.closest?.("[data-palette-open]")) return
+    event.preventDefault()
+    this.open()
+  }
+
   open() {
+    this.opener = document.activeElement
     this.element.hidden = false
     this.inputTarget.value = ""
     this.resultsTarget.innerHTML = ""
@@ -41,6 +48,8 @@ export default class extends Controller {
     this.element.hidden = true
     this.abort?.abort()
     clearTimeout(this.timer)
+    this.opener?.focus?.()
+    this.opener = null
   }
 
   closeBackdrop(event) {
@@ -73,7 +82,7 @@ export default class extends Controller {
 
     try {
       const response = await fetch(`${this.urlValue}?q=${encodeURIComponent(q)}`, {
-        headers: { Accept: "text/html" }, signal: this.abort.signal
+        headers: { Accept: "text/html" }, redirect: "manual", signal: this.abort.signal
       })
       if (!response.ok) return
 
@@ -99,10 +108,14 @@ export default class extends Controller {
     })
   }
 
+  // Stopped here so the map's key shortcuts (T for chat, arrows, space) never see typing in the palette.
   navigate(event) {
+    event.stopPropagation()
+    this.shortcut(event)
     const rows = this.visibleRows()
     if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault()
+      if (rows.length === 0) return
       const step = event.key === "ArrowDown" ? 1 : -1
       this.select((this.index + step + rows.length) % rows.length)
     } else if (event.key === "Enter") {

@@ -18,7 +18,7 @@ class Like < Socialization::ActiveRecordStores::Like
 
   def notify_owner
     devlog = likeable
-    path = Notification.routes.project_path(devlog.project, anchor: ActionView::RecordIdentifier.dom_id(devlog))
+    path = Notification.routes.devlog_link_path(devlog)
     Notification.batch!(user: devlog.user, kind: :like, subject: devlog, actor: liker, path: path) do |others|
       "#{Notification.with_others(liker.display_name, others)} liked your devlog for #{devlog.project.title}"
     end

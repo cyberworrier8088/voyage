@@ -131,7 +131,7 @@ class NotificationsTest < ActionDispatch::IntegrationTest
     notes = owner.notifications.like
     assert_equal 1, notes.count
     assert_equal "@zote and 2 others liked your devlog for #{project.title}", notes.first.title
-    assert_equal project_path(project, anchor: dom_id(devlog)), notes.first.path
+    assert_equal devlog_link_path(devlog), notes.first.path
 
     travel_to(Time.utc(2026, 10, 7, 9)) do
       sign_in_as(create_user(username: "hornet"))

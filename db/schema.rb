@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -306,6 +306,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_100000) do
     t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.index ["body"], name: "index_devlogs_on_body_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["project_id", "created_at"], name: "index_devlogs_on_project_id_and_created_at"
     t.index ["reviewer_id"], name: "index_devlogs_on_reviewer_id"
     t.index ["status", "created_at"], name: "index_devlogs_on_status_and_created_at"
@@ -1150,6 +1151,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_100000) do
     t.string "utm_term"
     t.string "utm_content"
     t.string "muted_notification_kinds", default: [], null: false, array: true
+    t.index "lower((username)::text) text_pattern_ops", name: "index_users_on_lower_username_pattern"
     t.index ["email"], name: "index_users_on_email"
     t.index ["hackatime_user_id"], name: "index_users_on_hackatime_user_id", unique: true, where: "(hackatime_user_id IS NOT NULL)"
     t.index ["hca_id"], name: "index_users_on_hca_id", unique: true
