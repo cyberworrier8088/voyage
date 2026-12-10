@@ -5695,8 +5695,8 @@
     border-radius: 999px;
     font-size: 0.6875rem;
     font-weight: 600;
-    color: var(--color-paper-50);
-    background-color: color-mix(in srgb, var(--color-ink-900) 75%, transparent);
+    color: var(--color-ink-900);
+    background-color: color-mix(in srgb, var(--color-paper-50) 88%, transparent);
     pointer-events: none;
   }
 

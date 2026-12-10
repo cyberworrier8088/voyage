@@ -87,6 +87,10 @@ class DevlogTimelapsesTest < ActionDispatch::IntegrationTest
     assert_select ".lapse-card video[src='https://cdn.lapse.example/tl-ok.mp4']"
     assert_select ".lapse-card .lapse-pill", text: "3 Dec 2026"
     assert_select ".lapse-card a[href='https://lapse.hackclub.com/timelapse/tl-two']", text: "Case print"
+    policy = response.headers["Content-Security-Policy"]
+    %w[img-src media-src].each do |directive|
+      assert_match %r{#{directive} [^;]*https://lookout\.hackclub-assets\.com}, policy
+    end
   end
 
   test "a timelapse that can't be chosen is refused and nothing is posted" do
