@@ -4,8 +4,7 @@ class MapWeatherChannel < ApplicationCable::Channel
   STREAM = "map_weather"
 
   def self.broadcast_current
-    kind = MapWeather.current
-    ActionCable.server.broadcast(STREAM, { key: kind.key, label: kind.label, emoji: kind.emoji })
+    ActionCable.server.broadcast(STREAM, MapWeather.current.payload)
   end
 
   def subscribed

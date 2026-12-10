@@ -75,6 +75,38 @@ class ThemeTest < ApplicationSystemTestCase
     assert_map_art_filter "brightness(1)"
   end
 
+  test "at night the rainbow is a shooting star and its pot is a fallen star that pays out" do
+    Setting.current.update!(map_weather: "rainbow")
+    visit overview_path
+    assert_selector ".overview--explored"
+    within("[data-weather-chip]") { assert_text "Rainbow" }
+    assert_button "Pot of gold, take the coins"
+
+    open_settings_panel
+    choose "Dark", allow_label_click: true
+    find("body").send_keys(:escape)
+    within("[data-weather-chip]") do
+      assert_text "Shooting star"
+      assert_no_text "Rainbow"
+    end
+    assert_no_text "Pot of gold, take the coins"
+    screenshot "theme/night-shooting-star"
+
+    click_on "Fallen star, collect the coins"
+    assert_text "in the fallen star"
+    assert_button "Empty fallen star", disabled: true
+  end
+
+  test "a clear night is a starry night" do
+    Setting.current.update!(map_weather: "clear")
+    visit overview_path
+    open_settings_panel
+    choose "Dark", allow_label_click: true
+    find("body").send_keys(:escape)
+    within("[data-weather-chip]") { assert_text "Starry night" }
+    screenshot "theme/night-clear"
+  end
+
   private
 
   # The filter transitions, so the computed value is read until it settles.

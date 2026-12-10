@@ -233,11 +233,13 @@
   html[data-theme="dark"] { color-scheme: dark; }
 
   /* Non-colour values can't use light-dark(), so night-only rules hang off this variable. */
-  :root { --map-night: brightness(1); }
-  html[data-theme="dark"] { --map-night: brightness(0.58) saturate(0.85); }
+  :root { --map-night: brightness(1); --day-only: inline; --night-only: none; }
+  html[data-theme="dark"] { --map-night: brightness(0.58) saturate(0.85); --day-only: none; --night-only: inline; }
   @media (prefers-color-scheme: dark) {
-    html:not([data-theme]) { --map-night: brightness(0.58) saturate(0.85); }
+    html:not([data-theme]) { --map-night: brightness(0.58) saturate(0.85); --day-only: none; --night-only: inline; }
   }
+  .day-only { display: var(--day-only); }
+  .night-only { display: var(--night-only); }
 
   :is(a[href], button, label[for], select, input:is([type="checkbox"], [type="radio"], [type="submit"], [type="button"])) {
     touch-action: manipulation;
@@ -3266,12 +3268,12 @@
     background-color: var(--weather-tint, transparent);
     transition: background-color 2s var(--ease-key);
   }
-  .map-weather--clear { --weather-tint: rgb(255 214 140 / 0.06); }
-  .map-weather--cloudy { --weather-tint: rgb(60 75 95 / 0.14); }
-  .map-weather--rain { --weather-tint: rgb(40 60 90 / 0.08); }
-  .map-weather--storm { --weather-tint: rgb(20 25 50 / 0.14); }
-  .map-weather--snow { --weather-tint: rgb(225 235 250 / 0.18); }
-  .map-weather--rainbow { --weather-tint: rgb(255 214 140 / 0.08); }
+  .map-weather--clear { --weather-tint: light-dark(rgb(255 214 140 / 0.06), rgb(60 70 140 / 0.1)); }
+  .map-weather--cloudy { --weather-tint: light-dark(rgb(60 75 95 / 0.14), rgb(30 30 60 / 0.16)); }
+  .map-weather--rain { --weather-tint: light-dark(rgb(40 60 90 / 0.08), rgb(20 30 60 / 0.14)); }
+  .map-weather--storm { --weather-tint: light-dark(rgb(20 25 50 / 0.14), rgb(10 10 30 / 0.2)); }
+  .map-weather--snow { --weather-tint: light-dark(rgb(225 235 250 / 0.18), rgb(180 195 235 / 0.1)); }
+  .map-weather--rainbow { --weather-tint: light-dark(rgb(255 214 140 / 0.08), rgb(60 70 140 / 0.1)); }
   .map-rainbow {
     opacity: 0;
     visibility: hidden;
@@ -3282,6 +3284,7 @@
     visibility: visible;
   }
   .map-rainbow > g {
+    display: var(--day-only);
     opacity: 0.7;
   }
   .map-rainbow__form,
@@ -3317,6 +3320,9 @@
   .map-rainbow__pot:disabled .map-rainbow__gold {
     display: none;
   }
+  .map-rainbow__pot:disabled .map-rainbow__star {
+    fill: #8a8598;
+  }
   .overview--region .map-rainbow__pot {
     pointer-events: none;
   }
@@ -3330,6 +3336,11 @@
     8% { opacity: 0.05; }
     16% { opacity: calc(var(--strike, 0.4) * 0.7); }
     100% { opacity: 0; }
+  }
+  /* Cursor fills are bright in both themes, so their dark text must stay dark. */
+  .map-cursor,
+  .map-chat {
+    color-scheme: light;
   }
   .map-cursor {
     --cursor-ink: var(--color-gold-500);
