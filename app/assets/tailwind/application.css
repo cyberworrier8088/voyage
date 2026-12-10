@@ -133,6 +133,8 @@
   --color-field: light-dark(#fff, #1a1030);
   /* Dims and drop shades stay dark in both themes, unlike ink-900. */
   --color-shade: light-dark(#231339, #07030d);
+  /* Text on fixed mid-tone fills, which stay the same colour in both themes. */
+  --color-cream: light-dark(#fdfaf1, #f3eedb);
   --color-map-ring: light-dark(#f1e78e, #e7cd65);
 }
 
@@ -417,12 +419,12 @@
   }
 
   .link:focus-visible {
-    color: var(--color-grape-600);
+    color: var(--color-grape-700);
   }
 
   @media (hover: hover) {
     .link:hover {
-      color: var(--color-grape-600);
+      color: var(--color-grape-700);
     }
   }
 
@@ -519,6 +521,7 @@
 
   .key--leaf {
     --key-fill: var(--color-green-500);
+    --key-ink: var(--color-shade);
   }
 
   .key--danger {
@@ -851,7 +854,7 @@
   }
 
   .field::placeholder {
-    color: var(--color-ink-500);
+    color: light-dark(var(--color-ink-500), var(--color-ink-300));
     font-weight: 500;
   }
 
@@ -1329,7 +1332,7 @@
     border: 0;
     border-radius: 0.5rem;
     background-color: var(--color-field);
-    box-shadow: var(--shadow-well);
+    box-shadow: var(--shadow-well), inset 0 0 0 1.5px light-dark(transparent, var(--color-ink-300));
     cursor: var(--cursor-pointer);
     transition:
       background-color var(--dur-swap) var(--ease-key),
@@ -1346,7 +1349,7 @@
     width: 0.4rem;
     height: 0.75rem;
     margin-top: -0.15rem;
-    border: solid var(--color-ink-900);
+    border: solid var(--color-shade);
     border-width: 0 3px 3px 0;
     transform: rotate(45deg) scale(0);
     transition: transform var(--dur-swap) var(--ease-pop);
@@ -1358,7 +1361,7 @@
     margin: 0;
     border: 0;
     border-radius: 999px;
-    background-color: var(--color-ink-900);
+    background-color: var(--color-shade);
     transform: scale(0);
   }
 
@@ -1694,6 +1697,7 @@
   .meter--grape { --meter-tone: var(--color-grape-400); }
 
   .stat {
+    color-scheme: light;
     padding: 0.9rem 1.15rem;
   }
 
@@ -1747,13 +1751,13 @@
     stroke-linecap: round;
   }
 
-  .line-chart__line--grape { stroke: var(--color-grape-600); }
+  .line-chart__line--grape { stroke: var(--color-grape-700); }
   .line-chart__line--sky { stroke: var(--color-sky-600); }
   .line-chart__line--gold { stroke: var(--color-gold-600); }
   .line-chart__line--green { stroke: var(--color-green-600); }
   .line-chart__line--red { stroke: var(--color-red-600); }
 
-  .line-chart__label--grape { fill: var(--color-grape-600); }
+  .line-chart__label--grape { fill: var(--color-grape-700); }
   .line-chart__label--sky { fill: var(--color-sky-600); }
   .line-chart__label--gold { fill: var(--color-gold-600); }
   .line-chart__label--green { fill: var(--color-green-600); }
@@ -1819,7 +1823,7 @@
   .cohort-cell--1 { background-color: var(--color-grape-100); }
   .cohort-cell--2 { background-color: var(--color-grape-300); }
   .cohort-cell--3 { background-color: var(--color-grape-400); color: var(--color-paper-50); }
-  .cohort-cell--4 { background-color: var(--color-grape-600); color: var(--color-paper-50); }
+  .cohort-cell--4 { background-color: var(--color-grape-600); color: var(--color-cream); }
 
   .badge-icon {
     --icon-base: var(--color-ink-200);
@@ -2595,6 +2599,7 @@
   }
 
   .tick.switch:checked::before {
+    background-color: var(--color-shade);
     transform: translateX(1.1rem);
   }
 
@@ -3449,7 +3454,7 @@
     height: 1.15rem;
     border-radius: 999px;
     background: var(--color-gold-500);
-    color: var(--color-ink-900);
+    color: var(--color-shade);
     font-family: var(--font-display);
     font-size: 0.65rem;
     font-weight: 700;
@@ -3572,8 +3577,8 @@
     min-height: 2rem;
     padding: 0.1rem 0.7rem;
     border-radius: var(--radius-chip);
-    background: color-mix(in srgb, var(--color-ink-900) 72%, transparent);
-    color: var(--color-paper-50);
+    background: color-mix(in srgb, var(--color-shade) 72%, transparent);
+    color: var(--color-cream);
     font-family: var(--font-display);
     font-size: var(--text-xs);
     font-weight: 600;
@@ -3709,7 +3714,7 @@
     display: block;
     width: fit-content;
     font-weight: 700;
-    color: var(--color-grape-600);
+    color: var(--color-grape-700);
     text-decoration: underline wavy 1px;
     text-underline-offset: 4px;
   }
@@ -4329,6 +4334,7 @@
     gap: 0.3rem;
   }
   .home-book__tab {
+    color-scheme: light;
     --tab-fill: var(--color-gold-500);
     width: calc(var(--book-tab) + var(--book-board) + var(--line));
     padding: 0.8rem 0 0.8rem calc(var(--book-board) + var(--line));
@@ -4557,6 +4563,7 @@
     font-family: var(--font-display);
     font-size: 0.875rem;
     font-weight: 700;
+    color-scheme: light;
     color: #fff;
     writing-mode: vertical-rl;
     cursor: var(--cursor-pointer);
@@ -4977,7 +4984,7 @@
 
   @media (hover: hover) {
     .feed-card__title:hover {
-      color: var(--color-grape-600);
+      color: var(--color-grape-700);
     }
   }
 
@@ -5297,7 +5304,7 @@
     margin-top: 0.75rem;
     overflow: hidden;
     border-radius: var(--radius-plate-sm);
-    background-color: var(--color-ink-900);
+    background-color: var(--color-shade);
     box-shadow: var(--shadow-soft-sm);
   }
 
@@ -5493,7 +5500,7 @@
     display: block;
     width: 100%;
     max-height: 24rem;
-    background-color: var(--color-ink-900);
+    background-color: var(--color-shade);
   }
 
   .review-lapses__pending {
@@ -5675,6 +5682,7 @@
 
   /* Slice offsets are pixels of the 750px scroll.webp; border widths keep the same 0.012rem-per-pixel scale so the rolls aren't distorted. */
   .doc-nav {
+    color-scheme: light;
     border-style: solid;
     border-width: 2.7rem 2.1rem 2.7rem 2.64rem;
     border-image: url("/scroll.webp") 225 175 225 220 fill;
@@ -5851,7 +5859,7 @@
     height: 1.75rem;
     border-radius: 999px;
     background-color: var(--color-grape-600);
-    color: var(--color-paper-50);
+    color: var(--color-cream);
     font-family: var(--font-display);
     font-weight: 700;
     font-size: 0.875rem;
@@ -6110,7 +6118,7 @@
     background-color: var(--color-blue-500);
     cursor: var(--cursor-pointer);
     transform: translateY(-50%);
-    filter: drop-shadow(0 2px 0 var(--color-ink-900));
+    filter: drop-shadow(0 2px 0 var(--color-shade));
   }
 
   .announcements__arrow--older {
@@ -6332,7 +6340,7 @@
     display: grid;
     place-items: center;
     height: 100%;
-    color: var(--color-paper-50);
+    color: var(--color-cream);
   }
 
   .scene__intro-sound {
@@ -6365,7 +6373,7 @@
   .skip {
     position: relative;
     min-height: 100dvh;
-    background: var(--color-ink-900);
+    background: var(--color-shade);
   }
 
   .skip__bg {
@@ -6523,7 +6531,7 @@
     font-family: var(--font-display);
     font-size: var(--text-sm);
     font-weight: 700;
-    color: var(--color-paper-50);
+    color: var(--color-cream);
     transform: translateY(-1.7rem) rotate(-1deg);
     margin-bottom: -1.7rem;
   }
@@ -6575,7 +6583,7 @@
     font-family: var(--font-display);
     font-size: var(--text-xs);
     font-weight: 700;
-    color: var(--npc-tone);
+    color: light-dark(var(--npc-tone), var(--npc-tone-light));
   }
 
   .scene--js .scene__line-speaker {
@@ -6597,7 +6605,7 @@
     width: 1.5rem;
     height: 1.5rem;
     line-height: 1;
-    color: var(--npc-tone);
+    color: light-dark(var(--npc-tone), var(--npc-tone-light));
     stroke-width: 3;
     animation: scene-caret 0.9s var(--ease-key) infinite;
   }
@@ -6700,17 +6708,19 @@
     height: 0;
     margin-right: 0.6rem;
     border-block: 0.4em solid transparent;
-    border-left: 0.55em solid var(--color-grape-600);
+    border-left: 0.55em solid var(--color-grape-700);
     vertical-align: -0.1em;
   }
 
   .choice:focus-visible {
     background-color: var(--color-gold-500);
+    color: var(--color-shade);
   }
 
   @media (hover: hover) {
     .choice:hover {
       background-color: var(--color-gold-500);
+      color: var(--color-shade);
     }
   }
 
@@ -6972,9 +6982,9 @@
     stroke-width: 2.5;
   }
 
-  .outcome__crest--green { background-color: var(--color-green-500); }
+  .outcome__crest--green { background-color: var(--color-green-500); color: var(--color-shade); }
   .outcome__crest--red { background-color: var(--color-red-500); color: var(--color-paper-50); }
-  .outcome__crest--gold { background-color: var(--color-gold-500); }
+  .outcome__crest--gold { background-color: var(--color-gold-500); color: var(--color-shade); }
 
   .tour {
     --tour-dark: color-mix(in srgb, var(--color-shade)60%, transparent);
@@ -7036,8 +7046,8 @@
     min-width: 0;
     --plate-fill: var(--color-paper-100);
     padding: 1.1rem 1rem 0.9rem;
-    border-color: var(--color-ink-900);
-    background-image: linear-gradient(180deg, var(--color-gold-100), var(--color-paper-100) 40%);
+    border-color: var(--color-shade);
+    background-image: linear-gradient(180deg, light-dark(var(--color-gold-100), var(--color-paper-200)), var(--color-paper-100) 40%);
     box-shadow: var(--shadow-lift);
   }
 
@@ -7118,7 +7128,7 @@
     font-family: var(--font-display);
     font-size: var(--text-sm);
     font-weight: 700;
-    color: var(--color-paper-50);
+    color: var(--color-cream);
     transform: rotate(-1deg);
   }
 
@@ -7355,11 +7365,13 @@
   .palette__row:focus-visible,
   .palette__row[aria-selected="true"] {
     background: var(--color-gold-500);
+    color: var(--color-shade);
   }
 
   @media (hover: hover) {
     .palette__row:hover {
       background: var(--color-gold-500);
+      color: var(--color-shade);
     }
   }
 
@@ -7967,6 +7979,7 @@
   .inventory-book__filter.is-current {
     --key-fill: var(--color-gold-500);
     --key-hover: var(--color-gold-500);
+    --key-ink: var(--color-shade);
   }
 
   .inventory-book__orders {
@@ -9301,7 +9314,7 @@
     width: 1rem;
     height: 1rem;
     flex-shrink: 0;
-    color: var(--color-grape-600);
+    color: var(--color-grape-700);
   }
 
   .activity-item__text {
@@ -9410,7 +9423,7 @@
   }
 
   .shop-gem-price {
-    color: var(--color-grape-600);
+    color: var(--color-grape-700);
     font-variant-numeric: tabular-nums;
   }
 
@@ -10305,7 +10318,7 @@
   .map-unlock .map-lock__hatch {
     fill: url("#map-lock-hatch");
     fill-opacity: 0.22;
-    stroke: var(--color-ink-900);
+    stroke: var(--color-shade);
     stroke-width: 5;
     stroke-dasharray: 16 11;
     stroke-linecap: round;
@@ -10614,12 +10627,12 @@
 
   .campaign-route__stop--done {
     background-color: var(--color-green-500);
-    color: var(--color-ink-900);
+    color: var(--color-shade);
   }
 
   .campaign-route__stop--current {
     background-color: var(--color-grape-600);
-    color: var(--color-paper-50);
+    color: var(--color-cream);
   }
 
   .campaign-route__stop--off-path {
@@ -10717,7 +10730,7 @@
     padding: 0.125rem 0.625rem;
     border-radius: 999px;
     background-color: var(--color-grape-600);
-    color: var(--color-paper-50);
+    color: var(--color-cream);
     font-family: var(--font-heading);
     font-size: var(--text-xs);
     font-weight: 700;
@@ -11058,6 +11071,7 @@
   }
 
   .map-trail__node {
+    color-scheme: light;
     --space: var(--color-blue-500);
     --space-rim: var(--color-blue-700);
     pointer-events: auto;
@@ -11215,7 +11229,7 @@
     padding: 0 0.35rem;
     border-radius: 999px;
     background-color: var(--color-grape-600);
-    color: var(--color-paper-50);
+    color: var(--color-cream);
     font-family: var(--font-body);
     font-size: 0.7rem;
     font-weight: 700;
@@ -11908,6 +11922,7 @@
   }
 
   .circuit-sky {
+    color-scheme: light;
     position: relative;
     overflow: hidden;
     padding: 1.25rem 1.25rem 1.5rem;
