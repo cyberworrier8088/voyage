@@ -479,8 +479,9 @@ class Project < ApplicationRecord
   end
 
   def unpaid_devlog_coins
-    counted = devlogs.approved.pluck(:id)
-    (counted.size - Devlog.paid_ids(counted).size) * LedgerEntry::COIN_VALUES["devlogged"]
+    counted = devlogs.approved.pluck(:id, :coins).to_h
+    paid = Devlog.paid_ids(counted.keys)
+    counted.sum { |id, coins| paid.include?(id) ? 0 : coins }
   end
 
   def ledger_entries

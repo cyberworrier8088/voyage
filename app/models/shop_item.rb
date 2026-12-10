@@ -151,7 +151,7 @@ class ShopItem < ApplicationRecord
 
   def self.hours_for_coins(coins, devlogs: false)
     per_hour = COINS_PER_HOUR
-    per_hour += LedgerEntry::COIN_VALUES.fetch("devlogged") * 3600.0 / Setting.current.devlog_interval_seconds if devlogs
+    per_hour += Devlog::COINS_PER_HOUR if devlogs
     (coins / per_hour).ceil
   end
 

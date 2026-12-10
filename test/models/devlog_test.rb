@@ -29,26 +29,6 @@ class DevlogTest < ActiveSupport::TestCase
     @project.reload
   end
 
-  test "the first devlog needs no tracked time, the second waits a full interval" do
-    log_seconds(0)
-
-    assert Devlog.open_for?(@project)
-    assert write_devlog.persisted?
-    assert_not Devlog.open_for?(@project)
-  end
-
-  test "the next slot is measured from the last devlog, not from zero" do
-    log_seconds(8.hours.to_i)
-    write_devlog
-
-    assert_not Devlog.open_for?(@project), "eight hours bought one slot, not two"
-    assert_equal 8.hours.to_i, Devlog.seconds_remaining(@user)
-
-    log_seconds(16.hours.to_i)
-
-    assert Devlog.open_for?(@project)
-  end
-
   test "more hours never mean more coins" do
     log_seconds(70.hours.to_i)
     devlog = write_devlog
@@ -56,7 +36,7 @@ class DevlogTest < ActiveSupport::TestCase
     devlog.approve!(reviewer: @reviewer)
     approve_the_project
 
-    assert_equal LedgerEntry::COIN_VALUES["devlogged"], LedgerEntry.find_by(source: devlog).coins
+    assert_equal Devlog::MAX_COINS, LedgerEntry.find_by(source: devlog).coins
   end
 
   test "a devlog stays pending until the project is submitted" do

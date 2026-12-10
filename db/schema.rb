@@ -306,6 +306,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_150000) do
     t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.integer "coins", default: 0, null: false
+    t.integer "carried_seconds", default: 0, null: false
     t.index ["body"], name: "index_devlogs_on_body_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["project_id", "created_at"], name: "index_devlogs_on_project_id_and_created_at"
     t.index ["reviewer_id"], name: "index_devlogs_on_reviewer_id"

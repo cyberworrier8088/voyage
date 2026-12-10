@@ -90,9 +90,10 @@ module Ui
       { target: ".project-devlogs", title: "Devlogs", place: "left", pose: "up",
         body: "Devlogs are short entries for updates in your project! They're optional, but will help other Voyagers see what you're up to!" },
       { target: ".project-devlogs", title: "Devlogs", place: "left",
-        body: "Your first devlog can record as many hours as you'd like! After that, you can only make a devlog every %{hours} worked on your project." },
+        body: "You can post a devlog whenever you want! Every 4 hours of coding time it covers earns a coin. Any time left over counts toward your next devlog." },
       { target: ".project-devlogs", title: "Devlogs", place: "left", pose: "crouch",
-        body: "You get #{LedgerEntry::COIN_VALUES['devlogged']} coins for every approved devlog you make, on top of your project's working time payout!" }
+        body: "Each approved devlog earns 1 coin per 4 hours it covers, up to #{Devlog::MAX_COINS} coins. " \
+              "Time past 8 hours in one devlog earns nothing extra. You'll get the coins once your project passes review." }
     ].freeze
 
     SEEN_COLUMNS = { walkthrough: :tour_seen_at, devlog: :devlog_tour_seen_at }.freeze
@@ -103,10 +104,7 @@ module Ui
     # Only safe for walks with no `hold` steps, or a hold could be marked seen before the person acts on it.
     MARK_ON_OPEN = %i[devlog].freeze
 
-    def self.devlog_steps
-      hours = Devlog.spell(Devlog.interval_seconds)
-      DEVLOG_STEPS.map { |step| step.merge(body: format(step[:body], hours: hours)) }
-    end
+    def self.devlog_steps = DEVLOG_STEPS
 
     # Only the practice project is part of the walk; other projects never show it.
     def self.show_steps(project, user)

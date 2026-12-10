@@ -61,7 +61,7 @@ class NextStep
   def devlog_due
     project, seconds = projects.select(&:devloggable?)
                                .map { |p| [ p, Devlog.seconds_since_last(p) ] }
-                               .select { |_, s| s >= Devlog.interval_seconds }
+                               .select { |p, _| Devlog.payout(p).max? }
                                .max_by(&:last)
     return unless project
 

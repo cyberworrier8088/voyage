@@ -113,7 +113,7 @@ class ReshipApprovedProjectTest < ActionDispatch::IntegrationTest
 
     @project.reload
     assert @project.rejected?
-    clawed = LedgerEntry::COIN_VALUES["devlogged"] + ShopItem.coins_for_hours(4)
+    clawed = Devlog::MAX_COINS + ShopItem.coins_for_hours(4)
     assert_equal before - clawed, user.reload.coins
     assert LedgerEntry.paid?(user: user, kind: :approved, source: @project)
     assert_equal %w[approved reverted], @project.ship_snapshots.order(:created_at).pluck(:verdict)

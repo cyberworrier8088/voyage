@@ -103,30 +103,30 @@ class Devlog < ApplicationRecord
     project.counted_seconds - project.devlogs.maximum(:project_seconds_at).to_i
   end
 
-  def self.interval_seconds = Setting.current.devlog_interval_seconds
+  SECONDS_PER_COIN = 4.hours.to_i
+  MAX_COINS = 2
+  # ShopItem hour estimates assume this rate; it matches the old 2 coins per 8 hours.
+  COINS_PER_HOUR = 3600.0 / SECONDS_PER_COIN
 
-  # The first devlog is open straight away; the interval only spaces out the ones after it.
-  def self.seconds_remaining(project)
-    return 0 unless project.devlogs.exists?
+  Payout = Data.define(:covered_seconds, :coins, :carried_seconds) do
+    def max? = coins == MAX_COINS
+    def seconds_to_next_coin = SECONDS_PER_COIN - carried_seconds
+  end
 
-    [ interval_seconds - seconds_since_last(project), 0 ].max
+  # Time under 4 hours carries to the next devlog; time past the 8 hours that pay the maximum does not.
+  def self.payout(project)
+    last = project.devlogs.reorder(:project_seconds_at, :id).last
+    covered = [ project.counted_seconds - last&.project_seconds_at.to_i, 0 ].max
+    pool = [ last&.carried_seconds.to_i + covered, SECONDS_PER_COIN * MAX_COINS ].min
+    coins = pool / SECONDS_PER_COIN
+    Payout.new(covered_seconds: covered, coins: coins, carried_seconds: pool - (coins * SECONDS_PER_COIN))
   end
 
   def self.gate(project)
-    return "You can't devlog to this project right now." unless project.devloggable?
-
-    wait = seconds_remaining(project)
-    return "The next devlog can be made after #{spell(wait)} of tracked time." if wait.positive?
-
-    nil
+    "You can't devlog to this project right now." unless project.devloggable?
   end
 
   def self.open_for?(project) = gate(project).nil?
-
-  def self.spell(seconds)
-    hours = (seconds / 3600.0).ceil
-    "#{hours} #{'hour'.pluralize(hours)}"
-  end
 
   # Paid with the whole submission at its release; a devlog can only be answered while that is still ahead.
   def approve!(reviewer:, note: nil)
@@ -166,7 +166,7 @@ class Devlog < ApplicationRecord
   def pay!(actor: nil)
     return nil unless approved?
 
-    LedgerEntry.grant!(user: user, kind: :devlogged, source: self, actor: actor || reviewer)
+    LedgerEntry.grant!(user: user, kind: :devlogged, source: self, actor: actor || reviewer, coins: coins)
   end
 
   # Net of reversals: a payout clawed back by an approval revert leaves the devlog unpaid, so a later re-release can pay it again.
@@ -196,8 +196,6 @@ class Devlog < ApplicationRecord
 
   def media_for_display(attachment) = display_url(attachment, :display)
 
-  def pending_coins = LedgerEntry::COIN_VALUES["devlogged"]
-
   private
 
   # Review can finish weeks later, so the quest is paid or taken back in the week the devlog was posted.
@@ -226,9 +224,13 @@ class Devlog < ApplicationRecord
     self.seconds_at = user&.counted_seconds.to_i
     return if project.nil?
 
+    # Save's transaction is already open here, so two posts at once can't both spend the same carried time.
+    project.lock! if project.persisted?
+    payout = self.class.payout(project)
     self.project_seconds_at = project.counted_seconds
-    previous = project.devlogs.maximum(:project_seconds_at).to_i
-    self.covered_seconds = [ project_seconds_at - previous, 0 ].max
+    self.covered_seconds = payout.covered_seconds
+    self.coins = payout.coins
+    self.carried_seconds = payout.carried_seconds
   end
 
   # `body` is kept on the event as a fallback for history if the devlog is later deleted.
@@ -247,8 +249,6 @@ class Devlog < ApplicationRecord
     return if project.blank? || user.blank?
     return if project.user_id != user_id
 
-    # Validation runs inside the save's transaction, so this lock holds until the devlog is written.
-    project.lock!
     reason = self.class.gate(project)
     errors.add(:base, reason) if reason
   end

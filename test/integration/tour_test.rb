@@ -32,17 +32,6 @@ class TourTest < ActionDispatch::IntegrationTest
     assert_select steps[3]["target"], count: 1
   end
 
-  test "the devlog walk names the tracked hours the interval setting asks for" do
-    Setting.current.update!(devlog_interval_seconds: 5 * 3600)
-    @user.update!(tour_seen_at: Time.current)
-    project = create_project(user: @user)
-
-    get project_path(project, tour: "devlog")
-
-    steps = JSON.parse(css_select("[data-controller='tour']").first["data-tour-steps-value"])
-    assert(steps.any? { it["body"].include?("5 hours more of tracked coding time") }, steps.pluck("body").inspect)
-  end
-
   test "the settings panel can ask for the home walk again" do
     @user.update!(tour_seen_at: Time.current)
 
