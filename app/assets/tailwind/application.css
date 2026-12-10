@@ -7813,6 +7813,7 @@
       padding: var(--gutter-top) 1rem var(--gutter-bottom);
     }
     .shop-book .plate-scroll {
+      overflow: visible;
       max-height: none;
     }
   }
@@ -7872,6 +7873,16 @@
 
   .shop-slot > .save-item .key {
     background: color-mix(in oklab, var(--color-ground-100) 85%, transparent);
+  }
+
+  .shop-slot:has(> .shop-row) > .save-item {
+    top: 50%;
+    right: 0.5rem;
+    translate: 0 -50%;
+  }
+
+  .shop-slot:has(> .save-item) > .shop-row {
+    padding-right: 3.75rem;
   }
 
   .save-item.is-saved .key__icon {
@@ -8388,6 +8399,11 @@
 
     .shop-card {
       padding: 0.5rem;
+    }
+
+    .shop-card .shop-price {
+      align-self: stretch;
+      padding-inline: 0.5rem;
     }
   }
 
