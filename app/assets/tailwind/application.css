@@ -531,6 +531,7 @@
   }
 
   .key--gold {
+    color-scheme: light;
     --key-fill: var(--color-gold-300);
   }
 
@@ -732,7 +733,7 @@
   .pill-heading--start,
   .doc .doc-body h2 { text-align: left; }
   .pill-heading--sky { --pill-fill: var(--color-sky-400); --pill-pattern: var(--color-blue-500); }
-  .pill-heading--gold { --pill-fill: var(--color-gold-300); --pill-pattern: var(--color-gold-500); }
+  .pill-heading--gold { color-scheme: light; --pill-fill: var(--color-gold-300); --pill-pattern: var(--color-gold-500); }
   .pill-heading--green { --pill-fill: var(--color-green-200); --pill-pattern: var(--color-green-500); }
 
   .plate__title {
@@ -2089,11 +2090,13 @@
 
   button.band__chip:focus-visible,
   button.band__chip[aria-expanded="true"] {
+    color-scheme: light;
     --chip-fill: var(--color-gold-300);
   }
 
   @media (hover: hover) {
     button.band__chip:hover {
+      color-scheme: light;
       --chip-fill: var(--color-gold-300);
     }
   }
@@ -3716,6 +3719,8 @@
     margin-left: -0.3rem;
     padding: 0 0.3rem;
     border-radius: 0.375rem;
+    color-scheme: light;
+    color: var(--color-ink-900);
     background-color: var(--color-gold-300);
     box-decoration-break: clone;
   }
@@ -3815,6 +3820,8 @@
     margin-top: var(--rule);
     padding: 1.4rem 1.1rem 1rem;
     rotate: -2deg;
+    color-scheme: light;
+    color: var(--color-ink-900);
     background-color: var(--color-gold-300);
     box-shadow: var(--shadow-soft-sm);
     line-height: 1.35;
@@ -4904,6 +4911,7 @@
 
   .tab.is-current,
   .tab[aria-selected="true"] {
+    color-scheme: light;
     --tab-fill: var(--color-gold-300);
     font-weight: 700;
     text-decoration: underline;
@@ -5372,6 +5380,7 @@
   }
 
   .devlog-card__deck .key--gold:not(.devlog-card__comments *) {
+    color-scheme: light;
     --key-fill: var(--color-gold-300);
     --key-ink: var(--color-ink-900);
   }
@@ -8212,6 +8221,8 @@
 
   .shop-card__flag--pick,
   .shop-card__flag--sale {
+    color-scheme: light;
+    color: var(--color-ink-900);
     background-color: var(--color-gold-300);
   }
 
@@ -9698,6 +9709,8 @@
     width: 3.5rem;
     height: 3.5rem;
     border-radius: 999px;
+    color-scheme: light;
+    color: var(--color-ink-900);
     background-color: var(--color-gold-300);
     box-shadow: var(--shadow-soft);
     font-family: var(--font-heading);
@@ -9855,6 +9868,7 @@
     animation: fishing-perfect 1.5s ease-out forwards;
     padding: 0.125rem 0.625rem;
     border-radius: 999px;
+    color-scheme: light;
     background-color: var(--color-gold-300);
     box-shadow: var(--shadow-soft-sm);
     font-family: var(--font-heading);
@@ -10163,6 +10177,8 @@
     padding: 0.25rem 0.625rem;
     border-radius: 999px;
     border: 0;
+    color-scheme: light;
+    color: var(--color-ink-900);
     background-color: var(--color-gold-300);
     box-shadow: var(--shadow-soft-edge);
     font-size: var(--text-xs);
@@ -10247,6 +10263,7 @@
   .tbh-board__prestige {
     padding: 0 0.375rem;
     border-radius: 999px;
+    color-scheme: light;
     background-color: var(--color-gold-300);
     font-size: var(--text-xs);
     font-weight: 700;
@@ -11446,6 +11463,8 @@
 
   .table th {
     padding: 0.75rem 1.25rem;
+    color-scheme: light;
+    color: var(--color-ink-900);
     background-color: var(--color-gold-300);
     box-shadow: inset 0 -4px 0 var(--color-gold-400);
     font-weight: 600;
@@ -12707,6 +12726,7 @@
   @media (hover: hover) {
     .avatar-maker__option--prize:hover,
     .avatar-maker__option--prize.avatar-maker__option--locked:hover {
+      color-scheme: light;
       background-color: var(--color-gold-300);
     }
   }
