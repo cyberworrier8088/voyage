@@ -22,6 +22,7 @@ export default class extends Controller {
   connect() {
     if (this.lineTargets.length === 0) return
 
+    this.liveBackdrop()
     this.element.classList.add("scene--js")
     this.index = 0
     this.finished = false
@@ -493,6 +494,16 @@ export default class extends Controller {
 
   latest(key) {
     return this.lineTargets.slice(0, this.index + 1).map((line) => line.dataset[key]).filter(Boolean).at(-1)
+  }
+
+  // Safari leaves a video built by a Turbo body swap unpainted; a copy inserted into the live page plays.
+  // A permanent backdrop is already such a copy, so it is kept as it is.
+  liveBackdrop() {
+    if (!this.hasVideoBackdrop || this.backdropTarget.dataset.live) return
+
+    const fresh = this.backdropTarget.cloneNode(true)
+    fresh.dataset.live = "true"
+    this.backdropTarget.replaceWith(fresh)
   }
 
   // Reassigning an unchanged src restarts a video backdrop from its first frame.
