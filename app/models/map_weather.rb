@@ -2,11 +2,18 @@
 
 # Everyone on the map sees the same weather: it is picked from the time slot, not per visit.
 module MapWeather
-  Kind = Data.define(:key, :label, :emoji, :weight)
+  # The dark theme shows the night label and emoji; the weather itself is the same for everyone.
+  Kind = Data.define(:key, :label, :emoji, :weight, :night_label, :night_emoji) do
+    def initialize(night_label: nil, night_emoji: nil, **attrs)
+      super(night_label: night_label || attrs[:label], night_emoji: night_emoji || attrs[:emoji], **attrs)
+    end
+
+    def payload = to_h.except(:weight)
+  end
 
   KINDS = [
-    Kind.new(key: "clear", label: "Clear skies", emoji: "☀️", weight: 4),
-    Kind.new(key: "rainbow", label: "Rainbow", emoji: "🌈", weight: 0),
+    Kind.new(key: "clear", label: "Clear skies", emoji: "☀️", weight: 4, night_label: "Starry night", night_emoji: "🌙"),
+    Kind.new(key: "rainbow", label: "Rainbow", emoji: "🌈", weight: 0, night_label: "Shooting star", night_emoji: "🌠"),
     Kind.new(key: "cloudy", label: "Cloudy", emoji: "☁️", weight: 3),
     Kind.new(key: "rain", label: "Rain", emoji: "🌧️", weight: 3),
     Kind.new(key: "storm", label: "Thunderstorm", emoji: "⛈️", weight: 1),

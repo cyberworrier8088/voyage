@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { SETTINGS, SETTINGS_CHANGED, enabled } from "settings"
+import { SETTINGS, SETTINGS_CHANGED, THEME_CHANGED, darkTheme, enabled } from "settings"
 
 const VERTEX = `
 attribute vec2 position;
@@ -19,6 +19,7 @@ uniform mat2 toMap;
 uniform vec2 mapSize;
 uniform sampler2D shore;
 uniform float hasShore;
+uniform float night;
 
 const float PI = 3.14159265;
 const vec3 INTERSECTION_COLOR = vec3(0.52, 0.84, 0.80);
@@ -26,6 +27,7 @@ const vec3 WATER_COLOR = vec3(0.16, 0.62, 0.69);
 const vec3 FOG_COLOR = vec3(0.10, 0.40, 0.49);
 const vec3 LINE_COLOR = vec3(0.56, 0.78, 0.84);
 const vec3 FOAM_COLOR = vec3(0.96, 0.96, 0.92);
+const vec3 NIGHT_TINT = vec3(0.45, 0.36, 0.5);
 const float INTERSECTION_THRESHOLD = 0.16;
 const float FOAM_LINES_SPEED = 0.35;
 // shore.png extends this many map units past each map edge.
@@ -98,6 +100,7 @@ void main() {
   vec2 frame = gl_FragCoord.xy / vec2(height * 4.0 / 3.0, height) - 0.5;
   color *= 1.0 - 0.28 * floor(smoothstep(0.35, 0.85, length(frame)) * 3.0 + dither) / 3.0;
 
+  color = mix(color, color * NIGHT_TINT, night);
   gl_FragColor = vec4(color, 1.0);
 }
 `
@@ -137,6 +140,12 @@ export default class extends Controller {
 
     this.onChange = () => this.#schedule()
     window.addEventListener(SETTINGS_CHANGED, this.onChange)
+    this.night = darkTheme()
+    this.onTheme = () => {
+      this.night = darkTheme()
+      if (!this.#animating()) this.#draw()
+    }
+    window.addEventListener(THEME_CHANGED, this.onTheme)
     document.addEventListener("visibilitychange", this.onChange)
     // A zoom glide moves the map, so a still frame is redrawn until it settles.
     this.onMove = () => this.#follow()
@@ -154,6 +163,7 @@ export default class extends Controller {
     this.resize.disconnect()
     this.intersection.disconnect()
     window.removeEventListener(SETTINGS_CHANGED, this.onChange)
+    window.removeEventListener(THEME_CHANGED, this.onTheme)
     document.removeEventListener("visibilitychange", this.onChange)
     this.element.removeEventListener("transitionrun", this.onMove)
     this.element.removeEventListener("map-zoom:frame", this.onMove)
@@ -183,7 +193,7 @@ export default class extends Controller {
     const position = gl.getAttribLocation(program, "position")
     gl.enableVertexAttribArray(position)
     gl.vertexAttribPointer(position, 2, gl.FLOAT, false, 0, 0)
-    this.uniforms = Object.fromEntries(["time", "height", "origin", "toMap", "mapSize", "shore", "hasShore"]
+    this.uniforms = Object.fromEntries(["time", "height", "origin", "toMap", "mapSize", "shore", "hasShore", "night"]
       .map((name) => [name, gl.getUniformLocation(program, name)]))
     return true
   }
@@ -285,6 +295,7 @@ export default class extends Controller {
     gl.uniform2f(u.mapSize, this.widthValue, this.heightValue)
     gl.uniform1i(u.shore, 0)
     gl.uniform1f(u.hasShore, this.shoreReady ? 1 : 0)
+    gl.uniform1f(u.night, this.night ? 1 : 0)
     gl.drawArrays(gl.TRIANGLES, 0, 3)
   }
 }

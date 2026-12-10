@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" <%= tag.attributes(data: { theme: theme_attribute, theme_forced: content_for(:forced_theme) }) %>>
   <head>
     <title><%= content_for(:title).presence || Keep::NAME %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -8,7 +8,7 @@
     <meta name="apple-mobile-web-app-title" content="<%= Keep::NAME %>">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="description" content="<%= Keep::TAGLINE %>">
-    <meta name="theme-color" content="#f3eedb">
+    <%= theme_color_tags %>
     <%= sound_meta_tags %>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>

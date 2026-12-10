@@ -4,12 +4,13 @@ require "test_helper"
 
 class MapWeatherChannelTest < ActionCable::Channel::TestCase
   test "setting the weather broadcasts it, and going back to automatic broadcasts the rotation" do
-    assert_broadcast_on(MapWeatherChannel::STREAM, key: "snow", label: "Snow", emoji: "❄️") do
-      Setting.current.update!(map_weather: "snow")
+    assert_broadcast_on(MapWeatherChannel::STREAM, key: "clear", label: "Clear skies", emoji: "☀️",
+                                                   night_label: "Starry night", night_emoji: "🌙") do
+      Setting.current.update!(map_weather: "clear")
     end
 
     rotation = MapWeather.rotation
-    assert_broadcast_on(MapWeatherChannel::STREAM, key: rotation.key, label: rotation.label, emoji: rotation.emoji) do
+    assert_broadcast_on(MapWeatherChannel::STREAM, rotation.payload) do
       Setting.current.update!(map_weather: "")
     end
   end

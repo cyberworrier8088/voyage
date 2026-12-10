@@ -65,3 +65,16 @@ export function setVolume(level) {
 export function reducedMotion() {
   return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
 }
+
+export const THEME_CHANGED = "keep:theme-changed"
+const DARK_QUERY = window.matchMedia?.("(prefers-color-scheme: dark)")
+
+// <html data-theme> is set for an explicit choice; without it the OS setting applies.
+export function darkTheme() {
+  const theme = document.documentElement.dataset.theme
+  if (theme) return theme === "dark"
+
+  return DARK_QUERY?.matches ?? false
+}
+
+DARK_QUERY?.addEventListener("change", () => window.dispatchEvent(new CustomEvent(THEME_CHANGED)))

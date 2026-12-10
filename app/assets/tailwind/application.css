@@ -7,72 +7,72 @@
 }
 
 @theme {
-  --color-ink-900: #231339;
-  --color-ink-700: #363255;
-  --color-ink-500: #555171;
-  --color-ink-300: #a9afd0;
-  --color-ink-200: #cacbd5;
+  --color-ink-900: light-dark(#231339, #f3eedb);
+  --color-ink-700: light-dark(#363255, #d8d2e6);
+  --color-ink-500: light-dark(#555171, #aca7c6);
+  --color-ink-300: light-dark(#a9afd0, #6c6689);
+  --color-ink-200: light-dark(#cacbd5, #4c4668);
 
-  --color-paper-50: #fdfaf1;
-  --color-paper-100: #f3eedb;
-  --color-paper-200: #ece2cd;
-  --color-paper-300: #baa284;
+  --color-paper-50: light-dark(#fdfaf1, #2a1c43);
+  --color-paper-100: light-dark(#f3eedb, #201537);
+  --color-paper-200: light-dark(#ece2cd, #362957);
+  --color-paper-300: light-dark(#baa284, #4a3d68);
 
-  --color-ground-100: #f8f4e6;
-  --color-ground-200: #f3eedb;
-  --color-ground-300: #e7d9c1;
+  --color-ground-100: light-dark(#f8f4e6, #1d1230);
+  --color-ground-200: light-dark(#f3eedb, #170d27);
+  --color-ground-300: light-dark(#e7d9c1, #2a1c43);
 
-  --color-red-50: #f4ded2;
-  --color-red-100: #f5d0cb;
-  --color-red-200: #f6b8be;
-  --color-red-400: #ee848f;
-  --color-red-500: #e65160;
-  --color-red-600: #ce3944;
-  --color-red-700: #b72128;
+  --color-red-50: light-dark(#f4ded2, #3d1a24);
+  --color-red-100: light-dark(#f5d0cb, #4a1d29);
+  --color-red-200: light-dark(#f6b8be, #5e2430);
+  --color-red-400: light-dark(#ee848f, #c4505c);
+  --color-red-500: light-dark(#e65160, #ee6b78);
+  --color-red-600: light-dark(#ce3944, #f08a94);
+  --color-red-700: light-dark(#b72128, #f6b8be);
 
-  --color-gold-100: #f2eab1;
-  --color-gold-300: #f1e78e;
-  --color-gold-400: #ecda7a;
+  --color-gold-100: light-dark(#f2eab1, #3a3118);
+  --color-gold-300: light-dark(#f1e78e, #5c4a1c);
+  --color-gold-400: light-dark(#ecda7a, #8a7230);
   --color-gold-500: #e7cd65;
-  --color-gold-600: #cfa04d;
-  --color-gold-700: #8b5636;
-  --color-wood-300: #e7d9c1;
+  --color-gold-600: light-dark(#cfa04d, #ecda7a);
+  --color-gold-700: light-dark(#8b5636, #f1e78e);
+  --color-wood-300: light-dark(#e7d9c1, #3b2f57);
   --color-wood-500: #baa284;
-  --color-wood-700: #926850;
+  --color-wood-700: light-dark(#926850, #e7d9c1);
 
-  --color-yellow-100: #f2ecc4;
+  --color-yellow-100: light-dark(#f2ecc4, #3a3118);
   --color-yellow-500: #e7cd65;
-  --color-yellow-600: #b77235;
+  --color-yellow-600: light-dark(#b77235, #e8b77a);
 
-  --color-green-50: #e1ecc2;
-  --color-green-100: #d2ebae;
-  --color-green-200: #b7e889;
-  --color-green-400: #93d36f;
-  --color-green-500: #6fbe55;
-  --color-green-600: #237a19;
-  --color-green-700: #236b1e;
+  --color-green-50: light-dark(#e1ecc2, #1c3320);
+  --color-green-100: light-dark(#d2ebae, #23401f);
+  --color-green-200: light-dark(#b7e889, #2f5a26);
+  --color-green-400: light-dark(#93d36f, #5fa847);
+  --color-green-500: light-dark(#6fbe55, #7fcc63);
+  --color-green-600: light-dark(#237a19, #93d36f);
+  --color-green-700: light-dark(#236b1e, #b7e889);
 
-  --color-sky-100: #c4e1e6;
-  --color-sky-400: #9dd7ef;
-  --color-sky-500: #9dd7ef;
-  --color-sky-600: #2150a7;
+  --color-sky-100: light-dark(#c4e1e6, #183a4f);
+  --color-sky-400: light-dark(#9dd7ef, #2a6f91);
+  --color-sky-500: light-dark(#9dd7ef, #2a6f91);
+  --color-sky-600: light-dark(#2150a7, #9dd7ef);
 
-  --color-blue-100: #c4e1e6;
-  --color-blue-500: #2494cc;
-  --color-blue-600: #2272ba;
-  --color-blue-700: #2150a7;
-  --color-blue-800: #2150a7;
+  --color-blue-100: light-dark(#c4e1e6, #183a4f);
+  --color-blue-500: light-dark(#2494cc, #4fb3e3);
+  --color-blue-600: light-dark(#2272ba, #6cc2ea);
+  --color-blue-700: light-dark(#2150a7, #9dd7ef);
+  --color-blue-800: light-dark(#2150a7, #c4e1e6);
 
-  --color-grape-100: #eed7d8;
-  --color-grape-300: #e4a0d0;
-  --color-grape-400: #c26ca8;
-  --color-grape-500: #9f3880;
+  --color-grape-100: light-dark(#eed7d8, #43213f);
+  --color-grape-300: light-dark(#e4a0d0, #5e2a55);
+  --color-grape-400: light-dark(#c26ca8, #a8508f);
+  --color-grape-500: light-dark(#9f3880, #d067ac);
   --color-grape-600: #902c76;
-  --color-grape-700: #801f6d;
+  --color-grape-700: light-dark(#801f6d, #e4a0d0);
 
-  --color-pink-100: #ebc3d5;
-  --color-pink-500: #e4a0d0;
-  --color-pink-600: #9f3880;
+  --color-pink-100: light-dark(#ebc3d5, #43213f);
+  --color-pink-500: light-dark(#e4a0d0, #5e2a55);
+  --color-pink-600: light-dark(#9f3880, #e4a0d0);
 
   --font-heading: "Balsamiq Sans", ui-rounded, system-ui, sans-serif;
   --font-hand: "Rock Salt", "Balsamiq Sans", cursive;
@@ -121,15 +121,19 @@
 @theme inline {
   --shadow-focus: 0 0 0 3px var(--color-paper-50), 0 0 0 6px var(--color-blue-700);
   --shadow-shine: inset 0 2px 0 rgb(255 255 255 / 0.4);
-  --shadow-well: inset 0 3px 0 rgb(35 19 57 / 0.12);
-  --shadow-lift: 0 10px 18px -6px rgb(35 19 57 / 0.22);
-  --shadow-lift-sm: 0 8px 10px -4px rgb(35 19 57 / 0.25);
-  --shadow-soft: 0 1px 2px rgb(35 19 57 / 0.06), 0 10px 28px rgb(35 19 57 / 0.08);
-  --shadow-soft-sm: 0 1px 2px rgb(35 19 57 / 0.1), 0 4px 10px rgb(35 19 57 / 0.08);
-  --shadow-soft-edge: inset 0 -3px 0 rgb(35 19 57 / 0.12);
-  --shadow-soft-press: inset 0 2px 4px rgb(35 19 57 / 0.16);
-  --shadow-chat: 0 2px 0 rgb(35 19 57 / 0.35);
-  --color-soft-fill: #e7d9c1;
+  --shadow-well: inset 0 3px 0 light-dark(rgb(35 19 57 / 0.12), rgb(0 0 0 / 0.35));
+  --shadow-lift: 0 10px 18px -6px light-dark(rgb(35 19 57 / 0.22), rgb(0 0 0 / 0.5));
+  --shadow-lift-sm: 0 8px 10px -4px light-dark(rgb(35 19 57 / 0.25), rgb(0 0 0 / 0.5));
+  --shadow-soft: 0 1px 2px light-dark(rgb(35 19 57 / 0.06), rgb(0 0 0 / 0.3)), 0 10px 28px light-dark(rgb(35 19 57 / 0.08), rgb(0 0 0 / 0.35));
+  --shadow-soft-sm: 0 1px 2px light-dark(rgb(35 19 57 / 0.1), rgb(0 0 0 / 0.3)), 0 4px 10px light-dark(rgb(35 19 57 / 0.08), rgb(0 0 0 / 0.3));
+  --shadow-soft-edge: inset 0 -3px 0 light-dark(rgb(35 19 57 / 0.12), rgb(0 0 0 / 0.3));
+  --shadow-soft-press: inset 0 2px 4px light-dark(rgb(35 19 57 / 0.16), rgb(0 0 0 / 0.4));
+  --shadow-chat: 0 2px 0 light-dark(rgb(35 19 57 / 0.35), rgb(0 0 0 / 0.35));
+  --color-soft-fill: light-dark(#e7d9c1, #3b2f57);
+  --color-field: light-dark(#fff, #1a1030);
+  /* Dims and drop shades stay dark in both themes, unlike ink-900. */
+  --color-shade: light-dark(#231339, #07030d);
+  --color-map-ring: light-dark(#f1e78e, #e7cd65);
 }
 
 @utility cursor-pointer {
@@ -221,10 +225,21 @@
 @layer base {
 
   html {
-    color-scheme: light;
+    color-scheme: light dark;
     -webkit-text-size-adjust: 100%;
     -webkit-tap-highlight-color: transparent;
   }
+  html[data-theme="light"] { color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
+
+  /* Non-colour values can't use light-dark(), so night-only rules hang off this variable. */
+  :root { --map-night: brightness(1); --day-only: inline; --night-only: none; }
+  html[data-theme="dark"] { --map-night: brightness(0.58) saturate(0.85); --day-only: none; --night-only: inline; }
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme]) { --map-night: brightness(0.58) saturate(0.85); --day-only: none; --night-only: inline; }
+  }
+  .day-only { display: var(--day-only); }
+  .night-only { display: var(--night-only); }
 
   :is(a[href], button, label[for], select, input:is([type="checkbox"], [type="radio"], [type="submit"], [type="button"])) {
     touch-action: manipulation;
@@ -421,8 +436,8 @@
     --key-ink: var(--color-ink-900);
     --key-hover: color-mix(in srgb, var(--key-fill), white 14%);
     --key-lift: 4px;
-    --key-shade: color-mix(in srgb, var(--key-fill), var(--color-ink-900) 50%);
-    --key-edge: color-mix(in srgb, var(--key-fill), var(--color-ink-900) 22%);
+    --key-shade: color-mix(in srgb, var(--key-fill), var(--color-shade) 50%);
+    --key-edge: color-mix(in srgb, var(--key-fill), var(--color-shade) 22%);
     --key-ring: inset 0 1px 0 var(--key-edge), inset 1px 0 0 var(--key-edge), inset -1px 0 0 var(--key-edge);
 
     position: relative;
@@ -818,7 +833,7 @@
     padding: 0.65rem 0.95rem;
     border: 0;
     border-radius: var(--radius-field);
-    background-color: #fff;
+    background-color: var(--color-field);
     box-shadow: var(--shadow-well);
     color: var(--color-ink-900);
     font-family: var(--font-sans);
@@ -848,7 +863,7 @@
   .field:focus,
   .field:focus-visible {
     outline: none;
-    background-color: #fff;
+    background-color: var(--color-field);
     box-shadow: var(--shadow-well), 0 0 0 3px color-mix(in oklab, var(--color-blue-700) 35%, transparent);
   }
 
@@ -1312,7 +1327,7 @@
     appearance: none;
     border: 0;
     border-radius: 0.5rem;
-    background-color: #fff;
+    background-color: var(--color-field);
     box-shadow: var(--shadow-well);
     cursor: var(--cursor-pointer);
     transition:
@@ -2337,7 +2352,7 @@
     height: fit-content;
     max-height: calc(100dvh - 2rem);
     transform-origin: center;
-    box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--color-ink-900) 60%, transparent);
+    box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--color-shade)60%, transparent);
   }
 
   .band:has(.menu-panel:not([hidden])) {
@@ -2382,6 +2397,37 @@
     min-height: 2.25rem;
     font-size: var(--text-sm);
     font-weight: 600;
+  }
+
+  .theme-picker {
+    display: flex;
+    gap: 0.25rem;
+    padding: 0.25rem;
+    border-radius: var(--radius-chip);
+    background: var(--color-paper-100);
+  }
+  .theme-picker__option {
+    position: relative;
+    padding: 0.3rem 0.8rem;
+    border-radius: var(--radius-chip);
+    color: var(--color-ink-500);
+    font-family: var(--font-display);
+    font-weight: 600;
+    cursor: var(--cursor-pointer);
+  }
+  .theme-picker__option:has(:checked) {
+    background: var(--color-soft-fill);
+    color: var(--color-ink-900);
+  }
+  .theme-picker__option:has(:focus-visible) {
+    box-shadow: var(--shadow-focus);
+  }
+  .theme-picker__input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: inherit;
   }
 
   .settings-group + .settings-group {
@@ -2664,7 +2710,7 @@
     height: 1.375rem;
     padding: 0 0.3rem;
     border-radius: 999px;
-    background-color: var(--color-red-500);
+    background-color: light-dark(#e65160, #ce3944);
     box-shadow: 0 0 0 2px var(--color-paper-50);
     color: #fff;
     font-family: var(--font-display);
@@ -2747,7 +2793,7 @@
   .chest-modal__backdrop {
     position: absolute;
     inset: 0;
-    background: color-mix(in srgb, var(--color-ink-900) 60%, transparent);
+    background: color-mix(in srgb, var(--color-shade)60%, transparent);
   }
   .chest-modal__panel {
     position: relative;
@@ -2902,7 +2948,7 @@
 
   .parchment {
     --parchment-fill: var(--color-paper-100);
-    --parchment-fold: color-mix(in srgb, var(--color-paper-200) 82%, var(--color-ink-900));
+    --parchment-fold: color-mix(in srgb, var(--color-paper-200) 82%, var(--color-shade));
     --parchment-edge: var(--color-ink-900);
     --parchment-corner: 1.75rem;
     --parchment-shape: polygon(
@@ -3102,7 +3148,7 @@
     position: relative;
     aspect-ratio: 4 / 3;
     border-radius: var(--radius-plate);
-    background-color: #1f6f85;
+    background-color: light-dark(#1f6f85, #0e2c40);
     overflow: hidden;
   }
 
@@ -3222,12 +3268,12 @@
     background-color: var(--weather-tint, transparent);
     transition: background-color 2s var(--ease-key);
   }
-  .map-weather--clear { --weather-tint: rgb(255 214 140 / 0.06); }
-  .map-weather--cloudy { --weather-tint: rgb(60 75 95 / 0.14); }
-  .map-weather--rain { --weather-tint: rgb(40 60 90 / 0.08); }
-  .map-weather--storm { --weather-tint: rgb(20 25 50 / 0.14); }
-  .map-weather--snow { --weather-tint: rgb(225 235 250 / 0.18); }
-  .map-weather--rainbow { --weather-tint: rgb(255 214 140 / 0.08); }
+  .map-weather--clear { --weather-tint: light-dark(rgb(255 214 140 / 0.06), rgb(60 70 140 / 0.1)); }
+  .map-weather--cloudy { --weather-tint: light-dark(rgb(60 75 95 / 0.14), rgb(30 30 60 / 0.16)); }
+  .map-weather--rain { --weather-tint: light-dark(rgb(40 60 90 / 0.08), rgb(20 30 60 / 0.14)); }
+  .map-weather--storm { --weather-tint: light-dark(rgb(20 25 50 / 0.14), rgb(10 10 30 / 0.2)); }
+  .map-weather--snow { --weather-tint: light-dark(rgb(225 235 250 / 0.18), rgb(180 195 235 / 0.1)); }
+  .map-weather--rainbow { --weather-tint: light-dark(rgb(255 214 140 / 0.08), rgb(60 70 140 / 0.1)); }
   .map-rainbow {
     opacity: 0;
     visibility: hidden;
@@ -3238,6 +3284,7 @@
     visibility: visible;
   }
   .map-rainbow > g {
+    display: var(--day-only);
     opacity: 0.7;
   }
   .map-rainbow__form,
@@ -3273,6 +3320,9 @@
   .map-rainbow__pot:disabled .map-rainbow__gold {
     display: none;
   }
+  .map-rainbow__pot:disabled .map-rainbow__star {
+    fill: #8a8598;
+  }
   .overview--region .map-rainbow__pot {
     pointer-events: none;
   }
@@ -3286,6 +3336,11 @@
     8% { opacity: 0.05; }
     16% { opacity: calc(var(--strike, 0.4) * 0.7); }
     100% { opacity: 0; }
+  }
+  /* Cursor fills are bright in both themes, so their dark text must stay dark. */
+  .map-cursor,
+  .map-chat {
+    color-scheme: light;
   }
   .map-cursor {
     --cursor-ink: var(--color-gold-500);
@@ -3323,7 +3378,7 @@
     stroke: var(--color-ink-900);
     stroke-width: 1.5;
     stroke-linejoin: round;
-    filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--color-ink-900) 35%, transparent));
+    filter: drop-shadow(0 2px 0 color-mix(in srgb, var(--color-shade)35%, transparent));
   }
   .map-cursor--touch .map-cursor__arrow {
     border-radius: 50%;
@@ -5224,7 +5279,7 @@
   .devlog-card__hours {
     padding: 0.1rem 0.6rem;
     border-radius: 999px;
-    background-color: #dcebd6;
+    background-color: light-dark(#dcebd6, #1c3320);
     color: var(--color-green-700);
     font-variant-numeric: tabular-nums;
   }
@@ -6345,7 +6400,7 @@
         rgb(255 255 255 / 0.35) 0%,
         transparent 30%,
         transparent 55%,
-        color-mix(in srgb, var(--color-ink-900) 35%, transparent) 100%);
+        color-mix(in srgb, var(--color-shade)35%, transparent) 100%);
   }
 
   .scene__hud {
@@ -6921,7 +6976,7 @@
   .outcome__crest--gold { background-color: var(--color-gold-500); }
 
   .tour {
-    --tour-dark: color-mix(in srgb, var(--color-ink-900) 60%, transparent);
+    --tour-dark: color-mix(in srgb, var(--color-shade)60%, transparent);
     --npc-tone: #1b8254;
   }
   html.tour-locked {
@@ -7073,7 +7128,7 @@
     display: grid;
     place-items: center;
     padding: 1.5rem;
-    background: color-mix(in srgb, var(--color-ink-900) 55%, transparent);
+    background: color-mix(in srgb, var(--color-shade)55%, transparent);
     overflow-y: auto;
   }
 
@@ -7145,7 +7200,7 @@
     gap: 0.5rem;
     padding: 0.4rem 0.95rem 0.4rem 0.6rem;
     border-radius: 999px;
-    background-color: #fff;
+    background-color: var(--color-field);
     box-shadow: var(--shadow-soft-sm);
     font-family: var(--font-display);
     font-weight: 600;
@@ -7259,7 +7314,7 @@
     width: 100%;
     padding: 1rem 1.25rem;
     border: 0;
-    background: #fff;
+    background: var(--color-field);
     box-shadow: inset 0 4px 0 rgb(35 19 57 / 0.07), inset 0 -3px 0 var(--color-paper-300);
     font-family: var(--font-display);
     font-size: var(--text-base);
@@ -7716,7 +7771,7 @@
     height: 1.4rem;
     padding-inline: 0.3rem;
     border-radius: 999px;
-    background-color: var(--color-red-600);
+    background-color: #ce3944;
     color: #fff;
     font-size: 0.8125rem;
     font-variant-numeric: tabular-nums;
@@ -8218,7 +8273,9 @@
     }
   }
 
+  /* A member's card colour is their choice, so it keeps the light palette in both themes. */
   .profile-card {
+    color-scheme: light;
     --card-fill: var(--color-sky-500);
     --plate-fill: var(--card-fill);
     --card-ink: var(--color-ink-900);
@@ -8280,6 +8337,7 @@
   }
 
   .card-swatch {
+    color-scheme: light;
     position: relative;
     width: 2.25rem;
     height: 2.25rem;
@@ -9484,11 +9542,13 @@
 
   .map-art {
     pointer-events: none;
+    filter: var(--map-night);
     transition: filter var(--dur-swap) var(--ease-key);
   }
 
   .map-islets {
     pointer-events: none;
+    filter: var(--map-night);
     transition: filter var(--dur-swap) var(--ease-key);
   }
 
@@ -9502,13 +9562,13 @@
   }
 
   .overview:not(.overview--region) .map-fishing:focus-visible .map-islets {
-    filter: drop-shadow(5px 0 0 var(--color-gold-300)) drop-shadow(-5px 0 0 var(--color-gold-300))
-      drop-shadow(0 5px 0 var(--color-gold-300)) drop-shadow(0 -5px 0 var(--color-gold-300));
+    filter: var(--map-night) drop-shadow(5px 0 0 var(--color-map-ring)) drop-shadow(-5px 0 0 var(--color-map-ring))
+      drop-shadow(0 5px 0 var(--color-map-ring)) drop-shadow(0 -5px 0 var(--color-map-ring));
   }
   @media (hover: hover) {
     .overview:not(.overview--region) .map-fishing:hover .map-islets {
-      filter: drop-shadow(5px 0 0 var(--color-gold-300)) drop-shadow(-5px 0 0 var(--color-gold-300))
-        drop-shadow(0 5px 0 var(--color-gold-300)) drop-shadow(0 -5px 0 var(--color-gold-300));
+      filter: var(--map-night) drop-shadow(5px 0 0 var(--color-map-ring)) drop-shadow(-5px 0 0 var(--color-map-ring))
+        drop-shadow(0 5px 0 var(--color-map-ring)) drop-shadow(0 -5px 0 var(--color-map-ring));
     }
   }
 
@@ -9815,14 +9875,14 @@
     min-height: 4rem;
     padding: 0.375rem 0.125rem;
     border-radius: 0.75rem;
-    background-color: rgb(35 19 57 / 0.05);
+    background-color: light-dark(rgb(35 19 57 / 0.05), rgb(255 255 255 / 0.05));
     text-align: center;
     font-size: var(--text-xs);
     line-height: 1.2;
     color: var(--color-ink-900);
   }
   .fishing__record.is-caught {
-    background-color: #fff;
+    background-color: var(--color-field);
     box-shadow: var(--shadow-soft-sm);
   }
   .fishing__record-fish {
@@ -9855,13 +9915,13 @@
     fill: transparent;
   }
   .overview:not(.overview--region) .map-tbh:focus-visible .map-islets {
-    filter: drop-shadow(5px 0 0 var(--color-gold-300)) drop-shadow(-5px 0 0 var(--color-gold-300))
-      drop-shadow(0 5px 0 var(--color-gold-300)) drop-shadow(0 -5px 0 var(--color-gold-300));
+    filter: var(--map-night) drop-shadow(5px 0 0 var(--color-map-ring)) drop-shadow(-5px 0 0 var(--color-map-ring))
+      drop-shadow(0 5px 0 var(--color-map-ring)) drop-shadow(0 -5px 0 var(--color-map-ring));
   }
   @media (hover: hover) {
     .overview:not(.overview--region) .map-tbh:hover .map-islets {
-      filter: drop-shadow(5px 0 0 var(--color-gold-300)) drop-shadow(-5px 0 0 var(--color-gold-300))
-        drop-shadow(0 5px 0 var(--color-gold-300)) drop-shadow(0 -5px 0 var(--color-gold-300));
+      filter: var(--map-night) drop-shadow(5px 0 0 var(--color-map-ring)) drop-shadow(-5px 0 0 var(--color-map-ring))
+        drop-shadow(0 5px 0 var(--color-map-ring)) drop-shadow(0 -5px 0 var(--color-map-ring));
     }
   }
   .overview--region .map-tbh {
@@ -10158,7 +10218,7 @@
   }
 
   .overview:not(.overview--region) .overview__stage-svg a.map-region:focus-visible .map-art {
-    filter: drop-shadow(7px 0 0 var(--color-gold-500)) drop-shadow(-7px 0 0 var(--color-gold-500))
+    filter: var(--map-night) drop-shadow(7px 0 0 var(--color-gold-500)) drop-shadow(-7px 0 0 var(--color-gold-500))
       drop-shadow(0 7px 0 var(--color-gold-500)) drop-shadow(0 -7px 0 var(--color-gold-500));
   }
   .overview:not(.overview--region) a.map-region:focus-visible .map-label {
@@ -10166,7 +10226,7 @@
   }
   @media (hover: hover) {
     .overview:not(.overview--region) .overview__stage-svg a.map-region:hover .map-art {
-      filter: drop-shadow(7px 0 0 var(--color-gold-500)) drop-shadow(-7px 0 0 var(--color-gold-500))
+      filter: var(--map-night) drop-shadow(7px 0 0 var(--color-gold-500)) drop-shadow(-7px 0 0 var(--color-gold-500))
         drop-shadow(0 7px 0 var(--color-gold-500)) drop-shadow(0 -7px 0 var(--color-gold-500));
     }
     .overview:not(.overview--region) a.map-region:hover .map-label {
@@ -10645,7 +10705,7 @@
     margin-top: 0.75rem;
     border-radius: var(--radius-field);
     background-color: var(--color-paper-50);
-    box-shadow: 0 3px 0 color-mix(in oklab, var(--color-ink-900) 25%, transparent);
+    box-shadow: 0 3px 0 color-mix(in oklab, var(--color-shade)25%, transparent);
   }
 
   .campaign-scene__speaker {
@@ -10962,7 +11022,7 @@
   }
 
   .map-trail__path {
-    filter: drop-shadow(0 3px 0 color-mix(in oklab, var(--color-ink-900) 35%, transparent));
+    filter: drop-shadow(0 3px 0 color-mix(in oklab, var(--color-shade)35%, transparent));
   }
 
   .map-trail__path line {
@@ -11013,7 +11073,7 @@
     box-shadow:
       inset 0 0.3rem 0 color-mix(in oklab, white 22%, transparent),
       0 0.3rem 0 var(--space-rim),
-      0 0.5rem 0.6rem color-mix(in oklab, var(--color-ink-900) 35%, transparent);
+      0 0.5rem 0.6rem color-mix(in oklab, var(--color-shade)35%, transparent);
     color: var(--color-paper-50);
     font-family: var(--font-display);
     font-size: 0.95rem;
@@ -11698,7 +11758,7 @@
       padding-bottom: calc(1.25rem + var(--safe-bottom));
       border-radius: 1.5rem 1.5rem 0 0;
       animation: sheet-up var(--dur-travel) var(--ease-key) both;
-      box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--color-ink-900) 60%, transparent);
+      box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--color-shade)60%, transparent);
     }
     .menu-panel::before {
       content: "";

@@ -1,14 +1,15 @@
 import { Controller } from "@hotwired/stimulus"
-import { SETTINGS, SETTINGS_CHANGED, enabled } from "settings"
+import { SETTINGS, SETTINGS_CHANGED, THEME_CHANGED, darkTheme, enabled } from "settings"
 import { weather, thunder } from "sound"
 import { consumer } from "cable"
 
 // The canvas is drawn at a fraction of the stage size and scaled up pixelated, to match the map art.
 const SCALE = 0.5
 
+// stars, moon and shootingStars are drawn only in the dark theme.
 const KINDS = {
-  clear: { drops: 0, clouds: 2, cloudAlpha: 0.06 },
-  rainbow: { drops: 0, clouds: 2, cloudAlpha: 0.06 },
+  clear: { drops: 0, clouds: 2, cloudAlpha: 0.06, stars: true, moon: true },
+  rainbow: { drops: 0, clouds: 2, cloudAlpha: 0.06, stars: true, shootingStars: true },
   cloudy: { drops: 0, clouds: 7, cloudAlpha: 0.14 },
   rain: { drops: 1.6, speed: 520, slant: 0.22, length: 9, clouds: 5, cloudAlpha: 0.06 },
   storm: { drops: 2.6, speed: 760, slant: 0.42, length: 13, clouds: 6, cloudAlpha: 0.08, lightning: true },
@@ -27,13 +28,17 @@ export default class extends Controller {
     this.recipe = KINDS[this.kind]
     this.canvasContext = this.canvasTarget.getContext("2d")
     this.splashes = []
+    this.night = darkTheme()
 
     this.resize = new ResizeObserver(() => this.#fit())
     this.resize.observe(this.element)
     this.onChange = () => this.#settingsChanged()
     window.addEventListener(SETTINGS_CHANGED, this.onChange)
     document.addEventListener("visibilitychange", this.onChange)
+    this.onTheme = () => this.#themeChanged()
+    window.addEventListener(THEME_CHANGED, this.onTheme)
 
+    this.#syncPot()
     this.#fit()
     weather(this.kind)
     this.#scheduleLightning()
@@ -48,13 +53,14 @@ export default class extends Controller {
     clearTimeout(this.rumble)
     this.resize.disconnect()
     window.removeEventListener(SETTINGS_CHANGED, this.onChange)
+    window.removeEventListener(THEME_CHANGED, this.onTheme)
     document.removeEventListener("visibilitychange", this.onChange)
     this.subscription?.unsubscribe()
     this.subscription = null
     weather(null)
   }
 
-  #change({ key, label, emoji }) {
+  #change({ key, label, emoji, night_label: nightLabel, night_emoji: nightEmoji }) {
     if (!KINDS[key] || key === this.kind) return
 
     this.element.classList.replace(`map-weather--${this.kind}`, `map-weather--${key}`)
@@ -78,11 +84,27 @@ export default class extends Controller {
     if (!chip) return
     chip.querySelector("[data-weather-emoji]").textContent = emoji
     chip.querySelector("[data-weather-label]").textContent = label
+    chip.querySelector("[data-weather-night-emoji]").textContent = nightEmoji
+    chip.querySelector("[data-weather-night-label]").textContent = nightLabel
   }
 
   #settingsChanged() {
     weather(this.kind)
     this.#schedule()
+  }
+
+  #themeChanged() {
+    this.night = darkTheme()
+    this.#syncPot()
+    this.#populate(this.canvasTarget.width, this.canvasTarget.height)
+    this.#draw(0)
+    this.#schedule()
+  }
+
+  // The claim's flash messages name the fallen star when the page shows one.
+  #syncPot() {
+    const sky = this.element.querySelector("[data-rainbow-pot]")?.form?.querySelector("input[name='sky']")
+    if (sky) sky.value = this.night ? "night" : "day"
   }
 
   #animating() {
@@ -111,6 +133,19 @@ export default class extends Controller {
       ...Array.from({ length: count(flakes) }, () => this.#flake(width, height, true))
     ]
     this.clouds = Array.from({ length: clouds }, () => this.#cloud(width, height))
+    this.stars = this.night && this.recipe.stars ? Array.from({ length: count(2) }, () => this.#star(width, height)) : []
+    this.shootingStar = null
+    this.nextShootingStar = 1 + Math.random() * 2
+  }
+
+  #star(width, height) {
+    return {
+      x: Math.round(Math.random() * width),
+      y: Math.round(Math.random() * height),
+      size: Math.random() < 0.25 ? 2 : 1,
+      phase: Math.random() * Math.PI * 2,
+      rate: 1 + Math.random() * 2
+    }
   }
 
   #drop(width, height, anywhere) {
@@ -159,9 +194,9 @@ export default class extends Controller {
     })
   }
 
-  // Clouds alone drift a few pixels a second, so 15fps looks the same as 60.
+  // Clouds and twinkling stars change a few pixels a second, so 15fps looks the same as 60.
   #frameInterval() {
-    return this.recipe.drops || this.recipe.flakes ? 0 : 1000 / 15
+    return this.recipe.drops || this.recipe.flakes || this.shootingStar ? 0 : 1000 / 15
   }
 
   #draw(dt) {
@@ -169,20 +204,76 @@ export default class extends Controller {
     const { width, height } = this.canvasTarget
     ctx.clearRect(0, 0, width, height)
 
+    if (this.stars.length) this.#drawStars(ctx, dt)
+    if (this.night && this.recipe.moon) this.#drawMoon(ctx, width, height)
+    if (this.night && this.recipe.shootingStars) this.#drawShootingStar(ctx, width, height, dt)
     this.#drawClouds(ctx, width, height, dt)
     if (this.recipe.drops) this.#drawRain(ctx, width, height, dt)
     if (this.recipe.flakes) this.#drawSnow(ctx, width, height, dt)
   }
 
+  #drawStars(ctx, dt) {
+    for (const star of this.stars) {
+      star.phase += star.rate * dt
+      ctx.fillStyle = `rgb(253 250 241 / ${0.35 + 0.65 * (0.5 + 0.5 * Math.sin(star.phase))})`
+      ctx.fillRect(star.x, star.y, star.size, star.size)
+    }
+  }
+
+  #drawMoon(ctx, width, height) {
+    const r = Math.max(5, Math.round(Math.min(width, height) * 0.028))
+    const x = Math.round(width * 0.9)
+    const y = Math.round(height * 0.15)
+    ctx.fillStyle = "#f3eedb"
+    ctx.beginPath()
+    ctx.arc(x, y, r, 0, Math.PI * 2)
+    ctx.fill()
+    ctx.fillStyle = "#e7d9c1"
+    ctx.beginPath()
+    ctx.arc(x - r * 0.35, y - r * 0.2, r * 0.22, 0, Math.PI * 2)
+    ctx.arc(x + r * 0.3, y + r * 0.35, r * 0.15, 0, Math.PI * 2)
+    ctx.fill()
+  }
+
+  // One streak at a time, crossing the upper half of the map from right to left.
+  #drawShootingStar(ctx, width, height, dt) {
+    if (!this.shootingStar) {
+      this.nextShootingStar -= dt
+      if (this.nextShootingStar > 0 || dt === 0) return
+
+      this.shootingStar = { x: width * (0.5 + Math.random() * 0.5), y: height * Math.random() * 0.3, age: 0 }
+      this.nextShootingStar = 3 + Math.random() * 5
+    }
+
+    const star = this.shootingStar
+    star.age += dt
+    const life = 0.9
+    if (star.age > life) {
+      this.shootingStar = null
+      return
+    }
+
+    const travel = width * 0.35 * (star.age / life)
+    const headX = star.x - travel
+    const headY = star.y + travel * 0.45
+    const fade = 1 - star.age / life
+    for (let i = 0; i < 8; i++) {
+      ctx.fillStyle = `rgb(253 250 241 / ${fade * (1 - i / 8)})`
+      ctx.fillRect(Math.round(headX + i * 4), Math.round(headY - i * 1.8), i === 0 ? 3 : 2, i === 0 ? 3 : 2)
+    }
+  }
+
   #drawClouds(ctx, width, height, dt) {
     const alpha = this.recipe.cloudAlpha ?? 0
+    // Dark clouds vanish against the night map, so they turn pale.
+    const tone = this.night ? "190 196 225" : "20 30 45"
     for (const cloud of this.clouds) {
       cloud.x += cloud.v * SCALE * dt
       if (cloud.x - cloud.r > width) cloud.x = -cloud.r
 
       const gradient = ctx.createRadialGradient(cloud.x, cloud.y, 0, cloud.x, cloud.y, cloud.r)
-      gradient.addColorStop(0, `rgb(20 30 45 / ${alpha})`)
-      gradient.addColorStop(1, "rgb(20 30 45 / 0)")
+      gradient.addColorStop(0, `rgb(${tone} / ${alpha})`)
+      gradient.addColorStop(1, `rgb(${tone} / 0)`)
       ctx.fillStyle = gradient
       ctx.fillRect(cloud.x - cloud.r, cloud.y - cloud.r, cloud.r * 2, cloud.r * 2)
     }
@@ -190,7 +281,7 @@ export default class extends Controller {
 
   #drawRain(ctx, width, height, dt) {
     const { slant, length } = this.recipe
-    ctx.strokeStyle = "rgb(210 230 255 / 0.55)"
+    ctx.strokeStyle = this.night ? "rgb(170 195 235 / 0.5)" : "rgb(210 230 255 / 0.55)"
     ctx.lineWidth = 1
     ctx.beginPath()
     for (const [i, drop] of this.particles.entries()) {
@@ -212,7 +303,7 @@ export default class extends Controller {
       if (splash.age > 0.3) return false
 
       const t = splash.age / 0.3
-      ctx.strokeStyle = `rgb(220 238 255 / ${0.6 * (1 - t)})`
+      ctx.strokeStyle = this.night ? `rgb(180 205 240 / ${0.5 * (1 - t)})` : `rgb(220 238 255 / ${0.6 * (1 - t)})`
       ctx.beginPath()
       ctx.ellipse(splash.x, splash.y, 1 + t * 4, 0.5 + t * 2, 0, 0, Math.PI * 2)
       ctx.stroke()
@@ -221,7 +312,7 @@ export default class extends Controller {
   }
 
   #drawSnow(ctx, width, height, dt) {
-    ctx.fillStyle = "rgb(255 255 255 / 0.85)"
+    ctx.fillStyle = this.night ? "rgb(255 255 255 / 0.95)" : "rgb(255 255 255 / 0.85)"
     for (const [i, flake] of this.particles.entries()) {
       flake.phase += dt
       flake.y += flake.v * dt
@@ -245,7 +336,7 @@ export default class extends Controller {
       if (this.#animating() && this.hasFlashTarget) {
         this.flashTarget.classList.remove("is-striking")
         void this.flashTarget.offsetWidth
-        this.flashTarget.style.setProperty("--strike", 0.5 - distance * 0.3)
+        this.flashTarget.style.setProperty("--strike", (0.5 - distance * 0.3) * (this.night ? 1.4 : 1))
         this.flashTarget.classList.add("is-striking")
       }
       this.rumble = setTimeout(() => thunder(distance), 200 + distance * 1800)
