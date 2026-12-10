@@ -14,7 +14,7 @@ class DevlogsController < ApplicationController
   def create
     @devlog = @project.devlogs.new(devlog_params)
 
-    if @devlog.save
+    if choose_timelapses(@devlog) && @devlog.save
       @project.devlog_draft&.destroy
       redirect_to @project, notice: "Devlog posted on #{@project.title.truncate(60)}."
     else
@@ -28,9 +28,11 @@ class DevlogsController < ApplicationController
   end
 
   def update
-    if @devlog.edit!(devlog_params)
+    chosen = choose_timelapses(@devlog)
+    if chosen && @devlog.edit!(devlog_params)
       redirect_to project_path(@project, anchor: "devlog_#{@devlog.id}"), notice: "Devlog on #{@project.title.truncate(60)} was updated."
     else
+      @devlog.assign_attributes(devlog_params.except(:media)) unless chosen
       render :edit, status: :unprocessable_content
     end
   end
@@ -49,6 +51,37 @@ class DevlogsController < ApplicationController
     permitted[:media] = Array(permitted[:media]).grep(ActionDispatch::Http::UploadedFile)
     permitted.delete(:media) if permitted[:media].empty?
     permitted
+  end
+
+  # No `lapse_ids` key means the picker never loaded, so the current timelapses stay.
+  def choose_timelapses(devlog)
+    return true unless params[:devlog]&.key?(:lapse_ids)
+
+    ids = Array(params.dig(:devlog, :lapse_ids)).map(&:to_s).compact_blank.uniq
+    if ids.empty?
+      devlog.choose_timelapses([])
+      return true
+    end
+
+    unless current_user.lapse_connected?
+      devlog.errors.add(:base, "Connect Lapse again to attach timelapses.")
+      return false
+    end
+
+    result = Lapse::AttachableTimelapses.call(@project, devlog: (devlog if devlog.persisted?))
+    unless result.ok?
+      devlog.errors.add(:base, "Couldn't reach Lapse. Try again in a minute.")
+      return false
+    end
+
+    chosen = result.selectable.index_by(&:id).values_at(*ids)
+    if chosen.include?(nil)
+      devlog.errors.add(:base, "One of those timelapses can't go on this devlog. Reload the page and choose again.")
+      return false
+    end
+
+    devlog.choose_timelapses(chosen)
+    true
   end
 
   def set_project = @project = current_user.projects.find(params[:project_id])

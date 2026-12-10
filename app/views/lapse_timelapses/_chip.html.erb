@@ -1,0 +1,5 @@
+<%# locals: (timelapse:) %>
+<li class="lapse-chip">
+  <%= render "lapse_timelapses/thumb", timelapse: timelapse %>
+  <span class="lapse-chip__name"><%= timelapse.name.presence || "Untitled timelapse" %></span>
+</li>

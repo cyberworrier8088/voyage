@@ -49,6 +49,8 @@ class UserDataExport
       account: user.attributes.slice(*USER_FIELDS),
       projects: rows(Project.including_deleted.where(user: user).order(:id), PROJECT_FIELDS),
       devlogs: rows(user.devlogs.order(:id), DEVLOG_FIELDS),
+      devlog_timelapses: rows(DevlogTimelapse.where(devlog_id: user.devlogs.select(:id)).order(:id),
+                              %w[devlog_id lapse_id name hackatime_project recorded_at created_at]),
       coin_history: rows(user.ledger_entries.order(:id), LEDGER_FIELDS),
       shop_orders: rows(user.shop_orders.order(:id), ORDER_FIELDS),
       devlog_comments: rows(user.authored_devlog_comments.order(:id), COMMENT_FIELDS + %w[devlog_id]),

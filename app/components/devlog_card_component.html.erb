@@ -35,6 +35,8 @@
     </div>
   <% end %>
 
+  <%= render "devlogs/timelapses", devlog: devlog %>
+
   <div class="devlog-card__deck">
     <%= render DevlogLikeComponent.new(devlog: devlog, viewer: viewer, activity: activity) %>
     <%= render DevlogThreadComponent.new(devlog: devlog, viewer: viewer, activity: activity,

@@ -18,6 +18,8 @@
             (devlog.persisted? && devlog.media.attached? ? " Choosing new files replaces the current ones." : ""),
       multiple: true, include_hidden: false, accept: Devlog::MEDIA_TYPES.join(",")) %>
 
+<%= render "devlogs/lapse_field", devlog: devlog %>
+
 <%= render Ui::FieldComponent.new(form: f, name: :link, as: :url_field,
       label: "Link", hint: "Optional. Link to a GitHub release.",
       placeholder: "https://…", maxlength: 2_000, data: autosave_data) %>

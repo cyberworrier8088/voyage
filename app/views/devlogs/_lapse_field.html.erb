@@ -1,0 +1,12 @@
+<%# locals: (devlog:) %>
+<% chosen = params.dig(:devlog, :lapse_ids) %>
+<% selected = chosen ? Array(chosen).compact_blank : devlog.viewable_timelapses.map(&:lapse_id) %>
+<% src = project_lapse_timelapses_path(devlog.project, devlog_id: devlog.id, selected: selected) %>
+<div data-controller="connect-watch"
+     data-connect-watch-status-url-value="<%= lapse_status_path %>"
+     data-connect-watch-frame-url-value="<%= src %>">
+  <p class="caps-label mb-1.5">Lapse timelapses</p>
+  <%= turbo_frame_tag "lapse_timelapses", src: src, loading: :lazy, data: { connect_watch_target: "frame" } do %>
+    <p class="text-sm text-ink-500">Loading…</p>
+  <% end %>
+</div>

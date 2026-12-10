@@ -12,6 +12,8 @@ class Devlog < ApplicationRecord
   belongs_to :reviewer, class_name: "User", optional: true
   has_many :devlog_comments, dependent: :destroy
   has_many :likes, as: :likeable, dependent: :destroy
+  has_many :timelapses, -> { in_order }, class_name: "DevlogTimelapse", dependent: :destroy,
+           autosave: true, inverse_of: :devlog
 
   BODY_MAX = 2_000
   BODY_MIN = 40
@@ -70,9 +72,22 @@ class Devlog < ApplicationRecord
   # The stamp is the last edit, not the last save, so a no-op save leaves it alone.
   def edit!(attrs)
     assign_attributes(attrs)
-    self.edited_at = Time.current if changed? || attachment_changes.key?("media")
+    self.edited_at = Time.current if changed? || attachment_changes.key?("media") || timelapses_changed?
     save
   end
+
+  # Takes Lapse::Client::Timelapse values the caller has already checked are attachable.
+  def choose_timelapses(chosen)
+    keep = chosen.map(&:id)
+    timelapses.each { |item| item.mark_for_destruction unless keep.include?(item.lapse_id) }
+    present = timelapses.map(&:lapse_id)
+    chosen.reject { |timelapse| present.include?(timelapse.id) }
+          .each { |timelapse| timelapses.build(DevlogTimelapse.attributes_from(timelapse)) }
+  end
+
+  def timelapses_changed? = timelapses.any? { |item| item.new_record? || item.marked_for_destruction? }
+
+  def viewable_timelapses = timelapses.reject { |item| item.new_record? || item.marked_for_destruction? }
 
   def edited? = edited_at.present?
 

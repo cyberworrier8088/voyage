@@ -35,6 +35,9 @@ production:
   prune_page_activities:
     class: PrunePageActivitiesJob
     schedule: "15 4 * * * UTC"
+  refresh_devlog_timelapses:
+    class: RefreshDevlogTimelapsesJob
+    schedule: every hour at minute 25
   # Matches MapWeather::SLOT, so maps left open follow the automatic weather.
   broadcast_map_weather:
     command: "MapWeatherChannel.broadcast_current"
