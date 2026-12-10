@@ -11,14 +11,14 @@ module Quests
         count: ->(user, times, _days) { user.devlogs.approved.where(created_at: times).count }
       ),
       Task.new(
-        key: "weekly_comments", name: "Comment on 2 others' devlogs", glyph: "✉", coins: 2, target: 2,
+        key: "weekly_comments", name: "Comment on 2 others' devlogs", glyph: "✉", coins: 1, target: 2,
         count: lambda do |user, times, _days|
           DevlogComment.joins(devlog: :project).where(author: user, created_at: times)
                        .where.not(projects: { user_id: user.id }).distinct.count(:devlog_id)
         end
       ),
       Task.new(
-        key: "weekly_hours", name: "Track 5 hours on Hackatime", glyph: "⌛", coins: 3, target: 5,
+        key: "weekly_hours", name: "Track 5 hours on Hackatime", glyph: "⌛", coins: 2, target: 5,
         count: ->(user, _times, days) { user.activity_days.where(on: days).sum(:seconds) / 3600 }
       ),
       Task.new(

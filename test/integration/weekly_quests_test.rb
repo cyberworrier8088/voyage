@@ -22,7 +22,7 @@ class WeeklyQuestsTest < ActionDispatch::IntegrationTest
     post devlog_comments_path(others[2]), params: { body: "Nice fix." }
 
     assert_equal 1, weekly_paid("weekly_comments")
-    assert_equal 2, LedgerEntry.find_by!(source: WeeklyQuestCompletion.find_by!(quest_key: "weekly_comments")).coins
+    assert_equal 1, LedgerEntry.find_by!(source: WeeklyQuestCompletion.find_by!(quest_key: "weekly_comments")).coins
 
     get overview_path
     assert_select "#home-book-page-weekly .quests__task--done .quests__name", text: "Comment on 2 others' devlogs"
@@ -44,7 +44,7 @@ class WeeklyQuestsTest < ActionDispatch::IntegrationTest
 
     completion = WeeklyQuestCompletion.find_by!(user: @user, quest_key: "weekly_hours")
     assert_equal Date.new(2026, 10, 5), completion.week_of
-    assert_equal 3, LedgerEntry.find_by!(source: completion).coins
+    assert_equal 2, LedgerEntry.find_by!(source: completion).coins
   end
 
   test "the devlog quest pays the week a devlog was posted, once it's approved, however long review takes" do
