@@ -164,7 +164,7 @@
     <% @map_panels.each do |panel| %>
       <%= render "home/region_panel", panel: panel, active_enrollment: @active_enrollment %>
     <% end %>
-    <%= render "home/fishing", records: @fish_records %>
+    <%= render "home/fishing", records: @fish_records, counts: @fish_counts %>
     <%= render "home/tbh", game: @tbh_game %>
   <% end %>
 

@@ -16,7 +16,7 @@ const REST = [178, 1094]
 export default class extends Controller {
   static targets = ["stage", "status", "power", "powerFill", "alert", "marker", "result", "resultFish", "resultName",
     "resultWeight", "resultTags", "reel", "reelBody", "track", "bar", "fish", "progress", "handle", "perfect",
-    "water", "line", "bobber", "records", "caught"]
+    "water", "line", "bobber", "records", "caught", "total"]
   static values = { castUrl: String, reelUrl: String }
 
   connect() {
@@ -297,6 +297,7 @@ export default class extends Controller {
     const catchData = await this.post(this.reelUrlValue, { token: this.line.token, toggles: this.game.toggles })
     if (this.state !== "sending") {
       if (catchData?.record) this.remember(catchData.key, catchData.species, catchData.grams, catchData.color)
+      if (catchData) this.tally(catchData.key, catchData.count)
       return
     }
     this.state = "done"
@@ -307,13 +308,27 @@ export default class extends Controller {
     this.say(`You caught ${/^[aeiou]/i.test(catchData.species) ? "an" : "a"} ${catchData.species}! Hold to cast again.`)
   }
 
-  show({ species, key, grams, color, perfect, record }) {
+  show({ species, key, grams, color, perfect, record, count }) {
     this.resultTarget.style.setProperty("--fish-color", color)
     this.resultNameTarget.textContent = species
     this.resultWeightTarget.textContent = this.weight(grams)
     this.resultTagsTarget.textContent = [perfect && "Perfect", record && "New record"].filter(Boolean).join(" · ")
     this.resultTarget.hidden = false
     if (record) this.remember(key, species, grams, color)
+    this.tally(key, count)
+  }
+
+  tally(key, count) {
+    const badge = this.recordsTarget.querySelector(`[data-species="${key}"] .fishing__record-count`)
+    if (!badge || !Number.isInteger(count)) return
+
+    badge.dataset.count = count
+    badge.firstElementChild.textContent = `×${count}`
+    badge.lastElementChild.textContent = `Caught ${count} ${count === 1 ? "time" : "times"}`
+    if (!this.hasTotalTarget) return
+    const total = [...this.recordsTarget.querySelectorAll(".fishing__record-count")]
+      .reduce((sum, el) => sum + Number(el.dataset.count), 0)
+    this.totalTarget.textContent = `${total} fish`
   }
 
   remember(key, species, grams, color) {

@@ -18,4 +18,6 @@ class FishCatch < ApplicationRecord
                      .order(:species, weight_grams: :desc).to_a
                      .sort_by { |record| -record.weight_grams }
   end
+
+  def self.counts_for(user) = where(user: user).group(:species).count
 end
