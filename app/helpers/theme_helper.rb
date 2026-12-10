@@ -16,12 +16,14 @@ module ThemeHelper
     theme_choice unless theme_choice == "system"
   end
 
+  # color-scheme in a meta tag paints the page background dark before the stylesheet loads.
   def theme_color_tags
-    return tag.meta(name: "theme-color", content: THEME_COLORS.fetch(theme_attribute)) if theme_attribute
+    scheme = tag.meta(name: "color-scheme", content: theme_attribute || "light dark")
+    return safe_join([scheme, tag.meta(name: "theme-color", content: THEME_COLORS.fetch(theme_attribute))]) if theme_attribute
 
-    safe_join(THEME_COLORS.map do |scheme, color|
-      tag.meta(name: "theme-color", content: color, media: "(prefers-color-scheme: #{scheme})")
-    end)
+    safe_join([scheme, *THEME_COLORS.map do |name, color|
+      tag.meta(name: "theme-color", content: color, media: "(prefers-color-scheme: #{name})")
+    end])
   end
 
   def theme_picker(id:)

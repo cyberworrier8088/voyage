@@ -98,6 +98,12 @@
             <%= render Ui::IconComponent.new(:question_mark_circle, class: "band__button-icon") %>
           <% end %>
         <% end %>
+        <% unless helpers.content_for?(:forced_theme) %>
+          <button type="button" class="band__button" aria-label="Switch theme" data-controller="theme" data-action="theme#toggle">
+            <%= render Ui::IconComponent.new(:moon, class: "band__button-icon day-only") %>
+            <%= render Ui::IconComponent.new(:sun, class: "band__button-icon night-only") %>
+          </button>
+        <% end %>
         <span class="band__slot">
           <%= icon_button(:cog, panel: "settings", label: "Settings") %>
           <span class="notice-dot" data-menu-target="dot" aria-hidden="true" <%= "hidden" unless announcements_unread? %>></span>

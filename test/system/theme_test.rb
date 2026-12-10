@@ -24,6 +24,7 @@ class ThemeTest < ApplicationSystemTestCase
     visit settings_path
     assert_equal "dark", theme_attribute
     assert_equal DARK_GROUND, ground_color
+    assert_selector "meta[name='color-scheme'][content='dark']", visible: :all
     within("main") { assert_checked_field "Dark", visible: :all }
     click_on "Notifications and playback"
     screenshot "theme/settings-page-dark"
@@ -37,6 +38,23 @@ class ThemeTest < ApplicationSystemTestCase
     visit settings_path
     assert_nil theme_attribute
     within("main") { assert_checked_field "System", visible: :all }
+  end
+
+  test "the top bar button switches between light and dark from the system default" do
+    visit overview_path
+    assert_nil theme_attribute
+    screenshot "theme/toggle-light"
+
+    click_on "Switch theme"
+    assert_equal "dark", theme_attribute
+    assert_equal DARK_GROUND, ground_color
+    screenshot "theme/toggle-dark"
+
+    visit projects_path
+    assert_equal "dark", theme_attribute
+    click_on "Switch theme"
+    assert_equal "light", theme_attribute
+    assert_equal LIGHT_GROUND, ground_color
   end
 
   test "member pages render in the dark theme" do
@@ -80,7 +98,7 @@ class ThemeTest < ApplicationSystemTestCase
 
     open_settings_panel
     choose "Dark", allow_label_click: true
-    assert_map_art_filter "brightness(0.58) saturate(0.85)"
+    assert_map_art_filter "brightness(0.78) saturate(0.9)"
     find("body").send_keys(:escape)
     screenshot "theme/dark-overview"
 
