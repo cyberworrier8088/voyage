@@ -1,5 +1,6 @@
 <%# locals: (mark_tag:, mark_class:, logo_sizes:) %>
 <% content_for :stylesheets, stylesheet_link_tag("landing") %>
+<% content_for :forced_theme, "light" %>
 <%# The hero is a CSS background; these media queries must match the .landing-home header breakpoint.
     Not preload_link_tag: its Link header drops `media`, so both files would download. %>
 <% content_for :head do %>

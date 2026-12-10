@@ -13,8 +13,7 @@ function focusInvalidField() {
 
 // Turbo swaps only <body>, so <html data-theme> has to follow the incoming page's forced theme or the cookie.
 document.addEventListener("turbo:before-render", ({ detail }) => {
-  const incoming = detail.newBody.ownerDocument.documentElement
-  const theme = incoming.dataset.themeForced || document.cookie.match(/(?:^|; )theme=(light|dark)(?:;|$)/)?.[1]
+  const theme = detail.newBody.dataset.themeForced || document.cookie.match(/(?:^|; )theme=(light|dark)(?:;|$)/)?.[1]
   if (theme) {
     document.documentElement.dataset.theme = theme
   } else {

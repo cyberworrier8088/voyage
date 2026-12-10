@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" <%= tag.attributes(data: { theme: theme_attribute, theme_forced: content_for(:forced_theme) }) %>>
+<html lang="en" <%= tag.attributes(data: { theme: theme_attribute }) %>>
   <head>
     <title><%= content_for(:title).presence || Keep::NAME %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -38,7 +38,8 @@
     <%= yield :module_preloads %>
   </head>
 
-  <body class="antialiased" data-cursors>
+  <%# On <body>, not <html>: Turbo's cached snapshots keep only the body. %>
+  <body class="antialiased" data-cursors <%= tag.attributes(data: { theme_forced: content_for(:forced_theme) }) %>>
     <a href="#main" class="skip-link">Skip to content</a>
     <%= render "layouts/background_pattern" unless landing? %>
     <div class="flex min-h-dvh min-w-0 flex-col">
