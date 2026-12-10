@@ -234,9 +234,9 @@
 
   /* Non-colour values can't use light-dark(), so night-only rules hang off this variable. */
   :root { --map-night: brightness(1); --day-only: inline; --night-only: none; }
-  html[data-theme="dark"] { --map-night: brightness(0.58) saturate(0.85); --day-only: none; --night-only: inline; }
+  html[data-theme="dark"] { --map-night: brightness(0.78) saturate(0.9); --day-only: none; --night-only: inline; }
   @media (prefers-color-scheme: dark) {
-    html:not([data-theme]) { --map-night: brightness(0.58) saturate(0.85); --day-only: none; --night-only: inline; }
+    html:not([data-theme]) { --map-night: brightness(0.78) saturate(0.9); --day-only: none; --night-only: inline; }
   }
   .day-only { display: var(--day-only); }
   .night-only { display: var(--night-only); }
@@ -758,6 +758,7 @@
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
+    scrollbar-color: var(--color-ink-300) transparent;
   }
 
   .lift {
@@ -6841,7 +6842,7 @@
     left: calc(-1 * var(--tooth));
     width: calc(100% + 2 * var(--tooth));
     height: calc(12.5% + 1px);
-    background-color: var(--color-ink-900);
+    background-color: light-dark(var(--color-shade), var(--color-ground-200));
     clip-path: polygon(0 0, calc(100% - var(--tooth)) 0, 100% 50%, calc(100% - var(--tooth)) 100%,
       0 100%, var(--tooth) 50%);
     transform: translateX(-100%);
@@ -10294,7 +10295,7 @@
   }
 
   #map-lock-hatch line {
-    stroke: var(--color-ink-900);
+    stroke: var(--color-shade);
     stroke-width: 3;
     stroke-dasharray: 12 8;
     stroke-linecap: round;
