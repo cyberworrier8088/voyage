@@ -39,6 +39,26 @@ class ThemeTest < ApplicationSystemTestCase
     within("main") { assert_checked_field "System", visible: :all }
   end
 
+  test "member pages render in the dark theme" do
+    member = User.find_by!(username: "hornet")
+    project = create_released_project(user: member, title: "Pixel weather station")
+    create_devlog(project)
+
+    visit overview_path
+    open_settings_panel
+    choose "Dark", allow_label_click: true
+
+    {
+      "projects" => projects_path, "project" => project_path(project), "feed" => feed_path,
+      "shop" => shop_path, "inventory" => inventory_path, "coins" => coins_path,
+      "profile" => profile_path(member.username), "settings" => settings_path
+    }.each do |name, path|
+      visit path
+      assert_equal "dark", theme_attribute
+      screenshot "theme/dark-#{name}"
+    end
+  end
+
   private
 
   def open_settings_panel
