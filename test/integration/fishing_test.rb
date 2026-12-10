@@ -89,6 +89,57 @@ class FishingTest < ActionDispatch::IntegrationTest
     assert_empty @angler.fish_catches
   end
 
+  test "a cast uses the equipped rod, never gear named in the request" do
+    post fishing_cast_path, params: { power: 1, rod: "long", zone: "deep", bait: "squid" }, as: :json
+    assert_equal "shallow", Fish.find(sealed_cast["species"]).zone
+
+    @angler.update!(fishing_rod: "long", fishing_bait: "squid")
+    post fishing_cast_path, params: { power: 1 }, as: :json
+    assert_equal "shallow", Fish.find(sealed_cast["species"]).zone, "a rod that isn't unlocked falls back to the default"
+  end
+
+  test "locked gear can't be equipped, and unknown gear is refused" do
+    [ { rod: "long" }, { bait: "lure" }, { rod: "harpoon" }, { bait: "" } ].each do |gear|
+      patch fishing_gear_path, params: gear, as: :json
+      assert_response :unprocessable_content, "equipped #{gear.inspect}"
+    end
+    assert_nil @angler.reload.fishing_rod
+    assert_nil @angler.fishing_bait
+  end
+
+  test "catches unlock a rod that fishes deep water" do
+    catch_fish("sardine", 10)
+    patch fishing_gear_path, params: { rod: "long", bait: "sardine" }, as: :json
+    assert_response :success
+    assert_equal [ "long", "sardine" ], [ @angler.reload.fishing_rod, @angler.fishing_bait ]
+
+    post fishing_cast_path, params: { power: 1 }, as: :json
+    cast = sealed_cast
+    fish = Fish.find(cast["species"])
+    assert_equal "deep", fish.zone
+    assert_equal fish.difficulty, cast["difficulty"]
+    assert_equal response.parsed_body["difficulty"], cast["difficulty"]
+    File.write(Rails.root.join("tmp/fishing-deep-cast.json"), JSON.pretty_generate(cast.except("seed")))
+  end
+
+  test "the replay plays the reel-in at the rod's difficulty" do
+    %w[sardine anchovy herring red_snapper sea_cucumber halibut].each { |key| catch_fish(key) }
+    patch fishing_gear_path, params: { rod: "spinning" }, as: :json
+    assert_response :success
+
+    # Twenty below a 20-difficulty fish is the calm fish that's caught without a press.
+    hooking(Fish.find("sardine").with(difficulty: 20), seed: 1) do
+      post fishing_cast_path, params: { power: 1 }, as: :json
+      cast = response.parsed_body
+      assert_equal 0, cast["difficulty"]
+
+      travel (cast["bite_ms"] + CALM_TICKS * FishingReel::TICK_MS + 1_000) / 1000.0 do
+        post fishing_reel_path, params: { token: cast["token"], toggles: [] }, as: :json
+        assert_response :success
+      end
+    end
+  end
+
   test "forged and expired tokens catch nothing" do
     forged = ActiveSupport::MessageVerifier.new("not the app secret").generate(
       { "id" => SecureRandom.uuid, "species" => "octopus", "grams" => 15_000, "bite_ms" => 0, "cast_at" => 0.0 }, purpose: :cast
@@ -103,5 +154,15 @@ class FishingTest < ActionDispatch::IntegrationTest
       assert_response :unprocessable_content
     end
     assert_empty @angler.fish_catches
+  end
+
+  private
+
+  def sealed_cast
+    FishingController.encryptor.decrypt_and_verify(response.parsed_body["token"], purpose: :cast)
+  end
+
+  def catch_fish(key, count = 1)
+    count.times { @angler.fish_catches.create!(species: key, weight_grams: Fish.find(key).min_grams, cast_id: SecureRandom.uuid) }
   end
 end

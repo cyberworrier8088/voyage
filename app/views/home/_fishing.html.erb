@@ -1,33 +1,91 @@
 <%# locals: (records:, counts:) %>
 <% best = records.index_by(&:species) %>
-<% total = counts.values.sum %>
+<% rod, bait = FishingGear.equipped(current_user, counts) %>
 <%= render layout: "map/panel", locals: { region: "fishing", title: "The jetty" } do %>
-  <h3 class="fishing__heading">
-    Catches <span class="fishing__tally"><span data-fishing-target="caught"><%= best.size %></span>/<%= Fish.all.size %></span>
-    <%= render Ui::HintComponent.new(label: "How to fish", id: "fishing-help", below: true, class: "fishing__hint") do %>
-      <ol class="fishing__help">
-        <li>Hold the mouse or space to charge a cast, then let go.</li>
-        <li>When the <b>!</b> shows, click to hook the fish.</li>
-        <li>Hold to lift the green bar and keep the fish inside it until the meter beside it fills.</li>
-      </ol>
+  <div class="fishing__gear">
+    <% { "rod" => [ "Rod", FishingGear::RODS, rod ], "bait" => [ "Bait", FishingGear::BAITS, bait ] }.each do |kind, (label, items, equipped)| %>
+      <label class="fishing__gear-field">
+        <span class="caps-label"><%= label %></span>
+        <select class="field fishing__gear-select" name="<%= kind %>" data-fishing-target="<%= kind %>"
+                data-action="fishing#equip" data-equipped="<%= equipped.key %>">
+          <% items.each do |item| %><%= gear_option(item, counts, equipped) %><% end %>
+        </select>
+        <span class="fishing__gear-effect" data-fishing-target="<%= kind %>Effect"><%= equipped.effect %></span>
+      </label>
     <% end %>
-    <span class="fishing__total" data-fishing-target="total"><%= "#{total} fish" if total.positive? %></span>
-  </h3>
+  </div>
 
-  <ol class="fishing__record-list" data-fishing-target="records">
-    <% Fish.all.each do |fish| %>
-      <% record = best[fish.key] %>
-      <li class="fishing__record <%= "is-caught" if record %>" data-species="<%= fish.key %>" style="--fish-color: <%= fish.color %>">
-        <svg class="fishing__record-fish" aria-hidden="true"><use href="#fishing-fish" /></svg>
-        <span class="fishing__record-name">
-          <% if record %><%= fish.name %><% else %><span aria-hidden="true">?</span><span class="sr-only">Not caught yet</span><% end %>
-        </span>
-        <% count = counts.fetch(fish.key, 0) %>
-        <span class="fishing__record-stats">
-          <span class="fishing__record-weight"><%= fish_weight(record.weight_grams) if record %></span>
-          <span class="fishing__record-count" data-count="<%= count %>"><span aria-hidden="true"><%= "×#{count}" if count.positive? %></span><span class="sr-only"><%= "Caught #{pluralize(count, "time")}" if count.positive? %></span></span>
-        </span>
-      </li>
+  <div class="fishing__log" data-controller="tabs" data-tabs-key-value="zone">
+    <h3 class="fishing__heading">
+      Fish log <span class="fishing__tally"><span data-fishing-target="caught"><%= best.size %></span>/<%= Fish.all.size %></span>
+      <%= render Ui::HintComponent.new(label: "How to fish", id: "fishing-help", below: true, class: "fishing__hint") do %>
+        <ol class="fishing__help">
+          <li>Hold the mouse or space to charge a cast, then let go.</li>
+          <li>When the <b>!</b> shows, click to hook the fish.</li>
+          <li>Hold to lift the green bar and keep the fish inside it until the meter beside it fills.</li>
+        </ol>
+      <% end %>
+      <span class="fishing__total" data-fishing-target="total" data-count="<%= counts.values.sum %>"><%= "#{counts.values.sum} fish" if counts.any? %></span>
+    </h3>
+
+    <% zone_tabs = Fish::ZONES.index_with do |zone|
+         { label: safe_join([ zone.capitalize,
+                              tag.span(class: "fishing__tally") do
+                                safe_join([ tag.span(Fish.in(zone).count { |fish| best.key?(fish.key) }, data: { fishing_target: "zoneCaught", zone: zone }),
+                                            "/#{Fish.in(zone).size}" ])
+                              end ]) }
+       end %>
+    <%= render Ui::TabsComponent.new(tabs: zone_tabs, current: rod.zone, key: "zone", id: "fish-zone", label: "Water",
+                                     size: :sm, class: "fishing__zones") %>
+
+    <% Fish::ZONES.each do |zone| %>
+      <% species = Fish.in(zone) %>
+      <% selected = (species.find { |fish| best.key?(fish.key) } || species.first).key %>
+      <section role="tabpanel" data-tabs-target="panel" data-zone="<%= zone %>" id="fish-zone-panel-<%= zone %>"
+               aria-labelledby="fish-zone-tab-<%= zone %>" <%= "hidden" unless zone == rod.zone %>>
+        <div data-controller="tabs" data-tabs-key-value="fish">
+          <% species.each do |fish| %>
+            <% record = best[fish.key] %>
+            <section class="fishing__detail <%= "is-caught" if record %>" role="tabpanel" data-tabs-target="panel"
+                     data-fish="<%= fish.key %>" id="fish-<%= fish.key %>" aria-labelledby="fish-tile-<%= fish.key %>"
+                     <%= "hidden" unless fish.key == selected %>>
+              <%= fish_icon(fish, size: :detail) %>
+              <div class="fishing__detail-body">
+                <h4 class="fishing__detail-name" data-field="name">
+                  <% if record %><%= fish.name %><% else %><span aria-hidden="true">?</span><span class="sr-only">Not caught yet</span><% end %>
+                </h4>
+                <span class="<%= class_names("chip", { "uncommon" => "chip--green", "rare" => "chip--sky", "legendary" => "chip--gold" }[fish.tier]) %>"><%= fish.tier.capitalize %></span>
+                <dl class="fishing__stats" <%= "hidden" unless record %>>
+                  <div><dt>Best</dt><dd class="tally" data-field="best"><%= fish_weight(record.weight_grams) if record %></dd></div>
+                  <div><dt>Caught</dt><dd class="tally" data-field="count"><%= counts.fetch(fish.key, 0) %></dd></div>
+                </dl>
+                <p class="fishing__entry" data-field="entry" <%= "hidden" unless record %>><%= fish.entry if record %></p>
+              </div>
+            </section>
+          <% end %>
+
+          <div class="fishing__grid" role="tablist" aria-label="<%= zone.capitalize %> fish">
+            <% species.each do |fish| %>
+              <% current = fish.key == selected %>
+              <button type="button" role="tab" data-tabs-target="tab" data-fish="<%= fish.key %>" id="fish-tile-<%= fish.key %>"
+                      aria-controls="fish-<%= fish.key %>" aria-selected="<%= current %>" tabindex="<%= current ? 0 : -1 %>"
+                      aria-label="<%= best.key?(fish.key) ? fish.name : "Not caught yet" %>"
+                      data-action="tabs#select keydown->tabs#move"
+                      class="<%= class_names("fishing__tile", "is-caught": best.key?(fish.key), "is-current": current) %>">
+                <%= fish_icon(fish) %>
+              </button>
+            <% end %>
+          </div>
+
+          <% if zone == "deep" %>
+            <p class="fishing__credit">
+              <%= link_to "\"Deep-sea Creatures\"", "https://pixelcampgames.itch.io/deep-sea-creatures", target: "_blank", rel: "noopener" %>
+              by PixelCampGames,
+              <%= link_to "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/", target: "_blank", rel: "noopener" %>
+            </p>
+          <% end %>
+        </div>
+      </section>
     <% end %>
-  </ol>
+  </div>
 <% end %>

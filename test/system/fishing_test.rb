@@ -96,7 +96,62 @@ class FishingSystemTest < ApplicationSystemTestCase
     end
   end
 
+  test "the fish log counts catches, and the tenth catch unlocks a rod for deep water" do
+    { "anchovy" => 2, "herring" => 1, "sardine" => 5, "blobfish" => 1 }.each do |key, count|
+      count.times { @angler.fish_catches.create!(species: key, weight_grams: 1_200, cast_id: SecureRandom.uuid) }
+    end
+    visit "/map/fishing"
+    assert_selector ".fishing__total", text: "9 fish"
+    assert_selector "[data-fishing-target=caught]", text: "4"
+    assert_selector "#fish-zone-panel-shallow .fishing__tile", count: Fish.in("shallow").size
+    assert_selector "option[value=long][disabled]", text: "Long Rod (Catch 10 fish)", visible: :all
+
+    find("#fish-tile-anchovy").click
+    within("#fish-anchovy") do
+      assert_selector ".fishing__detail-name", text: "Anchovy"
+      assert_selector "[data-field=count]", text: "2"
+    end
+    screenshot "fish-log/light"
+
+    hooking(Fish.find("sardine").with(difficulty: 0), seed: 1) { reel_in }
+    assert_text "Long Rod unlocked. Hold to cast again."
+    assert_selector ".fishing__total", text: "10 fish"
+    assert_selector "#fish-sardine [data-field=count]", text: "6", visible: :all
+
+    find("select[name=rod]").select("Long Rod")
+    assert_selector "[data-fishing-target=rodEffect]", text: FishingGear.rod("long").effect
+    assert_equal "long", @angler.reload.fishing_rod
+
+    find("#fish-zone-tab-deep").click
+    assert_selector "#fish-zone-panel-deep .fishing__tile:not(.is-caught)", count: Fish.in("deep").size - 1, visible: :all
+    within("#fish-blobfish") { assert_selector ".fishing__detail-name", text: "Blobfish" }
+    execute_script("document.querySelector('.fishing__credit').scrollIntoView({ block: 'center' })")
+    assert_selector ".fishing__credit", text: "PixelCampGames"
+    screenshot "fish-log/deep"
+
+    execute_script("document.cookie = 'theme=dark; path=/'")
+    refresh
+    assert_selector "#fish-zone-tab-deep[aria-selected=true]"
+    screenshot "fish-log/dark"
+
+    page.driver.browser.manage.window.resize_to(390, 844)
+    refresh
+    assert_selector ".map-panel[data-region=fishing]", text: "Fish log"
+    screenshot "fish-log/mobile"
+  end
+
   private
+
+  def reel_in
+    stage = find(".fishing-spot__water")
+    mouse = page.driver.browser.action
+    mouse.move_to(stage.native, 0, 0).click_and_hold.perform
+    sleep 0.5
+    mouse.release.perform
+    assert_selector ".fishing__alert", visible: :visible, wait: FishingController::BITE_MS.max / 1000 + 2
+    mouse.move_to(stage.native, 0, 0).click.perform
+    assert_selector ".fishing__result", visible: :visible, wait: 10
+  end
 
   def reel_in_a_calm_fish
     visit "/home"
@@ -136,7 +191,7 @@ class FishingSystemTest < ApplicationSystemTestCase
 
     assert_selector ".fishing__result", visible: :visible, wait: 10
     assert_selector ".fishing__result-tags", text: "Perfect"
-    assert_selector ".fishing__record.is-caught", count: 1
+    assert_selector ".fishing__tile.is-caught", count: 1
     screenshot "fishing-caught"
 
     fish = @angler.fish_catches.sole

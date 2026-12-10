@@ -1153,6 +1153,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_150000) do
     t.string "utm_term"
     t.string "utm_content"
     t.string "muted_notification_kinds", default: [], null: false, array: true
+    t.string "fishing_rod"
+    t.string "fishing_bait"
     t.index "lower((username)::text) text_pattern_ops", name: "index_users_on_lower_username_pattern"
     t.index ["email"], name: "index_users_on_email"
     t.index ["hackatime_user_id"], name: "index_users_on_hackatime_user_id", unique: true, where: "(hackatime_user_id IS NOT NULL)"
