@@ -44,7 +44,7 @@
         <% if Circuit.round_over? %>
           The round has ended. Weeks aren't scored.
         <% else %>
-          <%= pluralize(@days_left, "day") %> left · <%= @week ? @week.payout_each : 0 %> coins each
+          <%= pluralize(@days_left, "day") %> left · <%= @week ? @week.payout_each : 0 %> coins each if everyone's gold
         <% end %>
       </p>
     <% end %>
@@ -61,7 +61,7 @@
                   form: { data: { turbo_confirm: "Delete #{@circuit.name}? You're the only member. Its open invitations are deleted too." } } %>
           <% else %>
             <%= button_to "Leave circuit", circuit_path, method: :delete, class: "circuit-page__leave",
-                  form: { data: { turbo_confirm: "Leave #{@circuit.name}? You keep coins from finished weeks. This week's payout goes on without you." } } %>
+                  form: { data: { turbo_confirm: "Leave #{@circuit.name}? You keep coins you've already been paid. You'll be removed from this week and from any ended week that hasn't paid out, unless your hours were approved. Your hours stop counting toward the circuit's total." } } %>
           <% end %>
         </div>
       <% end %>

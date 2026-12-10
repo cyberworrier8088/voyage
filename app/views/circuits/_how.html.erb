@@ -2,5 +2,5 @@
   <li>Two to five people form a circuit.</li>
   <li>Weeks run Monday to Sunday in UTC. They may start or end a few hours off your local time. Log <strong><%= @threshold_hours %>h</strong> on Hackatime and you turn <strong class="text-blue-700">blue</strong>.</li>
   <li>Ship, and once a reviewer approves those hours you turn <strong class="text-gold-700">gold</strong>. That can happen after the week ends.</li>
-  <li>When every member is gold for the week, each member gets <strong><%= CircuitWeek::TIERS[0] %> coins</strong>. If the circuit's approved hours that week add up to 50 or more, each gets <strong><%= CircuitWeek::TIERS[50.hours] %></strong>. At 100 or more, each gets <strong><%= CircuitWeek::TIERS[100.hours] %></strong>. The streak still goes up.</li>
+  <li>When every member is gold for the week, each member gets <strong><%= CircuitWeek::TIERS[0] %> coins</strong>. If the circuit's approved hours that week add up to 50 or more, each gets <strong><%= CircuitWeek::TIERS[50.hours] %></strong>. At 100 or more, each gets <strong><%= CircuitWeek::TIERS[100.hours] %></strong>. A gold week also adds one to the circuit's streak.</li>
 </ol>
