@@ -3,11 +3,12 @@
 class DevlogActivity
   COMMENTS_SHOWN = 3
 
-  def self.for(devlogs, viewer:) = new(devlogs, viewer: viewer)
+  def self.for(devlogs, viewer:, all_comments: false) = new(devlogs, viewer: viewer, all_comments: all_comments)
 
-  def initialize(devlogs, viewer:)
+  def initialize(devlogs, viewer:, all_comments: false)
     @devlogs = Array(devlogs)
     @viewer = viewer
+    @all_comments = all_comments
   end
 
   def like_count(devlog) = like_counts.fetch(devlog.id, 0)
@@ -22,7 +23,7 @@ class DevlogActivity
 
   private
 
-  attr_reader :devlogs, :viewer
+  attr_reader :devlogs, :viewer, :all_comments
 
   def ids = @ids ||= devlogs.map(&:id)
 
@@ -47,15 +48,20 @@ class DevlogActivity
     @comments_by_devlog ||= if ids.empty?
       {}
     else
-      ranked = DevlogComment.select("devlog_comments.*, ROW_NUMBER() OVER (PARTITION BY devlog_comments.devlog_id " \
-                                    "ORDER BY devlog_comments.created_at DESC, devlog_comments.id DESC) AS rank")
-                            .by_authors_in_good_standing.where(devlog_id: ids)
       by_id = devlogs.index_by(&:id)
-      DevlogComment.from(ranked, :devlog_comments).where("rank <= ?", COMMENTS_SHOWN)
-                   .includes(author: { avatar_attachment: :blob }).order(:created_at, :id)
-                   .each { |comment| comment.association(:devlog).target = by_id[comment.devlog_id] }
-                   .group_by(&:devlog_id)
+      shown_comments.includes(author: { avatar_attachment: :blob }).order(:created_at, :id)
+                    .each { |comment| comment.association(:devlog).target = by_id[comment.devlog_id] }
+                    .group_by(&:devlog_id)
     end
+  end
+
+  def shown_comments
+    visible = DevlogComment.by_authors_in_good_standing.where(devlog_id: ids)
+    return visible if all_comments
+
+    ranked = visible.select("devlog_comments.*, ROW_NUMBER() OVER (PARTITION BY devlog_comments.devlog_id " \
+                            "ORDER BY devlog_comments.created_at DESC, devlog_comments.id DESC) AS rank")
+    DevlogComment.from(ranked, :devlog_comments).where("rank <= ?", COMMENTS_SHOWN)
   end
 
   def mentions_by_record

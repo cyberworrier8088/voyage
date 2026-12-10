@@ -19,7 +19,7 @@ module PublicDevlogs
   def replace_or_back(part, anchor = nil)
     respond_to do |format|
       format.turbo_stream do
-        activity = DevlogActivity.for(@devlog, viewer: current_user)
+        activity = DevlogActivity.for(@devlog, viewer: current_user, all_comments: from_project_page?)
         component =
           case part
           when :like then DevlogLikeComponent.new(devlog: @devlog, viewer: current_user, activity: activity)
@@ -31,6 +31,11 @@ module PublicDevlogs
       end
       format.html { back_to_devlog(anchor) }
     end
+  end
+
+  def from_project_page?
+    back = url_from(request.referer)
+    back.present? && URI.parse(back).path == project_path(@devlog.project)
   end
 
   def back_to_devlog(anchor = nil, **options)
