@@ -97,6 +97,19 @@ class TourSystemTest < ApplicationSystemTestCase
     assert_selector ".tour__card", text: steps[steps.index { |step| step[:await_journal] } + 1][:title]
   end
 
+  test "back from the journal's content step closes the journal" do
+    visit overview_path
+    2.times { next_step }
+    find(".home-book__cover").click
+    assert_selector ".home-book.is-open"
+    assert_selector ".tour__card", text: "Your journal"
+
+    click_on "Back"
+    assert_no_selector ".home-book.is-open"
+    assert_selector ".tour__card", text: "Open your journal"
+    screenshot("tour-back-closes-journal")
+  end
+
   test "a journal step passes with Next when the journal is already open" do
     visit overview_path(book: "weekly")
     assert_selector ".home-book.is-open"

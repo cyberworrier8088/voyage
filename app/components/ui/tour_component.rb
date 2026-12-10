@@ -5,12 +5,16 @@ module Ui
     HOME_STEPS = [
       { target: nil, title: "Welcome to #{Keep::NAME}", place: "center",
         body: "This is Treasure Island. The villagers are looking for Voyagers to help them on their campaigns!" },
-      { target: nil, title: "Treasure Island needs your help!", place: "center", pose: "sit",
+
+      { target: nil, title: "Welcome to #{Keep::NAME}", place: "center", pose: "sit",
         body: "Team up with other voyagers, or work solo, to complete the villagers' campaigns. You'll be rewarded with accessories, merch and coins to spend in the shop!" },
+
       { target: ".home-book__cover, .journal-open", title: "Open your journal", place: "left", hold: true, await_journal: true,
         body: "Open your Voyage journal to see your progress!" },
+
       { target: "#home-book-spread", title: "Your journal", place: "left",
         body: "Welcome to your journal! Here you can see your quests and campaign progress." },
+
       { target: ".quests__task--first", title: "Your first quest", place: "left", hold: true,
         body: "Start your first project to finish your first quest." }
     ].freeze

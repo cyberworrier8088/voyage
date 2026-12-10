@@ -108,7 +108,14 @@ export default class extends Controller {
   }
 
   back() {
-    if (this.index > 0) this.move(-1)
+    if (this.index <= 0) return
+    if (this.steps[this.index - 1]?.await_journal) this.closeJournal()
+    this.move(-1)
+  }
+
+  closeJournal() {
+    const book = document.querySelector(".home-book.is-open")
+    if (book) this.application.getControllerForElementAndIdentifier(book, "book")?.close()
   }
 
   move(by) {
