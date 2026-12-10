@@ -14,4 +14,6 @@ class DevlogThreadComponent < Ui::BaseComponent
   attr_reader :devlog, :viewer, :activity, :project_page, :open
 
   def comments_id = helpers.dom_id(devlog, :comments)
+
+  def project_comments_href = "#{project_page}##{comments_id}"
 end

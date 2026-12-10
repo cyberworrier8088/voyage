@@ -8,7 +8,7 @@
   <div class="devlog-card__comments" id="<%= comments_id %>">
     <%= render CommentsComponent.new(
           comments: activity.comments(devlog), viewer: viewer, compact: true,
-          total: activity.comment_count(devlog), more_href: project_page,
+          total: activity.comment_count(devlog), more_href: project_comments_href,
           form_url: devlog_comments_path(devlog),
           remove_path: ->(comment) { devlog_comment_path(devlog, comment) },
           field_id: "devlog_#{devlog.id}_comment_body",

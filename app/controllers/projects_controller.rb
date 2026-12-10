@@ -239,7 +239,7 @@ class ProjectsController < ApplicationController
 
     @devlogs = paginate(@project.devlogs.unscope(:order).newest_first
                                 .includes(:timelapses, media_attachments: AttachedMedia::DISPLAY_PRELOAD), per: 20)
-    @activity = DevlogActivity.for(@devlogs.to_a, viewer: current_user)
+    @activity = DevlogActivity.for(@devlogs.to_a, viewer: current_user, all_comments: true)
     render :public
   end
 
