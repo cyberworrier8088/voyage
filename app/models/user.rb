@@ -614,6 +614,14 @@ class User < ApplicationRecord
     update!(muted_notices: Notice::OPTIONAL_KEYS - wanted)
   end
 
+  def muted_notification_kind?(kind)
+    Notification::MUTABLE_KINDS.key?(kind.to_s) && muted_notification_kinds.include?(kind.to_s)
+  end
+
+  def keep_notification_kinds!(wanted)
+    update!(muted_notification_kinds: Notification::MUTABLE_KINDS.keys - Array(wanted).map(&:to_s))
+  end
+
   # Failing any check here is a 404, not a refusal, so this can't be used to enumerate accounts.
   def profile_visible? = username.present? && !hidden_from_public?
 

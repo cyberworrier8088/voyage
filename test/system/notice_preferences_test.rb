@@ -9,20 +9,20 @@ class NoticePreferencesTest < ApplicationSystemTestCase
     visit settings_path(tab: "preferences")
 
     within "#settings-panel-preferences" do
-      Notice::CATALOGUE.each { |category| assert_field category.name, disabled: :all }
+      Notice::CATALOGUE.each { |category| assert_field "notice-#{category.key}", disabled: :all }
       assert_selector "input.switch:disabled:checked", count: Notice::CATALOGUE.count - Notice::OPTIONAL.count
-      assert_unchecked_field "Streaks"
-      assert_field "Mentions", disabled: true, checked: true
+      assert_unchecked_field "notice-streak"
       assert_field "Campaigns", disabled: true, checked: true
+      Notification::MUTABLE_KINDS.each_key { |kind| assert_checked_field "notification-kind-#{kind}" }
     end
     screenshot "notice-preferences/desktop"
 
     page.current_window.resize_to(500, 900)
     screenshot "notice-preferences/narrow"
 
-    check "Streaks"
+    check "notice-streak"
     uncheck "Reminders"
-    within("#settings-panel-preferences") { click_button "Save" }
+    find_field("notice-streak").ancestor("form").click_button "Save"
 
     assert_text "Saved."
     assert_equal %w[reminder], member.reload.muted_notices

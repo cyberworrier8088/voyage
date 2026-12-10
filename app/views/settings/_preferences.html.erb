@@ -30,6 +30,26 @@
     <% end %>
   <% end %>
 
+  <%= render Ui::PanelComponent.new(tone: :sunken, title: "Website") do %>
+    <%= form_with url: settings_path, method: :patch do %>
+      <%= hidden_field_tag "notification_kinds[]", "", id: nil %>
+      <ul class="settings-list">
+        <% Notification::MUTABLE_KINDS.each do |kind, name| %>
+          <li class="settings-row">
+            <label for="notification-kind-<%= kind %>"><%= name %></label>
+            <%= render Ui::InputComponent.new(name: "notification_kinds[]", as: :check_box, value: kind,
+                  checked: !current_user.muted_notification_kind?(kind),
+                  id: "notification-kind-#{kind}", class: "switch", role: "switch") %>
+          </li>
+        <% end %>
+      </ul>
+
+      <div class="mt-4">
+        <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Save", type: :submit) %>
+      </div>
+    <% end %>
+  <% end %>
+
   <%= render Ui::PanelComponent.new(tone: :sunken, title: "Playback",
         subtitle: "Saved in this browser.") do %>
     <ul class="settings-list" data-controller="playback-settings">
