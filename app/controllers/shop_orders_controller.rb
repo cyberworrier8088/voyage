@@ -45,6 +45,7 @@ class ShopOrdersController < ApplicationController
                                      "We'll mail them to the address on your Hack Club Auth account."
                                    end,
                              path: shop_order_path(order))
+        finish_walkthrough!
         redirect_to overview_path, notice: User::TUTORIAL_DONE_NOTICE
       elsif order.awaiting_verification?
         redirect_to placed_order_path(order),

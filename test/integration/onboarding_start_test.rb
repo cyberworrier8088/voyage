@@ -28,7 +28,7 @@ class OnboardingStartTest < ActionDispatch::IntegrationTest
     File.write(Rails.root.join("tmp/screenshots/onboarding-signed-in-first-quest.html"), response.body)
 
     post finish_onboarding_path(step: Onboarding::LAST_STEP)
-    assert_redirected_to new_project_path
+    assert_redirected_to overview_path
     assert_predicate User.find_by(hca_id: "ident!stranger"), :onboarded?
   end
 end

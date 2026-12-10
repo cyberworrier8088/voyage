@@ -8,19 +8,24 @@ module Ui
       { target: nil, title: "Treasure Island needs your help!", place: "center", pose: "sit",
         body: "Team up with other voyagers, or work solo, to complete the villagers' campaigns. You'll be rewarded with accessories, merch and coins to spend in the shop!" },
       { target: ".home-book__cover, .journal-open", title: "Open your journal", place: "left", hold: true, await_journal: true,
-        body: "Your Voyage Journal stores your quests and progress in Treasure Island!" },
-      { target: ".campaign-summary li[data-region=\"#{WorldMap.region_id("quicksand-island")}\"]", title: "Start a campaign", place: "left",
-        body: "First up: start this campaign and finish it to earn gifts and prizes from them along the way" },
-      { target: ".quests__task--first", title: "First quest done!", place: "left", pose: "cheer",
-        body: "You finished the tutorial and earned your first coins! Now start a real project." },
-      { target: ".next-step", title: "Ever unsure what to do?", place: "bottom", pose: "crouch",
-        body: "Come back home and check out the next steps if you're ever confused :)" }
+        body: "Open your Voyage journal to see your progress!" },
+      { target: "#home-book-spread", title: "Your journal", place: "left",
+        body: "Welcome to your journal! Here you can see your quests and campaign progress." },
+      { target: ".quests__task--first", title: "Your first quest", place: "left", hold: true,
+        body: "Start your first project to finish your first quest." }
     ].freeze
 
     FIRST_QUEST_STEP = {
       target: ".quests__task--lit", title: "Your first quest", place: "left", hold: true,
       body: "Start your first project to finish your first quest."
     }.freeze
+
+    PROJECTS_STEPS = [
+      { target: ".page-header", title: "The projects page", place: "bottom",
+        body: "This is the projects page! You can manage all of your projects here." },
+      { target: "a[href='/projects/new']", title: "Start a practice project", place: "bottom", hold: true,
+        body: "Make a new practice project by clicking the “start a project” button!" }
+    ].freeze
 
     FORM_STEPS = [
       { target: ".the-work", title: "Create your project", place: "bottom",
@@ -36,42 +41,36 @@ module Ui
         body: "Press Create to make your first project!" }
     ].freeze
 
-    TUTORIAL_FORM_STEPS = FORM_STEPS.map do |step|
-      next step unless step[:target] == ".the-work"
-
-      step.merge(title: "Name your practice project",
-                 body: "Name it anything and add a short description. It's just for the tutorial!")
-    end.freeze
-
-    SHIP_STEP = { target: ".project-ship", title: "Ship your project!", place: "bottom",
-                  body: "Ready to demo? Ship it, then a reviewer will check it over!" }.freeze
+    # A Hackatime list that isn't rendered (Hackatime skipped) drops its step.
+    TUTORIAL_FORM_STEPS = [
+      { target: ".the-work", title: "Name your practice project", place: "bottom",
+        require: [ "#project_title", "#project_description" ],
+        body: "First, add a name and description to your project. It's just for the tutorial!" },
+      { target: ".hackatime-connect", title: "Link Hackatime", place: "left", open: true,
+        body: "Link a Hackatime project to track how long you've spent working on your project." },
+      { target: ".hackatime-list", title: "Choose a Hackatime project", place: "left", open: true,
+        body: "Choose a Hackatime project to track." },
+      { target: ".project-save", title: "Create your practice project", place: "left", hold: true,
+        body: "Your first project is ready! Click the button below to create it." }
+    ].freeze
 
     TUTORIAL_SHOW_STEPS = [
       { target: ".project-status", title: "Your project's page", place: "bottom", pose: "crouch",
-        body: "Every project has its own page for posting updates about what you're making!" },
-      { target: ".project-ship", title: "Press Ship to finish", place: "bottom", hold: true,
-        body: "Real projects have a few more fields to fill in. A person reviews them too." }
+        body: "This is your project's page!" },
+      { target: ".project-ship", title: "Ship to finish", place: "bottom", hold: true,
+        body: "Click the 'ship' button to finish your project." }
     ].freeze
 
     TUTORIAL_DONE_STEPS = [
-      { target: ".dock__item--shop", title: "Open the shop", place: "top", hold: true, pose: "crouch-sparkle",
-        body: "You earned a few coins from the tutorial project! Tap Shop in the dock to spend them." }
+      { target: ".dock__item--shop", title: "Your coins", place: "top", hold: true, pose: "crouch-sparkle",
+        body: "You got coins you can use to spend in the shop!" }
     ].freeze
 
     SHOP_STEPS = [
+      { target: ".shop-screen__top", title: "Welcome to the shop", place: "bottom",
+        body: "Welcome to the shop! Here you can buy prizes, merch, and goodies." },
       { target: ".tutorial-stickers", title: "Spend your coins", place: "bottom", hold: true, pose: "cheer",
-        body: "Every project you ship earns coins. This is where you spend them on items in the shop!" }
-    ].freeze
-
-    LINKS_STEP = { target: ".project-links-wanted", title: "Open sourcing your project", place: "bottom",
-                   body: "Add a GitHub link (or other Git host) and a live demo. Reviewers will check over it to test your project, so make sure it's complete!" }.freeze
-
-    SHOW_STEPS = [
-      { target: ".project-status", title: "Your project's page", place: "bottom", pose: "sit",
-        body: "You can come back and edit it any time." },
-      SHIP_STEP,
-      { target: ".band__logo", title: "Next up!", place: "bottom", hold: true,
-        body: "Click here to go home." }
+        body: "Your shipped project gave you three coins, just enough to buy these stickers! Click on them to buy it." }
     ].freeze
 
     DEVLOG_STEPS = [
@@ -97,29 +96,30 @@ module Ui
       DEVLOG_STEPS.map { |step| step.merge(body: format(step[:body], hours: hours)) }
     end
 
+    # Only the practice project is part of the walk; other projects never show it.
     def self.show_steps(project, user)
-      if project.tutorial?
-        return TUTORIAL_SHOW_STEPS if project.draft?
-        return user.tutorial_reward_available? ? TUTORIAL_DONE_STEPS : []
-      end
-      return SHOW_STEPS if project.ready_to_ship?
+      return [] unless project.tutorial?
+      return TUTORIAL_SHOW_STEPS if project.draft?
 
-      SHOW_STEPS.map { |step| step == SHIP_STEP ? LINKS_STEP : step }
+      user.tutorial_reward_available? ? TUTORIAL_DONE_STEPS : []
     end
 
+    # The first-quest step holds on a quest that is already checked off once the person has a project.
     def self.home_steps(user)
-      return HOME_STEPS if user.projects.exists?
+      return HOME_STEPS.reject { |step| step[:target] == ".quests__task--first" } if user.projects.exists?
 
       HOME_STEPS.map { |step| step[:target] == ".quests__task--first" ? FIRST_QUEST_STEP : step }
     end
 
     # `skip_url` makes Skip post there instead of ending the walkthrough.
-    def initialize(user:, steps: nil, force: false, key: :walkthrough, skip_url: nil)
+    # `skippable: false` hides Skip and Escape, for a walk whose Skip would end the rest of the walk.
+    def initialize(user:, steps: nil, force: false, key: :walkthrough, skip_url: nil, skippable: true)
       @user = user
       @key = SEEN_COLUMNS.key?(key) ? key : :walkthrough
       @steps = steps || self.class.home_steps(user)
       @force = force
       @skip_url = skip_url
+      @skippable = skippable
     end
 
     # `force` does not clear the timestamp, which would re-pin the starter quests.
@@ -138,5 +138,7 @@ module Ui
     def mark_on_open? = MARK_ON_OPEN.include?(@key)
 
     def skip_url = @skip_url
+
+    def skippable? = @skippable
   end
 end

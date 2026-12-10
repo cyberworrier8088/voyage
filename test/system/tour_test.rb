@@ -26,7 +26,7 @@ class TourSystemTest < ApplicationSystemTestCase
       const tour = window.Stimulus.getControllerForElementAndIdentifier(document.querySelector(".tour"), "tour")
       tour.move(tour.steps.length - 1)
     JS
-    assert_selector ".tour__card", text: Ui::TourComponent::FORM_STEPS.last[:title]
+    assert_selector ".tour__card", text: Ui::TourComponent::TUTORIAL_FORM_STEPS.last[:title]
     click_on "Create project"
 
     assert_selector ".tour__card", text: Ui::TourComponent::TUTORIAL_SHOW_STEPS.first[:title]
@@ -54,15 +54,15 @@ class TourSystemTest < ApplicationSystemTestCase
     visit new_project_path
     fill_in "Title", with: "Practice project"
     fill_in "Description", with: "A page about me."
-    2.times { next_step }
+    next_step
 
-    assert_selector ".tour__card", text: "Connect Hackatime"
+    assert_selector ".tour__card", text: "Link Hackatime"
     assert_selector ".tour__card button", text: "Skip"
     assert_selector ".tour__card button", text: "Next"
     screenshot("tour-hackatime-step-optional")
 
     next_step
-    assert_selector ".tour__card", text: Ui::TourComponent::FORM_STEPS.last[:title]
+    assert_selector ".tour__card", text: Ui::TourComponent::TUTORIAL_FORM_STEPS.last[:title]
     click_on "Create project"
 
     assert_selector ".tour__card", text: Ui::TourComponent::TUTORIAL_SHOW_STEPS.first[:title]
@@ -124,33 +124,31 @@ class TourSystemTest < ApplicationSystemTestCase
     assert_selector ".quests__task--done", text: "Complete the tutorial", visible: :all
   end
 
-  test "finishing the walk closes the journal, unlocks the first island and marks its campaign" do
+  test "finishing the walk on another page unlocks the first island on the next map visit" do
     visit overview_path
     assert_selector "[data-region-unlock-target='tour']", visible: :all
     assert_no_selector ".map-alert"
 
-    (steps.size - 1).times { next_step }
-    assert_selector ".home-book.is-open"
-    next_step "Done"
+    page.evaluate_async_script(<<~JS)
+      const done = arguments[0]
+      fetch("/tour", {
+        method: "POST",
+        headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content },
+        credentials: "same-origin"
+      }).then(() => done())
+    JS
 
-    assert_no_selector ".home-book.is-open"
-    assert_selector "[data-region-unlock-target='tour'].is-opening", visible: :all
+    visit overview_path
+    assert_selector "[data-region-unlock-target='overlay'].is-opening", visible: :all
     # Saved directly: `screenshot` waits for animations to end, which would miss the unlock.
     page.save_screenshot(Rails.root.join("tmp/screenshots/tour-finish-unlock.png"))
-    assert_no_selector "[data-region-unlock-target='tour']", visible: :all, wait: 5
+    assert_no_selector "[data-region-unlock-target='overlay']", visible: :all, wait: 5
     assert_selector ".map-alert"
     screenshot("tour-finish-marker")
 
     visit overview_path
-    assert_no_selector "[data-region-unlock-target='tour']", visible: :all
+    assert_no_selector "[data-region-unlock-target='overlay']", visible: :all
     assert_selector ".map-alert"
-
-    visit overview_path(tour: 1)
-    assert_selector "[data-region-unlock-target='tour']", visible: :all
-
-    CampaignEnrollment.start!(user: @maker, campaign: Campaign.sole)
-    visit overview_path
-    assert_no_selector ".map-alert"
   end
 
   test "skipping the walk before the journal opens still unlocks the first island" do

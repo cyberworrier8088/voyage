@@ -1,0 +1,28 @@
+(immediately after onboarding)
+
+Home screen
+- This is Treasure Island. The villagers are looking for Voyagers to help them on their campaigns!
+- Team up with other voyagers, or work solo, to complete the villagers' campaigns. You'll be rewarded with accessories, merch and coins to spend in the shop!
+- Open your Voyage journal to see your progress!
+Journal
+- Welcome to your journal! Here you can see your quests and campaign progress.
+- Start your first project to finish your first quest.
+/projects/
+- This is the projects page! You can manage all of your projects here.
+- Make a new practice project by clicking the “start a project” button!
+/projects/new
+- First, add a name and description to your project. It’s just for the tutorial!
+- Link a Hackatime project to track how long you’ve spent working on your project.
+  - Connected hackatime: Choose a Hackatime project 
+  - Skipped: Go to next step
+- Your first project is ready! Click the button below to create it.
+/projects/9
+- This is your project’s page!
+- Click the ‘ship’ button to finish your project.
+- You got coins you can use to spend in the shop!
+/shop
+- Welcome to the shop! Here you can buy prizes, merch, and goodies.
+(sticker purchasing screens)
+/shop
+- Your shipped project gave you three coins, just enough to buy these stickers! Click on them to buy it.
+

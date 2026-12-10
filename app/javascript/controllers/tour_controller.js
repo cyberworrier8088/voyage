@@ -117,7 +117,7 @@ export default class extends Controller {
   }
 
   onKeydown = (event) => {
-    if (event.key === "Escape" && !this.held) return this.skipTarget.click()
+    if (event.key === "Escape" && !this.held && this.hasSkipTarget) return this.skipTarget.click()
 
     if (this.typing && (event.key === "Enter" || event.key === " ") && document.activeElement === this.cardTarget) {
       event.preventDefault()
@@ -249,7 +249,7 @@ export default class extends Controller {
     const label = this.index + 1 === this.steps.length ? "Done" : "Next"
     if (this.nextTarget.textContent !== label) this.nextTarget.textContent = label
     this.nextTarget.hidden = this.held
-    this.skipTarget.hidden = this.held
+    if (this.hasSkipTarget) this.skipTarget.hidden = this.held
     this.element.classList.toggle("tour--open", this.open)
     this.syncNext()
 

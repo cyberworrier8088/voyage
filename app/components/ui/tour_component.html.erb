@@ -30,7 +30,7 @@
         <% if skip_url %>
           <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Skip", href: skip_url, method: :post,
                 data: { tour_target: "skip" }) %>
-        <% else %>
+        <% elsif skippable? %>
           <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Skip",
                 data: { action: "tour#finish", tour_target: "skip" }) %>
         <% end %>

@@ -22,16 +22,14 @@ class TourTest < ActionDispatch::IntegrationTest
     assert_equal 1, LedgerEntry.where(user: @user, kind: :onboarding_completed).count
   end
 
-  test "the campaign step points at the Quicksand Island campaign" do
-    create_published_campaign(region_id: WorldMap.region_id("quicksand-island"), title: "Sinking Sands")
-    create_published_campaign(region_id: WorldMap.region_id("mount-blair"), title: "Up the Mountain")
-
+  test "the home walk opens the journal before explaining it" do
     get overview_path(tour: 1)
-    File.write(Rails.root.join("tmp/screenshots/tour_campaign_step.html"), response.body)
 
     steps = JSON.parse(css_select("[data-controller='tour']").first["data-tour-steps-value"])
-    target = steps.find { it["title"] == "Start a campaign" }["target"]
-    assert_select target, count: 1, text: /Sinking Sands/
+    titles = steps.pluck("title")
+
+    assert_equal [ "Open your journal", "Your journal" ], titles.values_at(2, 3)
+    assert_select steps[3]["target"], count: 1
   end
 
   test "the devlog walk names the tracked hours the interval setting asks for" do
@@ -63,6 +61,61 @@ class TourTest < ActionDispatch::IntegrationTest
     assert_equal Ui::TourComponent::HOME_STEPS.size, steps.size
   end
 
+  test "finishing the walk plays the first island's unlock on the next map visit, once" do
+    campaign = create_published_campaign(region_id: WorldMap.region_id("quicksand-island"))
+
+    post tour_path
+    get overview_path
+
+    assert_select "[data-region-unlock-target='overlay'][data-region=?]", campaign.region_id, count: 1
+
+    get overview_path
+
+    assert_select "[data-region-unlock-target='overlay'][data-region=?]", campaign.region_id, count: 0
+  end
+
+  test "the first quest in the journal leads to the projects page" do
+    get overview_path
+
+    assert_select "a[href=?]", projects_path, text: /Make your first project/
+  end
+
+  test "the practice form's Hackatime step lets the Connect button be clicked" do
+    get new_project_path
+
+    steps = JSON.parse(css_select("[data-controller='tour']").first["data-tour-steps-value"])
+    step = steps.find { it["title"] == "Link Hackatime" }
+
+    assert step["open"]
+    assert_select step["target"], text: /Connect Hackatime/
+  end
+
+  test "a real project's page never carries the walk" do
+    project = create_project(user: @user)
+
+    get project_path(project)
+
+    assert_response :success
+    assert_select "[data-controller='tour']", count: 0
+  end
+
+  test "the projects page walk asks for a practice project" do
+    get projects_path
+
+    steps = JSON.parse(css_select("[data-controller='tour']").first["data-tour-steps-value"])
+
+    assert_equal Ui::TourComponent::PROJECTS_STEPS.size, steps.size
+    assert_equal "Start a practice project", steps.last["title"]
+    assert_select "a[href=?]", new_project_path
+  end
+
+  test "the projects page walk has no Skip, since skipping it would lose the practice project" do
+    get projects_path
+
+    assert_select "[data-controller='tour']"
+    assert_select "[data-tour-target='skip']", count: 0
+  end
+
   test "somebody who has never been shown round gets it, once" do
     get overview_path
 
@@ -87,7 +140,8 @@ class TourTest < ActionDispatch::IntegrationTest
 
     steps = JSON.parse(css_select("[data-controller='tour']").first["data-tour-steps-value"])
 
-    assert_equal Ui::TourComponent::HOME_STEPS.size, steps.size
+    assert_equal Ui::TourComponent.home_steps(@user).size, steps.size
+    assert steps.none? { it["target"] == ".quests__task--first" }, "a checked-off quest can't be held on"
     steps.filter_map { |step| step["target"] }.each { |target| assert_select target }
   end
 end
