@@ -138,6 +138,31 @@ class MapCursorsChannelTest < ActionCable::Channel::TestCase
     assert_equal (0..9).map { |i| "spam #{i}" }, rows.flat_map { |m| m.shown + [ m.body ] }
   end
 
+  test "a client alternating draft and away writes at most one row a second and loses no text" do
+    freeze_time
+    perform :move, x: 0.5, y: 0.5
+    10.times do |i|
+      travel_to Time.current + 0.1.seconds, with_usec: true
+      perform :draft, text: "spam #{i}"
+      perform :away
+    end
+    assert_operator MapChatMessage.count, :<=, 1
+
+    unsubscribe
+    assert_equal (0..9).map { |i| "spam #{i}" }, MapChatMessage.order(:started_at).flat_map { |m| m.shown + [ m.body ] }
+  end
+
+  test "repeated Esc without a new draft clears the bubble once, even while saving waits" do
+    freeze_time
+    perform :move, x: 0.5, y: 0.5
+    type_out("hi")
+    perform :done
+    travel_to Time.current + 0.1.seconds, with_usec: true
+    perform :draft, text: "again"
+
+    assert_broadcasts(MapCursorsChannel::STREAM, 1) { 20.times { perform :done } }
+  end
+
   test "a member rewriting one bubble many times has every version kept across rows" do
     freeze_time
     perform :move, x: 0.5, y: 0.5
