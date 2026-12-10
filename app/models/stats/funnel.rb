@@ -8,6 +8,10 @@ module Stats
     STEPS = {
       signed_up: "Signed up",
       onboarded: "Finished onboarding",
+      campaign: "Joined a campaign",
+      tutorial_started: "Started the tutorial",
+      tutorial_finished: "Finished the tutorial",
+      stickers: "Claimed or skipped the stickers",
       tour: "Took the tour",
       hackatime: "Linked Hackatime",
       project: "Created a project",
@@ -43,6 +47,11 @@ module Stats
       reached = {
         signed_up: signed_up,
         onboarded: cohort.where(onboarding_step: :done).pluck(:id, :onboarded_at).to_h,
+        campaign: CampaignEnrollment.where(user_id: ids).group(:user_id).minimum(:created_at),
+        tutorial_started: Project.where(tutorial: true, user_id: ids).group(:user_id).minimum(:created_at),
+        tutorial_finished: Project.where(tutorial: true, user_id: ids).where.not(shipped_at: nil)
+                                  .group(:user_id).minimum(:shipped_at),
+        stickers: stickers_settled,
         tour: cohort.where.not(tour_seen_at: nil).pluck(:id, :tour_seen_at).to_h,
         hackatime: cohort.where.not(hackatime_access_token: nil).pluck(:id, :hackatime_connected_at).to_h,
         project: Project.real.where(user_id: ids).group(:user_id).minimum(:created_at),
@@ -53,7 +62,7 @@ module Stats
                           .group(:user_id).minimum(:created_at)
       }
 
-      # Steps are not strictly nested (Hackatime is optional to ship), so each is a share of all signups.
+      # Steps are not strictly nested (the tour and tutorial can be skipped), so each is a share of all signups.
       STEPS.map do |key, label|
         times = reached.fetch(key)
         days = times.filter_map { |id, at| (at - signed_up.fetch(id)) / 1.day if at }
@@ -61,6 +70,13 @@ module Stats
                  conversion: Stats.ratio(times.size, signed_up.size),
                  median_days: key == :signed_up ? nil : Stats.median(days)&.round(1))
       end
+    end
+
+    def stickers_settled
+      claimed = ShopOrder.counted.joins(:shop_item).where(user_id: ids, shop_items: { tutorial_reward: true })
+                         .group(:user_id).minimum(:created_at)
+      declined = cohort.where.not(tutorial_reward_declined_at: nil).pluck(:id, :tutorial_reward_declined_at).to_h
+      claimed.merge(declined) { |_id, claimed_at, declined_at| [ claimed_at, declined_at ].min }
     end
 
     def onboarding
