@@ -4,5 +4,6 @@ section "Everyone's hours are approved! " \
         "*#{slack_escape(week.circuit.name)}* finished the #{week.label_in_sentence}.", markdown: true,
         fields: [
           mrkdwn_text("*Coins earned*\n🪙 #{coins}"),
-          mrkdwn_text("*Circuit streak*\n🔥 #{slack_amount(week.circuit.current_streak, 'week')}")
-        ]
+          mrkdwn_text("*Circuit streak*\n🔥 #{slack_amount(week.circuit.current_streak, 'week')}"),
+          (mrkdwn_text("*Streak gem*\n💎 1") if gem)
+        ].compact

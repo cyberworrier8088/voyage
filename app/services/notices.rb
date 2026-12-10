@@ -299,9 +299,9 @@ module Notices
                      path: routes.circuit_path, week: member.circuit_week)
     end
 
-    def circuit_completed(member, coins:)
+    def circuit_completed(member, coins:, gem: false)
       Notice.deliver(user: member.user, category: :circuit, template: :circuit_completed,
-                     path: routes.circuit_path, week: member.circuit_week, coins: coins)
+                     path: routes.circuit_path, week: member.circuit_week, coins: coins, gem: gem)
     end
 
     private

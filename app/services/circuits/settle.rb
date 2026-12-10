@@ -49,6 +49,7 @@ module Circuits
       @week = week
       @newly_gold = []
       @paid = {}
+      @gem_paid = []
       @completed = []
       @unsettled = false
     end
@@ -81,6 +82,7 @@ module Circuits
 
       CircuitTickJob.set(wait: RETRY_AFTER).perform_later(@week.circuit_id) if @unsettled
       @week.circuit.recount_streak!
+      grant_streak_gems if @completed.any?
       @completed.each { Campaigns::Progress.record!(user: it.user, kind: :circuit_streak, subject: @week) }
       announce
       true
@@ -118,14 +120,36 @@ module Circuits
       end
     end
 
+    # Pays at each multiple of STREAK_GEM_WEEKS. A week that ever carried a gem keeps its place in the run,
+    # so a week dropping back to pending, or completing late, can't pay the same milestone twice.
+    def grant_streak_gems
+      circuit = @week.circuit
+      circuit.with_lock do
+        run = circuit.weeks.ended.newest_first.take_while { !it.missed? }
+        next unless run.include?(@week)
+
+        marked = LedgerEntry.where(kind: :circuit_streak_bonus, source_type: "CircuitWeek", source_id: run.map(&:id))
+                            .distinct.pluck(:source_id)
+        streak = circuit.current_streak
+        milestone = streak.positive? && (streak % Circuit::STREAK_GEM_WEEKS).zero? &&
+                    marked.size < streak / Circuit::STREAK_GEM_WEEKS
+        next unless marked.include?(@week.id) || milestone
+
+        @completed.each do |member|
+          next unless member.user.can_earn?
+
+          @gem_paid << member if LedgerEntry.grant!(user: member.user, kind: :circuit_streak_bonus, source: @week)
+        end
+      end
+    end
+
     # Only this member's bonus comes back; teammates keep theirs.
     def reverse_bonus(member)
-      grant = LedgerEntry.where(user: member.user, kind: :circuit_completed, source: @week)
-                         .order(:generation).last
-      return if grant.nil?
-
-      LedgerEntry.reverse!(grant, actor: nil,
-                           reason: "Hours for the #{@week.label_in_sentence} no longer cover the circuit.")
+      reason = "Hours for the #{@week.label_in_sentence} no longer cover the circuit."
+      %i[circuit_completed circuit_streak_bonus].each do |kind|
+        grant = LedgerEntry.where(user: member.user, kind: kind, source: @week).order(:generation).last
+        LedgerEntry.reverse!(grant, actor: nil, reason: reason) if grant
+      end
     end
 
     # Nil when Hackatime could not say, so the member keeps their last known standing.
@@ -191,13 +215,16 @@ module Circuits
       end
 
       @paid.each do |member, coins|
+        gem = @gem_paid.include?(member)
+        body = "Everyone's hours are approved! You get #{coins} #{'coin'.pluralize(coins)}."
+        body += " Your circuit's streak is #{@week.circuit.current_streak} weeks, so you also get 1 gem." if gem
         Notification.record!(
           user: member.user, kind: :circuit, subject: @week.circuit,
           title: "#{@week.circuit.name} finished the #{@week.label_in_sentence}!",
-          body: "Everyone's hours are approved! You get #{coins} #{'coin'.pluralize(coins)}.",
+          body: body,
           path: Notification.routes.circuit_path
         )
-        Notices.circuit_completed(member, coins: coins)
+        Notices.circuit_completed(member, coins: coins, gem: gem)
       end
     end
   end
