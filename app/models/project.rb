@@ -265,7 +265,14 @@ class Project < ApplicationRecord
   TUTORIAL_FIELDS = { title: "Practice project",
                       description: "A practice project for the tutorial. Nobody reviews it." }.freeze
 
-  scope :without_default_tutorials, -> { where.not(id: Project.unscoped.where(tutorial: true, **TUTORIAL_FIELDS).select(:id)) }
+  # Practice projects keep the description they were created with; it was reworded on 2026-12-02.
+  DEFAULT_TUTORIAL_DESCRIPTIONS = [ TUTORIAL_FIELDS[:description],
+                                    "A practice project for the tutorial. It's never reviewed." ].freeze
+
+  scope :without_default_tutorials, lambda {
+    defaults = Project.unscoped.where(tutorial: true, title: TUTORIAL_FIELDS[:title], description: DEFAULT_TUTORIAL_DESCRIPTIONS)
+    where.not(id: defaults.select(:id))
+  }
 
   TUTORIAL_SCREENSHOT = Rails.root.join("public/tutorial-screenshot.png")
 

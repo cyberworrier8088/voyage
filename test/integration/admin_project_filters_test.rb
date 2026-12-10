@@ -39,6 +39,8 @@ class AdminProjectFiltersTest < ActionDispatch::IntegrationTest
   test "an admin hides practice projects still using the default title and description" do
     admin = create_user(admin: true)
     create_project(tutorial: true, hackatime_names: [], **Project::TUTORIAL_FIELDS)
+    create_project(tutorial: true, hackatime_names: [], title: Project::TUTORIAL_FIELDS[:title],
+                   description: "A practice project for the tutorial. It's never reviewed.")
     create_project(tutorial: true, title: "Renamed Practice", description: Project::TUTORIAL_FIELDS[:description],
                    hackatime_names: [])
     create_project(title: "Real One")
