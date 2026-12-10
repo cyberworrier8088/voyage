@@ -245,7 +245,9 @@ export default class extends Controller {
 
     this.say(step)
     this.backTarget.hidden = this.index === 0
-    this.nextTarget.textContent = this.index + 1 === this.steps.length ? "Done" : "Next"
+    // Chrome drops a click whose pressed text node is replaced before release, and the press's own transition triggers a redraw.
+    const label = this.index + 1 === this.steps.length ? "Done" : "Next"
+    if (this.nextTarget.textContent !== label) this.nextTarget.textContent = label
     this.nextTarget.hidden = this.held
     this.skipTarget.hidden = this.held
     this.element.classList.toggle("tour--open", this.open)
