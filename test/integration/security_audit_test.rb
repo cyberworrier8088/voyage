@@ -75,7 +75,6 @@ class SecurityAuditTest < ActionDispatch::IntegrationTest
     victim = create_project
     signed_id = victim.screenshot.blob.signed_id
     project = create_project(user: create_user)
-    project.hackatime_links.first.update!(counted_seconds: Devlog.interval_seconds)
     sign_in_as project.user
 
     post project_devlogs_path(project), params: { devlog: { body: "Wired up the save button, then wrote tests for the empty state.",

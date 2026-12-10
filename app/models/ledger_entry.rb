@@ -45,7 +45,7 @@ class LedgerEntry < ApplicationRecord
     "shipped" => 0,
     "reshipped" => 0,
     "approved" => 0,
-    "devlogged" => 2,
+    "devlogged" => 0,
     "granted" => 0,
     "high_quality" => 0,
     "campaign_completed" => 0,

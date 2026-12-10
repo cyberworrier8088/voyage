@@ -5274,26 +5274,6 @@
     margin-bottom: 1.25rem;
   }
 
-  .project-next {
-    padding: 1rem 1.1rem 1.1rem;
-    background-color: var(--color-sky-100);
-  }
-
-  .project-next__title {
-    font-size: 1.125rem;
-  }
-
-  .project-next__words {
-    margin-top: 0.25rem;
-    font-size: 0.9375rem;
-    font-weight: 600;
-    color: var(--color-ink-700);
-  }
-
-  .project-next .meter {
-    margin-top: 0.6rem;
-  }
-
   .project-sheet__shot {
     position: relative;
     aspect-ratio: 16 / 10;

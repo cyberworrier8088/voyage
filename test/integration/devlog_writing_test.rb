@@ -65,21 +65,6 @@ class DevlogWritingTest < ActionDispatch::IntegrationTest
     assert_equal 1.hour.to_i, project.devlogs.last.covered_seconds
   end
 
-  test "a devlog can be drafted before the interval opens but not posted" do
-    create_devlog(@project)
-    get project_path(@project)
-
-    assert_select "textarea[name='devlog[body]'][data-autosave-target='field']"
-    assert_select ".devlog-post[disabled]"
-    assert_select ".devlog-gate"
-
-    assert_no_difference "Devlog.count" do
-      post project_devlogs_path(@project), params: { devlog: { body: body } }
-    end
-    assert_response :unprocessable_content
-    assert_select "textarea[name='devlog[body]']", text: /off-by-one/
-  end
-
   test "a saved draft fills the form and is deleted once the devlog is posted" do
     log_seconds(8.hours.to_i)
     patch project_devlog_draft_path(@project), params: { devlog: { body: body, link: "https://example.com/r" } }

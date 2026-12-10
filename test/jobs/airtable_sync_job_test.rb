@@ -135,7 +135,7 @@ class AirtableSyncJobTest < ActiveSupport::TestCase
     late = users.max_by(&:id)
     requests = []
     stub_request(:patch, users_url).to_return do |request|
-      LedgerEntry.grant!(user: late, kind: :devlogged) if requests.empty?
+      LedgerEntry.grant!(user: late, kind: :devlogged, coins: 2) if requests.empty?
       requests << JSON.parse(request.body)["records"].map { |record| record["fields"] }
       { status: 200, body: { records: [] }.to_json, headers: { "Content-Type" => "application/json" } }
     end

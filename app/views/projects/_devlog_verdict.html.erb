@@ -17,8 +17,8 @@
     </span>
   <% end %>
 
-  <% if paid %>
-    <span class="text-xs font-bold text-gold-700"><%= currency_icon(:coin) %> +<%= devlog.pending_coins %> coins</span>
+  <% if paid && devlog.coins.positive? %>
+    <span class="text-xs font-bold text-gold-700"><%= currency_icon(:coin) %> +<%= pluralize(devlog.coins, "coin") %></span>
   <% end %>
 
   <%= undo if undo %>

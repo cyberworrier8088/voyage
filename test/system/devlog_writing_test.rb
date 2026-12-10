@@ -22,12 +22,13 @@ class DevlogWritingSystemTest < ApplicationSystemTestCase
     assert_not Devlog.exists?(devlog.id)
   end
 
-  test "a draft written before the interval opens follows the member to another device until it is posted" do
+  test "a draft follows the member to another device until it is posted" do
     create_devlog(@project)
     draft = "Halfway through the inventory screen, the drag and drop still snaps back."
     visit project_path(@project)
+    page.execute_script("window.scrollTo(0, document.body.scrollHeight)")
+    screenshot "devlog_payout_preview"
 
-    assert_selector ".devlog-post[disabled]"
     box.fill_in with: draft
     assert eventually { @project.reload_devlog_draft&.body == draft }, "the draft was never saved"
 
@@ -38,8 +39,6 @@ class DevlogWritingSystemTest < ApplicationSystemTestCase
       screenshot "devlog_draft_on_other_device"
     end
 
-    link = @project.hackatime_links.first
-    link.update!(counted_seconds: link.counted_seconds + Devlog.interval_seconds)
     visit project_path(@project)
     assert_equal draft, box.value
     click_on "Post devlog"

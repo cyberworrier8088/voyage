@@ -125,7 +125,7 @@ module ActiveSupport
                       **attrs)
       link = project.hackatime_links.first ||
              project.hackatime_links.create!(hackatime_project_name: "thing")
-      wanted = Devlog.interval_seconds * (project.devlogs.count + 1)
+      wanted = Devlog::SECONDS_PER_COIN * Devlog::MAX_COINS * (project.devlogs.count + 1)
       link.update!(counted_seconds: [ link.counted_seconds, wanted ].max)
       project.reload
       project.user.reload

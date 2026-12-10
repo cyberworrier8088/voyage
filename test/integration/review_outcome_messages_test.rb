@@ -81,7 +81,7 @@ class ReviewOutcomeMessagesTest < ActionDispatch::IntegrationTest
     save("approved", sent[:text])
 
     earned = @user.reload.coins - before
-    assert_equal ShopItem.coins_for_hours(10) + LedgerEntry::COIN_VALUES["devlogged"], earned
+    assert_equal ShopItem.coins_for_hours(10) + Devlog::MAX_COINS, earned
     assert_includes sent[:text], "Tide &lt;Clock&gt; &amp; Co"
     assert_includes sent[:text], "10.0"
     assert_includes sent[:text], earned.to_s

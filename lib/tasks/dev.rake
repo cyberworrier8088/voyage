@@ -64,8 +64,7 @@ namespace :dev do
 
       link = project.hackatime_links.first
       Array.new(rng.rand(1..5)) do
-        wanted = Devlog::PROJECT_MINIMUM_SECONDS + (Devlog.interval_seconds * (project.user.devlogs.count + 1))
-        link.update!(counted_seconds: link.counted_seconds + wanted)
+        link.update!(counted_seconds: link.counted_seconds + (Devlog::SECONDS_PER_COIN * Devlog::MAX_COINS))
         project.reload
         Devlog.create!(project: project, body: devlog_lines.sample(random: rng))
       end

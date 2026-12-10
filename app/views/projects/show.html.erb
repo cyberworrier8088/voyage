@@ -131,12 +131,8 @@
             line: (queue_line if @celebrate)) %>
     <% end %>
 
-    <% gate = tutorial ? nil : Devlog.gate(@project) %>
-    <% if !tutorial && gate.nil? %>
+    <% if !tutorial && Devlog.open_for?(@project) %>
       <%= render "projects/devlogs", project: @project, devlog: @devlog %>
-    <% elsif gate && @project.devloggable? %>
-      <%= render "projects/next_devlog", project: @project, gate: gate %>
-      <%= render "projects/devlogs", project: @project, devlog: @devlog, gate: gate %>
     <% end %>
 
     <% if !tutorial || @project.shared_events.any? %>
