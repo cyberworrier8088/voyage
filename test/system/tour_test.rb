@@ -26,7 +26,7 @@ class TourSystemTest < ApplicationSystemTestCase
       const tour = window.Stimulus.getControllerForElementAndIdentifier(document.querySelector(".tour"), "tour")
       tour.move(tour.steps.length - 1)
     JS
-    assert_selector ".tour__card", text: Ui::TourComponent::FORM_STEPS.last[:title]
+    assert_selector ".tour__card", text: Ui::TourComponent::TUTORIAL_FORM_STEPS.last[:title]
     click_on "Create project"
 
     assert_selector ".tour__card", text: Ui::TourComponent::TUTORIAL_SHOW_STEPS.first[:title]
@@ -54,22 +54,22 @@ class TourSystemTest < ApplicationSystemTestCase
     visit new_project_path
     fill_in "Title", with: "Practice project"
     fill_in "Description", with: "A page about me."
-    2.times { next_step }
+    next_step
 
-    assert_selector ".tour__card", text: "Connect Hackatime"
-    assert_selector ".tour__card button", text: "Skip"
+    assert_selector ".tour__card", text: "Link Hackatime"
+    assert_selector ".tour__card [data-tour-target='skip']", text: "Skip"
     assert_selector ".tour__card button", text: "Next"
     screenshot("tour-hackatime-step-optional")
 
     next_step
-    assert_selector ".tour__card", text: Ui::TourComponent::FORM_STEPS.last[:title]
+    assert_selector ".tour__card", text: Ui::TourComponent::TUTORIAL_FORM_STEPS.last[:title]
     click_on "Create project"
 
     assert_selector ".tour__card", text: Ui::TourComponent::TUTORIAL_SHOW_STEPS.first[:title]
     assert maker.projects.sole.tutorial?
   end
 
-  test "Escape on the tutorial form saves the practice project like Skip does" do
+  test "Escape on the tutorial form ships the practice project and skips to the shop" do
     maker = create_user(name: "Zote", email: "zote@example.com", slack_id: "U0ZOTE", tour_seen_at: nil)
     sign_in_as(maker)
 
@@ -77,10 +77,10 @@ class TourSystemTest < ApplicationSystemTestCase
     assert_selector ".tour__card", text: Ui::TourComponent::TUTORIAL_FORM_STEPS.first[:title]
     page.driver.browser.action.send_keys(:escape).perform
 
-    assert_selector ".tour__card", text: Ui::TourComponent::TUTORIAL_SHOW_STEPS.first[:title]
-    assert maker.projects.sole.tutorial?
-    assert_nil maker.reload.tour_seen_at
-    screenshot("tour-escape-keeps-tutorial")
+    assert_current_path shop_path
+    assert maker.projects.sole.approved?
+    assert maker.reload.tutorial_reward_available?
+    screenshot("tour-escape-skips-to-shop")
   end
 
   test "the walk waits for the journal to open before the quest step" do
@@ -95,6 +95,30 @@ class TourSystemTest < ApplicationSystemTestCase
     find(".home-book__cover").click
     assert_selector ".home-book.is-open"
     assert_selector ".tour__card", text: steps[steps.index { |step| step[:await_journal] } + 1][:title]
+  end
+
+  test "clicking anywhere on the page finishes the typed text" do
+    visit overview_path
+    assert_selector ".tour--typing"
+
+    find("body").click(x: 20, y: 20)
+
+    assert_no_selector ".tour--typing"
+    assert_selector ".tour__card", text: first_step[:body]
+    screenshot("tour-click-finishes-text")
+  end
+
+  test "back from the journal's content step closes the journal" do
+    visit overview_path
+    2.times { next_step }
+    find(".home-book__cover").click
+    assert_selector ".home-book.is-open"
+    assert_selector ".tour__card", text: "Your journal"
+
+    click_on "Back"
+    assert_selector ".home-book.is-instant:not(.is-open)"
+    assert_selector ".tour__card", text: "Open your journal"
+    screenshot("tour-back-closes-journal")
   end
 
   test "a journal step passes with Next when the journal is already open" do
@@ -124,43 +148,43 @@ class TourSystemTest < ApplicationSystemTestCase
     assert_selector ".quests__task--done", text: "Complete the tutorial", visible: :all
   end
 
-  test "finishing the walk closes the journal, unlocks the first island and marks its campaign" do
+  test "finishing the walk on another page unlocks the first island on the next map visit" do
     visit overview_path
     assert_selector "[data-region-unlock-target='tour']", visible: :all
     assert_no_selector ".map-alert"
 
-    (steps.size - 1).times { next_step }
-    assert_selector ".home-book.is-open"
-    next_step "Done"
+    page.evaluate_async_script(<<~JS)
+      const done = arguments[0]
+      fetch("/tour", {
+        method: "POST",
+        headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content },
+        credentials: "same-origin"
+      }).then(() => done())
+    JS
 
-    assert_no_selector ".home-book.is-open"
-    assert_selector "[data-region-unlock-target='tour'].is-opening", visible: :all
+    visit overview_path
+    assert_selector "[data-region-unlock-target='overlay'].is-opening", visible: :all
     # Saved directly: `screenshot` waits for animations to end, which would miss the unlock.
     page.save_screenshot(Rails.root.join("tmp/screenshots/tour-finish-unlock.png"))
-    assert_no_selector "[data-region-unlock-target='tour']", visible: :all, wait: 5
+    assert_no_selector "[data-region-unlock-target='overlay']", visible: :all, wait: 5
     assert_selector ".map-alert"
     screenshot("tour-finish-marker")
 
     visit overview_path
-    assert_no_selector "[data-region-unlock-target='tour']", visible: :all
+    assert_no_selector "[data-region-unlock-target='overlay']", visible: :all
     assert_selector ".map-alert"
-
-    visit overview_path(tour: 1)
-    assert_selector "[data-region-unlock-target='tour']", visible: :all
-
-    CampaignEnrollment.start!(user: @maker, campaign: Campaign.sole)
-    visit overview_path
-    assert_no_selector ".map-alert"
   end
 
-  test "skipping the walk before the journal opens still unlocks the first island" do
+  test "skip on the home walk carries on to the projects page" do
+    skipper = create_user(name: "Skipper", email: "skipper@example.com", slack_id: "U0SKIPPER", tour_seen_at: nil)
+    sign_in_as(skipper)
     visit overview_path
     assert_selector ".tour__card", text: first_step[:title]
     find("#tour-title").click
     click_on "Skip"
 
-    assert_no_selector "[data-region-unlock-target='tour']", visible: :all, wait: 5
-    assert_selector ".map-alert"
+    assert_current_path projects_path
+    assert_selector ".tour__card", text: Ui::TourComponent::PROJECTS_STEPS.first[:title]
   end
 
   test "leaving the walk halfway keeps the first island locked until the walk ends" do

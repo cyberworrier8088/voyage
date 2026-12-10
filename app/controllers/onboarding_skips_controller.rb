@@ -28,7 +28,7 @@ class OnboardingSkipsController < ApplicationController
     return redirect_to(onboarding_skip_path) unless signed_in?
 
     Onboarding::Applicant.clear(session)
-    redirect_to new_project_path, notice: "Quest accepted!"
+    redirect_to overview_path, notice: "Quest accepted!"
   end
 
   private

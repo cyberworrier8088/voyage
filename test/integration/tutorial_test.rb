@@ -74,6 +74,7 @@ class TutorialTest < ActionDispatch::IntegrationTest
     assert_equal ShopItem::TUTORIAL_PRICE, order.total_coins
     assert_redirected_to overview_path
     assert Notification.exists?(user: @user, kind: :delivery, subject: order)
+    assert_not_nil @user.reload.tour_seen_at
 
     get shop_path(region: "usa")
 
@@ -85,6 +86,14 @@ class TutorialTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
+  test "the tutorial stickers' skip button asks before it spends the coins" do
+    create_tutorial_project(@user)
+
+    get shop_path(region: "usa")
+
+    assert_select "form[action=?][data-turbo-confirm]", skip_tutorial_stickers_shop_path
+  end
+
   test "skipping the tutorial stickers spends the coins anyway" do
     project = create_tutorial_project(@user)
 
@@ -92,6 +101,7 @@ class TutorialTest < ActionDispatch::IntegrationTest
       post skip_tutorial_stickers_shop_path
     end
     assert_redirected_to overview_path
+    assert_not_nil @user.reload.tour_seen_at
     assert_equal ShopItem::TUTORIAL_PRICE, @user.coins
 
     post skip_tutorial_stickers_shop_path

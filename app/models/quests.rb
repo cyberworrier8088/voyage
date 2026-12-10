@@ -64,7 +64,7 @@ module Quests
     glyph: "✦", coins: LedgerEntry::COIN_VALUES.fetch("first_project_created"), target: 1,
     airtable_field: "voyageFirstProject",
     done: ->(user) { user.projects.real.count },
-    at: first_project_at, route: :new_project_path
+    at: first_project_at, route: :projects_path
   )
 
   # Finishing the walkthrough is what finishes onboarding — same act.

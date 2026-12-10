@@ -13,7 +13,7 @@
     <img class="tour__sprite" src="<%= helpers.image_path("tour/cecil-front.webp") %>" alt="" width="300" height="350"
          data-tour-target="sprite">
 
-    <div class="tour__bubble plate" data-action="click->tour#hurry">
+    <div class="tour__bubble plate">
       <span class="tour__name"><%= guide.name %></span>
       <div class="flex items-baseline justify-between gap-3">
         <p class="tour__title" id="tour-title" data-tour-target="title"></p>
@@ -27,10 +27,10 @@
       <p class="mt-2 text-xs font-bold text-red-700" data-tour-target="hint" hidden></p>
 
       <div class="mt-3 flex items-center justify-end gap-2">
-        <% if skip_url %>
-          <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Skip", href: skip_url, method: :post,
+        <% if skip_to %>
+          <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Skip", href: skip_to, method: skip_method,
                 data: { tour_target: "skip" }) %>
-        <% else %>
+        <% elsif skippable? %>
           <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Skip",
                 data: { action: "tour#finish", tour_target: "skip" }) %>
         <% end %>

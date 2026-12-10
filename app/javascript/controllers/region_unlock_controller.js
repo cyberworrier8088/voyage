@@ -10,12 +10,16 @@ export default class extends Controller {
   static values = { user: Number, regions: Array }
 
   connect() {
-    const key = `voyage:seen-unlocks:${this.userValue}`
+    const key = this.storageKey
     const stored = this.read(key)
     this.write(key, [...new Set([...(stored || []), ...this.regionsValue])])
     if (stored === null || this.reducedMotion) return
 
     this.regionsValue.filter((id) => !stored.includes(id)).forEach((id) => this.play(id))
+  }
+
+  get storageKey() {
+    return `voyage:seen-unlocks:${this.userValue}`
   }
 
   play(id) {
@@ -26,6 +30,9 @@ export default class extends Controller {
   // The journal covers the map, so the first region opens only after the journal's closing transitions end.
   openAfterTour() {
     if (!this.hasTourTarget) return
+
+    const key = this.storageKey
+    this.write(key, [...new Set([...(this.read(key) || []), this.tourTarget.dataset.region])])
 
     requestAnimationFrame(() => {
       const book = document.querySelector(".home-book")

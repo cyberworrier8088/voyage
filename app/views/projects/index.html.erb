@@ -1,5 +1,6 @@
 <% content_for :title, "Projects · #{Keep::NAME}" %>
 
+<div class="projects-page">
 <%= render Ui::PageHeaderComponent.new(title: "Projects") do |header| %>
   <% if @projects.total >= 4 %>
     <% header.with_action do %>
@@ -34,20 +35,25 @@
   <% end %>
 <% end %>
 
-<% if @projects.any? %>
-  <%= render list_view("gallery") == "gallery" ? "gallery" : "rows" %>
-  <%= render Ui::PagerComponent.new(paged: @projects, noun: "project") %>
-<% else %>
-  <%= render Ui::PanelComponent.new(padded: false) do %>
-    <%= render Ui::EmptyStateComponent.new(
-          title: "No projects yet") do |empty| %>
-      <% if !submissions_locked? && current_user.can_start_projects? %>
-        <% empty.with_action do %>
-          <%= render Ui::ButtonComponent.new(:primary, href: new_project_path, label: "Start a project") %>
+  <% if @projects.any? %>
+    <%= render list_view("gallery") == "gallery" ? "gallery" : "rows" %>
+    <%= render Ui::PagerComponent.new(paged: @projects, noun: "project") %>
+  <% else %>
+    <%= render Ui::PanelComponent.new(padded: false) do %>
+      <%= render Ui::EmptyStateComponent.new(
+            title: "No projects yet") do |empty| %>
+        <% if !submissions_locked? && current_user.can_start_projects? %>
+          <% empty.with_action do %>
+            <%= render Ui::ButtonComponent.new(:primary, href: new_project_path, label: "Start a project") %>
+          <% end %>
         <% end %>
       <% end %>
     <% end %>
   <% end %>
-<% end %>
+</div>
 
 <%= image_tag "looking.webp", alt: "", class: "pagedoll", width: 900, height: 450, loading: "lazy" %>
+
+<% if current_user.needs_tutorial_project? %>
+  <%= render Ui::TourComponent.new(user: current_user, steps: Ui::TourComponent::PROJECTS_STEPS, skip_to: new_project_path) %>
+<% end %>

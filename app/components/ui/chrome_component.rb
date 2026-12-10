@@ -79,7 +79,7 @@ module Ui
 
     def spendable_gems = @spendable_gems ||= current_user.spendable_gems
 
-    def latest_project = @latest_project ||= current_user.projects.newest_first.first
+    def latest_project = @latest_project ||= current_user.projects.real.newest_first.first
 
     def dev? = Rails.env.development?
 

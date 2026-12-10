@@ -27,6 +27,15 @@ class ApplicationController < ActionController::Base
 
   def landing? = false
 
+  # Ends the home walk from any page that completes it, so the walk doesn't restart on the next visit.
+  def finish_walkthrough!
+    first = current_user.tour_seen_at.nil?
+    current_user.update!(tour_seen_at: Time.current) if first
+    # Onboarding completes here, not on the form's last step: seeing the walkthrough is what counts.
+    LedgerEntry.grant!(user: current_user, kind: :onboarding_completed) if current_user.can_earn?
+    cookies[:first_unlock] = { value: current_user.id.to_s, expires: 1.day.from_now, httponly: true } if first
+  end
+
   def dock_links? = true
 
   def full_bleed? = false

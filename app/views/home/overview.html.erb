@@ -101,7 +101,7 @@
                 <%= lock_shapes %>
               </g>
             <% elsif region && region["id"] == @tour_unlock_region_id %>
-              <g class="map-unlock" data-region-unlock-target="tour">
+              <g class="map-unlock" data-region-unlock-target="tour" data-region="<%= region["id"] %>">
                 <%= lock_shapes %>
               </g>
             <% end %>
@@ -211,4 +211,4 @@
   <% end %>
 </div>
 
-<%= render Ui::TourComponent.new(user: current_user, force: params[:tour].present?) if signed_in? %>
+<%= render Ui::TourComponent.new(user: current_user, force: params[:tour].present?, skip_to: projects_path) if signed_in? %>

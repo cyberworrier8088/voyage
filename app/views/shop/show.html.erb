@@ -125,5 +125,5 @@
 </div>
 
 <% if @tutorial_stickers %>
-  <%= render Ui::TourComponent.new(user: current_user, steps: Ui::TourComponent::SHOP_STEPS) %>
+  <%= render Ui::TourComponent.new(user: current_user, steps: Ui::TourComponent::SHOP_STEPS, skippable: false) %>
 <% end %>

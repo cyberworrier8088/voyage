@@ -6,9 +6,7 @@ class ToursController < ApplicationController
     column = Ui::TourComponent::SEEN_COLUMNS[key]
     return head :bad_request if column.nil?
 
-    mark(column)
-    # Onboarding completes here, not on the form's last step: seeing the walkthrough is what counts.
-    LedgerEntry.grant!(user: current_user, kind: :onboarding_completed) if key == :walkthrough && current_user.can_earn?
+    key == :walkthrough ? finish_walkthrough! : mark(column)
 
     head :no_content
   end

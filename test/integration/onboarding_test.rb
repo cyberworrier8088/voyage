@@ -172,7 +172,7 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert @newcomer.reload.onboarded?
     assert @newcomer.onboarded_at
     assert_nil @newcomer.onboarding_skipped_at
-    assert_redirected_to new_project_path
+    assert_redirected_to overview_path
 
     get projects_path
 

@@ -66,10 +66,12 @@ export default class extends Controller {
 
   // An open step lets clicks through the shade; only the target (and any dialog it opens) may take them.
   guard = (event) => {
+    const target = event.target instanceof Element ? event.target : null
+    if (this.typing && !target?.closest("button")) this.settle()
+
     const step = this.steps[this.index]
     if (!this.open || !step?.node?.isConnected) return
 
-    const target = event.target instanceof Element ? event.target : null
     if (!target || this.element.contains(target) || step.node.contains(target) || target.closest("dialog[open]")) return
 
     event.preventDefault()
@@ -108,7 +110,14 @@ export default class extends Controller {
   }
 
   back() {
-    if (this.index > 0) this.move(-1)
+    if (this.index <= 0) return
+    if (this.steps[this.index - 1]?.await_journal) this.closeJournal()
+    this.move(-1)
+  }
+
+  closeJournal() {
+    const book = document.querySelector(".home-book.is-open")
+    if (book) this.application.getControllerForElementAndIdentifier(book, "book")?.close(null, { instant: true })
   }
 
   move(by) {
@@ -117,16 +126,12 @@ export default class extends Controller {
   }
 
   onKeydown = (event) => {
-    if (event.key === "Escape" && !this.held) return this.skipTarget.click()
+    if (event.key === "Escape" && !this.held && this.hasSkipTarget) return this.skipTarget.click()
 
     if (this.typing && (event.key === "Enter" || event.key === " ") && document.activeElement === this.cardTarget) {
       event.preventDefault()
       this.settle()
     }
-  }
-
-  hurry(event) {
-    if (this.typing && !event.target.closest("button")) this.settle()
   }
 
   type(text) {
@@ -249,7 +254,7 @@ export default class extends Controller {
     const label = this.index + 1 === this.steps.length ? "Done" : "Next"
     if (this.nextTarget.textContent !== label) this.nextTarget.textContent = label
     this.nextTarget.hidden = this.held
-    this.skipTarget.hidden = this.held
+    if (this.hasSkipTarget) this.skipTarget.hidden = this.held
     this.element.classList.toggle("tour--open", this.open)
     this.syncNext()
 
@@ -277,7 +282,7 @@ export default class extends Controller {
 
     if (this.spriteTarget.getAttribute("src") !== src) this.spriteTarget.src = src
     this.element.classList.toggle("tour--flipped", Boolean(aim?.flipped))
-    this.element.classList.toggle("tour--mirrored", Boolean(aim) && !aim.flipped && !step.pose)
+    this.element.classList.toggle("tour--mirrored", Boolean(step.mirror) || (Boolean(aim) && !aim.flipped && !step.pose))
   }
 
   aim(box) {

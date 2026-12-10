@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Skipping the practice project form still makes the project, so the walkthrough carries on to shipping and the shop.
+# Skipping the practice project form makes the project and ships it, so the shop walkthrough starts.
 class TutorialProjectsController < ApplicationController
   def create
     return redirect_to projects_path, alert: settings.default_locked_message if submissions_locked?
@@ -15,6 +15,7 @@ class TutorialProjectsController < ApplicationController
       project.save!
     end
 
-    redirect_to project, notice: "Saved. Press Ship to finish the tutorial."
+    project.ship!(actor: current_user) if project.draft?
+    redirect_to shop_path
   end
 end

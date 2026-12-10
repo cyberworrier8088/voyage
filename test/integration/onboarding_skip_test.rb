@@ -35,7 +35,7 @@ class OnboardingSkipTest < ActionDispatch::IntegrationTest
 
     patch onboarding_skip_path, params: { user: { username: "skipper" } }
 
-    assert_redirected_to new_project_path
+    assert_redirected_to overview_path
     user = User.find_by!(email: "skipper@example.com")
 
     assert user.onboarded?
@@ -51,7 +51,7 @@ class OnboardingSkipTest < ActionDispatch::IntegrationTest
 
     patch onboarding_skip_path, params: { user: { username: "quickstart" } }
 
-    assert_redirected_to new_project_path
+    assert_redirected_to overview_path
     assert newcomer.reload.onboarded?
     assert_equal "quickstart", newcomer.username
     assert newcomer.onboarding_skipped_at

@@ -57,7 +57,7 @@ class OnboardingController < ApplicationController
 
     current_user.advance_onboarding!
     Onboarding::Applicant.clear(session)
-    redirect_to new_project_path, notice: "Quest accepted!"
+    redirect_to overview_path, notice: "Quest accepted!"
   end
 
   private
