@@ -22,7 +22,7 @@ class ShopController < ApplicationController
     @saved_ids = signed_in? ? current_user.saved_shop_items.pluck(:shop_item_id).to_set : Set.new
     @saved_items = signed_in? ? ShopItem.saved_by(current_user, region: @region) : []
     @script = Dialogue.scenario("shop")
-                      .starring(shopkeeper: { name: "Annie", portrait: "/portraits/quill.svg" })
+                      .starring(shopkeeper: { name: "Annie", portrait: "/portraits/annie.png" })
     @tutorial_stickers = @items.find(&:tutorial_reward?) if current_user&.tutorial_reward_available?
   end
 
