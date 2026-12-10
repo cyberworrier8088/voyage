@@ -9,12 +9,15 @@ class CampaignHooksTest < ActiveSupport::TestCase
     campaign.reload
   end
 
-  test "shipping a project feeds a ship step" do
+  test "a released project feeds a ship step, and shipping alone does not" do
     campaign = campaign_with_step(:ship_project)
     user = create_user
     enrollment = CampaignEnrollment.start!(user: user, campaign: campaign)
 
     project = create_shipped_project(user: user)
+    assert_not enrollment.reload.done?(campaign.steps.first)
+
+    release_project(project)
 
     assert enrollment.reload.done?(campaign.steps.first)
     assert_equal project, enrollment.step_actions.sole.subject
