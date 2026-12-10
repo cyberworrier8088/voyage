@@ -46,7 +46,7 @@ module Ui
       { target: ".the-work", title: "Name your practice project", place: "bottom",
         require: [ "#project_title", "#project_description" ],
         body: "First, add a name and description to your project. It's just for the tutorial!" },
-      { target: ".hackatime-connect", title: "Link Hackatime", place: "left", open: true,
+      { target: ".time-tracked", title: "Link Hackatime", place: "left", open: true,
         body: "Link a Hackatime project to track how long you've spent working on your project." },
       { target: ".hackatime-list", title: "Choose a Hackatime project", place: "left", open: true,
         body: "Choose a Hackatime project to track." },
