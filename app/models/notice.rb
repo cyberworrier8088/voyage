@@ -13,6 +13,7 @@ module Notice
     Category.new(key: "streak", name: "Streaks", optional: true),
     Category.new(key: "shop", name: "Shop orders"),
     Category.new(key: "campaign", name: "Campaigns"),
+    Category.new(key: "campaign_step", name: "Campaign steps", optional: true),
     Category.new(key: "reviewer", name: "Reviewer messages"),
     Category.new(key: "staff", name: "Messages from staff"),
     Category.new(key: "mention", name: "Mentions", optional: true),
@@ -34,7 +35,8 @@ module Notice
   SENDER_BY_CATEGORY = {
     "shop" => ANNIE, "grant" => ANNIE,
     "welcome" => CECIL, "verdict" => CECIL, "streak" => CECIL,
-    "campaign" => CECIL, "circuit" => CECIL, "reminder" => CECIL, "reviewer" => CECIL, "mention" => CECIL
+    "campaign" => CECIL, "campaign_step" => CECIL, "circuit" => CECIL, "reminder" => CECIL,
+    "reviewer" => CECIL, "mention" => CECIL
   }.freeze
   SENDER_BY_TEMPLATE = { "win_back_coins_unspent" => ANNIE, "staff_message" => CECIL }.freeze
   # Removed coins and account restrictions read as coming from staff, so they keep the app's own name.

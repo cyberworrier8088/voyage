@@ -221,7 +221,7 @@ module Notices
 
       bell(enrollment.user, :campaign, campaign, "You finished a step on #{campaign.title}!", step.descriptor,
            routes.map_region_path(campaign.region_id))
-      Notice.deliver(user: enrollment.user, category: :campaign, template: :campaign_step,
+      Notice.deliver(user: enrollment.user, category: :campaign_step, template: :campaign_step,
                      path: routes.map_region_path(campaign.region_id),
                      campaign: campaign, step: step, next_step: next_step, fork: fork, extra: extra)
     end
