@@ -500,7 +500,7 @@
   .choice { --press-travel: var(--drop-key); }
   .tbh-shop__buy { --press-travel: 1px; }
 
-  :is(.key, .plate.lift, .band__button, .dock__item, .markdown-bar__key, .announcements__close,
+  :is(.key, .plate.lift:not(.shop-card), .band__button, .dock__item, .markdown-bar__key, .announcements__close,
       .choice:not(.is-said), .tbh-shop__buy)::after {
     content: "";
     position: absolute;
