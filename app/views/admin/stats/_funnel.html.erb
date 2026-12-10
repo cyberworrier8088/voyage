@@ -1,7 +1,7 @@
 <%= render Ui::PanelComponent.new(title: "Signup funnel", accent: :grape, dense: true) do %>
-  <%= render Ui::BarListComponent.new(rows: @funnel[:steps].map { |step|
+  <%= render Ui::FunnelChartComponent.new(steps: @funnel[:steps].map { |step|
         { label: step.label, value: step.count,
-          display: step.key == :signed_up ? step.count : "#{step.count} · #{stat_percent(step.conversion)}",
+          share: (stat_percent(step.conversion) unless step.key == :signed_up),
           note: step.median_days && "median #{step.median_days}d" } }) %>
 <% end %>
 
