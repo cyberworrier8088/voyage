@@ -214,7 +214,7 @@ class SlackDropsTest < ActionDispatch::IntegrationTest
   end
 
   test "refuses a claim that would take someone past the drop limit for the last 7 days" do
-    assert_equal 14, SlackDrop::COIN_LIMIT
+    assert_equal 6, SlackDrop::COIN_LIMIT
     alice = create_user(slack_id: "UALICE")
     old = message_drop("1700000060.000001")
     LedgerEntry.grant!(user: alice, kind: :slack_drop, source: old, coins: SlackDrop::COIN_LIMIT)

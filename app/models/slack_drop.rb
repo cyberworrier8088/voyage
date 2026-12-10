@@ -12,7 +12,7 @@ class SlackDrop < ApplicationRecord
     "limited time only!"
   ].freeze
   MESSAGES_PER_DROP = 250..350
-  COIN_LIMIT = 14
+  COIN_LIMIT = 6
   LIMIT_WINDOW = 7.days
   REPEAT_WINDOW = 5.minutes
   # Someone posting to make a drop appear knows when it lands, so one person's burst only counts this far.
