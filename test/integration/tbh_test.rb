@@ -81,4 +81,22 @@ class TbhTest < ActionDispatch::IntegrationTest
     assert_select ".tbh-prestige__text", text: /resets your tbhs, producers and upgrades/
     File.write(Rails.root.join("tmp/screenshots/tbh-prestige-panel.html"), response.body)
   end
+
+  test "with nothing to buy, the upgrade list names the nearest unlock, not the first one" do
+    @clicker.create_tbh_game!(producers: { "plush" => 1 }, manual_clicks: 100, upgrades: %w[plush_1 click_1],
+                              synced_at: Time.current)
+
+    get overview_path
+    assert_select "[data-tbh-target=noUpgrades]:not([hidden])",
+                  text: "Own 1 tbh pile or click the tbh 500 times in total to unlock an upgrade."
+
+    post tbh_sync_path, params: { clicks: 0 }, as: :json
+    assert_equal "Own 1 tbh pile or click the tbh 500 times in total to unlock an upgrade.",
+                 response.parsed_body.dig("state", "upgrade_hint")
+
+    @clicker.tbh_game.update!(upgrades: Tbh::UPGRADES.map(&:key))
+    get overview_path
+    assert_select "[data-tbh-target=noUpgrades]", text: "You've bought every upgrade."
+    File.write(Rails.root.join("tmp/screenshots/tbh-upgrade-hint.html"), response.body)
+  end
 end

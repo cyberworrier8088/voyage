@@ -32,7 +32,7 @@ class TbhSystemTest < ApplicationSystemTestCase
     screenshot "tbh-islet"
 
     click_on "upgrades"
-    assert_selector ".tbh-shop__empty", visible: :visible, text: "Buy a tbh plush in the shop"
+    assert_selector ".tbh-shop__empty", visible: :visible, text: "Own 1 tbh plush or click the tbh 100 times in total"
     click_on "shop"
 
     creature = find(".tbh-spot__creature")
