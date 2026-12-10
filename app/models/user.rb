@@ -578,7 +578,7 @@ class User < ApplicationRecord
 
   def level = Keep.level_for(coins)
 
-  def time_zone_or_default = time_zone.presence || "UTC"
+  def time_zone_or_default = (time_zone if time_zone.present? && ActiveSupport::TimeZone[time_zone]) || "UTC"
 
   def today = Time.current.in_time_zone(time_zone_or_default).to_date
 
