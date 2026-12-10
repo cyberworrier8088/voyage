@@ -47,7 +47,7 @@
           <% if @item.description.present? %>
             <div class="devlog-body leading-relaxed"><%= MarkdownText.render(@item.description) %></div>
           <% end %>
-          <% if (estimate = @item.hour_estimate) %>
+          <% if (estimate = @item.hour_estimate(@region)) %>
             <p class="text-sm text-ink-700">About <%= estimate.delete_prefix("~") %>.</p>
           <% elsif @item.tutorial_reward? %>
             <p class="text-sm text-ink-700">There's one pack per person, meant for the coins you earn in the tutorial.</p>

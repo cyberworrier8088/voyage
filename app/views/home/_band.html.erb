@@ -1,4 +1,4 @@
-<%# locals: (label:, items:, tilt:, link:) %>
+<%# locals: (label:, items:, tilt:, link:, region: nil) %>
 <% shown = items.to_a %>
 <% cards = shown * (8.0 / shown.size).ceil %>
 <div class="landing-divider landing-divider--reel">
@@ -26,7 +26,7 @@
                 <%= image_tag thing.picture, alt: "", loading: "lazy" %>
                 <p>
                   <%= thing.name %>
-                  <% if (estimate = thing.hour_estimate) %>
+                  <% if (estimate = thing.hour_estimate(region)) %>
                     <span class="landing-reel__hours"><%= estimate %></span>
                   <% end %>
                 </p>

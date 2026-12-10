@@ -3,6 +3,7 @@
 class InvitesController < ApplicationController
   include PublicProfiles
   include ReferralLinks
+  include ShopRegionSelection
 
   throttle to: 120, within: 1.minute, with: -> { head :too_many_requests }
 
@@ -12,6 +13,7 @@ class InvitesController < ApplicationController
 
     remember_referrer(@inviter)
 
+    @region = chosen_region
     @prizes = ShopItem.active.purchasable.featured_first.with_region_data.limit(8).select(&:pictured?)
   end
 

@@ -133,15 +133,15 @@ class ShopItem < ApplicationRecord
     region.present? ? price_in(region) : cheapest_price
   end
 
-  # Hours of approved work the price comes to: the high end with no devlogs, the low end if a devlog is
-  # written and approved at every opening.
-  def hour_range
+  # Hours of approved work the region's price comes to: the high end with no devlogs, the low end if a
+  # devlog is written and approved at every opening.
+  def hour_range(region)
     return nil if tutorial_reward?
 
-    prices = available_regions.map { |region| price_in(region) }
-    return nil if prices.empty?
+    coins = price_in(region)
+    return nil if coins.nil?
 
-    self.class.hours_for_coins(prices.min, devlogs: true)..self.class.hours_for_coins(prices.max)
+    self.class.hours_for_coins(coins, devlogs: true)..self.class.hours_for_coins(coins)
   end
 
   def hours_in(region)
@@ -155,8 +155,8 @@ class ShopItem < ApplicationRecord
     (coins / per_hour).ceil
   end
 
-  def hour_estimate
-    range = hour_range
+  def hour_estimate(region)
+    range = hour_range(region)
     return nil if range.nil?
 
     "~#{[ range.min, range.max ].uniq.join('–')} #{'hour'.pluralize(range.max)} of work"
