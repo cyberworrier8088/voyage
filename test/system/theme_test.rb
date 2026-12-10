@@ -40,6 +40,23 @@ class ThemeTest < ApplicationSystemTestCase
     within("main") { assert_checked_field "System", visible: :all }
   end
 
+  test "the top bar button switches between light and dark from the system default" do
+    visit overview_path
+    assert_nil theme_attribute
+    screenshot "theme/toggle-light"
+
+    click_on "Switch theme"
+    assert_equal "dark", theme_attribute
+    assert_equal DARK_GROUND, ground_color
+    screenshot "theme/toggle-dark"
+
+    visit projects_path
+    assert_equal "dark", theme_attribute
+    click_on "Switch theme"
+    assert_equal "light", theme_attribute
+    assert_equal LIGHT_GROUND, ground_color
+  end
+
   test "member pages render in the dark theme" do
     member = User.find_by!(username: "hornet")
     project = create_released_project(user: member, title: "Pixel weather station")

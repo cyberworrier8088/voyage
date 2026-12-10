@@ -5,7 +5,16 @@ const YEAR = 60 * 60 * 24 * 365
 
 export default class extends Controller {
   choose({ target }) {
-    const choice = target.value
+    this.apply(target.value)
+  }
+
+  toggle() {
+    const theme = document.documentElement.dataset.theme
+    const dark = theme ? theme === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches
+    this.apply(dark ? "light" : "dark")
+  }
+
+  apply(choice) {
     document.cookie = `theme=${choice}; path=/; max-age=${YEAR}; samesite=lax`
 
     if (document.body.dataset.themeForced) {
