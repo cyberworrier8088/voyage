@@ -47,9 +47,10 @@ module Stats
         hackatime: cohort.where.not(hackatime_access_token: nil).pluck(:id, :hackatime_connected_at).to_h,
         project: Project.real.where(user_id: ids).group(:user_id).minimum(:created_at),
         devlog: Devlog.where(user_id: ids).group(:user_id).minimum(:created_at),
-        shipped: Project.where(user_id: ids).where.not(shipped_at: nil).group(:user_id).minimum(:shipped_at),
+        shipped: Project.real.where(user_id: ids).where.not(shipped_at: nil).group(:user_id).minimum(:shipped_at),
         approved: LedgerEntry.approved.where(user_id: ids).group(:user_id).minimum(:created_at),
-        ordered: ShopOrder.where(user_id: ids).group(:user_id).minimum(:created_at)
+        ordered: ShopOrder.left_joins(:shop_item).where(user_id: ids, shop_items: { tutorial_reward: [ false, nil ] })
+                          .group(:user_id).minimum(:created_at)
       }
 
       # Steps are not strictly nested (Hackatime is optional to ship), so each is a share of all signups.
