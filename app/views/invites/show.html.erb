@@ -17,7 +17,7 @@
   <% end %>
 </section>
 
-<%= render "home/band", label: "Prizes", items: @prizes, tilt: "right", link: shop_path if @prizes.any? %>
+<%= render "home/band", label: "Prizes", items: @prizes, tilt: "right", link: shop_path, region: @region if @prizes.any? %>
 
 <section class="landing-info invite-outro">
   <p class="landing-top">Sign in with Hack Club to start the tutorial.</p>
