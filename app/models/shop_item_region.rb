@@ -2,42 +2,54 @@
 
 class ShopItemRegion < ApplicationRecord
   enum :region, {
-    usa: 0, canada: 1, india: 2, asia: 3, europe: 4,
+    usa: 0, canada: 1, south_asia: 2, asia: 3, europe: 4,
     uk: 5, oceania: 6, africa: 7, south_america: 8
   }, validate: true
 
   LABELS = {
-    "usa" => "USA", "canada" => "Canada", "india" => "India", "asia" => "Asia",
+    "usa" => "USA", "canada" => "Canada", "south_asia" => "South Asia", "asia" => "Asia",
     "europe" => "Europe (EU)", "uk" => "UK", "oceania" => "Oceania",
     "africa" => "Africa", "south_america" => "South America"
   }.freeze
 
-  # Full names spelled out (never %w) alongside codes, since Hack Club Auth sends whichever the account typed.
-  REGION_COUNTRIES = {
-    "usa" => [ "usa", "us", "united states", "united states of america", "america" ],
-    "canada" => [ "canada", "ca" ],
-    "india" => [ "india", "in" ],
-    "asia" => [ "singapore", "sg", "japan", "jp", "korea", "kr", "south korea",
-                "philippines", "ph", "indonesia", "id", "vietnam", "vn",
-                "malaysia", "my", "thailand", "th" ],
-    "europe" => [ "germany", "de", "france", "fr", "netherlands", "nl", "sweden", "se",
-                  "spain", "es", "italy", "it", "poland", "pl", "austria", "at", "belgium", "be",
-                  "bulgaria", "bg", "croatia", "hr", "cyprus", "cy", "czechia", "czech republic", "cz",
-                  "denmark", "dk", "estonia", "ee", "finland", "fi", "greece", "gr", "hungary", "hu",
-                  "ireland", "ie", "latvia", "lv", "lithuania", "lt", "luxembourg", "lu", "malta", "mt",
-                  "portugal", "pt", "romania", "ro", "slovakia", "sk", "slovenia", "si" ],
-    "uk" => [ "united kingdom", "uk", "gb", "britain", "great britain",
-              "england", "scotland", "wales", "northern ireland" ],
-    "oceania" => [ "australia", "au", "new zealand", "nz" ],
-    "africa" => [ "south africa", "za", "nigeria", "ng", "kenya", "ke",
-                  "ghana", "gh", "egypt", "eg", "morocco", "ma" ],
-    "south_america" => [ "brazil", "br", "argentina", "ar", "chile", "cl",
-                         "colombia", "co", "peru", "pe", "ecuador", "ec", "uruguay", "uy" ]
+  # Every ISO 3166 code, so every member has a region for the tutorial stickers.
+  REGION_CODES = {
+    "usa" => %w[US PR GU VI AS MP UM],
+    "canada" => %w[CA PM],
+    "south_asia" => %w[IN PK BD LK NP BT MV AF],
+    "asia" => %w[CN HK MO TW JP KR KP MN SG PH ID VN MY TH KH LA MM BN TL
+                 KZ KG TJ TM UZ AE SA QA KW BH OM YE IQ IR IL PS JO LB SY TR AM AZ GE],
+    "europe" => %w[DE FR NL SE ES IT PL AT BE BG HR CY CZ DK EE FI GR HU IE LV LT LU MT PT RO SK SI
+                   AD AL BA BY CH FO GL IS LI MC MD ME MK NO RS RU SM SJ UA VA AX],
+    "uk" => %w[GB IM JE GG GI FK SH GS IO],
+    "oceania" => %w[AU NZ PG FJ SB VU NC PF WS TO TV KI NR FM MH PW CK NU TK WF NF PN CX CC HM AQ],
+    "africa" => %w[ZA NG KE GH EG MA DZ TN LY SD SS ET ER DJ SO UG TZ RW BI CD CG CF CM GA GQ ST
+                   TD NE ML BF SN GM GW GN SL LR CI TG BJ MR CV AO ZM ZW MW MZ BW NA LS SZ MG
+                   MU SC KM RE YT EH TF],
+    "south_america" => %w[BR AR CL CO PE EC UY PY BO VE GY SR GF BV MX BZ GT SV HN NI CR PA
+                          CU DO HT JM BS BB TT AG DM GD KN LC VC AI AW BM BQ BL CW GP KY MF MQ MS SX TC VG]
   }.freeze
 
-  COUNTRY_REGIONS = REGION_COUNTRIES.each_with_object({}) do |(region, countries), map|
-    countries.each { |country| map[country] = region }
-  end.freeze
+  # Full names spelled out (never %w), since Hack Club Auth sends whichever the account typed.
+  REGION_NAMES = {
+    "usa" => [ "usa", "united states", "united states of america", "america" ],
+    "canada" => [ "canada" ],
+    "south_asia" => [ "india", "pakistan", "bangladesh", "sri lanka", "nepal", "bhutan", "maldives", "afghanistan" ],
+    "asia" => [ "singapore", "japan", "korea", "south korea", "philippines", "indonesia", "vietnam",
+                "malaysia", "thailand", "china", "hong kong", "taiwan" ],
+    "europe" => [ "germany", "france", "netherlands", "sweden", "spain", "italy", "poland", "austria",
+                  "belgium", "bulgaria", "croatia", "cyprus", "czechia", "czech republic", "denmark",
+                  "estonia", "finland", "greece", "hungary", "ireland", "latvia", "lithuania",
+                  "luxembourg", "malta", "portugal", "romania", "slovakia", "slovenia" ],
+    "uk" => [ "united kingdom", "uk", "britain", "great britain", "england", "scotland", "wales", "northern ireland" ],
+    "oceania" => [ "australia", "new zealand" ],
+    "africa" => [ "south africa", "nigeria", "kenya", "ghana", "egypt", "morocco" ],
+    "south_america" => [ "brazil", "argentina", "chile", "colombia", "peru", "ecuador", "uruguay", "mexico" ]
+  }.freeze
+
+  COUNTRY_REGIONS = REGION_CODES.merge(REGION_NAMES) { |_, codes, names| codes.map(&:downcase) + names }
+    .each_with_object({}) { |(region, countries), map| countries.each { |country| map[country] = region } }
+    .freeze
 
   def self.covers_country?(country) = COUNTRY_REGIONS.key?(country.to_s.downcase.squish)
 

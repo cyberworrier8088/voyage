@@ -9,7 +9,7 @@ class AdminShopImportExportTest < ActionDispatch::IntegrationTest
     @lantern = ShopItem.create!(name: "Pocket Lantern", tier: :micro, kind: :fun, gem_cost: 2, stock: 5,
                                 description: "A small light.", fulfilment_instructions: "Post it.")
     @lantern.shop_item_regions.create!(region: :usa, hours: 4)
-    @lantern.shop_item_regions.create!(region: :india, hours: 0, unavailable_reason: "BANNED — test")
+    @lantern.shop_item_regions.create!(region: :south_asia, hours: 0, unavailable_reason: "BANNED — test")
     @lantern.shop_item_sources.create!(region: :usa, vendor: "Lantern Co", url: "https://lanterns.example/pocket")
     option = @lantern.shop_item_options.create!(name: "Colour", position: 1)
     option.shop_option_values.create!(label: "Brass", position: 1)
@@ -42,7 +42,7 @@ class AdminShopImportExportTest < ActionDispatch::IntegrationTest
     row = data["items"].find { |item| item["name"] == "Pocket Lantern" }
     assert_equal [ "fun", "micro", 2, 5, "Post it." ],
                  row.values_at("kind", "tier", "gem_cost", "stock", "fulfilment_instructions")
-    assert_equal [ { "region" => "india", "hours" => 0, "unavailable_reason" => "BANNED — test" },
+    assert_equal [ { "region" => "south_asia", "hours" => 0, "unavailable_reason" => "BANNED — test" },
                    { "region" => "usa", "hours" => 4, "unavailable_reason" => nil } ], row["regions"]
     assert_equal [ { "region" => "usa", "vendor" => "Lantern Co", "url" => "https://lanterns.example/pocket" } ], row["sources"]
     assert_equal [ { "name" => "Colour", "position" => 1,
@@ -63,7 +63,7 @@ class AdminShopImportExportTest < ActionDispatch::IntegrationTest
     assert_equal [ "fun", "micro", 2, 5, "A small light.", "Post it." ],
                  [ lantern.kind, lantern.tier, lantern.gem_cost, lantern.stock, lantern.description, lantern.fulfilment_instructions ]
     assert_equal({ "usa" => 4 }, lantern.shop_item_regions.select(&:available?).to_h { |r| [ r.region, r.hours ] })
-    assert_equal "BANNED — test", lantern.region_row(:india).unavailable_reason
+    assert_equal "BANNED — test", lantern.region_row(:south_asia).unavailable_reason
     assert_equal [ "Lantern Co" ], lantern.shop_item_sources.map(&:vendor)
     assert_equal [ [ "Brass", true ], [ "Iron", false ] ],
                  lantern.shop_item_options.first.shop_option_values.map { |v| [ v.label, v.available ] }

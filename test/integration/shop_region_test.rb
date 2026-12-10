@@ -35,6 +35,25 @@ class ShopRegionTest < ActionDispatch::IntegrationTest
     save_page("shop_region_header_after_stickers")
   end
 
+  test "a member in Nepal gets the South Asia shop, and their stickers are not held for country" do
+    user = sign_in_as(finished_tutorial(address_line_1: "1 Main Road", city: "Butwal", country: "NP"))
+    get shop_path
+    assert_select "#shop_region option[selected]", "South Asia"
+    save_page("shop_region_nepal")
+
+    buy_stickers("south_asia")
+
+    order = user.shop_orders.sole
+    assert_equal "south_asia", order.region
+    assert_nil order.hold_reason
+  end
+
+  test "every country code has exactly one region" do
+    codes = ShopItemRegion::REGION_CODES.values.flatten
+    assert_equal codes.uniq, codes
+    assert_equal TZInfo::Country.all_codes.sort, codes.sort
+  end
+
   test "a visitor's claim form has no region select, and carries the region of the Cloudflare country header" do
     post start_onboarding_path, params: { email: "visitor@example.com" }
     get onboarding_path(step: "character"), headers: { "CF-IPCountry" => "GB" }
@@ -73,6 +92,17 @@ class ShopRegionTest < ActionDispatch::IntegrationTest
 
     assert_equal "europe", newcomer.reload.shop_region
     assert_equal "europe", newcomer.home_region
+  end
+
+  test "a region picked as india before the rename is saved as south asia" do
+    post start_onboarding_path, params: { email: "visitor@example.com" }
+    patch onboarding_path(step: "character"), params: { user: { username: "quirrel", shop_region: "india" } }
+    assert_response :redirect
+
+    newcomer = create_newcomer
+    sign_in_as(newcomer)
+
+    assert_equal [ "quirrel", "south_asia" ], [ newcomer.reload.username, newcomer.shop_region ]
   end
 
   test "the picked region is dropped when Hack Club Auth already has a country" do
