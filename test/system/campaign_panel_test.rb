@@ -21,7 +21,7 @@ class CampaignPanelSystemTest < ApplicationSystemTestCase
 
     @user = create_user(username: "bramric")
     enrollment = CampaignEnrollment.start!(user: @user, campaign: @campaign)
-    create_shipped_project(user: @user)
+    create_released_project(user: @user)
     assert enrollment.reload.choose_path!(@high)
   end
 
@@ -94,8 +94,8 @@ class CampaignPanelSystemTest < ApplicationSystemTestCase
 
     chooser = create_user(username: "chooser")
     CampaignEnrollment.start!(user: chooser, campaign: @campaign)
-    create_shipped_project(user: chooser)
-    create_shipped_project(user: wren)
+    create_released_project(user: chooser)
+    create_released_project(user: wren)
     assert enrollment.reload.at_fork?
     visit "/map/1"
     within(".map-panel__card") do

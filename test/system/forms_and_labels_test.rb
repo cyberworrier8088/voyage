@@ -18,7 +18,7 @@ module FormsAndLabelsScreens
     campaign.steps.second.update!(position: 3)
     prize = campaign.steps.create!(position: 2, kind: :prize, prize_item: patch)
     CampaignEnrollment.start!(user: member, campaign: campaign)
-    create_shipped_project(user: member)
+    create_released_project(user: member)
     prize
   end
 
