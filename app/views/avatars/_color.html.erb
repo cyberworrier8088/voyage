@@ -5,5 +5,8 @@
     <p class="avatar-maker__color-name"><%= label %></p>
     <input type="range" min="0" max="24" step="1" class="avatar-maker__hue" data-channel="hue"
            aria-label="<%= label %> hue" data-action="input->avatar#tint change->avatar#tint">
+    <input type="range" min="0" max="2" step="1" value="2" class="avatar-maker__hue" data-channel="saturation"
+           style="background: linear-gradient(to right, hsl(var(--hue, 0) 25% 50%), hsl(var(--hue, 0) 70% 50%))"
+           aria-label="<%= label %> saturation" data-action="input->avatar#tint change->avatar#tint">
   </div>
 </div>

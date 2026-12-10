@@ -71,6 +71,8 @@ class AvatarMakerTest < ApplicationSystemTestCase
     click_button "Background"
     set_colour("backdrop_color", hue: 14)
     assert_includes find(".avatar-maker__preview")[:style], "rgb(38, 152, 217)"
+    set_colour("backdrop_color", saturation: 0)
+    assert_includes find(".avatar-maker__preview")[:style], "rgb(96, 136, 159)"
     screenshot("avatar-maker-wide")
     page.driver.browser.manage.window.resize_to(1400, 720)
     click_button "Eyes"
@@ -88,9 +90,10 @@ class AvatarMakerTest < ApplicationSystemTestCase
     user.reload
     assert user.custom_avatar?
     assert_equal({ "left_eye" => "11", "right_eye" => "11", "mouth" => "7", "neckwear" => [ "5" ], "left_hand" => "none",
-                   "body_color" => "35d926", "arms_color" => "d92626", "face_color" => "d9d226", "arms_ink" => "3526d9" },
+                   "body_color" => "35d926", "arms_color" => "d92626", "face_color" => "d9d226", "arms_ink" => "3526d9",
+                   "backdrop_color" => "60889f" },
                  user.avatar_parts.slice("left_eye", "right_eye", "mouth", "neckwear", "left_hand", "body_color",
-                                         "arms_color", "face_color", "arms_ink"))
+                                         "arms_color", "face_color", "arms_ink", "backdrop_color"))
     assert user.avatar.attached?
     assert_equal "image/png", user.avatar.content_type
     assert_includes find(".profile-card__portrait")[:src], "/rails/active_storage"
@@ -100,6 +103,23 @@ class AvatarMakerTest < ApplicationSystemTestCase
     find(".avatar-edit__button").click
     assert find("#avatar-left_eye-11", visible: :all).checked?
     assert find("#avatar-left_hand-none", visible: :all).checked?
+    click_button "Background"
+    within(".avatar-maker__picker .avatar-maker__color[data-group='backdrop_color']") do
+      assert_selector "input[data-channel=hue]" do |slider|
+        slider.value == "14"
+      end
+      assert_selector "input[data-channel=saturation]" do |slider|
+        slider.value == "0"
+      end
+    end
+    assert_equal "2", find(".avatar-maker__picker .avatar-maker__color[data-group='body'] input[data-channel=saturation]", visible: :all).value
+    screenshot("avatar-maker-saturation")
+    execute_script("document.cookie = 'theme=dark; path=/'")
+    visit settings_path(tab: "profile")
+    find(".avatar-edit__button").click
+    click_button "Background"
+    assert_selector "html[data-theme=dark]"
+    screenshot("avatar-maker-saturation-dark")
 
     8.times do
       click_button "Shuffle"
@@ -125,9 +145,10 @@ class AvatarMakerTest < ApplicationSystemTestCase
 
   private
 
-  def set_colour(key, hue:)
-    within(".avatar-maker__picker") do
-      find(".avatar-maker__color[data-group='#{key}'] input[data-channel=hue]").set(hue)
+  def set_colour(key, hue: nil, saturation: nil)
+    within(".avatar-maker__picker .avatar-maker__color[data-group='#{key}']") do
+      find("input[data-channel=hue]").set(hue) if hue
+      find("input[data-channel=saturation]").set(saturation) if saturation
     end
   end
 end

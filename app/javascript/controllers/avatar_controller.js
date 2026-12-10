@@ -16,6 +16,7 @@ const hslToHex = (hue, saturation, lightness) => {
 // The hue slider has 25 snapped positions around the colour wheel.
 const hueValue = (position) => (position * 360) / 25
 const huePosition = (hue) => Math.round((hue * 25) / 360) % 25
+const SATURATIONS = [25, 45, 70]
 
 // Matches Avatar::OFF_BODY and Avatar::SIMILAR_DISTANCE.
 const OFF_BODY = ["background", "face", "hands", "neckwear", "headwear"]
@@ -36,6 +37,13 @@ const hexToHue = (hex) => {
   else if (delta !== 0 && max === g) hue = (b - r) / delta + 2
   else if (delta !== 0) hue = (r - g) / delta + 4
   return Math.round((hue * 60 + 360) % 360) % 360
+}
+
+// Only a colour the sliders can make reopens on a lower step, so palette colours and older saves stay at 70.
+const saturationPosition = (hex) => {
+  const hue = hueValue(huePosition(hexToHue(hex)))
+  const position = SATURATIONS.findIndex((saturation) => hslToHex(hue, saturation, 50) === hex)
+  return position === -1 ? SATURATIONS.length - 1 : position
 }
 
 export default class extends Controller {
@@ -191,7 +199,9 @@ export default class extends Controller {
   // one tab, so every slider set for it follows the change. The slider being dragged keeps its own values.
   tint(event) {
     const wrapper = event.target.closest(".avatar-maker__color")
-    this.paintGroup(wrapper.dataset.group, hslToHex(hueValue(Number(event.target.value)), 70, 50), wrapper)
+    const hue = hueValue(Number(wrapper.querySelector("input[data-channel=hue]").value))
+    const saturation = SATURATIONS[Number(wrapper.querySelector("input[data-channel=saturation]").value)]
+    this.paintGroup(wrapper.dataset.group, hslToHex(hue, saturation, 50), wrapper)
   }
 
   paintGroup(group, hex, source = null) {
@@ -204,7 +214,11 @@ export default class extends Controller {
     }
     for (const wrapper of this.element.querySelectorAll(`.avatar-maker__color[data-group="${group}"]`)) {
       wrapper.querySelector(".avatar-maker__color-preview").style.backgroundColor = `#${hex}`
-      if (wrapper !== source) wrapper.querySelector("input[data-channel=hue]").value = huePosition(hexToHue(hex))
+      wrapper.style.setProperty("--hue", hexToHue(hex))
+      if (wrapper === source) continue
+
+      wrapper.querySelector("input[data-channel=hue]").value = huePosition(hexToHue(hex))
+      wrapper.querySelector("input[data-channel=saturation]").value = saturationPosition(hex)
     }
   }
 
