@@ -69,7 +69,7 @@ class TourSystemTest < ApplicationSystemTestCase
     assert maker.projects.sole.tutorial?
   end
 
-  test "Escape on the tutorial form saves the practice project and skips to the shop" do
+  test "Escape on the tutorial form ships the practice project and skips to the shop" do
     maker = create_user(name: "Zote", email: "zote@example.com", slack_id: "U0ZOTE", tour_seen_at: nil)
     sign_in_as(maker)
 
@@ -78,7 +78,8 @@ class TourSystemTest < ApplicationSystemTestCase
     page.driver.browser.action.send_keys(:escape).perform
 
     assert_current_path shop_path
-    assert maker.projects.sole.tutorial?
+    assert maker.projects.sole.approved?
+    assert maker.reload.tutorial_reward_available?
     screenshot("tour-escape-skips-to-shop")
   end
 
