@@ -50,18 +50,13 @@ class MapCursorsChannel < ApplicationCable::Channel
   end
 
   def unsubscribed
-    away
+    save_bubble
+    step_away
   end
 
   def away(_data = nil)
-    save_bubble
-    return unless @joined
-
-    @joined = false
-    return unless MapParty::Roster.remove(@tag, owner: @owner)
-
-    MapParty::Moves.discard(@tag)
-    broadcast(type: "leave", id: @tag)
+    save_bubble if MapParty::Roster.claim("done:#{@tag}", DONE_EVERY)
+    step_away
   end
 
   # Positions are fractions of the map, never pixels, so every screen agrees where a cursor is.
@@ -108,6 +103,7 @@ class MapCursorsChannel < ApplicationCable::Channel
       @bubble[:shown] << @bubble[:body] if @bubble[:body].present? && !text.start_with?(@bubble[:body])
       @bubble[:body] = text
       @bubble[:at] = Time.current
+      @bubble[:cleared] = false
     end
 
     place unless @joined
@@ -118,13 +114,26 @@ class MapCursorsChannel < ApplicationCable::Channel
   def done(data)
     return unless @bubble
 
+    clear = data["keep"] != true &&
+            @chat_lock.synchronize { @bubble && !@bubble[:cleared] && (@bubble[:cleared] = true) }
+
     # Alternating draft and done would otherwise write a row per draft; a bubble that isn't saved
     # here stays open and is saved when it next ends.
     save_bubble if MapParty::Roster.claim("done:#{@tag}", DONE_EVERY)
-    broadcast(type: "clear", id: @tag) unless data["keep"] == true
+    broadcast(type: "clear", id: @tag) if clear
   end
 
   private
+
+  def step_away
+    return unless @joined
+
+    @joined = false
+    return unless MapParty::Roster.remove(@tag, owner: @owner)
+
+    MapParty::Moves.discard(@tag)
+    broadcast(type: "leave", id: @tag)
+  end
 
   # A channel exception reaches Sentry once per payload, so a database error is logged instead of
   # raised on every keystroke.
