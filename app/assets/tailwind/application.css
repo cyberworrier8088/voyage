@@ -4940,11 +4940,19 @@
     display: none;
   }
 
-  .feed-card__follow .key--primary {
+  .feed-card__follow .key--primary,
+  .feed-card__follow .key--primary:is(:hover, :active, .is-pressed) {
     --key-fill: transparent;
-    --key-hover: var(--color-grape-100);
+    --key-hover: transparent;
     --key-ink: var(--color-grape-700);
+    transform: none;
     box-shadow: none;
+  }
+
+  .feed-card__follow .key--primary:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
   }
 
   .feed-card > .devlog-card {
