@@ -1,16 +1,23 @@
 # frozen_string_literal: true
 
 class ProfileCardComponent < Ui::BaseComponent
-  def initialize(user:, owner:, pinned:, card_digest:)
+  def initialize(user:, owner:, pinned:, card_digest:, preview: false)
     @user = user
     @owner = owner
     @pinned = pinned
     @card_digest = card_digest
+    @preview = preview
   end
 
   private
 
-  attr_reader :user, :owner, :pinned, :card_digest
+  attr_reader :user, :owner, :pinned, :card_digest, :preview
+
+  def root_data
+    preview ? { profile_preview_target: "card" } : share_data
+  end
+
+  def preview_target(name) = preview ? { profile_preview_target: name } : {}
 
   def rung = @rung ||= Keep.rung_for(user.coins)
 
