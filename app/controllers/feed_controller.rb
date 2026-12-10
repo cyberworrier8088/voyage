@@ -48,15 +48,15 @@ class FeedController < ApplicationController
 
   def render_devlogs(devlogs, next_url)
     ActiveRecord::Associations::Preloader.new(records: devlogs, associations: DEVLOG_PRELOAD).call
-    project_ids = devlogs.map(&:project_id).uniq
+    owner_ids = devlogs.map { it.project.user_id }.uniq
     @devlogs = devlogs
     @activity = DevlogActivity.for(devlogs, viewer: current_user)
     @follows = if signed_in?
-      current_user.follows.where(followable_type: "Project", followable_id: project_ids).index_by(&:followable_id)
+      current_user.follows.where(followable_type: "User", followable_id: owner_ids).index_by(&:followable_id)
     else
       {}
     end
-    @follower_counts = Follow.where(followable_type: "Project", followable_id: project_ids)
+    @follower_counts = Follow.where(followable_type: "User", followable_id: owner_ids)
                              .group(:followable_id).count
     @next_url = next_url
     render_page

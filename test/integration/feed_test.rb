@@ -103,8 +103,13 @@ class FeedTest < ActionDispatch::IntegrationTest
     get for_you_feed_path
 
     assert_equal (followed_logs + [ by_person ]).map { |d| dom_id(d, :feed) }, card_ids
-    assert_select "##{dom_id(followed_logs.first, :feed)} form[action=?]", follow_path(@viewer.follows.find_by(followable: followed)),
+    assert_select "##{dom_id(by_person, :feed)} form[action=?]", follow_path(@viewer.follows.find_by(followable: person)),
                   text: /Following/
+    assert_select "##{dom_id(followed_logs.first, :feed)} form[action=?]", follows_path do
+      assert_select "input[name=followable_type][value=User]"
+      assert_select "input[name=followable_id][value=?]", @maker.id.to_s
+    end
+    save_body("feed_follow_user")
   end
 
   test "popular ranks the week's engagement and slots a new builder's first devlog fourth" do
