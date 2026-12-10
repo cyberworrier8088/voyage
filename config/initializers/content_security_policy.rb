@@ -1,9 +1,14 @@
 # frozen_string_literal: true
 
 Rails.application.configure do
+  # Chrome checks every redirect after a form POST against form-action, so each OAuth provider's host must be listed.
   auth_hosts = [
     Rails.application.config.hack_club_auth.base_url,
-    Rails.application.config.hackatime.base_url
+    Rails.application.config.hackatime.base_url,
+    Rails.application.config.lapse.base_url,
+    Rails.application.config.lapse.site_url,
+    "https://slack.com",
+    Rails.application.config.slack.workspace_url
   ].compact_blank
 
   config.content_security_policy do |policy|
