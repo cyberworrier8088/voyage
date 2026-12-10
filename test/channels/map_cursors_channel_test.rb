@@ -99,6 +99,18 @@ class MapCursorsChannelTest < ActionCable::Channel::TestCase
     assert_equal %w[first second], MapChatMessage.order(:started_at).pluck(:body)
   end
 
+  test "a bubble nobody ends is saved by the idle check, not held until the socket closes" do
+    freeze_time
+    perform :move, x: 0.5, y: 0.5
+    type_out("still here")
+    subscription.send(:save_idle_bubble)
+    assert_empty MapChatMessage.all
+
+    travel 6.seconds
+    subscription.send(:save_idle_bubble)
+    assert_equal "still here", MapChatMessage.sole.body
+  end
+
   test "a pending bubble is saved when the member steps away or the socket closes" do
     freeze_time
     perform :move, x: 0.5, y: 0.5

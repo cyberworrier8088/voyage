@@ -24,7 +24,9 @@ export default class extends Controller {
     this.chatTimers = new Map()
     this.onMove = (event) => this.track(event)
     this.onLeave = () => {
-      if (this.self && !this.composer) this.self.hidden = true
+      // Typing with the pointer outside the window is still being here.
+      if (this.composer) return
+      if (this.self) this.self.hidden = true
       this.leaving ||= setTimeout(() => this.away(), this.constructor.LEAVE_AFTER)
     }
     this.onEnter = () => this.back()

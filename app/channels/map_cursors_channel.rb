@@ -31,7 +31,13 @@ class MapCursorsChannel < ApplicationCable::Channel
     ActionCable.server.broadcast(SWITCH_STREAM, { type: enabled ? "on" : "off" })
   end
 
+  # A bubble nobody ends (no Enter, no next draft, socket still open) would otherwise live only in
+  # memory, and a deploy would drop it from the log.
+  periodically :save_idle_bubble, every: CHAT_LINGER
+
   def subscribed
+    # Actions and the periodic timer run on the cable worker pool, so two can touch @bubble at once.
+    @chat_lock = Monitor.new
     @tag = MapParty.cursor_id(current_user)
     @owner = SecureRandom.hex(8)
     @off = !Setting.current.map_cursors_enabled
@@ -96,11 +102,13 @@ class MapCursorsChannel < ApplicationCable::Channel
     return if text.length > CHAT_LIMIT
     return unless MapParty::Roster.claim("draft:#{@tag}", MOVE_EVERY)
 
-    save_bubble if @bubble && (Time.current - @bubble[:at] > CHAT_LINGER || @bubble[:shown].size >= CHAT_VERSIONS)
-    @bubble ||= { body: "", shown: [], started_at: Time.current }
-    @bubble[:shown] << @bubble[:body] if @bubble[:body].present? && !text.start_with?(@bubble[:body])
-    @bubble[:body] = text
-    @bubble[:at] = Time.current
+    @chat_lock.synchronize do
+      save_bubble if @bubble && (Time.current - @bubble[:at] > CHAT_LINGER || @bubble[:shown].size >= CHAT_VERSIONS)
+      @bubble ||= { body: "", shown: [], started_at: Time.current }
+      @bubble[:shown] << @bubble[:body] if @bubble[:body].present? && !text.start_with?(@bubble[:body])
+      @bubble[:body] = text
+      @bubble[:at] = Time.current
+    end
 
     place unless @joined
     broadcast(text.empty? ? { type: "clear", id: @tag } : { type: "draft", id: @tag, text: text })
@@ -120,9 +128,16 @@ class MapCursorsChannel < ApplicationCable::Channel
 
   # A channel exception reaches Sentry once per payload, so a database error is logged instead of
   # raised on every keystroke.
+  def save_idle_bubble
+    @chat_lock.synchronize { save_bubble if @bubble && Time.current - @bubble[:at] > CHAT_LINGER }
+  end
+
   def save_bubble
-    bubble = @bubble
-    @bubble = nil
+    bubble = @chat_lock.synchronize do
+      taken = @bubble
+      @bubble = nil
+      taken
+    end
     return unless bubble && (bubble[:body].present? || bubble[:shown].any?)
 
     MapChatMessage.create!(user: current_user, body: bubble[:body], shown: bubble[:shown], started_at: bubble[:started_at],
