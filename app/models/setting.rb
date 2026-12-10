@@ -34,6 +34,8 @@ class Setting < ApplicationRecord
 
   def rsvp_stage? = launch_stage == "rsvp"
 
+  def program_over?(on = Date.current) = program_ends_on.present? && program_ends_on < on
+
   def self.lock!(message = nil)
     current.update!(submissions_locked: true, locked_message: message.presence)
   end

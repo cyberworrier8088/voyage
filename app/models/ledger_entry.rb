@@ -64,6 +64,7 @@ class LedgerEntry < ApplicationRecord
 
   # Not deduplicated: an admin paying the same person twice is two decisions.
   REPEATABLE = %w[granted].freeze
+  MAX_ADJUSTMENT = 500
 
   INTERNAL_KINDS = [].freeze
 
@@ -74,6 +75,9 @@ class LedgerEntry < ApplicationRecord
             unless: -> { reversal? || granted? }
   validates :coins, :gems, numericality: { less_than_or_equal_to: 0 }, if: :reversal?
   validates :coins, numericality: { other_than: 0 }, if: :granted?
+  validates :coins, numericality: { in: -MAX_ADJUSTMENT..MAX_ADJUSTMENT,
+                                    message: "must be between -#{MAX_ADJUSTMENT} and #{MAX_ADJUSTMENT}" },
+            if: :granted?
   validates :reason, presence: true, if: :granted?
   validates :reason, length: { maximum: 500 }, allow_blank: true
 

@@ -28,9 +28,7 @@ class Circuit < ApplicationRecord
 
   def self.normalize_code(code) = code.to_s.strip.upcase.delete("- ")
 
-  def self.round_over?(setting = Setting.current)
-    setting.program_ends_on.present? && setting.program_ends_on < Date.current
-  end
+  def self.round_over?(setting = Setting.current) = setting.program_over?
 
   # The mid-week warning shared by the invite form, the join screen and the flash.
   def self.needed_line(days_left, setting = Setting.current)

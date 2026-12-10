@@ -39,6 +39,16 @@ class RainbowPotTest < ActionDispatch::IntegrationTest
                LedgerEntry.where(user: @finder, kind: :rainbow_pot).to_json)
   end
 
+  test "the pot pays nothing after the program ends" do
+    Setting.current.update!(map_weather: "rainbow", program_ends_on: Date.yesterday)
+
+    post rainbow_claim_path
+
+    assert_redirected_to overview_path
+    assert_equal "The program has ended. You can't collect the pot of gold anymore.", flash[:alert]
+    assert_equal 0, @finder.reload.coins
+  end
+
   test "no rainbow, no pot" do
     Setting.current.update!(map_weather: "clear")
 

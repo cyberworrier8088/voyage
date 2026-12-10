@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 class CampaignStep < ApplicationRecord
-  # Any admin can edit a step, while a coin adjustment needs a super admin, so a step can't pay out more than this.
   MAX_COINS = 50
   MAX_GEMS = 5
 

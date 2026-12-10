@@ -316,6 +316,23 @@ class SlackDropsTest < ActionDispatch::IntegrationTest
     assert_equal drop.message_ts, @posted.last["thread_ts"]
   end
 
+  test "after the program ends, no drops are made and an open drop can't be claimed" do
+    create_user(slack_id: "UBOB")
+    open_drop = message_drop("1700000500.000001")
+    Setting.current.update!(program_ends_on: Date.yesterday)
+    Setting.current.update_columns(slack_messages_until_drop: 1)
+
+    perform_enqueued_jobs do
+      post_event(message_event(user: "UBOB", ts: "1700000500.000002"))
+      claim(open_drop, "UBOB")
+    end
+
+    assert_equal [ open_drop ], SlackDrop.all.to_a
+    assert_nil open_drop.reload.claimed_at
+    assert_includes @ephemerals.last["text"], "The program has ended. Coin drops can't be claimed anymore."
+    save_artifact("program_over_refusal", @ephemerals.last)
+  end
+
   test "no drops are made before launch" do
     start_huddle(participants: %w[UALICE UBOB], started: 20.minutes.ago)
     huddle = SlackHuddle.find_by!(room_id: "R1")

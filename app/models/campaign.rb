@@ -5,6 +5,8 @@ class Campaign < ApplicationRecord
   include NpcPortrait
 
   RARITIES = { common: 0, rare: 1, legendary: 2 }.freeze
+  MAX_STEP_COINS = 50
+  MAX_STEP_GEMS = 10
 
   enum :badge_rarity, RARITIES, validate: true, prefix: :badge
 
@@ -33,6 +35,7 @@ class Campaign < ApplicationRecord
   validate :fork_is_one_block
   validate :removed_paths_are_empty
   validate :stays_publishable, if: -> { published? && !published_at_changed? }
+  validate :step_rewards_within_limits, if: :step_rewards_changed?
 
   before_validation :link_steps_to_paths
   before_save :free_moved_path_positions
@@ -138,6 +141,29 @@ class Campaign < ApplicationRecord
     publish_problems.each { errors.add(:base, "It's published, so #{it[0].downcase}#{it[1..]}") }
   end
   private :stays_publishable
+
+  def step_rewards_changed?
+    steps.any? do |step|
+      next false if step.marked_for_destruction?
+
+      step.coins_changed? || step.gems_changed? || step.campaign_path_id_changed?
+    end
+  end
+  private :step_rewards_changed?
+
+  # Reads the form's unsaved state, like publish_problems: one member walks the shared steps and one path.
+  def step_rewards_within_limits
+    kept = steps.reject(&:marked_for_destruction?)
+    { coins: MAX_STEP_COINS, gems: MAX_STEP_GEMS }.each do |reward, max|
+      on_paths = kept.select(&:path).group_by(&:path).values.map { |path_steps| path_steps.sum(&reward) }
+      total = kept.reject(&:path).sum(&reward) + (on_paths.max || 0)
+      next if total <= max
+
+      errors.add(:base, "Step #{reward} can't exceed #{max} for the shared steps plus the costliest path " \
+                        "(currently #{total}).")
+    end
+  end
+  private :step_rewards_within_limits
 
   def step_positions_distinct
     positions = steps.reject(&:marked_for_destruction?).map(&:position)
