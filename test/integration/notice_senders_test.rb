@@ -28,7 +28,7 @@ class NoticeSendersTest < ActionDispatch::IntegrationTest
 
     annie, cecil, plain = posts
     assert_equal "Annie", annie["username"]
-    assert_match %r{\Ahttps?://.+/portraits/quill\.png\z}, annie["icon_url"]
+    assert_match %r{\Ahttps?://.+/portraits/annie\.png\z}, annie["icon_url"]
     assert_equal "Cecil", cecil["username"]
     assert_match %r{/portraits/cecil\.png\z}, cecil["icon_url"]
     assert_nil plain["username"]

@@ -29,7 +29,7 @@ module Notice
 
   Sender = Data.define(:username, :icon_path)
   CECIL = Sender.new(username: "Cecil", icon_path: "/portraits/cecil.png")
-  ANNIE = Sender.new(username: "Annie", icon_path: "/portraits/quill.png")
+  ANNIE = Sender.new(username: "Annie", icon_path: "/portraits/annie.png")
 
   SENDER_BY_CATEGORY = {
     "shop" => ANNIE, "grant" => ANNIE,
