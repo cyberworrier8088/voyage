@@ -63,6 +63,26 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
     assert_select "dd", text: /Skipped on/
   end
 
+  test "funnel shows how far members got through the tutorial" do
+    @returner.campaign_enrollments.create!(campaign: create_published_campaign, started_at: Time.current)
+    create_tutorial_project(@returner)
+    @returner.update_columns(tutorial_reward_declined_at: Time.current)
+    create_tutorial_project(@lapsed, finished: false)
+
+    get admin_stats_path(tab: "funnel", range: "30d")
+    assert_response :success
+    save_body("funnel_tutorial")
+
+    labels = css_select(".bar-list__row .bar-list__label").map(&:text)
+    rows = css_select(".bar-list__row").to_h { |row| [ row.at(".bar-list__label").text, row.at(".tally").text ] }
+    assert_equal "1 · 50%", rows.fetch("Joined a campaign")
+    assert_equal "2 · 100%", rows.fetch("Started the tutorial")
+    assert_equal "1 · 50%", rows.fetch("Finished the tutorial")
+    assert_equal "1 · 50%", rows.fetch("Claimed or skipped the stickers")
+    assert_equal "1 · 50%", rows.fetch("Shipped")
+    assert_operator labels.index("Started the tutorial"), :<, labels.index("Linked Hackatime")
+  end
+
   test "retention shows the share who came back, per window" do
     get admin_stats_path(tab: "retention")
     assert_response :success
