@@ -109,11 +109,11 @@ class TourTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", new_project_path
   end
 
-  test "the projects page walk has no Skip, since skipping it would lose the practice project" do
+  test "the projects page walk's Skip goes on to the practice project form" do
     get projects_path
 
     assert_select "[data-controller='tour']"
-    assert_select "[data-tour-target='skip']", count: 0
+    assert_select "[data-tour-target='skip'][href=?]", new_project_path
   end
 
   test "somebody who has never been shown round gets it, once" do

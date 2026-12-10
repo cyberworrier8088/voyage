@@ -74,5 +74,5 @@
 <% if @ready %>
   <%= render Ui::TourComponent.new(user: current_user,
         steps: @tutorial ? Ui::TourComponent::TUTORIAL_FORM_STEPS : Ui::TourComponent::FORM_STEPS,
-        skip_url: (tutorial_project_path if @tutorial)) %>
+        skip_to: (tutorial_project_path if @tutorial), skip_method: (:post if @tutorial)) %>
 <% end %>

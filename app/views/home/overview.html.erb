@@ -211,4 +211,4 @@
   <% end %>
 </div>
 
-<%= render Ui::TourComponent.new(user: current_user, force: params[:tour].present?) if signed_in? %>
+<%= render Ui::TourComponent.new(user: current_user, force: params[:tour].present?, skip_to: projects_path) if signed_in? %>

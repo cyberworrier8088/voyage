@@ -15,6 +15,6 @@ class TutorialProjectsController < ApplicationController
       project.save!
     end
 
-    redirect_to project, notice: "Saved. Press Ship to finish the tutorial."
+    redirect_to shop_path
   end
 end

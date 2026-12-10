@@ -27,8 +27,8 @@
       <p class="mt-2 text-xs font-bold text-red-700" data-tour-target="hint" hidden></p>
 
       <div class="mt-3 flex items-center justify-end gap-2">
-        <% if skip_url %>
-          <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Skip", href: skip_url, method: :post,
+        <% if skip_to %>
+          <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Skip", href: skip_to, method: skip_method,
                 data: { tour_target: "skip" }) %>
         <% elsif skippable? %>
           <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Skip",

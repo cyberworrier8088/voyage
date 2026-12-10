@@ -57,7 +57,7 @@ class TourSystemTest < ApplicationSystemTestCase
     next_step
 
     assert_selector ".tour__card", text: "Link Hackatime"
-    assert_selector ".tour__card button", text: "Skip"
+    assert_selector ".tour__card [data-tour-target='skip']", text: "Skip"
     assert_selector ".tour__card button", text: "Next"
     screenshot("tour-hackatime-step-optional")
 
@@ -69,7 +69,7 @@ class TourSystemTest < ApplicationSystemTestCase
     assert maker.projects.sole.tutorial?
   end
 
-  test "Escape on the tutorial form saves the practice project like Skip does" do
+  test "Escape on the tutorial form saves the practice project and skips to the shop" do
     maker = create_user(name: "Zote", email: "zote@example.com", slack_id: "U0ZOTE", tour_seen_at: nil)
     sign_in_as(maker)
 
@@ -77,10 +77,9 @@ class TourSystemTest < ApplicationSystemTestCase
     assert_selector ".tour__card", text: Ui::TourComponent::TUTORIAL_FORM_STEPS.first[:title]
     page.driver.browser.action.send_keys(:escape).perform
 
-    assert_selector ".tour__card", text: Ui::TourComponent::TUTORIAL_SHOW_STEPS.first[:title]
+    assert_current_path shop_path
     assert maker.projects.sole.tutorial?
-    assert_nil maker.reload.tour_seen_at
-    screenshot("tour-escape-keeps-tutorial")
+    screenshot("tour-escape-skips-to-shop")
   end
 
   test "the walk waits for the journal to open before the quest step" do
@@ -151,14 +150,16 @@ class TourSystemTest < ApplicationSystemTestCase
     assert_selector ".map-alert"
   end
 
-  test "skipping the walk before the journal opens still unlocks the first island" do
+  test "skip on the home walk carries on to the projects page" do
+    skipper = create_user(name: "Skipper", email: "skipper@example.com", slack_id: "U0SKIPPER", tour_seen_at: nil)
+    sign_in_as(skipper)
     visit overview_path
     assert_selector ".tour__card", text: first_step[:title]
     find("#tour-title").click
     click_on "Skip"
 
-    assert_no_selector "[data-region-unlock-target='tour']", visible: :all, wait: 5
-    assert_selector ".map-alert"
+    assert_current_path projects_path
+    assert_selector ".tour__card", text: Ui::TourComponent::PROJECTS_STEPS.first[:title]
   end
 
   test "leaving the walk halfway keeps the first island locked until the walk ends" do

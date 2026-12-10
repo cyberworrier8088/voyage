@@ -53,5 +53,5 @@
 <%= image_tag "looking.webp", alt: "", class: "pagedoll", width: 900, height: 450, loading: "lazy" %>
 
 <% if current_user.needs_tutorial_project? %>
-  <%= render Ui::TourComponent.new(user: current_user, steps: Ui::TourComponent::PROJECTS_STEPS, skippable: false) %>
+  <%= render Ui::TourComponent.new(user: current_user, steps: Ui::TourComponent::PROJECTS_STEPS, skip_to: new_project_path) %>
 <% end %>

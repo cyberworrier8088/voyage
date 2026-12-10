@@ -111,14 +111,15 @@ module Ui
       HOME_STEPS.map { |step| step[:target] == ".quests__task--first" ? FIRST_QUEST_STEP : step }
     end
 
-    # `skip_url` makes Skip post there instead of ending the walkthrough.
-    # `skippable: false` hides Skip and Escape, for a walk whose Skip would end the rest of the walk.
-    def initialize(user:, steps: nil, force: false, key: :walkthrough, skip_url: nil, skippable: true)
+    # `skip_to` makes Skip a link to that page, where the walk carries on; `skip_method: :post` makes it a POST.
+    # `skippable: false` hides Skip and Escape, for a walk with nothing after it to skip to.
+    def initialize(user:, steps: nil, force: false, key: :walkthrough, skip_to: nil, skip_method: nil, skippable: true)
       @user = user
       @key = SEEN_COLUMNS.key?(key) ? key : :walkthrough
       @steps = steps || self.class.home_steps(user)
       @force = force
-      @skip_url = skip_url
+      @skip_to = skip_to
+      @skip_method = skip_method
       @skippable = skippable
     end
 
@@ -137,7 +138,9 @@ module Ui
 
     def mark_on_open? = MARK_ON_OPEN.include?(@key)
 
-    def skip_url = @skip_url
+    def skip_to = @skip_to
+
+    def skip_method = @skip_method
 
     def skippable? = @skippable
   end
