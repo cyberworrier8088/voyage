@@ -54,6 +54,20 @@ class UtmTrackingTest < ActionDispatch::IntegrationTest
     assert_equal "x" * UtmTracking::MAX_LENGTH, user.utm_medium
   end
 
+  test "UTM values keep only plain characters, so the session cookie stays small" do
+    long = "<" * UtmTracking::MAX_LENGTH
+    get "/?#{UtmTracking::PARAMS.map { |key| "#{key}=#{CGI.escape(long)}" }.join('&')}"
+    assert_response :success
+    assert_operator cookies.to_hash.values.sum(&:bytesize), :<, 2048
+
+    get "/?utm_source=a%00b%3Cc&utm_medium=launch-2026_v1.2+promo"
+
+    sign_in_as(User.new(hca_id: "hca-chars", email: "chars@example.com", name: "Chars"))
+
+    user = User.find_by!(hca_id: "hca-chars")
+    assert_equal [ "abc", "launch-2026_v1.2 promo" ], [ user.utm_source, user.utm_medium ]
+  end
+
   test "an admin sees the UTM values on the user page" do
     user = create_user(username: "zote", utm_source: "slack", utm_medium: "social", utm_campaign: "launch")
 
