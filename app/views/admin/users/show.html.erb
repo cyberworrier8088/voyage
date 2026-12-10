@@ -134,6 +134,9 @@
           <%= render Ui::ButtonComponent.new(:secondary, label: "Enable Slack drops",
                 method: :post, href: enable_drops_admin_user_path(@user)) %>
         <% else %>
+          <% if @user.hackatime_restricted? %>
+            <p class="mb-3 text-sm text-ink-700">Can't collect Slack drops while banned on Hackatime.</p>
+          <% end %>
           <%= render Ui::ButtonComponent.new(:secondary, label: "Disable Slack drops",
                 method: :post, href: disable_drops_admin_user_path(@user)) %>
         <% end %>
