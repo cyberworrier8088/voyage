@@ -4,6 +4,7 @@ class ApplicationController < ActionController::Base
   include Throttling
   include Pagination
   include ListView
+  include UtmTracking
 
   SUSPENDED_ALERT = "This account is suspended. If you think this is a mistake, email #{Keep::CONTACT_EMAIL}.".freeze
 
