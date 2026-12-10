@@ -28,7 +28,7 @@ module Airtable
       assert_equal "Nova", name.(create_user(first_name: "Nova", name: "Maker One"))
       assert_equal "Maker", name.(create_user(first_name: nil, name: "Maker One"))
       assert_equal "tiso", name.(create_user(first_name: nil, name: "", username: "tiso"))
-      assert_equal "there", name.(create_user(first_name: nil, name: "", username: nil))
+      assert_equal "fellow traveller", name.(create_user(first_name: nil, name: "", username: nil))
     end
 
     test "a row carries the coin balance and the newest draft, and leaves the tutorial project out" do
