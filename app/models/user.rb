@@ -713,6 +713,8 @@ class User < ApplicationRecord
 
     if Usernames.reserved?(username)
       errors.add(:username, "is reserved")
+    elsif Usernames.profane?(username)
+      errors.add(:username, "is not allowed")
     elsif FormerUsername.where(username: username).where.not(user_id: id).exists?
       errors.add(:username, "has already been used by somebody else")
     end

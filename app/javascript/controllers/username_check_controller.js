@@ -8,6 +8,7 @@ export default class extends Controller {
     available: "is free.",
     taken: "is taken.",
     reserved: "is reserved.",
+    profane: "isn't allowed.",
     invalid: "needs 2 to 30 letters, digits, hyphens or underscores, starting with a letter or digit."
   }
 

@@ -75,6 +75,14 @@ class OnboardingTest < ActionDispatch::IntegrationTest
     assert_nil @newcomer.reload.username
   end
 
+  test "a name containing a blocked word is refused at onboarding" do
+    patch onboarding_path(step: "character"), params: { user: { username: "f-u-ck" } }
+
+    assert_response :unprocessable_content
+    assert_select ".scene__ask input[name=?]", "user[username]"
+    assert_nil @newcomer.reload.username
+  end
+
   test "only the field on offer is taken from what is posted" do
     dealt = @newcomer.portrait
 

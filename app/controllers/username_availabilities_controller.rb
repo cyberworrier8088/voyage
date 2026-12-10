@@ -16,6 +16,7 @@ class UsernameAvailabilitiesController < ApplicationController
 
   def status_for(name)
     return "invalid" unless name.to_s.match?(Usernames::FORMAT)
+    return "profane" if Usernames.profane?(name)
     return "reserved" if Usernames.reserved?(name)
     return "available" if signed_in? && current_user.username == name
 

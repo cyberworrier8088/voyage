@@ -16,6 +16,9 @@ class UsernameAvailabilityTest < ActionDispatch::IntegrationTest
     get username_availability_path(name: "-no")
     assert_equal "invalid", response.parsed_body["status"]
 
+    get username_availability_path(name: "F_U-CK")
+    assert_equal "profane", response.parsed_body["status"]
+
     get username_availability_path(name: "somebody-new")
     assert_equal "available", response.parsed_body["status"]
 

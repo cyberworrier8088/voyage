@@ -24,6 +24,9 @@ module Usernames
     status terms u user users
   ].freeze
 
+  # Somebody set their username to epstein.. so.... filter :sob:
+  PROFANITY = %w[fuck shit ass dick penis fag slut cunt epstein trump bitch piss bastard sex].freeze
+
   # Computed from routes.routes rather than hand-listed, so a route added later can't become claimable as a username.
   def self.routed
     @routed ||= Rails.application.routes.routes
@@ -42,13 +45,20 @@ module Usernames
     reserved.include?(name) || routed.include?(name)
   end
 
+  def self.profane?(name)
+    folded = name.to_s.downcase.delete("-_")
+    PROFANITY.any? { |word| folded.include?(word) }
+  end
+
   def self.normalize(name) = name.to_s.strip.downcase.presence
 
   # Slack handle comes from users.lookupByEmail, never OIDC — that would need an unregistered scope, breaking sign-in for everyone.
   def self.suggest_for(user)
     candidates = [ Slack::Directory.handle_for(user), user.name, "maker" ]
+                   .filter_map { |candidate| slug(candidate) }
+                   .reject { |candidate| profane?(candidate) }
 
-    available(candidates.filter_map { |candidate| slug(candidate) }.first || "maker")
+    available(candidates.first || "maker")
   end
 
   def self.slug(text)
