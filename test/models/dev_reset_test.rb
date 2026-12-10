@@ -44,7 +44,7 @@ class DevResetTest < ActiveSupport::TestCase
 
   test "it keeps the prize catalogue and the ids it hands out" do
     buyer = create_user
-    LedgerEntry.grant!(user: buyer, kind: :granted, coins: 1_000, reason: "Test funds")
+    LedgerEntry.grant!(user: buyer, kind: :granted, coins: 500, reason: "Test funds")
     item = ShopItem.create!(name: "Pale Lurker Plush", tier: :small)
     item.shop_item_regions.create!(region: :usa, hours: 6)
     order = ShopOrder.place(user: buyer, item: item, region: "usa", quantity: 1)
@@ -75,7 +75,7 @@ class DevResetTest < ActiveSupport::TestCase
     Rails.env = "production"
 
     begin
-      error = assert_raises(RuntimeError) { DevReset.run! }
+      error = assert_raises(DevReset::Refused) { DevReset.run! }
 
       assert_match(/Refusing to reset production/, error.message)
     ensure

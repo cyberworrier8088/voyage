@@ -5,7 +5,7 @@ require "test_helper"
 class ShopOrderTest < ActiveSupport::TestCase
   setup do
     @user = create_user(address_line_1: "1 Crossroads Way", country: "US")
-    LedgerEntry.grant!(user: @user, kind: :granted, coins: 1_000, reason: "Test funds")
+    2.times { LedgerEntry.grant!(user: @user, kind: :granted, coins: LedgerEntry::MAX_ADJUSTMENT, reason: "Test funds") }
     @item = ShopItem.create!(name: "Test Shark", tier: :small)
     @item.shop_item_regions.create!(region: :usa, hours: 6)
     @item.shop_item_regions.create!(region: :south_asia, hours: 0,
