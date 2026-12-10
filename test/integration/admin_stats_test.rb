@@ -27,7 +27,7 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
     assert_response :success
     save_body("funnel")
 
-    rows = css_select(".bar-list__row").to_h { |row| [ row.at(".bar-list__label").text, row.at(".tally").text ] }
+    rows = funnel_steps
     assert_equal "2", rows.fetch("Signed up")
     assert_equal "1 · 50%", rows.fetch("Created a project")
     assert_equal "1 · 50%", rows.fetch("Shipped")
@@ -44,19 +44,19 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
     assert_response :success
     save_body("funnel_onboarding")
 
-    rows = css_select(".bar-list__row").to_h do |row|
-      [ row.at(".bar-list__label").text, [ row.at(".tally").text, row.at(".bar-list__note")&.text ] ]
-    end
-    assert_equal [ "2 · 67%", "median 2.0d" ], rows.fetch("Finished onboarding")
-    assert_equal "1 · 33%", rows.fetch("Created a project").first
-    assert_equal "1", rows.fetch("Stopped at the experience question").first
-    assert_equal "1", rows.fetch("Skipped the story").first
-    assert_equal "1", rows.fetch("Finished the story").first
-    assert_equal "1", rows.fetch(@admin.display_name).first
+    steps = funnel_steps
+    assert_equal "2 · 67%", steps.fetch("Finished onboarding")
+    assert_select ".funnel__step", text: /Finished onboarding.*median 2\.0d/m
+    assert_equal "1 · 33%", steps.fetch("Created a project")
+    rows = css_select(".bar-list__row").to_h { |row| [ row.at(".bar-list__label").text, row.at(".tally").text ] }
+    assert_equal "1", rows.fetch("Stopped at the experience question")
+    assert_equal "1", rows.fetch("Skipped the story")
+    assert_equal "1", rows.fetch("Finished the story")
+    assert_equal "1", rows.fetch(@admin.display_name)
     assert_select "p", text: /1 came from a referral link \(33%\)/
 
     get admin_stats_path(tab: "funnel", range: "30d", segment: "skipped_onboarding")
-    signed_up = css_select(".bar-list__row").find { |row| row.at(".bar-list__label").text == "Signed up" }
+    signed_up = css_select(".funnel__step").find { |row| row.at(".funnel__label").text == "Signed up" }
     assert_equal "1", signed_up.at(".tally").text
 
     get admin_user_path(@lapsed)
@@ -73,8 +73,8 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
     assert_response :success
     save_body("funnel_tutorial")
 
-    labels = css_select(".bar-list__row .bar-list__label").map(&:text)
-    rows = css_select(".bar-list__row").to_h { |row| [ row.at(".bar-list__label").text, row.at(".tally").text ] }
+    labels = css_select(".funnel__step .funnel__label").map(&:text)
+    rows = funnel_steps
     assert_equal "1 · 50%", rows.fetch("Joined a campaign")
     assert_equal "2 · 100%", rows.fetch("Started the tutorial")
     assert_equal "1 · 50%", rows.fetch("Finished the tutorial")
@@ -105,7 +105,7 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
 
   test "a segment narrows every figure to its members" do
     get admin_stats_path(tab: "funnel", range: "30d", segment: "beginner")
-    signed_up = css_select(".bar-list__row").find { |row| row.at(".bar-list__label").text == "Signed up" }
+    signed_up = css_select(".funnel__step").find { |row| row.at(".funnel__label").text == "Signed up" }
     assert_equal "1", signed_up.at(".tally").text
   end
 
@@ -129,6 +129,12 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  def funnel_steps
+    css_select(".funnel__step").to_h do |step|
+      [ step.at(".funnel__label").text, [ step.at(".tally"), step.at(".funnel__share") ].compact.map(&:text).join(" · ") ]
+    end
+  end
 
   def save_body(name)
     dir = Rails.root.join("tmp/screenshots")
