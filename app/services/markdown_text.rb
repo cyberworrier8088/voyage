@@ -46,10 +46,15 @@ class MarkdownText
     announcement_parser.render(text.to_s).html_safe
   end
 
+  # filter_html is not a sanitizer, so the output is also allowlisted for member-written text.
+  SAFE_TAGS = (Rails::HTML5::SafeListSanitizer.allowed_tags.to_a - %w[img]).concat(%w[table thead tbody tr th td]).freeze
+  SAFE_ATTRIBUTES = Rails::HTML5::SafeListSanitizer.allowed_attributes.to_a.concat(%w[rel target align]).freeze
+  SANITIZER = Rails::HTML5::SafeListSanitizer.new
+
   def self.render(text)
     return "".html_safe if text.blank?
 
-    parser.render(text.to_s).html_safe
+    SANITIZER.sanitize(parser.render(text.to_s), tags: SAFE_TAGS, attributes: SAFE_ATTRIBUTES).html_safe
   end
 
   # `safe_links_only` drops relative links, so a link to another imported file (`setup.md`) becomes the
