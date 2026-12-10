@@ -60,6 +60,13 @@ class UsernameChangeTest < ActionDispatch::IntegrationTest
     assert_match(/reserved/, flash[:alert])
   end
 
+  test "a name containing a blocked word is refused" do
+    patch username_path, params: { user: { username: "fuckery" } }
+
+    assert_equal "bramric", @user.reload.username
+    assert_match(/not allowed/, flash[:alert])
+  end
+
   test "a name this member used before can't be claimed back by someone else" do
     patch username_path, params: { user: { username: "quiet-name" } }
 
