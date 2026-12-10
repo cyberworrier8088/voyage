@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { THEME_CHANGED } from "settings"
 
 const YEAR = 60 * 60 * 24 * 365
 
@@ -15,5 +16,6 @@ export default class extends Controller {
 
     // The settings page and the settings panel each have a picker; keep both on the same choice.
     document.querySelectorAll(`.theme-picker__input[value="${choice}"]`).forEach((input) => { input.checked = true })
+    window.dispatchEvent(new CustomEvent(THEME_CHANGED))
   }
 }

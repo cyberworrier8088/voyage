@@ -133,6 +133,7 @@
   --color-field: light-dark(#fff, #1a1030);
   /* Dims and drop shades stay dark in both themes, unlike ink-900. */
   --color-shade: light-dark(#231339, #07030d);
+  --color-map-ring: light-dark(#f1e78e, #e7cd65);
 }
 
 @utility cursor-pointer {
@@ -230,6 +231,13 @@
   }
   html[data-theme="light"] { color-scheme: light; }
   html[data-theme="dark"] { color-scheme: dark; }
+
+  /* Non-colour values can't use light-dark(), so night-only rules hang off this variable. */
+  :root { --map-night: brightness(1); }
+  html[data-theme="dark"] { --map-night: brightness(0.58) saturate(0.85); }
+  @media (prefers-color-scheme: dark) {
+    html:not([data-theme]) { --map-night: brightness(0.58) saturate(0.85); }
+  }
 
   :is(a[href], button, label[for], select, input:is([type="checkbox"], [type="radio"], [type="submit"], [type="button"])) {
     touch-action: manipulation;
@@ -3138,7 +3146,7 @@
     position: relative;
     aspect-ratio: 4 / 3;
     border-radius: var(--radius-plate);
-    background-color: #1f6f85;
+    background-color: light-dark(#1f6f85, #0e2c40);
     overflow: hidden;
   }
 
@@ -9515,11 +9523,13 @@
 
   .map-art {
     pointer-events: none;
+    filter: var(--map-night);
     transition: filter var(--dur-swap) var(--ease-key);
   }
 
   .map-islets {
     pointer-events: none;
+    filter: var(--map-night);
     transition: filter var(--dur-swap) var(--ease-key);
   }
 
@@ -9533,13 +9543,13 @@
   }
 
   .overview:not(.overview--region) .map-fishing:focus-visible .map-islets {
-    filter: drop-shadow(5px 0 0 var(--color-gold-300)) drop-shadow(-5px 0 0 var(--color-gold-300))
-      drop-shadow(0 5px 0 var(--color-gold-300)) drop-shadow(0 -5px 0 var(--color-gold-300));
+    filter: var(--map-night) drop-shadow(5px 0 0 var(--color-map-ring)) drop-shadow(-5px 0 0 var(--color-map-ring))
+      drop-shadow(0 5px 0 var(--color-map-ring)) drop-shadow(0 -5px 0 var(--color-map-ring));
   }
   @media (hover: hover) {
     .overview:not(.overview--region) .map-fishing:hover .map-islets {
-      filter: drop-shadow(5px 0 0 var(--color-gold-300)) drop-shadow(-5px 0 0 var(--color-gold-300))
-        drop-shadow(0 5px 0 var(--color-gold-300)) drop-shadow(0 -5px 0 var(--color-gold-300));
+      filter: var(--map-night) drop-shadow(5px 0 0 var(--color-map-ring)) drop-shadow(-5px 0 0 var(--color-map-ring))
+        drop-shadow(0 5px 0 var(--color-map-ring)) drop-shadow(0 -5px 0 var(--color-map-ring));
     }
   }
 
@@ -9886,13 +9896,13 @@
     fill: transparent;
   }
   .overview:not(.overview--region) .map-tbh:focus-visible .map-islets {
-    filter: drop-shadow(5px 0 0 var(--color-gold-300)) drop-shadow(-5px 0 0 var(--color-gold-300))
-      drop-shadow(0 5px 0 var(--color-gold-300)) drop-shadow(0 -5px 0 var(--color-gold-300));
+    filter: var(--map-night) drop-shadow(5px 0 0 var(--color-map-ring)) drop-shadow(-5px 0 0 var(--color-map-ring))
+      drop-shadow(0 5px 0 var(--color-map-ring)) drop-shadow(0 -5px 0 var(--color-map-ring));
   }
   @media (hover: hover) {
     .overview:not(.overview--region) .map-tbh:hover .map-islets {
-      filter: drop-shadow(5px 0 0 var(--color-gold-300)) drop-shadow(-5px 0 0 var(--color-gold-300))
-        drop-shadow(0 5px 0 var(--color-gold-300)) drop-shadow(0 -5px 0 var(--color-gold-300));
+      filter: var(--map-night) drop-shadow(5px 0 0 var(--color-map-ring)) drop-shadow(-5px 0 0 var(--color-map-ring))
+        drop-shadow(0 5px 0 var(--color-map-ring)) drop-shadow(0 -5px 0 var(--color-map-ring));
     }
   }
   .overview--region .map-tbh {
@@ -10189,7 +10199,7 @@
   }
 
   .overview:not(.overview--region) .overview__stage-svg a.map-region:focus-visible .map-art {
-    filter: drop-shadow(7px 0 0 var(--color-gold-500)) drop-shadow(-7px 0 0 var(--color-gold-500))
+    filter: var(--map-night) drop-shadow(7px 0 0 var(--color-gold-500)) drop-shadow(-7px 0 0 var(--color-gold-500))
       drop-shadow(0 7px 0 var(--color-gold-500)) drop-shadow(0 -7px 0 var(--color-gold-500));
   }
   .overview:not(.overview--region) a.map-region:focus-visible .map-label {
@@ -10197,7 +10207,7 @@
   }
   @media (hover: hover) {
     .overview:not(.overview--region) .overview__stage-svg a.map-region:hover .map-art {
-      filter: drop-shadow(7px 0 0 var(--color-gold-500)) drop-shadow(-7px 0 0 var(--color-gold-500))
+      filter: var(--map-night) drop-shadow(7px 0 0 var(--color-gold-500)) drop-shadow(-7px 0 0 var(--color-gold-500))
         drop-shadow(0 7px 0 var(--color-gold-500)) drop-shadow(0 -7px 0 var(--color-gold-500));
     }
     .overview:not(.overview--region) a.map-region:hover .map-label {

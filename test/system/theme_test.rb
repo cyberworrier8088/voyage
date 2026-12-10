@@ -59,7 +59,31 @@ class ThemeTest < ApplicationSystemTestCase
     end
   end
 
+  test "the map art darkens at night and returns to day colours on switching back" do
+    visit overview_path
+    assert_selector ".overview--explored"
+    assert_map_art_filter "brightness(1)"
+
+    open_settings_panel
+    choose "Dark", allow_label_click: true
+    assert_map_art_filter "brightness(0.58) saturate(0.85)"
+    find("body").send_keys(:escape)
+    screenshot "theme/dark-overview"
+
+    open_settings_panel
+    choose "Light", allow_label_click: true
+    assert_map_art_filter "brightness(1)"
+  end
+
   private
+
+  # The filter transitions, so the computed value is read until it settles.
+  def assert_map_art_filter(expected)
+    page.document.synchronize(2) do
+      actual = evaluate_script("getComputedStyle(document.querySelector('.map-art')).filter")
+      raise Capybara::ExpectationNotMet, "map art filter is #{actual}" unless actual == expected
+    end
+  end
 
   def open_settings_panel
     find("button.band__button[data-panel='settings']").click
