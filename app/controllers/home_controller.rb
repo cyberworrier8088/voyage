@@ -26,6 +26,7 @@ class HomeController < ApplicationController
     load_map_weather
     return unless signed_in?
 
+    StreakTodaySyncJob.enqueue_for(current_user) unless impersonating?
     load_current_circuit
     @fish_records = FishCatch.records_for(current_user)
     load_tbh_game
