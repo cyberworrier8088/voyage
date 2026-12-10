@@ -57,6 +57,8 @@ Rails.application.routes.draw do
   get "/u/:username/p/:id", to: redirect("/projects/%{id}"), constraints: { username: Usernames::SEGMENT }
 
   resources :follows, only: %i[create destroy]
+  get "/search", to: "people_search#show", as: :people_search
+  get "/devlogs/:id", to: "devlog_links#show", as: :devlog_link, constraints: { id: /\d+/ }
 
   resources :devlogs, only: [] do
     resources :comments, only: %i[create destroy], controller: "devlog_comments"

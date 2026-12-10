@@ -6,6 +6,7 @@ class AdminAccessTest < ActionDispatch::IntegrationTest
   def admin_requests(user, project)
     [
       [ :get, admin_root_path ],
+      [ :get, admin_palette_path(q: user.email) ],
       [ :get, admin_config_path ],
       [ :get, admin_stats_path ],
       [ :get, admin_users_path ],

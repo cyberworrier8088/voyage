@@ -9,6 +9,8 @@ class ProjectsController < ApplicationController
   # Attributes the project form shows an error under; anything else needs the toast.
   FIELD_ERRORS = %i[title description repo_url demo_url screenshot].freeze
 
+  DEVLOGS_PER = 20
+
   # The project page is public: the owner gets their own view, everyone else the public one.
   skip_before_action :require_authentication!, only: :show
   before_action :set_project, only: %i[edit update destroy refresh ship]
@@ -239,7 +241,7 @@ class ProjectsController < ApplicationController
     raise ActionController::RoutingError, "Not Found" unless @project&.publicly_viewable?
 
     @devlogs = paginate(@project.devlogs.unscope(:order).newest_first
-                                .includes(:timelapses, media_attachments: AttachedMedia::DISPLAY_PRELOAD), per: 20)
+                                .includes(:timelapses, media_attachments: AttachedMedia::DISPLAY_PRELOAD), per: DEVLOGS_PER)
     @activity = DevlogActivity.for(@devlogs.to_a, viewer: current_user, all_comments: true)
     render :public
   end

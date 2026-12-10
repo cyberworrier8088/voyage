@@ -30,5 +30,5 @@ class DevlogCardComponent < Ui::BaseComponent
 
   def posted_at = devlog.created_at.strftime("%-d %B %Y at %H:%M")
 
-  def devlog_anchor = "#{project_page}##{helpers.dom_id(devlog)}"
+  def devlog_anchor = helpers.devlog_link_path(devlog)
 end
