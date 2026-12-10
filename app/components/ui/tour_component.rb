@@ -3,88 +3,96 @@
 module Ui
   class TourComponent < BaseComponent
     HOME_STEPS = [
-      { target: nil, title: "Welcome to #{Keep::NAME}", place: "center",
-        body: "This is Treasure Island. The villagers are looking for Voyagers to help them on their campaigns!" },
+      { target: nil, title: "Welcome to #{Keep::NAME}", place: "center", pose: "cheer",
+        body: "This is Treasure Island! The villagers are looking for help from Voyagers like you!" },
 
       { target: nil, title: "Welcome to #{Keep::NAME}", place: "center", pose: "sit",
-        body: "Team up with other voyagers, or work solo, to complete the villagers' campaigns. You'll be rewarded with accessories, merch and coins to spend in the shop!" },
+        body: "Complete the villagers' campaigns solo or as a team. You'll be rewarded with accessories, merch and coins to spend in the shop!" },
 
-      { target: ".home-book__cover, .journal-open", title: "Open your journal", place: "left", hold: true, await_journal: true,
-        body: "Open your Voyage journal to see your progress!" },
+      { target: ".home-book__cover, .journal-open", title: "Welcome to #{Keep::NAME}", place: "down", hold: true, await_journal: true, mirror: true,
+        body: "Open your Voyage journal to get started with your Voyage!" },
 
-      { target: "#home-book-spread", title: "Your journal", place: "left",
-        body: "Welcome to your journal! Here you can see your quests and campaign progress." },
+      { target: "#home-book-spread", title: "Your journal", place: "right", pose: "right", mirror: true,
+        body: "Welcome to your journal! Here you can see your quests, campaigns, and more." },
 
-      { target: ".quests__task--first", title: "Your first quest", place: "left", hold: true,
-        body: "Start your first project to finish your first quest." }
+      { target: ".quests__task--first", title: "Your journal", place: "left", pose: "up", hold: true,
+        body: "Start your first quest by making your first project here!" }
     ].freeze
 
     FIRST_QUEST_STEP = {
-      target: ".quests__task--lit", title: "Your first quest", place: "left", hold: true,
-      body: "Start your first project to finish your first quest."
+      target: ".quests__task--lit", title: "Your journal", place: "left", pose: "up", hold: true,
+      body: "Start your first quest by making your first project here!"
     }.freeze
 
     PROJECTS_STEPS = [
-      { target: ".page-header", title: "The projects page", place: "bottom",
-        body: "This is the projects page! You can manage all of your projects here." },
-      { target: "a[href='/projects/new']", title: "Start a practice project", place: "bottom", hold: true,
-        body: "Make a new practice project by clicking the “start a project” button!" }
+      { target: ".projects-page", title: "The projects page", place: "bottom", pose: "cheer",
+        body: "This is the projects page! Here you can manage all of your projects." },
+
+      { target: "a[href='/projects/new']", title: "The projects page", place: "bottom", hold: true, mirror: "true",
+        body: "Let's make a new practice project by clicking the button up here!" }
     ].freeze
 
     FORM_STEPS = [
-      { target: ".the-work", title: "Create your project", place: "bottom",
+      { target: ".the-work", title: "Create your project", place: "bottom", pose: "down", mirror: true,
         require: [ "#project_title", "#project_description" ],
-        body: "All you need is a name and a short description. They don't have to be final!" },
-      { target: ".time-tracked", title: "Link your project to Hackatime", place: "left",
-        body: "Hackatime is a plugin that tracks the time you spend building your project." },
-      { target: ".hackatime-connect", title: "Connect Hackatime", place: "left", open: true,
-        body: "Connect Hackatime here, or press Next to do it later. It's optional!" },
-      { target: ".hackatime-list", title: "Pick your Hackatime projects", place: "left", open: true,
+        body: "First, add a name and description for your project. You can always change this later!" },
+
+      { target: ".hackatime-connect", title: "Create your project", place: "left", open: true,
+        body: "Link a Hackatime project to track how long you've spent working on your project, or press Next to do it later." },
+
+      { target: ".hackatime-list", title: "Create your project", place: "left", open: true,
         body: "After you install Hackatime and start coding, your projects will show up in this list." },
-      { target: ".project-save", title: "You're done!", place: "left", hold: true,
+
+      { target: ".project-save", title: "Create your project", place: "left", hold: true, pose: "sit-grumpy",
         body: "Press Create to make your first project!" }
     ].freeze
 
     # A Hackatime list that isn't rendered (Hackatime skipped) drops its step.
     TUTORIAL_FORM_STEPS = [
-      { target: ".the-work", title: "Name your practice project", place: "bottom",
+      { target: ".the-work", title: "Create your project", place: "bottom", pose: "down", mirror: true,
         require: [ "#project_title", "#project_description" ],
-        body: "First, add a name and description to your project. It's just for the tutorial!" },
-      { target: ".time-tracked", title: "Link Hackatime", place: "left", open: true,
-        body: "Link a Hackatime project to track how long you've spent working on your project." },
-      { target: ".hackatime-list", title: "Choose a Hackatime project", place: "left", open: true,
-        body: "Choose a Hackatime project to track." },
-      { target: ".project-save", title: "Create your practice project", place: "left", hold: true,
+        body: "First, add a name and description for your project. You can always change this later!" },
+
+      { target: ".time-tracked", title: "Create your project", place: "left", open: true,
+        body: "Hackatime is a plugin that tracks the time you spend building your project. Connect it here, or press Next to do it later. It's optional!" },
+
+      { target: ".hackatime-list", title: "Create your project", place: "left", open: true,
+        body: "Now choose a Hackatime project to track." },
+
+      { target: ".project-save", title: "Create your project", place: "left", hold: true, pose: "sit-grumpy",
         body: "Your first project is ready! Click the button below to create it." }
     ].freeze
 
     TUTORIAL_SHOW_STEPS = [
-      { target: ".project-status", title: "Your project's page", place: "bottom", pose: "crouch",
+      { target: ".project-status", title: "Your project", place: "bottom", pose: "crouch-sparkle",
         body: "This is your project's page!" },
-      { target: ".project-ship", title: "Ship to finish", place: "bottom", hold: true,
-        body: "Click the 'ship' button to finish your project." }
+
+      { target: ".project-ship", title: "Your project", place: "bottom", hold: true,
+        body: "Now that it's finished, click the 'ship' button to finish your project." }
     ].freeze
 
     TUTORIAL_DONE_STEPS = [
-      { target: ".dock__item--shop", title: "Your coins", place: "top", hold: true, pose: "crouch-sparkle",
-        body: "You got coins you can use to spend in the shop!" }
+      { target: ".dock__item--shop", title: "The shop", place: "top",  pose: "crouch",
+        body: "By shipping your project, you get coins to spend in the shop!" },
+
+      { target: ".dock__item--shop", title: "The shop", place: "top", hold: true, pose: "crouch-sparkle",
+        body: "Normally, you'll need to wait for a reviewer to verify your project, but just for this tutorial we've automatically accepted it for you!" }
     ].freeze
 
     SHOP_STEPS = [
-      { target: ".shop-screen__top", title: "Welcome to the shop", place: "bottom",
+      { target: ".shop-screen__top", title: "The shop", place: "bottom",
         body: "Welcome to the shop! Here you can buy prizes, merch, and goodies." },
-      { target: ".tutorial-stickers", title: "Spend your coins", place: "bottom", hold: true, pose: "cheer",
+      { target: ".tutorial-stickers", title: "The shop", place: "bottom", hold: true, pose: "cheer",
         body: "Your shipped project gave you three coins, just enough to buy these stickers! Click on them to buy it." }
     ].freeze
 
     DEVLOG_STEPS = [
-      { target: ".project-devlogs", title: "Devlogs", place: "left", pose: "sit",
-        body: "Devlogs are journal entries about how your project is going. They're fully optional, but they'll help other Voyagers see what you're working on! " \
-              "Write a few paragraphs about what you built and the bugs you ran into, then show off what it looks like." },
-      { target: ".project-devlogs", title: "Post often", place: "left",
-        body: "Your first devlog can go up any time. After that, each new devlog needs %{hours} more of tracked coding time on the project." },
-      { target: ".project-devlogs", title: "What a devlog earns", place: "left", pose: "crouch",
-        body: "Approved devlogs earn #{LedgerEntry::COIN_VALUES['devlogged']} coins each. Your hours earn coins too!" }
+      { target: ".project-devlogs", title: "Devlogs", place: "left", pose: "up",
+        body: "Devlogs are short entries for updates in your project! They're optional, but will help other Voyagers see what you're up to!" },
+      { target: ".project-devlogs", title: "Devlogs", place: "left",
+        body: "Your first devlog can record as many hours as you'd like! After that, you can only make a devlog every %{hours} worked on your project." },
+      { target: ".project-devlogs", title: "Devlogs", place: "left", pose: "crouch",
+        body: "You get #{LedgerEntry::COIN_VALUES['devlogged']} coins for every approved devlog you make, on top of your project's working time payout!" }
     ].freeze
 
     SEEN_COLUMNS = { walkthrough: :tour_seen_at, devlog: :devlog_tour_seen_at }.freeze

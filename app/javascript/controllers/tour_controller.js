@@ -282,7 +282,7 @@ export default class extends Controller {
 
     if (this.spriteTarget.getAttribute("src") !== src) this.spriteTarget.src = src
     this.element.classList.toggle("tour--flipped", Boolean(aim?.flipped))
-    this.element.classList.toggle("tour--mirrored", Boolean(aim) && !aim.flipped && !step.pose)
+    this.element.classList.toggle("tour--mirrored", Boolean(step.mirror) || (Boolean(aim) && !aim.flipped && !step.pose))
   }
 
   aim(box) {
