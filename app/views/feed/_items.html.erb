@@ -6,8 +6,8 @@
   <% @devlogs.each do |devlog| %>
     <%= render FeedCardComponent.new(
           devlog: devlog, viewer: current_user, activity: @activity,
-          following: @follows.fetch(devlog.project_id, false),
-          follower_count: @follower_counts.fetch(devlog.project_id, 0)) %>
+          following: @follows.fetch(devlog.project.user_id, false),
+          follower_count: @follower_counts.fetch(devlog.project.user_id, 0)) %>
   <% end %>
 <% end %>
 
