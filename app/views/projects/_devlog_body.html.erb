@@ -27,6 +27,8 @@
   </div>
 <% end %>
 
+<%= render "devlogs/timelapses", devlog: devlog %>
+
 <% if devlog.link.present? %>
   <p class="mt-2 text-sm">
     <%= link_to devlog.link, devlog.link, class: "link break-all",

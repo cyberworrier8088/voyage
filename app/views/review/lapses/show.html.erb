@@ -28,6 +28,13 @@
               <% if timelapse.hackatime_project.present? %>· <%= timelapse.hackatime_project %><% end %>
               <% if timelapse.visibility == "UNLISTED" %>· unlisted<% end %>
             </p>
+            <% if (attached = @attached[timelapse.id]) %>
+              <p class="text-xs font-semibold text-green-700">
+                On the devlog from <%= short_date(attached.devlog.created_at) %><%= " (another project)" if attached.devlog.project_id != @project.id %>
+              </p>
+            <% else %>
+              <p class="text-xs text-ink-500">Not on a devlog</p>
+            <% end %>
             <%= link_to "Open on Lapse ↗", timelapse.url, target: "_blank", rel: "noopener", class: "link text-xs" %>
           </div>
         </li>

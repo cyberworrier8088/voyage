@@ -1,0 +1,3 @@
+<% unless current_user.lapse_connected? %>
+  <%= form_with(**provider_form_options("lapse"), html: { target: "_blank" }, id: "lapse_connect_devlog") { } %>
+<% end %>

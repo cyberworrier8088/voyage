@@ -6,6 +6,7 @@ class FeedController < ApplicationController
   PROJECTS_PER = 24
   DEVLOG_PRELOAD = [
     { media_attachments: AttachedMedia::DISPLAY_PRELOAD },
+    :timelapses,
     { project: [ :hackatime_links, { user: { avatar_attachment: :blob } },
                  { screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD } ] }
   ].freeze

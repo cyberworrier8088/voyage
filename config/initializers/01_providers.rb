@@ -24,6 +24,10 @@ Rails.application.config.lapse.base_url =
   ENV.fetch("LAPSE_API_URL", "https://api.lapse.hackclub.com").chomp("/")
 Rails.application.config.lapse.site_url =
   ENV.fetch("LAPSE_URL", "https://lapse.hackclub.com").chomp("/")
+# Lookout redirects its video and thumbnail URLs to lookout.hackclub-assets.com; older recordings live on lapse-legacy.
+Rails.application.config.lapse.media_hosts = %w[
+  https://lookout.hackclub.com https://lookout.hackclub-assets.com https://lapse-legacy.hackclub-assets.com
+]
 
 Rails.application.config.github = ActiveSupport::OrderedOptions.new
 Rails.application.config.github.token =

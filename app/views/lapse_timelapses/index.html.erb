@@ -1,0 +1,80 @@
+<%= turbo_frame_tag "lapse_timelapses" do %>
+  <% if @result.nil? %>
+    <div class="flex flex-wrap items-center gap-3">
+      <p class="text-sm text-ink-700">Connect Lapse to add your timelapses.</p>
+      <%= render Ui::ButtonComponent.new(:sky, size: :sm, type: :submit, label: "Connect",
+            form_id: "lapse_connect_devlog", data: { action: "connect-watch#start" }) %>
+    </div>
+  <% elsif !@result.ok? %>
+    <p class="text-sm text-red-700">Couldn't reach Lapse. Reload the page to try again.</p>
+  <% else %>
+    <% picked = @result.entries.select { |entry| entry.selectable? && @selected.include?(entry.timelapse.id) } %>
+    <div data-controller="lapse-picker" class="space-y-2">
+      <input type="hidden" name="devlog[lapse_ids][]" value="">
+      <ul class="lapse-strip" data-lapse-picker-target="preview" <%= "hidden" if picked.empty? %>>
+        <% picked.each do |entry| %>
+          <%= render "lapse_timelapses/chip", timelapse: entry.timelapse %>
+        <% end %>
+      </ul>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :button, label: "Choose",
+            data: { action: "lapse-picker#open" }) %>
+
+      <%= render Ui::DialogComponent.new(id: "lapse-picker", title: "Timelapses", wide: true, scrolls: true,
+            data: { lapse_picker_target: "dialog", action: "close->lapse-picker#closed" }) do %>
+        <div data-lapse-picker-target="choose" class="mt-3 space-y-4">
+          <% if @result.entries.empty? %>
+            <p class="text-sm text-ink-700">
+              No timelapses for this project on Lapse yet.
+              <%= link_to "Open Lapse", Rails.application.config.lapse.site_url, target: "_blank", rel: "noopener", class: "link" %>
+            </p>
+          <% else %>
+            <ul class="lapse-pick">
+              <% @result.entries.each do |entry| %>
+                <% timelapse = entry.timelapse %>
+                <li>
+                  <label class="lapse-pick__item <%= 'lapse-pick__item--blocked' unless entry.selectable? %>">
+                    <span class="lapse-pick__media">
+                      <%= render "lapse_timelapses/thumb", timelapse: timelapse %>
+                      <input type="checkbox" name="devlog[lapse_ids][]" value="<%= timelapse.id %>"
+                             class="lapse-pick__box" data-lapse-picker-target="box"
+                             <%= "checked" if entry.selectable? && @selected.include?(timelapse.id) %>
+                             <%= "disabled" unless entry.selectable? %>>
+                    </span>
+                    <span class="lapse-pick__name"><%= timelapse.name.presence || "Untitled timelapse" %></span>
+                    <% unless entry.selectable? %>
+                      <span class="lapse-pick__blocker">
+                        <%= { processing: "Still processing on Lapse.",
+                              not_synced: "Sync it to this project's Hackatime project on Lapse first.",
+                              unlisted: "Make it public on Lapse first." }.fetch(entry.blocker) %>
+                        <%= link_to "Open on Lapse", timelapse.url, target: "_blank", rel: "noopener", class: "link" %>
+                      </span>
+                    <% end %>
+                  </label>
+                </li>
+              <% end %>
+            </ul>
+          <% end %>
+          <div class="flex justify-end gap-3">
+            <%= render Ui::ButtonComponent.new(:ghost, type: :button, label: "Cancel", data: { action: "lapse-picker#cancel" }) %>
+            <%= render Ui::ButtonComponent.new(:gold, type: :button, label: "Next", data: { action: "lapse-picker#next" }) %>
+          </div>
+        </div>
+
+        <div data-lapse-picker-target="warn" class="mt-3 space-y-4" hidden>
+          <p class="text-sm text-ink-900">
+            Other voyagers will see these timelapses on your devlog. Changes you make on Lapse later show up here too.
+          </p>
+          <p class="text-sm text-ink-900">
+            Cut anything confidential, like passwords, keys or private messages, on
+            <%= link_to "Lapse", Rails.application.config.lapse.site_url, target: "_blank", rel: "noopener", class: "link" %>
+            before you attach them.
+          </p>
+          <div class="flex justify-end gap-3">
+            <%= render Ui::ButtonComponent.new(:ghost, type: :button, label: "Back", data: { action: "lapse-picker#back" }) %>
+            <%= render Ui::ButtonComponent.new(:gold, type: :button, label: "Attach", data: { action: "lapse-picker#apply" }) %>
+          </div>
+        </div>
+      <% end %>
+    </div>
+  <% end %>
+<% end %>

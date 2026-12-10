@@ -1,0 +1,10 @@
+<%# locals: (timelapse:) %>
+<span class="lapse-thumb">
+  <% if timelapse.thumbnail_url %>
+    <img src="<%= timelapse.thumbnail_url %>" alt="" loading="lazy" class="lapse-thumb__img">
+  <% else %>
+    <span class="lapse-thumb__img lapse-thumb__img--empty"></span>
+  <% end %>
+  <time class="lapse-pill" datetime="<%= timelapse.created_at.iso8601 %>"><%= short_date(timelapse.created_at) %></time>
+  <span class="lapse-thumb__duration"><%= DevlogTimelapse.duration_label(timelapse.duration) %></span>
+</span>

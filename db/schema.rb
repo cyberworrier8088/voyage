@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_10_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_10_190000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -272,6 +272,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_160000) do
     t.bigint "project_id", null: false
     t.datetime "updated_at", null: false
     t.index ["project_id"], name: "index_devlog_drafts_on_project_id", unique: true
+  end
+
+  create_table "devlog_timelapses", force: :cascade do |t|
+    t.bigint "devlog_id", null: false
+    t.string "lapse_id", null: false
+    t.string "name", default: "", null: false
+    t.string "hackatime_project", null: false
+    t.string "playback_url"
+    t.string "thumbnail_url"
+    t.float "duration", default: 0.0, null: false
+    t.datetime "recorded_at", null: false
+    t.datetime "checked_at"
+    t.datetime "unavailable_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["devlog_id"], name: "index_devlog_timelapses_on_devlog_id"
+    t.index ["lapse_id"], name: "index_devlog_timelapses_on_lapse_id", unique: true
   end
 
   create_table "devlogs", force: :cascade do |t|
@@ -1199,6 +1216,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_10_160000) do
   add_foreign_key "devlog_comments", "devlogs"
   add_foreign_key "devlog_comments", "users", column: "author_id"
   add_foreign_key "devlog_drafts", "projects"
+  add_foreign_key "devlog_timelapses", "devlogs"
   add_foreign_key "devlogs", "projects"
   add_foreign_key "devlogs", "users"
   add_foreign_key "devlogs", "users", column: "reviewer_id"
