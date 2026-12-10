@@ -58,6 +58,23 @@ class TbhGame < ApplicationRecord
     upgrade.producer ? owned(upgrade.producer) >= upgrade.owned : manual_clicks >= upgrade.clicks
   end
 
+  def upgrade_hint
+    locked = Tbh::UPGRADES.reject { |upgrade| bought?(upgrade) || available?(upgrade) }
+    building = locked.select(&:producer).min_by { |upgrade| upgrade.owned - owned(upgrade.producer) }
+    clicking = locked.select(&:clicks).min_by(&:clicks)
+    producer = building && Tbh.producer(building.producer).name.pluralize(building.owned)
+
+    if building && clicking
+      "Own #{building.owned} #{producer} or click the tbh #{clicking.clicks} times in total to unlock an upgrade."
+    elsif building
+      "Own #{building.owned} #{producer} to unlock the next upgrade."
+    elsif clicking
+      "Click the tbh #{clicking.clicks} times in total to unlock the next upgrade."
+    else
+      "You've bought every upgrade."
+    end
+  end
+
   def prestige_gain = [ Math.cbrt(lifetime / PRESTIGE_UNIT).floor - prestige, 0 ].max
 
   Settlement = Data.define(:seconds, :passive)
@@ -104,7 +121,7 @@ class TbhGame < ApplicationRecord
   def as_state
     {
       bank: bank, lifetime: lifetime, rate: rate, click_power: click_power, manual_clicks: manual_clicks,
-      prestige: prestige, prestige_gain: prestige_gain, bonus: (prestige * PRESTIGE_BONUS * 100).round,
+      prestige: prestige, prestige_gain: prestige_gain, upgrade_hint: upgrade_hint, bonus: (prestige * PRESTIGE_BONUS * 100).round,
       producers: Tbh::PRODUCERS.to_h { |p| [ p.key, { owned: owned(p.key), cost: cost(p), cost_10: cost(p, 10) } ] },
       upgrades: Tbh::UPGRADES.to_h { |u| [ u.key, bought?(u) ? "bought" : (available?(u) ? "available" : "locked") ] }
     }

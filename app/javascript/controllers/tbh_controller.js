@@ -225,6 +225,7 @@ export default class extends Controller {
       if (status === "available") open += 1
     })
     this.noUpgradesTarget.hidden = open > 0
+    this.noUpgradesTarget.textContent = state.upgrade_hint
     this.lifetimeTarget.textContent = formatCount(state.lifetime)
     this.prestigeGainTarget.textContent = state.prestige_gain
     this.prestigeTarget.disabled = state.prestige_gain === 0
