@@ -120,6 +120,28 @@ class GuestbookStickersTest < ApplicationSystemTestCase
     screenshot "guestbook-owner-removed"
   end
 
+  test "a full activity list scrolls instead of shrinking the guestbook, and the tray stays inside it" do
+    5.times do |i|
+      other = create_user(username: "longusernamefortest#{i}")
+      ProfileComment.create!(user: other, author: @page, body: "Good work.")
+    end
+    Stickers.special_keys.each { |key| @visitor.sticker_grants.find_or_create_by!(key: key) }
+    sign_in_as(@visitor)
+    page.current_window.resize_to(1400, 800)
+    visit profile_path("bramric")
+
+    assert_selector "[data-testid=profile-activity] .activity-list > li", count: 5
+    guestbook = find("#guestbook").native
+    assert_operator guestbook.size.height, :>=, 320
+    edge = guestbook.location.x + guestbook.size.width
+    all("#guestbook .guestbook__tray-sticker", visible: :all).each do |sticker|
+      assert_operator sticker.native.location.x + sticker.native.size.width, :<=, edge
+    end
+    screenshot "guestbook-full-activity"
+  ensure
+    page.current_window.resize_to(1400, 1100)
+  end
+
   private
 
   # Pointer-event drags: Selenium's drag_and_drop uses the HTML5 drag API, which the page doesn't listen to.
