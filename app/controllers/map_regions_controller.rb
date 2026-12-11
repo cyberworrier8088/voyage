@@ -5,13 +5,14 @@ class MapRegionsController < ApplicationController
   include CurrentCircuit
 
   def show
-    @focus_region = WorldMap::ISLETS.include?(params[:id]) ? { "id" => params[:id] } : region
+    islet = WorldMap::ISLETS.include?(params[:id]) && (params[:id] != "arcade" || fairgrounds?)
+    @focus_region = islet ? { "id" => params[:id] } : region
 
     load_map_campaigns
     load_current_circuit
     @fish_records = FishCatch.records_for(current_user)
     @fish_counts = FishCatch.counts_for(current_user)
-    @arcade_records = ArcadeRun.records_for(current_user)
+    @arcade_records = ArcadeRun.records_for(current_user) if fairgrounds?
     load_tbh_game
     @locked = submissions_locked?
     load_map_weather

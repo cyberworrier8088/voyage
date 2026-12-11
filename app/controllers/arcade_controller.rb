@@ -9,6 +9,7 @@ class ArcadeController < ApplicationController
   RUN_TTL = 2.hours
   MAX_MOVES = 10_000
 
+  before_action { head :not_found unless fairgrounds? }
   throttle to: 30, within: 1.minute, only: :start, by: -> { current_user.id }, with: -> { head :too_many_requests }
   throttle to: 30, within: 1.minute, only: :finish, name: "arcade-finish", by: -> { current_user.id },
            with: -> { head :too_many_requests }

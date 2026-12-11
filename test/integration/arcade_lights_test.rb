@@ -10,6 +10,9 @@ class ArcadeLightsTest < ActionDispatch::IntegrationTest
   FIXTURE = JSON.parse(Rails.root.join("test/fixtures/files/arcade/lights.json").read)
   BODIES = Rails.root.join("tmp/screenshots/arcade")
 
+  setup { Flipper.enable(:fairgrounds) }
+  teardown { Flipper.disable(:fairgrounds) }
+
   setup do
     @player = sign_in_as(create_user(username: "player"))
     FileUtils.mkdir_p(BODIES)

@@ -72,6 +72,9 @@ end
 class ArcadeMarketSystemTest < ApplicationSystemTestCase
   include MarketSteps
 
+  setup { Flipper.enable(:fairgrounds) }
+  teardown { Flipper.disable(:fairgrounds) }
+
   setup do
     @player = sign_in_as(create_user(username: "player"))
     visit "/home"
@@ -173,6 +176,9 @@ class ArcadeMarketSystemTest < ApplicationSystemTestCase
 end
 
 class ArcadeMarketMobileSystemTest < ApplicationSystemTestCase
+  setup { Flipper.enable(:fairgrounds) }
+  teardown { Flipper.disable(:fairgrounds) }
+
   include MarketSteps
 
   # Firefox won't shrink a window below 500px, so phones are emulated in Chrome.

@@ -55,6 +55,9 @@ end
 class ArcadeCratesSystemTest < ApplicationSystemTestCase
   include CratesSteps
 
+  setup { Flipper.enable(:fairgrounds) }
+  teardown { Flipper.disable(:fairgrounds) }
+
   setup do
     @player = sign_in_as(create_user(username: "player"))
   end
@@ -87,6 +90,9 @@ class ArcadeCratesSystemTest < ApplicationSystemTestCase
 end
 
 class ArcadeCratesMobileSystemTest < ApplicationSystemTestCase
+  setup { Flipper.enable(:fairgrounds) }
+  teardown { Flipper.disable(:fairgrounds) }
+
   include CratesSteps
 
   driven_by :selenium, using: :headless_chrome, options: { name: :mobile_chrome } do |options|

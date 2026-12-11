@@ -11,6 +11,9 @@ class ArcadeMarketTest < ActionDispatch::IntegrationTest
   BODIES = Rails.root.join("tmp/screenshots/arcade")
   RUNS = JSON.parse(Rails.root.join("test/fixtures/files/arcade/market.json").read)["runs"].index_by { it["name"] }
 
+  setup { Flipper.enable(:fairgrounds) }
+  teardown { Flipper.disable(:fairgrounds) }
+
   setup do
     @player = create_user(username: "player")
     sign_in_as(@player)

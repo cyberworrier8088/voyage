@@ -9,10 +9,29 @@ class ArcadeTest < ActionDispatch::IntegrationTest
   BODIES = Rails.root.join("tmp/screenshots/arcade")
   LIGHTS = JSON.parse(Rails.root.join("test/fixtures/files/arcade/lights.json").read)
 
+  setup { Flipper.enable(:fairgrounds) }
+  teardown { Flipper.disable(:fairgrounds) }
+
   setup do
     @player = create_user(username: "player")
     sign_in_as(@player)
     FileUtils.mkdir_p(BODIES)
+  end
+
+  test "with the fairgrounds flag off, the islet, its page and its endpoints are hidden" do
+    Flipper.disable(:fairgrounds)
+
+    get root_path
+    assert_response :success
+    assert_select "a[href=?]", map_region_path("arcade"), count: 0
+    assert_select "[data-controller~=arcade]", count: 0
+
+    get map_region_path("arcade")
+    assert_response :not_found
+
+    post arcade_start_path, params: { game: "tide" }, as: :json
+    assert_response :not_found
+    assert_empty @player.arcade_runs
   end
 
   test "a run is saved once and reported as the new best" do

@@ -62,6 +62,9 @@ end
 class ArcadeLightsSystemTest < ApplicationSystemTestCase
   include ArcadeLightsSteps
 
+  setup { Flipper.enable(:fairgrounds) }
+  teardown { Flipper.disable(:fairgrounds) }
+
   setup do
     @player = sign_in_as(create_user(username: "player"))
   end
@@ -117,6 +120,9 @@ class ArcadeLightsSystemTest < ApplicationSystemTestCase
 end
 
 class ArcadeLightsMobileSystemTest < ApplicationSystemTestCase
+  setup { Flipper.enable(:fairgrounds) }
+  teardown { Flipper.disable(:fairgrounds) }
+
   include ArcadeLightsSteps
 
   # Firefox won't shrink a window below 500px, so phones are emulated in Chrome.
