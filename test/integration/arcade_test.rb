@@ -7,6 +7,7 @@ require "test_helper"
 # bigger score than the time played allows.
 class ArcadeTest < ActionDispatch::IntegrationTest
   BODIES = Rails.root.join("tmp/screenshots/arcade")
+  LIGHTS = JSON.parse(Rails.root.join("test/fixtures/files/arcade/lights.json").read)
 
   setup do
     @player = create_user(username: "player")
@@ -38,14 +39,22 @@ class ArcadeTest < ActionDispatch::IntegrationTest
   end
 
   test "a lower score is the best only on a won run" do
-    lights_run("small", taps: 9, won: true)
-    lights_run("small", taps: 6, won: false)
-    assert_not response.parsed_body["record"]
-    assert_equal 9, response.parsed_body.dig("best", "score")
-
-    lights_run("small", taps: 7, won: true)
+    moves = LIGHTS["moves"]
+    # The fixture taps [2, 0] twice, and the two taps cancel out.
+    shortest = moves.excluding([ [ 2, 0 ] ])
+    lights_run(moves)
     assert response.parsed_body["record"]
+
+    lights_run(shortest.first(6), status: :unprocessable_content)
+    lights_run(shortest)
+    assert response.parsed_body["record"]
+    assert_equal 7, response.parsed_body.dig("best", "score")
     File.write(BODIES.join("finish-lights-record.json"), response.body)
+
+    lights_run(moves)
+    assert_not response.parsed_body["record"]
+    assert_equal 7, response.parsed_body.dig("best", "score")
+    assert_equal [ 9, 7, 9 ], @player.arcade_runs.order(:id).pluck(:score)
   end
 
   test "records hold the best run of each game and board size" do
@@ -113,12 +122,16 @@ class ArcadeTest < ActionDispatch::IntegrationTest
 
   private
 
-  def lights_run(variant, taps:, won:)
-    post arcade_start_path, params: { game: "lights", variant: variant }, as: :json
+  def lights_run(moves, status: :success)
+    original = Arcade::Rng.method(:new_seed)
+    Arcade::Rng.define_singleton_method(:new_seed) { LIGHTS["seed"] }
+    post arcade_start_path, params: { game: "lights", variant: LIGHTS["variant"] }, as: :json
     token = response.parsed_body["token"]
     travel 1.minute do
-      post arcade_finish_path, params: { token: token, moves: Array.new(taps) { it }, score: taps, won: won }, as: :json
-      assert_response :success
+      post arcade_finish_path, params: { token: token, moves: moves, score: moves.size, won: true }, as: :json
+      assert_response status
     end
+  ensure
+    Arcade::Rng.define_singleton_method(:new_seed, original)
   end
 end

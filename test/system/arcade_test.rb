@@ -68,23 +68,23 @@ class ArcadeSystemTest < ApplicationSystemTestCase
     screenshot "arcade/islet-1440-list"
 
     stub_games
-    click_on "Market Swap"
-    assert_selector ".arcade__game[data-game=market] .pill-heading", text: "Market Swap"
+    click_on "Tide Pop"
+    assert_selector ".arcade__game[data-game=tide] .pill-heading", text: "Tide Pop"
     assert_button "New game", class: "key--primary"
     assert eventually { page.evaluate_script("window.arcadeCalls.some(([call, seed]) => call === 'mount' && seed > 0)") }
-    assert focused?(".arcade-board[data-game=market]")
+    assert focused?(".arcade-board[data-game=tide]")
     assert_board_clears_panel
     screenshot "arcade/islet-1440-game"
 
-    board = find(".arcade-market")
+    board = find(".arcade-tide")
     board.execute_script("this.dispatchEvent(new CustomEvent('arcade:change', { bubbles: true, detail: { state: { moved: 1 } } }))")
     board.send_keys(:escape)
     assert_current_path "/map/arcade"
     assert_selector ".arcade__tile", count: 4
-    assert focused?(".arcade__tile[data-game=market]"), "focus returns to the tile"
+    assert focused?(".arcade__tile[data-game=tide]"), "focus returns to the tile"
     assert_includes page.evaluate_script("window.arcadeCalls.map(([call]) => call)"), "pause"
 
-    click_on "Market Swap"
+    click_on "Tide Pop"
     assert_button "New game", class: "key--secondary"
     click_on "Resume"
     assert_no_button "Resume"
@@ -92,11 +92,12 @@ class ArcadeSystemTest < ApplicationSystemTestCase
     assert_includes calls, [ "mount", calls.find { it[0] == "mount" }[1], { "moved" => 1 } ]
     assert_equal [ "resume" ], calls.last
 
-    sleep 0.7
+    # Arcade::GAMES["tide"] refuses a run shorter than its min_move_ms per move.
+    sleep 1
     board.execute_script("this.dispatchEvent(new CustomEvent('arcade:finished', { bubbles: true, detail: { moves: [[0, 1], [1, 2]], score: 1240, won: false } }))")
-    assert_selector ".arcade__game[data-game=market] [data-field=best]", text: "1,240"
+    assert_selector ".arcade__game[data-game=tide] [data-field=best]", text: "1,240"
     run = @player.arcade_runs.sole
-    assert_equal [ "market", 1240, 2 ], [ run.game, run.score, run.moves ]
+    assert_equal [ "tide", 1240, 2 ], [ run.game, run.score, run.moves ]
 
     click_on "New game"
     assert eventually { page.evaluate_script("window.arcadeCalls.filter(([call]) => call === 'mount').length") == 3 }
@@ -108,16 +109,16 @@ class ArcadeSystemTest < ApplicationSystemTestCase
     board.execute_script("this.textContent = 'Final board'; this.dispatchEvent(new CustomEvent('arcade:finished', { bubbles: true, detail: { moves: [1], score: 10, won: false } }))")
     assert_selector ".toast", text: "Not saved"
     assert_equal 2, page.evaluate_script("window.finishAttempts")
-    assert_selector ".arcade-market", text: "Final board"
+    assert_selector ".arcade-tide", text: "Final board"
     page.execute_script("window.fetch = window.__realFetch")
     assert_equal 1, @player.arcade_runs.count
 
     click_on "Games"
-    assert focused?(".arcade__tile[data-game=market]"), "focus returns to the tile"
+    assert focused?(".arcade__tile[data-game=tide]"), "focus returns to the tile"
     assert page.evaluate_script("Array.isArray(window.arcadeCalls)"), "Games goes back without a page load"
-    assert_selector ".arcade__tile[data-game=market] [data-field=best]", text: "Best 1,240"
+    assert_selector ".arcade__tile[data-game=tide] [data-field=best]", text: "Best 1,240"
     assert_no_text "You haven't played anything yet."
-    find(".arcade__tile[data-game=market]").send_keys(:escape)
+    find(".arcade__tile[data-game=tide]").send_keys(:escape)
     assert_current_path "/home"
     assert_no_selector ".map-panel[data-region=arcade]", visible: :visible
   end
@@ -175,7 +176,7 @@ class ArcadeMobileSystemTest < ApplicationSystemTestCase
     visit "/map/arcade"
     assert_framed WorldMap::ARCADE_NARROW
     assert_selector ".arcade__tile", count: 4
-    find(".arcade__tile[data-game=market]").execute_script("this.scrollIntoView({ block: 'center' })")
+    find(".arcade__tile[data-game=tide]").execute_script("this.scrollIntoView({ block: 'center' })")
     screenshot "arcade/islet-390-list"
 
     stub_games
