@@ -88,6 +88,30 @@ class FeedCardsTest < ActionDispatch::IntegrationTest
                   text: "See more"
   end
 
+  test "more than four media items split into scrolling pages of four" do
+    five = create_devlog(@project, media: Array.new(5) { |i| screenshot_upload(as: "shot-#{i}.png") })
+    timelapse(five, "tl-paged")
+    four = create_devlog(create_project(user: create_user(username: "quirrel"), title: "Four"),
+                         media: Array.new(4) { |i| screenshot_upload(as: "shot-#{i}.png") })
+
+    sign_in_as @viewer
+    get feed_path
+    save_body("feed-cards-media-pages")
+
+    assert_select "##{dom_id(five, :feed)} .devlog-media-pages[tabindex='0'][aria-label='Attachments']", count: 1
+    assert_select "##{dom_id(five, :feed)} .devlog-media-pages > .devlog-media.devlog-media--grid", count: 2 do |pages|
+      assert_select pages.first, "> img", count: 4
+      assert_select pages.last, "> img", count: 1
+      assert_select pages.last, ".lapse-card__media", count: 1
+    end
+    assert_select "##{dom_id(four, :feed)} .devlog-media-pages", count: 0
+    assert_select "##{dom_id(four, :feed)} .devlog-card__media:not([tabindex]):not([aria-label])", count: 1
+    assert_select "##{dom_id(four, :feed)} .devlog-media--grid > img", count: 4
+
+    get project_path(@project)
+    assert_select ".devlog-media-pages > .devlog-media--grid", count: 2
+  end
+
   test "timelapses sit in the media grid beside images, and removed ones say so" do
     mixed = create_devlog(@project, media: [ screenshot_upload ])
     timelapse(mixed, "tl-mixed")

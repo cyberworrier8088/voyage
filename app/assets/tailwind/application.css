@@ -5628,8 +5628,8 @@
     margin-top: 0.75rem;
   }
 
-  .devlog-card__media > video,
-  .devlog-card__media > img {
+  .devlog-card__media .devlog-media > video,
+  .devlog-card__media .devlog-media > img {
     display: block;
     width: 100%;
     max-height: 26rem;
@@ -6013,6 +6013,25 @@
 
   .devlog-media--grid > :last-child:nth-child(odd) {
     grid-column: 1 / -1;
+  }
+
+  .devlog-media-pages {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: 92%;
+    gap: 0.5rem;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 0.25rem;
+  }
+
+  .devlog-media-pages > .devlog-media {
+    scroll-snap-align: start;
+  }
+
+  .devlog-media-pages .devlog-media--grid > :last-child:nth-child(odd) {
+    grid-column: auto;
   }
 
   .lapse-strip {

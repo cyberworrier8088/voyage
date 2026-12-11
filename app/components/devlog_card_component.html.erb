@@ -21,21 +21,25 @@
     <%= link_to "See more", devlog_anchor, class: "link devlog-card__more" %>
   <% end %>
 
-  <% if media_count.positive? %>
-    <div class="devlog-media devlog-card__media <%= 'devlog-media--grid' if media_count > 1 %>">
-      <% media.each do |item| %>
-        <% if Devlog.video?(item) %>
-          <video src="<%= url_for(devlog.media_for_display(item)) %>" controls preload="metadata"></video>
-        <% else %>
-          <% box = item.blob.metadata.values_at("width", "height") %>
-          <%= image_tag devlog.media_for_display(item), alt: "Attached to this devlog", loading: "lazy",
-                width: box.first, height: box.last %>
-        <% end %>
+  <% if media_pages.any? %>
+    <%= tag.div class: [ "devlog-card__media", ("devlog-media-pages" if media_paged?) ],
+          tabindex: (0 if media_paged?), aria: { label: ("Attachments" if media_paged?) } do %>
+      <% media_pages.each do |page| %>
+        <div class="devlog-media <%= 'devlog-media--grid' if media_count > 1 %>">
+          <% page.each do |item| %>
+            <% if item.is_a?(DevlogTimelapse) %>
+              <div><%= render "devlogs/timelapse", item: item %></div>
+            <% elsif Devlog.video?(item) %>
+              <video src="<%= url_for(devlog.media_for_display(item)) %>" controls preload="metadata"></video>
+            <% else %>
+              <% box = item.blob.metadata.values_at("width", "height") %>
+              <%= image_tag devlog.media_for_display(item), alt: "Attached to this devlog", loading: "lazy",
+                    width: box.first, height: box.last %>
+            <% end %>
+          <% end %>
+        </div>
       <% end %>
-      <% timelapses.each do |item| %>
-        <div><%= render "devlogs/timelapse", item: item %></div>
-      <% end %>
-    </div>
+    <% end %>
   <% end %>
 
   <div class="devlog-card__deck">
