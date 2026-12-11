@@ -3,42 +3,54 @@
    snapshot = review.ship_snapshot
    linked = snapshot ? snapshot.link_names.any? : project.hackatime_links.any?
    run = project.current_ship_snapshot&.check_run %>
-<%= render Ui::PanelComponent.new(title: "Submission", class: "review-card", dense: true) do |panel| %>
+<%= render Ui::PanelComponent.new(title: "Submission", class: "review-card review-summary", dense: true) do |panel| %>
   <%# Rows saved before URL validation existed can hold javascript: hrefs. %>
   <% if Ui::ExternalLinkComponent.safe_url?(project.demo_url) %>
     <% panel.with_action do %>
-      <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Demo",
+      <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Demo ↗",
             href: project.demo_url, target: "_blank", rel: "noopener") %>
     <% end %>
   <% end %>
   <% if Ui::ExternalLinkComponent.safe_url?(project.repo_url) %>
     <% panel.with_action do %>
-      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Repository",
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Repository ↗",
             href: project.repo_url, target: "_blank", rel: "noopener") %>
     <% end %>
   <% end %>
-  <% if (telescreen = telescreen_url(project, from: current&.window_start, to: current&.window_end)) %>
+  <% telescreen_links = { "Project" => fraud_review_url(project),
+                          "Hackatime" => telescreen_url(project, from: current&.window_start, to: current&.window_end) }.compact %>
+  <% if telescreen_links.one? %>
     <% panel.with_action do %>
-      <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Telescreen",
-            href: telescreen, target: "_blank", rel: "noopener") %>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Telescreen ↗",
+            href: telescreen_links.values.first, target: "_blank", rel: "noopener") %>
+    <% end %>
+  <% elsif telescreen_links.any? %>
+    <% panel.with_action do %>
+      <details class="relative">
+        <summary class="key key--secondary key--sm tap-target list-none">Telescreen</summary>
+        <div class="plate absolute left-0 sm:left-auto sm:right-0 z-30 mt-2 flex w-48 flex-col items-stretch gap-1 p-2">
+          <% telescreen_links.each do |label, url| %>
+            <%= link_to "#{label} ↗", url, target: "_blank", rel: "noopener",
+                  class: "flex min-h-11 items-center rounded-md px-2 text-sm font-semibold hover:bg-paper-200 focus-visible:bg-paper-200" %>
+          <% end %>
+        </div>
+      </details>
     <% end %>
   <% end %>
 
-  <div class="flex flex-col gap-4 sm:flex-row">
-    <div class="w-full shrink-0 sm:w-40">
+  <div class="review-summary__body">
+    <div>
       <% if project.screenshot_viewable? %>
         <%= link_to url_for(project.attachment_for_display(:screenshot)), target: "_blank", rel: "noopener",
               class: "block", title: "Open the screenshot full size" do %>
-          <%= project_screenshot_tag(project, loading: "lazy",
-                class: "block aspect-[13/8] w-full rounded-field object-cover object-top") %>
+          <%= project_screenshot_tag(project, loading: "lazy", class: "review-summary__image") %>
         <% end %>
       <% else %>
-        <%= project_screenshot_tag(project,
-              class: "block aspect-[13/8] w-full rounded-field object-cover") %>
+        <%= project_screenshot_tag(project, class: "review-summary__image") %>
       <% end %>
     </div>
 
-    <div class="min-w-0 flex-1 space-y-2">
+    <div class="review-summary__about">
       <% ships = LedgerEntry.where(user: project.user, kind: :shipped).count %>
       <p class="text-sm text-ink-700">
         <%= user_link(project.user, class: "font-semibold") %>
@@ -46,12 +58,13 @@
         <% if project.user.level > 1 %>
           · level <%= project.user.level %>
         <% end %>
-        <% if admin? %>
-          · <%= project.user.verification_status %>
-          <% if project.user.slack_id.present? %><span class="font-mono text-xs">(<%= project.user.slack_id %>)</span><% end %>
-          · <%= link_to "Admin ↗", admin_user_path(project.user), class: "link" %>
-        <% end %>
       </p>
+      <% if admin? %>
+        <% admin_facts = [ project.user.verification_status.presence,
+                           (tag.span(project.user.slack_id, class: "font-mono") if project.user.slack_id.present?),
+                           link_to("Admin ↗", admin_user_path(project.user), class: "link") ].compact %>
+        <p class="text-xs text-ink-500"><%= safe_join(admin_facts, " · ") %></p>
+      <% end %>
 
       <% if blurb_clamps?(project.description) %>
         <details class="review-blurb">
@@ -81,82 +94,76 @@
         <%= render "review/projects/tag_picker", project: project %>
       </div>
     </div>
-  </div>
-<% end %>
 
-<%= render Ui::PanelComponent.new(title: "Hours and checks", dense: true) do |panel| %>
-  <% panel.with_action do %>
-    <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Overrides",
-          href: review_project_checks_path(project)) %>
-  <% end %>
-  <% panel.with_action do %>
-    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Run checks again",
-          href: review_project_checks_path(project), method: :post) %>
-  <% end %>
-
-  <dl class="detail-grid">
-    <dt>Tracked</dt>
-    <dd>
-      <% if !linked %>
-        <span class="font-semibold text-red-700">No Hackatime project linked</span>
-      <% else %>
-        <%= render layout: "review/projects/pill_dialog",
-              locals: { key: "hours", title: "Hours",
-                        label: snapshot&.fetched? ? "#{review.tracked_hours}h" : "Not fetched",
-                        tone: snapshot&.fetched? ? :neutral : :red } do %>
-          <%= render HoursBreakdownComponent.new(project: project, review: review) %>
-        <% end %>
-        <% if snapshot&.fetched? %>
-          <span class="text-ink-500">across <%= pluralize(snapshot.link_names.size, "Hackatime project") %></span>
-        <% end %>
-      <% end %>
-    </dd>
-
-    <% if snapshot&.fetched? %>
-      <dt>AI time</dt>
+    <dl class="detail-grid review-summary__facts">
+      <dt>Tracked</dt>
       <dd>
-        <%= review.ai_hours.zero? ? "None detected" : "#{review.ai_hours}h AI-assisted" %>
-      </dd>
-    <% end %>
-
-    <% if current&.coins.to_i > 0 %>
-      <dt>Coins</dt>
-      <dd><%= pluralize(current.coins, "coin") %> from the last approval</dd>
-    <% end %>
-
-    <dt>Checks</dt>
-    <dd>
-      <% checks_label, checks_tone = checks_pill(run) %>
-      <%= render layout: "review/projects/pill_dialog",
-            locals: { key: "checks", title: "Checks", label: checks_label, tone: checks_tone } do %>
-        <%= render "review/checks/results", run: run, project: project %>
-      <% end %>
-    </dd>
-
-    <dt>Fraud report</dt>
-    <dd>
-      <% fraud_label, fraud_tone = fraud_pill(project) %>
-      <%= render layout: "review/projects/pill_dialog",
-            locals: { key: "fraud", title: "Fraud report", label: fraud_label, tone: fraud_tone } do %>
-        <%= render "projects/integrity", project: project %>
-      <% end %>
-      <% if (fraud_review = fraud_review_url(project)) %>
-        <%= link_to "Fraud review ↗", fraud_review, class: "link", target: "_blank", rel: "noopener" %>
-      <% end %>
-    </dd>
-
-    <% if project.submitted_elsewhere %>
-      <dt>Also sent to</dt>
-      <dd class="font-semibold text-red-700"><%= project.elsewhere_programs %></dd>
-    <% end %>
-
-    <% if project.used_tutorial? %>
-      <dt>Tutorial</dt>
-      <dd class="space-x-2">
-        <% project.tutorial_links.each do |link| %>
-          <%= render Ui::ExternalLinkComponent.new(link, label: link.delete_prefix("https://").delete_prefix("http://")) %>
+        <% if !linked %>
+          <span class="font-semibold text-red-700">No Hackatime project linked</span>
+        <% else %>
+          <%= render layout: "review/projects/pill_dialog",
+                locals: { key: "hours", title: "Hours",
+                          label: snapshot&.fetched? ? "#{review.tracked_hours}h" : "Not fetched",
+                          tone: snapshot&.fetched? ? :neutral : :red } do %>
+            <%= render HoursBreakdownComponent.new(project: project, review: review) %>
+          <% end %>
+          <% if snapshot&.fetched? %>
+            <span class="text-ink-500"><%= pluralize(snapshot.link_names.size, "project") %></span>
+          <% end %>
         <% end %>
       </dd>
-    <% end %>
-  </dl>
+
+      <% if snapshot&.fetched? %>
+        <dt>AI time</dt>
+        <dd>
+          <%= review.ai_hours.zero? ? "None detected" : "#{review.ai_hours}h AI-assisted" %>
+        </dd>
+      <% end %>
+
+      <% if current&.coins.to_i > 0 %>
+        <dt>Coins</dt>
+        <dd><%= pluralize(current.coins, "coin") %> from the last approval</dd>
+      <% end %>
+
+      <dt>Checks</dt>
+      <dd>
+        <% checks_label, checks_tone = checks_pill(run) %>
+        <%= render layout: "review/projects/pill_dialog",
+              locals: { key: "checks", title: "Checks", label: checks_label, tone: checks_tone } do %>
+          <%= render "review/checks/results", run: run, project: project, overrides_link: true %>
+        <% end %>
+        <%= render Ui::ButtonComponent.new(:secondary, size: :icon, icon: :arrow_path,
+              href: review_project_checks_path(project), method: :post,
+              aria: { label: "Run checks again" }, title: "Run checks again") %>
+      </dd>
+
+      <dt>Fraud</dt>
+      <dd>
+        <% fraud_label, fraud_tone = fraud_pill(project) %>
+        <%= render layout: "review/projects/pill_dialog",
+              locals: { key: "fraud", title: "Fraud report", label: fraud_label, tone: fraud_tone } do %>
+          <%= render "projects/integrity", project: project %>
+        <% end %>
+        <% if (fraud_review = fraud_review_url(project)) %>
+          <%= render Ui::ButtonComponent.new(:secondary, size: :icon, icon: :arrow_top_right_on_square,
+                href: fraud_review, target: "_blank", rel: "noopener",
+                aria: { label: "Open fraud review" }, title: "Open fraud review") %>
+        <% end %>
+      </dd>
+
+      <% if project.submitted_elsewhere %>
+        <dt>Also sent to</dt>
+        <dd class="font-semibold text-red-700"><%= project.elsewhere_programs %></dd>
+      <% end %>
+
+      <% if project.used_tutorial? %>
+        <dt>Tutorial</dt>
+        <dd>
+          <% project.tutorial_links.each do |link| %>
+            <%= render Ui::ExternalLinkComponent.new(link, label: link.delete_prefix("https://").delete_prefix("http://")) %>
+          <% end %>
+        </dd>
+      <% end %>
+    </dl>
+  </div>
 <% end %>

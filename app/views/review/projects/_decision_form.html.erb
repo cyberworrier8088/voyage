@@ -22,11 +22,13 @@
 
   <% previous = decision.previous_technical_features
      note = project.reship_note %>
-  <div class="space-y-3" data-review-form-target="quality" <%= "hidden" unless verdict == "approve" %>>
+  <div class="space-y-3 rounded-field bg-paper-100 px-3 py-2.5" role="group" aria-labelledby="review_decision_staff_only"
+       data-review-form-target="quality" <%= "hidden" unless verdict == "approve" %>>
+    <p id="review_decision_staff_only" class="text-xs font-semibold text-ink-500">Staff only: not shown to participant</p>
     <%= render Ui::FieldComponent.new(form: f, name: :justification, as: :text_area, rows: 2,
-          label: "Hour justification", required: true, disabled: verdict != "approve",
+          label: "Hour justification", required: true, required_note: false, disabled: verdict != "approve",
           data: { review_form_target: "hoursFields", draft_keeper_target: "field" },
-          placeholder: "Commits match the hours claimed, nothing looks off") %>
+          placeholder: "Commits match claimed hours") %>
 
     <% if note.present? || previous.present? %>
       <dl class="space-y-3 rounded-field bg-ground-100 p-3 text-sm">
@@ -42,21 +44,23 @@
     <% end %>
     <%= render Ui::FieldComponent.new(form: f, name: :technical_features, as: :text_area, rows: 3,
           label: (previous.present? ? "New technical features since the last ship" : "Technical features"),
-          required: true, disabled: verdict != "approve",
+          required: true, required_note: false, disabled: verdict != "approve",
           hint: ("Added after the earlier ships' features in Airtable." if previous.present?),
           data: { review_form_target: "hoursFields", draft_keeper_target: "field" },
-          placeholder: "Custom physics engine with swept AABB collision, level editor saving to JSON") %>
+          placeholder: "Physics engine, level editor") %>
   </div>
 
   <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 3, required: true,
-        label: "Message to participant",
-        placeholder: "Ran the demo, read the last 20 commits, the hours line up.",
+        required_note: false, label: "Message to participant",
+        placeholder: "Nice work, the demo runs well.",
         data: { review_form_target: "message", draft_keeper_target: "field" }) %>
 
   <div class="space-y-3" data-review-form-target="quality" <%= "hidden" unless verdict == "approve" %>>
     <% tracking_needed = project.hackatime_links.none? %>
     <details <%= "open" if tracking_needed || decision.alternate_tracking.present? %>>
-      <summary class="link cursor-pointer text-sm">Other time tracking</summary>
+      <summary class="link cursor-pointer text-sm">
+        Other time tracking<% unless tracking_needed %> <span class="field-note inline-block">(optional)</span><% end %>
+      </summary>
       <div class="mt-2">
         <%= render Ui::FieldComponent.new(form: f, name: :alternate_tracking, as: :text_field,
               label: "Tracked elsewhere than Hackatime", required: tracking_needed,
@@ -88,11 +92,10 @@
       </div>
 
       <% ReviewDecision::HARDWARE_CHECKS.each do |key, check| %>
-        <div class="flex flex-wrap items-start justify-between gap-x-4 gap-y-1"
-             data-review-form-target="hardwareItem"
+        <div class="space-y-1" data-review-form-target="hardwareItem"
              <%= tag.attributes(data: { component: check[:component] }) if check[:component] %>
              <%= "hidden" if check[:component] && !decision.hardware_component?(check[:component]) %>>
-          <label class="flex min-w-0 flex-1 cursor-pointer items-start gap-3 text-sm font-semibold">
+          <label class="flex cursor-pointer items-start gap-3 text-sm font-semibold">
             <%= render Ui::InputComponent.new(name: "review_decision[hardware_checks][#{key}]", as: :check_box,
                   value: "1", checked: decision.hardware_checked?(key), id: "hardware_check_#{key}",
                   class: "mt-0.5", data: { action: "change->review-form#hardwareChanged" }) %>
@@ -106,7 +109,7 @@
             </span>
           </label>
           <% if check[:unless] %>
-            <label class="flex cursor-pointer items-center gap-2 text-xs text-ink-500">
+            <label class="flex w-fit cursor-pointer items-center gap-2 ml-10 text-xs text-ink-500">
               <%= render Ui::InputComponent.new(name: "review_decision[hardware_not_applicable][#{key}]",
                     as: :check_box, value: "1", checked: decision.hardware_not_applicable?(key),
                     id: "hardware_na_#{key}", data: { action: "change->review-form#hardwareChanged" }) %>
@@ -126,23 +129,8 @@
           <span>Admin override: approve without the checklist.</span>
         </label>
       <% end %>
-
-      <p class="text-sm font-semibold text-red-700" role="alert" data-review-form-target="hardwareError"
-         <%= "hidden" unless decision.errors[:hardware_checks].any? %>>
-        <%= decision.errors.full_messages_for(:hardware_checks).first ||
-              "Every check has to be confirmed, or marked as not applying, before this can be approved." %>
-      </p>
     </fieldset>
   <% end %>
-
-  <div class="flex justify-end gap-3">
-    <div data-review-form-target="button" data-verdict="reject" <%= "hidden" if verdict == "approve" %>>
-      <%= render Ui::ButtonComponent.new(:danger, type: :submit, label: "Reject", icon: :x_mark) %>
-    </div>
-    <div data-review-form-target="button" data-verdict="approve" <%= "hidden" unless verdict == "approve" %>>
-      <%= render Ui::ButtonComponent.new(:leaf, type: :submit, label: "Approve", icon: :check, burst: 3, tone: :green) %>
-    </div>
-  </div>
 
   <%= render Ui::DialogComponent.new(id: "review-preview", panel_class: "space-y-3",
         data: { review_form_target: "preview" }) do |dialog| %>
@@ -158,8 +146,7 @@
         <div class="flex gap-2" data-review-form-target="previewApproveOnly">
           <dt class="font-semibold">Pays</dt>
           <dd>
-            <%= tag.span data: { review_form_target: "previewCoins", devlog_coins: project.unpaid_devlog_coins,
-                                 coins_per_hour: ShopItem::COINS_PER_HOUR } %>
+            <span data-review-form-target="previewCoins"></span>
             <% if project.integrity_blocking? %><span class="text-ink-500">(held until the fraud report passes)</span><% end %>
           </dd>
         </div>
@@ -181,4 +168,28 @@
               data: { action: "review-form#send", review_form_next_param: "1" }) %>
       </div>
   <% end %>
+
+  <div class="review-decision__actions space-y-2">
+    <% if project.hardware? %>
+      <p class="text-sm font-semibold text-red-700" role="alert" data-review-form-target="hardwareError"
+         <%= "hidden" unless decision.errors[:hardware_checks].any? %>>
+        <%= decision.errors.full_messages_for(:hardware_checks).first ||
+              "Every check has to be confirmed, or marked as not applying, before this can be approved." %>
+      </p>
+    <% end %>
+    <div class="flex flex-wrap items-center justify-end gap-3">
+      <% hours = (decision.approved_hours.presence || decision.hour_review.computed_hours).to_f
+         coins = ShopItem.coins_for_hours(hours) + project.unpaid_devlog_coins %>
+      <span class="tally mr-auto text-sm font-semibold" data-review-form-target="total"
+            <%= "hidden" unless verdict == "approve" %>>
+        <%= format("%.1fh", hours) %> · <%= pluralize(coins, "coin") %>
+      </span>
+      <div data-review-form-target="button" data-verdict="reject" <%= "hidden" if verdict == "approve" %>>
+        <%= render Ui::ButtonComponent.new(:danger, type: :submit, label: "Reject", icon: :x_mark) %>
+      </div>
+      <div data-review-form-target="button" data-verdict="approve" <%= "hidden" unless verdict == "approve" %>>
+        <%= render Ui::ButtonComponent.new(:leaf, type: :submit, label: "Approve", icon: :check, burst: 3, tone: :green) %>
+      </div>
+    </div>
+  </div>
 <% end %>

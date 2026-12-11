@@ -12,7 +12,7 @@
   <div>
     <%= form.label name, **label_options("caps-label mb-1.5 block") do %>
       <%= label_text %>
-      <% if required? %>
+      <% if required_note? %>
         <span class="field-note field-note--required">(required)</span>
       <% end %>
       <% if note.present? %>

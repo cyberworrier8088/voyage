@@ -30,8 +30,8 @@ class ReviewClaimsTest < ActionDispatch::IntegrationTest
 
     assert_equal @reviewer, @project.reload.claimed_by
     assert_select ".review-decision", text: /Elderbug is reviewing this for 30 more minutes\./
-    assert_select "select[name=review_kind] option[value=approve]", count: 0
-    assert_select "select[name=review_kind] option[value=comment]"
+    assert_select "input[name=review_kind][value=approve]", count: 0
+    assert_select "input[name=review_kind][value=comment]"
     File.write(Rails.root.join("tmp/screenshots/review_claim_held_by_other.html").tap { it.dirname.mkpath }, response.body)
   end
 

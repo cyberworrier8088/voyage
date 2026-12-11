@@ -3,25 +3,36 @@
    kinds = []
    kinds += [ [ "Approve", "approve" ], [ "Reject", "reject" ] ] if decidable
    kinds << [ "Comment", "comment" ]
-   kinds << [ "Flag for admin", "flag" ] unless project.flagged?
+   kinds << [ "Flag", "flag" ] unless project.flagged?
    kinds << [ "Return to the queue", "unflag" ] if project.flagged? && admin?
    panes = %w[comment decision flag unflag]
    active_kind = "comment" unless kinds.any? { |_, kind| kind == active_kind }
    active_pane = %w[approve reject].include?(active_kind) ? "decision" : active_kind %>
 
 <% review = decision.hour_review if decidable %>
-<div class="space-y-3" data-controller="review-form"
-     <%= tag.attributes(data: { review_form_default_hours_value: review.computed_hours }) if decidable %>>
-  <%= form_with url: review_project_path(project), method: :get, class: "flex items-end gap-3" do %>
-    <div class="flex-1">
-      <%= label_tag :review_kind, "Decision", class: "sr-only" %>
-      <%= render Ui::InputComponent.new(name: :review_kind, as: :select, choices: kinds,
-            selected: active_kind,
-            data: { review_form_target: "kind", action: "change->review-form#show" }) %>
-    </div>
-    <noscript>
-      <%= render Ui::ButtonComponent.new(:secondary, label: "Show", type: :submit) %>
-    </noscript>
+<div class="flex flex-col gap-3" data-controller="review-form"
+     <%= tag.attributes(data: { review_form_default_hours_value: review.computed_hours,
+                                review_form_devlog_coins_value: project.unpaid_devlog_coins,
+                                review_form_coins_per_hour_value: ShopItem::COINS_PER_HOUR }) if decidable %>>
+  <%= form_with url: review_project_path(project), method: :get, class: "flex flex-wrap items-center gap-2" do %>
+    <% if kinds.one? %>
+      <%= hidden_field_tag :review_kind, kinds.first.last, id: nil, data: { review_form_target: "kind" } %>
+      <%= render Ui::BadgeComponent.new(kinds.first.first, tone: :gold) %>
+    <% else %>
+      <fieldset class="review-decision__verdicts">
+        <legend class="sr-only">Decision</legend>
+        <% kinds.each do |label, kind| %>
+          <label class="key key--sm review-decision__verdict">
+            <%= radio_button_tag :review_kind, kind, kind == active_kind, class: "review-decision__radio",
+                  data: { review_form_target: "kind", action: "change->review-form#show" } %>
+            <%= label %>
+          </label>
+        <% end %>
+      </fieldset>
+      <noscript>
+        <%= render Ui::ButtonComponent.new(:secondary, label: "Show", type: :submit, size: :sm) %>
+      </noscript>
+    <% end %>
   <% end %>
 
   <% if decidable %>
@@ -36,13 +47,18 @@
                 data: { review_form_target: "hoursFields hoursInput",
                         action: "input->review-form#hoursMoved" }) %>
         </div>
-        <div class="pb-2.5">
-          <%= render Ui::FieldComponent.new(form: hf, name: :ai_reduced, as: :check_box,
-                checked: decision.ai_reduced?, label: "AI time at a third",
-                html_form: "review_decision_form", disabled: active_kind != "approve",
-                data: { review_form_target: "hoursFields aiToggle",
-                        action: "change->review-form#hoursMoved" }) %>
-        </div>
+        <% if review.ai_hours.zero? %>
+          <%= hidden_field_tag "review_decision[ai_reduced]", "1", id: nil, form: "review_decision_form",
+                disabled: active_kind != "approve", data: { review_form_target: "hoursFields" } %>
+        <% else %>
+          <div class="pb-2.5">
+            <%= render Ui::FieldComponent.new(form: hf, name: :ai_reduced, as: :check_box,
+                  checked: decision.ai_reduced?, label: "AI time at a third",
+                  html_form: "review_decision_form", disabled: active_kind != "approve",
+                  data: { review_form_target: "hoursFields aiToggle",
+                          action: "change->review-form#hoursMoved" }) %>
+          </div>
+        <% end %>
         <p class="w-full text-xs font-semibold text-ink-500" data-review-form-target="was" hidden>
           Was <%= review.computed_hours %>h
         </p>
@@ -50,7 +66,7 @@
       <div data-review-form-target="hours" <%= "hidden" unless active_kind == "approve" %>>
         <div data-review-form-target="justification" role="status" hidden>
           <%= render Ui::FieldComponent.new(form: hf, name: :hours_justification,
-                label: "Hour adjustment justification",
+                label: "Why hours changed",
                 html_form: "review_decision_form", disabled: active_kind != "approve",
                 data: { review_form_target: "hoursFields" },
                 placeholder: "Reduced from 20 to 14 hours, commits thin out most evenings") %>

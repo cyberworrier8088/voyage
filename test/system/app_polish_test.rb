@@ -43,14 +43,14 @@ class AppPolishSystemTest < ApplicationSystemTestCase
     template = ReviewDecision::REJECTION_TEMPLATES.fetch("no_readme")[:text]
 
     visit review_project_path(project)
-    select "Reject", from: "review_kind"
+    choose "Reject", allow_label_click: true
     click_on "No README"
     assert_field "review_decision[message]", with: template
 
     visit review_project_path(project)
     assert_field "review_decision[message]", with: template
 
-    select "Reject", from: "review_kind"
+    choose "Reject", allow_label_click: true
     click_on "Reject"
     click_on "Send"
     assert_text "Add what this member needs to change before you send this rejection."
