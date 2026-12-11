@@ -194,6 +194,8 @@ export default class extends Controller {
       ...createReel({ difficulty, motion, seed }),
       holding: false, toggles: [], scale: 0, fading: "in", reelRotation: 0, shake: 0, ending: null
     }
+    this.reelOpen = true
+    this.dispatch("reel", { detail: { open: true } })
     this.run()
   }
 
@@ -209,17 +211,18 @@ export default class extends Controller {
         this.tick()
       }
       if (this.state === "reeling") {
-        this.render(now)
+        this.render(now, carry / TICK)
         this.frame = requestAnimationFrame(step)
       }
     }
-    this.render(last)
+    this.render(last, 1)
     this.frame = requestAnimationFrame(step)
   }
 
   // The minigame pops in, plays, shakes on the result for half a second, then shrinks away.
   tick() {
     const g = this.game
+    g.previous = { scale: g.scale, barPos: g.barPos, fishPos: g.fishPos, progress: g.progress, reelRotation: g.reelRotation }
     if (g.fading === "in") {
       g.scale = Math.min(1, g.scale + 0.05)
       if (g.scale === 1) g.fading = null
@@ -268,18 +271,23 @@ export default class extends Controller {
     setTimeout(() => { this.perfectTarget.hidden = true }, PERFECT_MS)
   }
 
-  render(now) {
+  // Ticks run at 60 a second whatever the display rate, so each frame draws between the last two
+  // ticks; `between` is how far the next tick is, from 0 to 1.
+  render(now, between) {
     const g = this.game
+    const from = g.previous || g
+    const at = (key) => from[key] + (g[key] - from[key]) * between
     const scale = this.trackTarget.clientHeight / TRACK
     const shake = g.shake > 0 ? () => (Math.random() * 2 - 1) * 3 : () => 0
-    this.reelBodyTarget.style.transform = `translate(${shake()}px, ${shake()}px) scale(${g.scale})`
+    const progress = at("progress")
+    this.reelBodyTarget.style.transform = `translate(${shake()}px, ${shake()}px) scale(${at("scale")})`
     this.barTarget.style.height = `${BAR_HEIGHT * scale}px`
-    this.barTarget.style.transform = `translateY(${g.barPos * scale}px)`
+    this.barTarget.style.transform = `translateY(${at("barPos") * scale}px)`
     this.barTarget.style.opacity = g.inBar ? 1 : 0.25 + (Math.sin(now / 100) + 1) / 2 * 0.5
-    this.fishTarget.style.transform = `translateY(${g.fishPos * scale}px)`
-    this.progressTarget.style.transform = `scaleY(${g.progress})`
-    this.progressTarget.style.setProperty("--progress-hue", `${Math.round(g.progress * 120)}deg`)
-    this.handleTarget.style.transform = `rotate(${g.reelRotation}rad)`
+    this.fishTarget.style.transform = `translateY(${at("fishPos") * scale}px)`
+    this.progressTarget.style.transform = `scaleY(${progress})`
+    this.progressTarget.style.setProperty("--progress-hue", `${Math.round(progress * 120)}deg`)
+    this.handleTarget.style.transform = `rotate(${at("reelRotation")}rad)`
   }
 
   escape() {
@@ -388,6 +396,9 @@ export default class extends Controller {
   stop() {
     cancelAnimationFrame(this.frame)
     clearTimeout(this.timer)
+    if (!this.reelOpen) return
+    this.reelOpen = false
+    this.dispatch("reel", { detail: { open: false } })
   }
 
   // Stardew signals a bite with a chime; the audio context can only start inside a press.

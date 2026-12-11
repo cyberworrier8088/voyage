@@ -1,0 +1,89 @@
+<%# locals: (user:) %>
+<section class="plate plate--dense mb-4">
+  <div class="plate__body space-y-3">
+    <%= render Ui::PageHeaderComponent.new(title: user.display_name, dense: true) do |header| %>
+      <% header.with_action do %>
+        <% if user.can_be_viewed_as? %>
+          <%= render Ui::ButtonComponent.new(:secondary, label: "View as user", method: :post,
+                href: admin_user_impersonation_path(user)) %>
+        <% end %>
+        <%= render Ui::ButtonComponent.new(:primary, href: edit_admin_user_path(user), label: "Edit user") %>
+      <% end %>
+    <% end %>
+
+    <% chips = [
+         role_badge(user),
+         (render(Ui::BadgeComponent.new("Suspended", tone: :red)) if user.suspended?),
+         if user.hackatime_banned?
+           user.hackatime_ban_overridden? ? render(Ui::BadgeComponent.new("Hackatime ban overridden", tone: :grape)) :
+                                            render(Ui::BadgeComponent.new("Hackatime banned", tone: :red))
+         end,
+         (render(Ui::BadgeComponent.new("Owes #{user.debt_coins} coins", tone: :red)) if user.in_debt?),
+         (render(Ui::BadgeComponent.new("Aged out", tone: :red)) if user.aged_out?),
+         (render(Ui::BadgeComponent.new("May submit unverified", tone: :grape)) if user.ship_override?)
+       ].compact %>
+    <% age = user.birthday && (Date.current.strftime("%Y%m%d").to_i - user.birthday.strftime("%Y%m%d").to_i) / 10_000 %>
+    <% if chips.any? %>
+      <div class="flex flex-wrap gap-2" data-testid="standing-chips"><%= safe_join(chips) %></div>
+    <% end %>
+
+    <div class="grid gap-4 border-t-2 border-ground-100 pt-3 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <div class="grid gap-x-6 gap-y-3 sm:grid-cols-2 xl:grid-cols-3 [&_.kv]:grid-cols-[6.5rem_minmax(0,1fr)]">
+        <div>
+          <h2 class="mb-1 font-display text-sm font-bold">Contact</h2>
+          <%= render Ui::DefinitionListComponent.new(inline: true) do |list| %>
+            <% list.with_row(label: "Name", value: user.name) %>
+            <% list.with_row(label: "Email", value: user.email) %>
+            <% list.with_row(label: "Slack", value: user.slack_id, mono: true) %>
+            <% if user.phone.present? %>
+              <% list.with_row(label: "Phone", value: user.phone) %>
+            <% end %>
+          <% end %>
+        </div>
+
+        <div>
+          <h2 class="mb-1 font-display text-sm font-bold">Eligibility</h2>
+          <%= render Ui::DefinitionListComponent.new(inline: true) do |list| %>
+            <% list.with_row(label: "Verification") do %>
+              <%= user.verification_status.to_s.humanize.presence || "—" %><% if user.verification_checked_at %>,
+                <%= time_ago_in_words(user.verification_checked_at) %> ago<% end %>
+              <% if user.hca_access_token.blank? %>
+                <span class="block text-xs font-medium text-ink-700">Can't recheck until they sign in again</span>
+              <% end %>
+            <% end %>
+            <% list.with_row(label: "YSWS eligible", value: user.ysws_eligible? ? "Yes" : "No") %>
+            <% list.with_row(label: "Age", value: age) %>
+            <% list.with_row(label: "Country", value: user.country) %>
+          <% end %>
+        </div>
+
+        <div>
+          <h2 class="mb-1 font-display text-sm font-bold">Hackatime</h2>
+          <%= render Ui::DefinitionListComponent.new(inline: true) do |list| %>
+            <% list.with_row(label: "Connection") do %>
+              <%= user.hackatime_connected? ? "Connected" : (user.hackatime_token_expired? ? "Token expired" : "Not connected") %>
+              <% if user.hackatime_user_id.present? %>
+                <span class="font-mono text-xs"><%= user.hackatime_user_id %></span>
+              <% end %>
+            <% end %>
+            <% list.with_row(label: "GitHub", value: user.hackatime_username, mono: true) %>
+            <% list.with_row(label: "Counting from") do %>
+              <%= short_date(user.counting_start_on) %>
+              <% if user.inherits_start_date? %>
+                <span class="text-xs font-medium text-ink-700">(program default)</span>
+              <% end %>
+            <% end %>
+          <% end %>
+        </div>
+      </div>
+
+      <%= form_with url: staff_note_admin_user_path(user), method: :patch,
+            class: "self-start space-y-2 rounded-[var(--radius-plate-sm)] bg-paper-100 p-3" do |f| %>
+        <%= render Ui::FieldComponent.new(form: f, name: :staff_note, as: :text_area, rows: 3,
+              label: "Staff note", value: user.staff_note, maxlength: 2_000,
+              hint: "Shown here and on their orders.") %>
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Save note") %>
+      <% end %>
+    </div>
+  </div>
+</section>
