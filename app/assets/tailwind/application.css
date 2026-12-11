@@ -5183,7 +5183,7 @@
   }
 
   .feed-card__title:focus-visible {
-    color: var(--color-grape-600);
+    color: var(--color-grape-700);
   }
 
   @media (hover: hover) {

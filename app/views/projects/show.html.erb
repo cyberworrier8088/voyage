@@ -104,18 +104,18 @@
         <%= render Ui::PanelComponent.new(tone: :sunken) do %>
           <% if @project.approved? %>
             <% if current_user.tutorial_reward_available? %>
-              <p class="font-display text-lg font-bold text-grape-600">Spend your tutorial coins</p>
+              <p class="font-display text-lg font-bold text-grape-700">Spend your tutorial coins</p>
               <p class="mt-2 text-sm leading-relaxed text-ink-700">Your <%= ShopItem::TUTORIAL_PRICE %> coins are enough to get tutorial stickers from the shop.</p>
               <div class="mt-3"><%= render "shared/sticker_fan" %></div>
               <div class="mt-4">
                 <%= render Ui::ButtonComponent.new(:primary, href: shop_path, label: "Go to shop") %>
               </div>
             <% else %>
-              <p class="font-display text-lg font-bold text-grape-600">Tutorial finished</p>
+              <p class="font-display text-lg font-bold text-grape-700">Tutorial finished</p>
               <p class="mt-2 text-sm leading-relaxed text-ink-700">Time to start a real project.</p>
             <% end %>
           <% else %>
-            <p class="font-display text-lg font-bold text-grape-600">Press Ship to finish</p>
+            <p class="font-display text-lg font-bold text-grape-700">Press Ship to finish</p>
           <% end %>
         <% end %>
       </div>

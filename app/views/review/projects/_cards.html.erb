@@ -27,7 +27,7 @@
             <% if waiting %>
               <span class="text-xs font-semibold text-ink-700"><%= waiting_for(project) %></span>
               <% if claimed %>
-                <span class="text-xs font-semibold text-grape-600"><%= project.claimed_by.display_name %> is reviewing</span>
+                <span class="text-xs font-semibold text-grape-700"><%= project.claimed_by.display_name %> is reviewing</span>
               <% end %>
             <% else %>
               <%= status_badge(project) %>
