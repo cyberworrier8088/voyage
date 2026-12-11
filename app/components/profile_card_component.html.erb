@@ -14,9 +14,20 @@
     </defs>
     <rect width="100%" height="100%" fill="url(#profile-sigil-tile)"/>
   </svg>
-  <%= tag.span class: class_names("profile-card__frame", "profile-card__frame--#{user.profile_frame}" => user.profile_frame),
-        data: preview_target("frame") do %>
-    <%= image_tag user.portrait_url, alt: "", class: "profile-card__portrait" %>
+  <% frame = capture do %>
+    <%= tag.span class: class_names("profile-card__frame", "profile-card__frame--#{user.profile_frame}" => user.profile_frame),
+          data: preview_target("frame") do %>
+      <%= image_tag user.portrait_url, alt: "", class: "profile-card__portrait" %>
+    <% end %>
+  <% end %>
+  <% if preview %>
+    <button type="button" class="profile-card__edit-avatar" data-action="dialog#open" aria-haspopup="dialog">
+      <%= frame %>
+      <span class="avatar-edit__pencil" aria-hidden="true"><%= render Ui::IconComponent.new(:pencil) %></span>
+      <span class="sr-only">Edit avatar</span>
+    </button>
+  <% else %>
+    <%= frame %>
   <% end %>
   <%= content_tag (preview ? :p : :h1), "@#{user.username}", class: "profile-card__name" %>
   <% if preview || user.tagline.present? %>

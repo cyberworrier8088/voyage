@@ -1,11 +1,11 @@
 <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_18.75rem]"
-     data-controller="profile-preview" data-action="input->profile-preview#update change->profile-preview#update">
+     data-controller="profile-preview dialog" data-action="input->profile-preview#update change->profile-preview#update">
   <div class="space-y-6">
     <%= render Ui::PanelComponent.new(tone: :sunken, title: "Profile") do %>
       <%= form_with url: avatar_path, method: :patch, id: "avatar-form", html: { autocomplete: "off" },
-            data: { controller: "avatar dialog" } do %>
-        <span class="caps-label mb-2 block">Avatar</span>
-        <div class="avatar-edit">
+            data: { controller: "avatar" } do %>
+        <span class="caps-label mb-2 block lg:hidden">Avatar</span>
+        <div class="avatar-edit lg:[&>.avatar-edit\_\_button]:hidden">
           <%= render layout: "avatars/editor", locals: { parts: @avatar_parts } do %>
             <%= render Ui::ButtonComponent.new(:primary, label: "Save", type: :submit, full_width: true) %>
             <% if current_user.slack_photo_connected? %>
@@ -42,7 +42,7 @@
               data: { turbo_confirm: "Remove your avatar and go back to your Slack photo?" } do %><% end %>
       <% end %>
 
-      <%= form_with model: current_user, url: profile_settings_path, method: :patch, class: "mt-4",
+      <%= form_with model: current_user, url: profile_settings_path, method: :patch, class: "mt-4 lg:mt-0",
             data: dirty_form_data(current_user) do |f| %>
         <div class="space-y-4">
           <%= render Ui::FieldComponent.new(form: f, name: :tagline, label: "Tagline",

@@ -10,7 +10,12 @@ class AvatarMakerTest < ApplicationSystemTestCase
     visit profile_path("tilde")
     click_link "Edit"
     assert_current_path settings_path(tab: "profile"), wait: 10
-    find(".avatar-edit__button").click
+    assert_no_selector ".avatar-edit__button"
+    screenshot("avatar-maker-settings-card")
+    page.driver.browser.manage.window.resize_to(375, 900)
+    assert_selector ".avatar-edit__button"
+    page.driver.browser.manage.window.resize_to(1400, 1100)
+    within(".profile-card") { click_button "Edit avatar" }
     assert_selector "#avatar-dialog[open]"
 
     click_button "Eyes"
@@ -100,7 +105,7 @@ class AvatarMakerTest < ApplicationSystemTestCase
     screenshot("avatar-maker-profile")
 
     visit settings_path(tab: "profile")
-    find(".avatar-edit__button").click
+    within(".profile-card") { click_button "Edit avatar" }
     assert find("#avatar-left_eye-11", visible: :all).checked?
     assert find("#avatar-left_hand-none", visible: :all).checked?
     click_button "Background"
@@ -116,7 +121,7 @@ class AvatarMakerTest < ApplicationSystemTestCase
     screenshot("avatar-maker-saturation")
     execute_script("document.cookie = 'theme=dark; path=/'")
     visit settings_path(tab: "profile")
-    find(".avatar-edit__button").click
+    within(".profile-card") { click_button "Edit avatar" }
     click_button "Background"
     assert_selector "html[data-theme=dark]"
     screenshot("avatar-maker-saturation-dark")

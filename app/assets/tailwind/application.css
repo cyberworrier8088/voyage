@@ -8963,6 +8963,30 @@
     object-fit: cover;
   }
 
+  .profile-card__edit-avatar {
+    position: relative;
+    display: inline-block;
+    border-radius: 999px;
+    line-height: 0;
+    cursor: pointer;
+  }
+
+  .profile-card__edit-avatar .avatar-edit__pencil {
+    right: 0.25rem;
+    bottom: 0.25rem;
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .profile-card__edit-avatar .avatar-edit__pencil .icon {
+    width: 1.1rem;
+    height: 1.1rem;
+  }
+
+  .profile-card__edit-avatar:hover .profile-card__portrait {
+    filter: brightness(0.92);
+  }
+
   .profile-card__frame {
     display: inline-block;
     border-radius: 999px;
