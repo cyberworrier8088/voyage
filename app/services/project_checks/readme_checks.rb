@@ -5,8 +5,10 @@ module ProjectChecks
     check :readme_present, :hard
     check :readme_length, :soft
     check :readme_setup, :soft
-    check :readme_visual, :suggestion
+    check :readme_visual, :soft
     check :readme_links, :soft
+    check :readme_ai_generated, :soft
+    check :readme_ai_disclosure, :soft
 
     MIN_WORDS = 150
     MAX_LINKS = 20
@@ -20,6 +22,16 @@ module ProjectChecks
     BARE_URL = %r{(?<![(<"'=])\bhttps?://[^\s)<>\]"'`]+}i
     SKIPPED_SCHEMES = /\A(#|mailto:|tel:|data:|javascript:)/i
     PLACEHOLDER_HOSTS = %w[example.com example.org example.net localhost].freeze
+
+    EMOJI = /\A\p{Extended_Pictographic}/
+    AI_PHRASES = [
+      /(made|built) with (❤️|❤|♥|love)/i,
+      /\b(seamless(ly)?|leverag(e|es|ing)|cutting-edge|empower(s|ing)?|streamline[sd]?)\b/i
+    ].freeze
+    AI_SIGNALS_NEEDED = 2
+    AI_TOOL = /\b(ai|a\.i\.|llms?|chatgpt|copilot|claude|gemini|gpt)\b/i
+    AI_DISCLOSURE = /#{AI_TOOL}[^\n]{0,80}?\b(use[ds]?|usage|using|assist\w*|help\w*|generat\w*|wr[io]te|written|autocomplet\w*)\b|
+                     \b(use[ds]?|usage|using|with(out)?|no|didn.?t|did\s+not|never)\b[^\n]{0,40}?#{AI_TOOL}/ix
 
     def readme_present
       return pass(:readme_present) if ctx.readme.present?
@@ -56,8 +68,8 @@ module ProjectChecks
                                        "of the build.", severity: severity)
       end
 
-      failure(:readme_visual, "The README has no screenshot, GIF or video. Adding one lets people see the " \
-                              "project without running it.")
+      failure(:readme_visual, "The README has no screenshot, GIF or video. Reviewers need one to see the " \
+                              "project without running it, so add one before you ship.")
     end
 
     def readme_links
@@ -71,7 +83,33 @@ module ProjectChecks
       pass(:readme_links, "#{absolute.size + relative.size} links checked.")
     end
 
+    def readme_ai_generated
+      signals = ai_signals(ctx.readme!)
+      return pass(:readme_ai_generated) if signals.size < AI_SIGNALS_NEEDED
+
+      failure(:readme_ai_generated, "The README reads like it was written by AI. Reviewers reject AI-written " \
+                                    "READMEs, so rewrite it in your own words.", evidence: signals)
+    end
+
+    def readme_ai_disclosure
+      return pass(:readme_ai_disclosure) if ctx.readme!.match?(AI_DISCLOSURE)
+
+      failure(:readme_ai_disclosure, "The README doesn't say whether you used AI. Add a line on what AI helped " \
+                                     "with, or say you didn't use any.")
+    end
+
     private
+
+    def ai_signals(text)
+      outside_code = text.gsub(/```.*?```/m, "")
+      headings = outside_code.scan(/^\#{1,6}[ \t]*(\S+)/).flatten.count { |word| word.match?(EMOJI) }
+      bullets = outside_code.scan(/^[ \t]*[-*+][ \t]+(\S+)/).flatten.count { |word| word.match?(EMOJI) }
+      signals = []
+      signals << "#{headings} headings start with an emoji" if headings >= 3
+      signals << "#{bullets} list items start with an emoji" if bullets >= 3
+      signals << "a drawn folder tree" if text.match?(/[├└]──/)
+      signals + AI_PHRASES.filter_map { |phrase| text[phrase]&.then { |match| "\"#{match}\"" } }
+    end
 
     def prose(text)
       text.gsub(/```.*?```/m, " ").gsub(/`[^`]*`/, " ").gsub(%r{https?://\S+}, " ").gsub(/<[^>]+>/, " ")
