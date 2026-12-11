@@ -57,7 +57,6 @@
         <% if current_user&.hackatime_restricted? %>
           <%= render Ui::HackatimeBanBannerComponent.new(user: current_user) %>
         <% else %>
-          <%= render Ui::VerificationBannerComponent.new(user: current_user) %>
           <%= render Ui::LastNameBannerComponent.new(user: current_user) %>
         <% end %>
       </div>
