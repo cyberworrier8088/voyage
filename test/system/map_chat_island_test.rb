@@ -32,6 +32,25 @@ class MapChatIslandSystemTest < ApplicationSystemTestCase
     screenshot("map_chat_after_emote")
   end
 
+  test "the chat bubble keeps following the cursor over the fishing water" do
+    visit "/map/fishing"
+    assert_selector ".fishing-spot", visible: :visible
+    press_t_over_map
+    assert_selector ".map-chat__input", visible: :visible
+
+    before = page.evaluate_script("document.querySelector('.map-cursor--self').style.transform")
+    page.execute_script(<<~JS)
+      const water = document.querySelector('.fishing-spot__water')
+      const box = water.getBoundingClientRect()
+      water.dispatchEvent(new PointerEvent('pointermove', {
+        clientX: box.left + box.width * 0.3, clientY: box.top + box.height * 0.3, bubbles: true, pointerType: 'mouse'
+      }))
+    JS
+    after = page.evaluate_script("document.querySelector('.map-cursor--self').style.transform")
+    assert_not_equal before, after, "the chat bubble stayed where T was pressed"
+    screenshot("map_chat_fishing_follow")
+  end
+
   private
 
   def press_t_over_map
