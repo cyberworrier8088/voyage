@@ -2,19 +2,6 @@
 <% best = records.index_by(&:species) %>
 <% rod, bait = FishingGear.equipped(current_user, counts) %>
 <%= render layout: "map/panel", locals: { region: "fishing", title: "The jetty" } do %>
-  <div class="fishing__gear">
-    <% { "rod" => [ "Rod", FishingGear::RODS, rod ], "bait" => [ "Bait", FishingGear::BAITS, bait ] }.each do |kind, (label, items, equipped)| %>
-      <label class="fishing__gear-field">
-        <span class="caps-label"><%= label %></span>
-        <select class="field fishing__gear-select" name="<%= kind %>" data-fishing-target="<%= kind %>"
-                data-action="fishing#equip" data-equipped="<%= equipped.key %>">
-          <% items.each do |item| %><%= gear_option(item, counts, equipped) %><% end %>
-        </select>
-        <span class="fishing__gear-effect" data-fishing-target="<%= kind %>Effect"><%= equipped.effect %></span>
-      </label>
-    <% end %>
-  </div>
-
   <div class="fishing__log" data-controller="tabs" data-tabs-key-value="zone">
     <h3 class="fishing__heading">
       Fish log <span class="fishing__tally"><span data-fishing-target="caught"><%= best.size %></span>/<%= Fish.all.size %></span>
@@ -44,26 +31,6 @@
       <section role="tabpanel" data-tabs-target="panel" data-zone="<%= zone %>" id="fish-zone-panel-<%= zone %>"
                aria-labelledby="fish-zone-tab-<%= zone %>" <%= "hidden" unless zone == rod.zone %>>
         <div data-controller="tabs" data-tabs-key-value="fish">
-          <% species.each do |fish| %>
-            <% record = best[fish.key] %>
-            <section class="fishing__detail <%= "is-caught" if record %>" role="tabpanel" data-tabs-target="panel"
-                     data-fish="<%= fish.key %>" id="fish-<%= fish.key %>" aria-labelledby="fish-tile-<%= fish.key %>"
-                     <%= "hidden" unless fish.key == selected %>>
-              <%= fish_icon(fish, size: :detail) %>
-              <div class="fishing__detail-body">
-                <h4 class="fishing__detail-name" data-field="name">
-                  <% if record %><%= fish.name %><% else %><span aria-hidden="true">?</span><span class="sr-only">Not caught yet</span><% end %>
-                </h4>
-                <span class="<%= class_names("chip", { "uncommon" => "chip--green", "rare" => "chip--sky", "legendary" => "chip--gold" }[fish.tier]) %>"><%= fish.tier.capitalize %></span>
-                <dl class="fishing__stats" <%= "hidden" unless record %>>
-                  <div><dt>Best</dt><dd class="tally" data-field="best"><%= fish_weight(record.weight_grams) if record %></dd></div>
-                  <div><dt>Caught</dt><dd class="tally" data-field="count"><%= counts.fetch(fish.key, 0) %></dd></div>
-                </dl>
-                <p class="fishing__entry" data-field="entry" <%= "hidden" unless record %>><%= fish.entry if record %></p>
-              </div>
-            </section>
-          <% end %>
-
           <div class="fishing__grid" role="tablist" aria-label="<%= zone.capitalize %> fish">
             <% species.each do |fish| %>
               <% current = fish.key == selected %>
@@ -77,6 +44,25 @@
             <% end %>
           </div>
 
+          <% species.each do |fish| %>
+            <% record = best[fish.key] %>
+            <section class="fishing__detail <%= "is-caught" if record %>" role="tabpanel" data-tabs-target="panel"
+                     data-fish="<%= fish.key %>" id="fish-<%= fish.key %>" aria-labelledby="fish-tile-<%= fish.key %>"
+                     <%= "hidden" unless fish.key == selected %>>
+              <%= fish_icon(fish) %>
+              <div class="fishing__detail-body">
+                <h4 class="fishing__detail-name" data-field="name">
+                  <% if record %><%= fish.name %><% else %><span aria-hidden="true">?</span><span class="sr-only">Not caught yet</span><% end %>
+                </h4>
+                <dl class="fishing__stats" <%= "hidden" unless record %>>
+                  <div><dt>Best</dt><dd class="tally" data-field="best"><%= fish_weight(record.weight_grams) if record %></dd></div>
+                  <div><dt>Caught</dt><dd class="tally" data-field="count"><%= counts.fetch(fish.key, 0) %></dd></div>
+                </dl>
+              </div>
+              <span class="<%= class_names("chip", { "uncommon" => "chip--green", "rare" => "chip--sky", "legendary" => "chip--gold" }[fish.tier]) %>"><%= fish.tier.capitalize %></span>
+            </section>
+          <% end %>
+
           <% if zone == "deep" %>
             <p class="fishing__credit">
               <%= link_to "\"Deep-sea Creatures\"", "https://pixelcampgames.itch.io/deep-sea-creatures", target: "_blank", rel: "noopener" %>
@@ -86,6 +72,20 @@
           <% end %>
         </div>
       </section>
+    <% end %>
+  </div>
+
+  <h3 class="fishing__heading">Gear</h3>
+  <div class="fishing__gear">
+    <% { "rod" => [ "Rod", FishingGear::RODS, rod ], "bait" => [ "Bait", FishingGear::BAITS, bait ] }.each do |kind, (label, items, equipped)| %>
+      <label class="fishing__gear-field">
+        <span class="caps-label"><%= label %></span>
+        <select class="field fishing__gear-select" name="<%= kind %>" data-fishing-target="<%= kind %>"
+                data-action="fishing#equip" data-equipped="<%= equipped.key %>">
+          <% items.each do |item| %><%= gear_option(item, counts, equipped) %><% end %>
+        </select>
+        <span class="fishing__gear-effect" data-fishing-target="<%= kind %>Effect"><%= equipped.effect %></span>
+      </label>
     <% end %>
   </div>
 <% end %>
