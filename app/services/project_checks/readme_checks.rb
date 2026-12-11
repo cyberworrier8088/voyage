@@ -26,9 +26,6 @@ module ProjectChecks
     EMOJI = /\A\p{Extended_Pictographic}/
     AI_PHRASES = [
       /(made|built) with (❤️|❤|♥|love)/i,
-      /contributions are (welcome|appreciated)/i,
-      /feel free to (open|submit|create) an? (issue|pull request|pr)\b/i,
-      /this project is licensed under/i,
       /\b(seamless(ly)?|leverag(e|es|ing)|cutting-edge|empower(s|ing)?|streamline[sd]?)\b/i
     ].freeze
     AI_SIGNALS_NEEDED = 2

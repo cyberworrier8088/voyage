@@ -416,6 +416,11 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
 
     stub_github_repo(REPO, readme: GOOD_README.sub("## Install", "## 🛠 Install"), paths: SOURCE)
     assert check_results(create_project(user: create_user, checks_passed: false))["readme_ai_generated"].passed?
+
+    boilerplate = "\n## License\n\nThis project is licensed under the MIT License. Contributions are welcome, " \
+                  "so feel free to open an issue.\n"
+    stub_github_repo(REPO, readme: GOOD_README + boilerplate, paths: SOURCE)
+    assert check_results(create_project(user: create_user, checks_passed: false))["readme_ai_generated"].passed?
   end
 
   test "a README that doesn't say whether AI was used is a warning" do
