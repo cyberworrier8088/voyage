@@ -143,6 +143,7 @@ module Admin
       end
 
       if saved
+        @user.sync_identity_notice!
         redirect_to admin_user_path(@user), notice: "User updated."
       else
         render :edit, status: :unprocessable_content
