@@ -72,9 +72,7 @@ class CampaignPathsTest < ActionDispatch::IntegrationTest
     assert_equal @short, enrollment.reload.path, "switching before any progress on the path is allowed"
     post choose_path_campaign_enrollment_path(enrollment), params: { path_id: @long.id }
 
-    project = create_project(user: @user)
-    create_devlog(project)
-    release_project(project)
+    create_devlog(create_project(user: @user), media: [ screenshot_upload ])
     enrollment.reload
     assert enrollment.path_locked?
     assert_equal 1, @user.reload.gems
@@ -87,9 +85,7 @@ class CampaignPathsTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select ".toast-stack", text: /can't switch paths/
 
-    other = create_project(user: @user)
-    create_devlog(other)
-    release_project(other)
+    create_devlog(create_project(user: @user), media: [ screenshot_upload ])
     assert @user.unlocked?(:avatar_part, "neckwear/4")
     assert_not @user.unlocked?(:avatar_part, "headwear/9"), "the other path's prize leaked"
 

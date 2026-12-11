@@ -20,10 +20,10 @@ class CampaignStep < ApplicationRecord
     "catch_fish" => "Catch a fish"
   }.freeze
 
-  # Progress is recorded by events, never backfilled: see Campaigns::Progress.record! and Project#count_toward_campaign.
+  # Progress is recorded by events, never backfilled: see Campaigns::Progress.record!.
   COUNTING_RULES = {
     "ship_project" => "This counts once a reviewer approves the project.",
-    "write_devlogs" => "Devlogs count once a reviewer approves their project.",
+    "write_devlogs" => "Only devlogs with attached media (images/video) count!",
     "catch_fish" => "Only fish you catch after reaching this step count."
   }.freeze
 
