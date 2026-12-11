@@ -2,22 +2,7 @@
 <% if (items = devlog.viewable_timelapses).any? %>
   <ul class="lapse-strip mt-3" aria-label="Lapse timelapses">
     <% items.each do |item| %>
-      <li class="lapse-card">
-        <div class="lapse-card__media">
-          <% if item.available? %>
-            <video src="<%= item.playback_url %>" controls preload="none"
-                   <%= tag.attributes(poster: item.thumbnail_url) if item.thumbnail_url %>
-                   class="lapse-card__video"></video>
-          <% else %>
-            <div class="lapse-card__gone">No longer on Lapse</div>
-          <% end %>
-          <time class="lapse-pill" datetime="<%= item.recorded_at.iso8601 %>"><%= short_date(item.recorded_at) %></time>
-        </div>
-        <p class="lapse-card__meta">
-          <%= link_to item.title, item.url, target: "_blank", rel: "noopener", class: "link truncate" %>
-          <span class="shrink-0 text-ink-500"><%= DevlogTimelapse.duration_label(item.duration) %></span>
-        </p>
-      </li>
+      <li class="lapse-card"><%= render "devlogs/timelapse", item: item %></li>
     <% end %>
   </ul>
 <% end %>

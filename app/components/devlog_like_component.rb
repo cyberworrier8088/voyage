@@ -17,8 +17,5 @@ class DevlogLikeComponent < Ui::BaseComponent
 
   def can_like? = viewer.present? && viewer.id != devlog.user_id
 
-  def like_label
-    tally = like_count.positive? ? " · #{like_count}" : ""
-    (liked? ? "Liked" : "Like") + tally
-  end
+  def like_label = like_count.positive? ? helpers.pluralize(like_count, "like") : "Like"
 end

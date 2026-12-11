@@ -6,15 +6,14 @@
     <% end %>
 
     <div class="feed-card__about">
-      <p class="feed-card__line">
-        <%= helpers.user_link(project.user) %>
-        <span class="feed-card__on">on</span>
-        <%= link_to project.title, project_page, class: "feed-card__title" %>
-      </p>
+      <%= link_to project.title, project_page, class: "feed-card__title" %>
       <p class="feed-card__meta">
-        <time datetime="<%= devlog.created_at.iso8601 %>"
-              title="<%= devlog.created_at.strftime("%-d %B %Y at %H:%M") %>"><%= time_ago_in_words(devlog.created_at) %> ago</time>
-        · <%= helpers.number_with_precision(devlog.covered_hours, precision: 1, strip_insignificant_zeros: true) %>h of work
+        <%= helpers.user_link(project.user, class: "feed-card__user") %>
+        <span class="feed-card__when">
+          · <time datetime="<%= devlog.created_at.iso8601 %>"
+                  title="<%= devlog.created_at.strftime("%-d %B %Y at %H:%M") %>"><%= posted_ago %></time>
+          <% if hours %>· <%= hours %>h of work<% end %>
+        </span>
       </p>
     </div>
 
