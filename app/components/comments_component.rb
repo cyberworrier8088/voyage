@@ -2,7 +2,7 @@
 
 class CommentsComponent < Ui::BaseComponent
   def initialize(comments:, form_url:, remove_path:, field_id:, viewer:, mentioned: ->(_) { [] },
-                 total: nil, more_href: nil, compact: false)
+                 total: nil, more_href: nil, compact: false, collapse_after: nil)
     @comments = comments
     @form_url = form_url
     @remove_path = remove_path
@@ -12,6 +12,7 @@ class CommentsComponent < Ui::BaseComponent
     @total = total
     @more_href = more_href
     @compact = compact
+    @collapse_after = collapse_after
   end
 
   private
@@ -23,6 +24,14 @@ class CommentsComponent < Ui::BaseComponent
   def total = @total || comments.size
 
   def hidden_count = [ total - comments.size, 0 ].max
+
+  def latest_comments = @collapse_after ? comments.to_a.last(@collapse_after) : comments
+
+  def earlier_comments = @collapse_after ? comments.to_a[0...-@collapse_after] : []
+
+  def comment_item(comment)
+    CommentComponent.new(comment: comment, viewer: viewer, remove_path: remove_path, body_html: body_html(comment))
+  end
 
   def body_html(comment) = MarkdownText.render(Mentions.link(comment.body, @mentioned.call(comment)))
 end
