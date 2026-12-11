@@ -197,6 +197,7 @@ class User < ApplicationRecord
     Current.set(actor: nil) { user.save! }
     user.fill_waiting_addresses!
     user.settle_waiting_orders!
+    user.sync_identity_notice!
     user
   end
 
@@ -323,6 +324,19 @@ class User < ApplicationRecord
     attributes[:ysws_eligible] = ActiveModel::Type::Boolean.new.cast(eligible) || false unless eligible.nil?
     update_columns(attributes)
     settle_waiting_orders!
+    sync_identity_notice!
+  end
+
+  # One identity prompt in the bell until Hack Club Auth verifies the member, then it is removed.
+  def sync_identity_notice!
+    if identity_verified?
+      notifications.identity.destroy_all
+    elsif onboarded? && notifications.identity.none?
+      Notification.record!(user: self, kind: :identity,
+                           title: "We need to verify your identity before we can ship prizes",
+                           body: "It usually takes 1 to 2 days.",
+                           path: Rails.application.config.hack_club_auth.base_url)
+    end
   end
 
   # Orders held for an ID move on once Hack Club Auth has an answer, and only then.
@@ -506,6 +520,7 @@ class User < ApplicationRecord
     Notification.record!(user: self, kind: :welcome, title: "Welcome to #{Keep::NAME}!",
                          body: "Do the two-minute tutorial and earn #{ShopItem::TUTORIAL_PRICE} coins for tutorial stickers!",
                          path: Notification.routes.overview_path)
+    sync_identity_notice!
   end
 
   # A practice project for the tutorial is made once, by anyone who hasn't been through the walkthrough.
