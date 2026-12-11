@@ -90,7 +90,7 @@ class DevlogCommentsTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, dom_id(@devlog, :thread)
     assert_equal 5, response.body.scan(/class="comment"/).size
-    assert_no_match(/earlier comment/, response.body)
+    assert_no_match(/on the project page/, response.body)
   end
 
   test "a comment posted from the feed keeps the thread short with a link to the project page" do

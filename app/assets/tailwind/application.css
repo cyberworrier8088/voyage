@@ -5801,6 +5801,20 @@
     align-self: center;
   }
 
+  .comment-earlier > summary {
+    width: fit-content;
+    list-style: none;
+    cursor: var(--cursor-pointer);
+  }
+
+  .comment-earlier > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .comment-earlier[open] > summary {
+    display: none;
+  }
+
   .comment .comment__remove {
     width: 1.75rem;
     height: 1.75rem;

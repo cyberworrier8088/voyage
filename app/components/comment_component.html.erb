@@ -1,0 +1,21 @@
+<li class="comment" id="<%= helpers.dom_id(comment) %>">
+  <%= image_tag comment.author.portrait_url, alt: "", loading: "lazy",
+        class: "avatar h-8 w-8 shrink-0" %>
+
+  <div class="min-w-0 flex-1">
+    <div class="comment__meta">
+      <%= helpers.user_link(comment.author) %>
+      <time datetime="<%= comment.created_at.iso8601 %>"
+            title="<%= comment.created_at.strftime("%-d %B %Y at %H:%M") %>"
+            class="text-xs text-ink-500"><%= time_ago_in_words(comment.created_at) %> ago</time>
+      <% if comment.removable_by?(viewer) %>
+        <%= render Ui::ButtonComponent.new(:ghost, size: :icon, icon: :trash, class: "comment__remove",
+              href: remove_path.call(comment), method: :delete, title: "Remove comment",
+              aria: { label: "Remove comment" },
+              form: { class: "comment__remove-form", data: { turbo_confirm: "Remove this comment from this page?" } }) %>
+      <% end %>
+    </div>
+
+    <div class="devlog-body mt-1 text-sm"><%= body_html %></div>
+  </div>
+</li>
