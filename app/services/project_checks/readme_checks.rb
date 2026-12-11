@@ -8,6 +8,7 @@ module ProjectChecks
     check :readme_visual, :soft
     check :readme_links, :soft
     check :readme_ai_generated, :soft
+    check :readme_folder_tree, :soft
     check :readme_ai_disclosure, :soft
 
     MIN_WORDS = 150
@@ -29,6 +30,7 @@ module ProjectChecks
       /\b(seamless(ly)?|leverag(e|es|ing)|cutting-edge|empower(s|ing)?|streamline[sd]?)\b/i
     ].freeze
     AI_SIGNALS_NEEDED = 2
+    FOLDER_TREE = /[├└]──/
     AI_TOOL = /\b(ai|a\.i\.|llms?|chatgpt|copilot|claude|gemini|gpt)\b/i
     AI_DISCLOSURE = /#{AI_TOOL}[^\n]{0,80}?\b(use[ds]?|usage|using|assist\w*|help\w*|generat\w*|wr[io]te|written|autocomplet\w*)\b|
                      \b(use[ds]?|usage|using|with(out)?|no|didn.?t|did\s+not|never)\b[^\n]{0,40}?#{AI_TOOL}/ix
@@ -91,6 +93,14 @@ module ProjectChecks
                                     "READMEs, so rewrite it in your own words.", evidence: signals)
     end
 
+    def readme_folder_tree
+      return pass(:readme_folder_tree) unless ctx.readme!.match?(FOLDER_TREE)
+
+      failure(:readme_folder_tree, "The README has a folder tree drawn with ├── and └── lines. These often show " \
+                                   "up in AI-written READMEs, which reviewers reject, so remove the tree unless " \
+                                   "you wrote it yourself and it helps.")
+    end
+
     def readme_ai_disclosure
       return pass(:readme_ai_disclosure) if ctx.readme!.match?(AI_DISCLOSURE)
 
@@ -107,7 +117,6 @@ module ProjectChecks
       signals = []
       signals << "#{headings} headings start with an emoji" if headings >= 3
       signals << "#{bullets} list items start with an emoji" if bullets >= 3
-      signals << "a drawn folder tree" if text.match?(/[├└]──/)
       signals + AI_PHRASES.filter_map { |phrase| text[phrase]&.then { |match| "\"#{match}\"" } }
     end
 
