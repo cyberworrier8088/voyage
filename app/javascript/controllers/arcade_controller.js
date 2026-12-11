@@ -18,6 +18,7 @@ import { reducedMotion } from "settings"
 // Game keys only apply while the board has focus. Escape belongs to the shell.
 const RUN_TTL_MS = 2 * 60 * 60 * 1000 - 60 * 1000
 const MOUNT_TIMEOUT_MS = 10000
+const FOCUS_TIMEOUT_MS = 3000
 const STORAGE_PREFIX = "arcade:"
 
 export default class extends Controller {
@@ -45,7 +46,7 @@ export default class extends Controller {
     const board = this.boardFor(game)
     board.hidden = false
     this.stageTarget.hidden = false
-    board.focus({ preventScroll: true })
+    this.focusWhenShown(board, opening)
 
     const saved = this.saved(game)
     const [controller, run] = await Promise.all([this.attach(board), saved ? null : this.begin(game, board.dataset.variant)])
@@ -147,6 +148,17 @@ export default class extends Controller {
     this.gameTargets.forEach((section) => { section.hidden = section.dataset.game !== view })
     this.panelTarget.classList.toggle("is-playing", view !== "list")
     this.boardTargets.forEach((board) => { if (board.dataset.game !== view) board.hidden = true })
+  }
+
+  // The islet's frame stays hidden until the map zoom ends, and a hidden board can't take focus.
+  focusWhenShown(board, opening) {
+    const deadline = performance.now() + FOCUS_TIMEOUT_MS
+    const attempt = () => {
+      if (opening !== this.opening || board.hidden) return
+      if (board.checkVisibility()) return board.focus({ preventScroll: true })
+      if (performance.now() < deadline) requestAnimationFrame(attempt)
+    }
+    attempt()
   }
 
   offerResume(game, offered) {

@@ -27,6 +27,7 @@ module CratesSteps
     visit "/map/arcade"
     click_on "Crate Hold"
     assert_selector ".arcade-crates .crates__side [data-field=rows]", text: "0"
+    assert_selector ".arcade-crates:focus"
     find(".arcade-crates")
   end
 
