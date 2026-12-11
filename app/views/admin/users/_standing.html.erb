@@ -1,0 +1,83 @@
+<%# locals: (user:) %>
+<%= render Ui::PanelComponent.new(title: "Standing", dense: true) do %>
+  <div class="divide-y-2 divide-ground-100">
+    <div class="py-2 first:pt-0">
+      <% if user.suspended? %>
+        <div class="flex items-start justify-between gap-3">
+          <div class="min-w-0 text-sm">
+            <p class="font-bold">Account</p>
+            <p class="text-ink-700">
+              Suspended<%= " #{time_ago_in_words(user.suspended_at)} ago" if user.suspended_at %>.
+              Their profile, projects, devlogs and comments are hidden from everyone else.
+            </p>
+            <% if user.suspension_reason.present? %>
+              <p class="mt-1 break-words"><strong>Reason:</strong> <%= user.suspension_reason %></p>
+            <% end %>
+          </div>
+          <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Lift suspension", class: "shrink-0 whitespace-nowrap",
+                method: :post, href: unsuspend_admin_user_path(user)) %>
+        </div>
+      <% else %>
+        <details>
+          <summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm [&::-webkit-details-marker]:hidden">
+            <span class="font-bold">Account</span>
+            <span class="key key--danger key--sm">Suspend…</span>
+          </summary>
+          <p class="mt-2 text-sm text-ink-700">
+            Suspending signs them out, holds their open orders and hides their profile, projects, devlogs and comments
+            from everyone else. Their coins and submissions stay as they are.
+          </p>
+          <%= form_with url: suspend_admin_user_path(user), class: "mt-2 space-y-2",
+                data: { turbo_confirm: "Suspend #{user.display_name}? This signs them out and holds their open orders." } do |f| %>
+            <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 2, required: true,
+                  maxlength: 1000, note: "sent to the member") %>
+            <%= render Ui::ButtonComponent.new(:danger, size: :sm, type: :submit, label: "Suspend account") %>
+          <% end %>
+        </details>
+      <% end %>
+    </div>
+
+    <% if user.hackatime_banned? %>
+      <div class="flex items-start justify-between gap-3 py-2 text-sm">
+        <div class="min-w-0">
+          <p class="font-bold">Hackatime</p>
+          <% if user.hackatime_ban_overridden? %>
+            <p class="text-ink-700">
+              Banned on Hackatime, overridden <%= time_ago_in_words(user.hackatime_ban_overridden_at) %> ago.
+              They can use the site and spend coins.
+            </p>
+          <% else %>
+            <p class="text-ink-700">
+              Banned on Hackatime. Every page shows them a ban notice. They can't submit, review or spend coins.
+            </p>
+          <% end %>
+        </div>
+        <% if user.hackatime_ban_overridden? %>
+          <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Remove override", class: "shrink-0 whitespace-nowrap",
+                method: :post, href: clear_hackatime_ban_override_admin_user_path(user)) %>
+        <% else %>
+          <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Override ban", class: "shrink-0 whitespace-nowrap",
+                method: :post, href: override_hackatime_ban_admin_user_path(user)) %>
+        <% end %>
+      </div>
+    <% end %>
+
+    <div class="flex items-start justify-between gap-3 py-2 last:pb-0 text-sm">
+      <div class="min-w-0">
+        <p class="font-bold">Slack drops</p>
+        <% if user.slack_drops_disabled? %>
+          <p class="text-ink-700">Disabled <%= time_ago_in_words(user.slack_drops_disabled_at) %> ago.</p>
+        <% elsif user.hackatime_restricted? %>
+          <p class="text-ink-700">Can't collect Slack drops while banned on Hackatime.</p>
+        <% end %>
+      </div>
+      <% if user.slack_drops_disabled? %>
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Enable Slack drops", class: "shrink-0 whitespace-nowrap",
+              method: :post, href: enable_drops_admin_user_path(user)) %>
+      <% else %>
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Disable Slack drops", class: "shrink-0 whitespace-nowrap",
+              method: :post, href: disable_drops_admin_user_path(user)) %>
+      <% end %>
+    </div>
+  </div>
+<% end %>
