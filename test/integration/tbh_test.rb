@@ -9,6 +9,7 @@ class TbhTest < ActionDispatch::IntegrationTest
   setup do
     @clicker = create_user(username: "clicker")
     sign_in_as(@clicker)
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
   end
 
   test "clicks are capped to a human rate and passive income to the offline cap" do
