@@ -5396,10 +5396,6 @@
     .project-page__main {
       display: contents;
     }
-
-    .project-page__main > .outcome {
-      order: -1;
-    }
   }
 
   @media (width >= 64rem) {
@@ -5419,12 +5415,12 @@
     }
   }
 
-  .project-public {
+  .project-view {
     max-width: 74rem;
     margin-inline: auto;
   }
 
-  .project-public .devlog-card .devlog-body {
+  .project-view .devlog-card .devlog-body {
     max-width: none;
   }
 
@@ -5477,33 +5473,12 @@
     margin-block: 1rem 1.5rem;
   }
 
-  @media (width >= 48rem) {
-    .project-top {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 1.5rem;
-    }
-
-    .project-top > .project-head {
-      flex: 1;
-      min-width: 0;
-    }
-
-    .project-top > .project-head__actions {
-      flex: none;
-      justify-content: flex-end;
-      max-width: 50%;
-      margin-top: 0;
-    }
-  }
-
   .project-notes__hackatime {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem 0.75rem;
-    margin-bottom: 1.25rem;
+    margin-bottom: 0.75rem;
   }
 
   .project-notes .project-notes__hackatime p {
@@ -5516,7 +5491,7 @@
   }
 
   .project-notes p {
-    margin-bottom: 1.25rem;
+    margin-bottom: 0.75rem;
   }
 
   .project-sheet {
