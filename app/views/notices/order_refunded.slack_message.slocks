@@ -1,6 +1,10 @@
 header "💸 Order ##{order.id} refunded"
 
-section "I've refunded *#{slack_order_summary(order)}*. The coins are back in your pouch.", markdown: true,
-        fields: [ mrkdwn_text("*Returned to your balance*\n#{order.price_line}") ]
+if order.shop_item.tutorial_reward?
+  section "I've refunded *#{slack_order_summary(order)}*.", markdown: true
+else
+  section "I've refunded *#{slack_order_summary(order)}*. The coins are back in your pouch.", markdown: true,
+          fields: [ mrkdwn_text("*Returned to your balance*\n#{order.price_line}") ]
+end
 
 section slack_quote(order.external_note, label: "Reason"), markdown: true if order.external_note.present?

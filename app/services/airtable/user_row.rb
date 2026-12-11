@@ -35,7 +35,10 @@ module Airtable
         @earned = LedgerEntry.where(user_id: ids).group(:user_id).sum(:coins)
         @extras = LedgerEntry.where(user_id: ids, kind: LedgerEntry::EXTRA_KINDS).group(:user_id).sum(:coins)
         @shipping = LedgerEntry.where(user_id: ids, kind: LedgerEntry::SHIPPING_KINDS).group(:user_id).sum(:coins)
-        @spent = ShopOrder.counted.where(user_id: ids).group(:user_id).sum(:total_coins)
+        @spent = ShopOrder.counted.joins(:shop_item).where(user_id: ids, shop_items: { tutorial_reward: false })
+                          .group(:user_id).sum(:total_coins)
+        @tutorial_ordered = ShopOrder.joins(:shop_item).where(user_id: ids, shop_items: { tutorial_reward: true })
+                                     .distinct.pluck(:user_id).to_set
         @drafts = Project.real.draft.where(user_id: ids).includes(:hackatime_links)
                          .order(updated_at: :desc).group_by(&:user_id).transform_values(&:first)
         @marks = WinBackMark.where(user_id: ids).pluck(:user_id, :key, :marked_at)
@@ -59,8 +62,8 @@ module Airtable
 
       # The same sum as User#spendable_coins.
       def coins(user)
-        declined = user.tutorial_reward_declined? ? ShopItem::TUTORIAL_PRICE : 0
-        available = @earned.fetch(user.id, 0) - @spent.fetch(user.id, 0) - declined
+        used = user.tutorial_reward_declined? || @tutorial_ordered.include?(user.id)
+        available = @earned.fetch(user.id, 0) - @spent.fetch(user.id, 0) - (used ? ShopItem::TUTORIAL_PRICE : 0)
         available - LedgerEntry.held_coins(extras: @extras.fetch(user.id, 0), shipping: @shipping.fetch(user.id, 0),
                                            available: available)
       end
