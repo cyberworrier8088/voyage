@@ -1,7 +1,7 @@
 <% content_for :title, "#{@project.title} · #{Keep::NAME}" %>
 <%= render "projects/open_graph", project: @project, digest: @card_digest %>
 
-<div>
+<div class="project-public">
   <%= render Ui::BackLinkComponent.new(href: profile_path(@project.user.username), label: @project.user.display_name,
         class: "mb-3") %>
   <div class="project-page">

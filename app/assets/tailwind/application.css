@@ -5420,6 +5420,15 @@
     }
   }
 
+  .project-public {
+    max-width: 74rem;
+    margin-inline: auto;
+  }
+
+  .project-public .devlog-card .devlog-body {
+    max-width: none;
+  }
+
   .project-sheet__head {
     padding: 1rem 1.1rem 0;
   }
