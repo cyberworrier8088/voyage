@@ -9925,7 +9925,8 @@
   }
 
   .activity-item__icon {
-    align-self: center;
+    align-self: flex-start;
+    margin-top: calc((1lh - 1rem) / 2);
     width: 1rem;
     height: 1rem;
     flex-shrink: 0;
