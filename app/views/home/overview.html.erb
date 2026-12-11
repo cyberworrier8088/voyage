@@ -62,20 +62,12 @@
           <image class="map-islets" href="<%= WorldMap.versioned("/map3/fishing-islet.svg") %>" x="0" y="0" width="<%= WorldMap::WIDTH.to_i %>" height="<%= WorldMap::HEIGHT.to_i %>" />
         <% end %>
         <% if signed_in? %>
-          <%= link_to map_region_path("tbh"), class: "map-tbh", aria: { label: "Visit the tbh creature on the islet" },
-                data: { action: "explore#focus", explore_region_param: "tbh", explore_title_param: "The tbh islet",
-                        explore_frame_param: WorldMap::TBH_FRAME, explore_narrow_param: WorldMap::TBH_FRAME,
-                        explore_bounds_param: WorldMap::TBH_BOUNDS } do %>
-            <%= tbh_islet %>
-            <path class="map-tbh__hit" d="M-80,232 a95,44 0 1,0 190,0 a95,44 0 1,0 -190,0 M-30,176 v70 h80 v-70 Z" />
-          <% end %>
-          <%= link_to map_region_path("fishing"), class: "map-fishing", aria: { label: "Go fishing at the jetty" },
-                data: { action: "explore#focus", explore_region_param: "fishing", explore_title_param: "The jetty",
-                        explore_frame_param: WorldMap::FISHING_FRAME, explore_narrow_param: WorldMap::FISHING_FRAME,
-                        explore_bounds_param: WorldMap::FISHING_BOUNDS } do %>
-            <%= fishing_islet %>
-            <path class="map-fishing__hit" d="M190,985 a92,58 0 1,0 184,0 a92,58 0 1,0 -184,0 M190,1000 L140,1090 L230,1090 Z" />
-          <% end %>
+          <%= render "home/islet_link", region: "tbh", title: "The tbh islet", label: "Visit the tbh creature on the islet",
+                frame: WorldMap::TBH_FRAME, bounds: WorldMap::TBH_BOUNDS, art: tbh_islet,
+                hit: "M-80,232 a95,44 0 1,0 190,0 a95,44 0 1,0 -190,0 M-30,176 v70 h80 v-70 Z" %>
+          <%= render "home/islet_link", region: "fishing", title: "The jetty", label: "Go fishing at the jetty",
+                frame: WorldMap::FISHING_FRAME, bounds: WorldMap::FISHING_BOUNDS, art: fishing_islet,
+                hit: "M190,985 a92,58 0 1,0 184,0 a92,58 0 1,0 -184,0 M190,1000 L140,1090 L230,1090 Z" %>
         <% else %>
           <g aria-hidden="true"><%= tbh_islet %><%= fishing_islet %></g>
         <% end %>

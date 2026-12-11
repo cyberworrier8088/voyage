@@ -36,6 +36,9 @@ module WorldMap
   end
   private_class_method :digest_url
 
+  # Map pages that open an islet instead of a region in map_states.json.
+  ISLETS = %w[fishing tbh arcade].freeze
+
   # The jetty islet in public/map3/fishing-islet.svg, framed with room on its left for the reel.
   FISHING_FRAME = "-180 768 640 480"
   FISHING_BOUNDS = "140 927 374 1090"

@@ -4,6 +4,9 @@
 # when the line goes out, and seals them into the cast token. The browser reports only the ticks where
 # the button changed state, and FishingReel replays the reel-in to decide whether and how it was caught.
 class FishingController < ApplicationController
+  include SignedRunToken
+  signed_run_token_salt "fishing"
+
   # Stardew's 600–30000 ms wait at fishing level 0, halved by bait.
   BITE_MS = 300..15_000
   CAST_TTL = 3.minutes
@@ -21,7 +24,7 @@ class FishingController < ApplicationController
     difficulty = (fish.difficulty + rod.difficulty).clamp(0, 100)
     bite_ms = (rand(BITE_MS) * rod.bite * bait.bite).round.clamp(BITE_MS)
     seed = FishingReel.new_seed
-    token = self.class.encryptor.encrypt_and_sign(
+    token = issue(
       { "id" => SecureRandom.uuid, "user_id" => current_user.id, "species" => fish.key,
         "grams" => fish.roll_grams(params[:power], bias: rod.bias), "bite_ms" => bite_ms, "seed" => seed,
         "difficulty" => difficulty, "cast_at" => Time.current.to_f },
@@ -43,7 +46,7 @@ class FishingController < ApplicationController
   end
 
   def reel
-    cast = self.class.encryptor.decrypt_and_verify(params[:token].to_s, purpose: :cast)
+    cast = read(params[:token], purpose: :cast)
     return head :unprocessable_content if cast.nil? || cast["user_id"] != current_user.id || !cast["seed"]
 
     toggles = params[:toggles] || []
@@ -70,17 +73,8 @@ class FishingController < ApplicationController
                    sprite: fish.sprite, zone: fish.zone,
                    perfect: fish_catch.perfect, record: record.nil? || fish_catch.weight_grams > record,
                    count: after[fish.key], unlocked: unlocked.map { |item| { kind: item.is_a?(FishingGear::Rod) ? "rod" : "bait", key: item.key, name: item.name } } }
-  rescue ActiveSupport::MessageEncryptor::InvalidMessage
-    head :unprocessable_content
   rescue ActiveRecord::RecordNotUnique
     head :conflict
-  end
-
-  def self.encryptor
-    @encryptor ||= ActiveSupport::MessageEncryptor.new(
-      Rails.application.key_generator.generate_key("fishing", ActiveSupport::MessageEncryptor.key_len),
-      serializer: JSON
-    )
   end
 
   private

@@ -5,7 +5,7 @@ class MapRegionsController < ApplicationController
   include CurrentCircuit
 
   def show
-    @focus_region = %w[fishing tbh].include?(params[:id]) ? { "id" => params[:id] } : region
+    @focus_region = WorldMap::ISLETS.include?(params[:id]) ? { "id" => params[:id] } : region
 
     load_map_campaigns
     load_current_circuit
