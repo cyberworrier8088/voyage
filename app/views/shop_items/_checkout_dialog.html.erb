@@ -103,8 +103,9 @@
       <label for="region_confirm" class="caps-label block">
         Type "<%= region_label %>" to confirm your region
       </label>
+      <%# Browsers compile pattern with the v flag, which rejects Regexp.escape's "\ " and drops the check. %>
       <%= render Ui::InputComponent.new(name: :region_confirm, id: "region_confirm", required: true,
-            pattern: Regexp.escape(region_label), autocomplete: "off", class: "mt-1.5",
+            pattern: region_label.gsub(%r{[\\^$.*+?()\[\]{}|/]}) { "\\#{it}" }, autocomplete: "off", class: "mt-1.5",
             html_form: "shop_order_form") %>
     </div>
     <div class="flex items-center justify-between">
