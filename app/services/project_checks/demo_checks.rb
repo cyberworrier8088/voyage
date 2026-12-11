@@ -6,6 +6,12 @@ module ProjectChecks
     check :demo_not_repo, :soft
     check :demo_reachable, :hard
     check :demo_video_public, :hard
+    check :demo_login_required, :soft
+
+    LOGIN_PATH = %r{/(log-?in|sign[-_]?in|auth|session)s?(/|\z)}i
+    PASSWORD_FIELD = /<input\b[^>]*\btype\s*=\s*["']?password\b/i
+    TEST_ACCOUNT = /\b(demo|test|guest|sample|reviewer)\s+(account|user|login|credentials)\b|
+                    \b(password|passcode|access\s+code)\s*[:=]|\bcredentials\b/ix
 
     YOUTUBE_HOSTS = %w[youtube.com youtu.be youtube-nocookie.com].freeze
     YOUTUBE_ID = /\A[\w-]{11}\z/
@@ -81,7 +87,29 @@ module ProjectChecks
       nil
     end
 
+    def demo_login_required
+      return if local_host?(host_of(ctx.demo_url))
+
+      response = ctx.demo_response
+      return if response.nil? || !response.ok? || !response.content_type.include?("html")
+
+      login = URI.parse(response.url).path.to_s.match?(LOGIN_PATH) || response.body.to_s.match?(PASSWORD_FIELD)
+      return pass(:demo_login_required) unless login
+      return pass(:demo_login_required, "The README has a test account.") if readme_text.match?(TEST_ACCOUNT)
+
+      failure(:demo_login_required, "The demo asks for a login. Add a test account in the README so reviewers " \
+                                    "don't have to sign up with their own email.", evidence: [ response.url ])
+    rescue URI::InvalidURIError
+      nil
+    end
+
     private
+
+    def readme_text
+      ctx.readme.to_s
+    rescue Context::Skip
+      ""
+    end
 
     def youtube_video_id(uri, host)
       segments = uri.path.to_s.split("/").compact_blank
