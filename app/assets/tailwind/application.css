@@ -11266,6 +11266,101 @@
     }
   }
   .arcade-market {
+    container-type: size;
+
+    & .market {
+      --market-size: min(100cqw - 1.5rem, 100cqh - 6rem);
+      display: grid;
+      gap: 0.5rem;
+      width: var(--market-size);
+    }
+    & .market__hud {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 0.75rem;
+    }
+    & .market__stat,
+    & .market__goal {
+      display: grid;
+      gap: 0.125rem;
+      font-size: var(--text-xs);
+      font-weight: 700;
+    }
+    & .market__stat:last-child {
+      text-align: right;
+    }
+    & .market__stat b {
+      font-family: var(--font-display);
+      font-size: var(--text-xl);
+      line-height: 1;
+    }
+    & .market__goal .meter {
+      margin-bottom: 0.125rem;
+    }
+    & .market__grid {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 0.25rem;
+      aspect-ratio: 1;
+      touch-action: none;
+      user-select: none;
+    }
+    & .market__tile {
+      --fall: 0;
+      --dx: 0;
+      --dy: 0;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1;
+      border-radius: 0.5rem;
+      background-color: var(--market-fill);
+      color: var(--color-cream);
+      cursor: var(--cursor-pointer);
+      transition:
+        translate var(--dur-travel) var(--ease-key),
+        scale var(--dur-swap) var(--ease-key),
+        opacity var(--dur-swap) var(--ease-key);
+    }
+    & .market__tile .sigil {
+      width: 72%;
+      height: auto;
+    }
+    & .market__tile[data-kind="0"] { --market-fill: var(--color-green-500); --sigil: url("landing/quicksand-island.png"); }
+    & .market__tile[data-kind="1"] { --market-fill: var(--color-blue-500); --sigil: url("landing/mount-blair.png"); }
+    & .market__tile[data-kind="2"] { --market-fill: var(--color-gold-500); --sigil: url("landing/merino-fields.png"); color: var(--color-shade); }
+    & .market__tile[data-kind="3"] { --market-fill: var(--color-red-500); --sigil: url("landing/pyrospokes.png"); }
+    & .market__tile[data-kind="4"] { --market-fill: var(--color-grape-500); --sigil: url("landing/ferris-city.png"); }
+    & .market__tile.is-selected {
+      scale: 0.86;
+      outline: var(--line) solid var(--color-cream);
+      outline-offset: var(--line-thin);
+    }
+    &:focus-visible .market__tile.is-cursor {
+      outline: var(--line) dashed var(--color-cream);
+      outline-offset: var(--line-thin);
+    }
+    &:focus-visible .market__tile.is-cursor.is-selected {
+      outline-style: solid;
+    }
+    & .market__tile.is-clearing {
+      scale: 0.3;
+      opacity: 0;
+    }
+    & .market__tile.is-falling {
+      translate: 0 calc(var(--fall) * -100% - var(--fall) * 0.25rem);
+      transition: none;
+    }
+    & .market__tile.is-nudged {
+      translate: calc(var(--dx) * 30%) calc(var(--dy) * 30%);
+      transition-duration: var(--dur-tap);
+    }
+    & .market__line {
+      min-height: 1.25rem;
+      font-size: var(--text-sm);
+      font-weight: 700;
+      text-align: center;
+    }
   }
 
   .map-region {
