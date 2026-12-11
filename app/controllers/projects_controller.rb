@@ -238,7 +238,6 @@ class ProjectsController < ApplicationController
   def own_page? = signed_in? && current_user.onboarded? && @project&.user == current_user
 
   def devlog_form_shown? = !@project.tutorial? && Devlog.open_for?(@project)
-  helper_method :devlog_form_shown?
 
   # 404 rather than 403 for a hidden owner's project: whether it exists is not the requester's business.
   def show_public
