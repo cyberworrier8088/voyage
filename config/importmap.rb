@@ -9,6 +9,7 @@ pin "sparks"
 pin "sound"
 pin "island_engine", preload: false
 pin "fishing_reel", preload: false
+pin_all_from "app/javascript/arcade", under: "arcade", preload: false
 pin "@hotwired/turbo-rails", to: "turbo.min.js"
 pin "@hotwired/stimulus", to: "stimulus.min.js"
 pin "@hotwired/stimulus-loading", to: "stimulus-loading.js"

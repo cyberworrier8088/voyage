@@ -1,0 +1,43 @@
+<%# locals: (records:) %>
+<% best = records.index_by { |run| [ run.game, run.variant ] } %>
+<%= render layout: "map/panel", locals: { region: "arcade", title: "Fairgrounds",
+      root: { data: { arcade_target: "panel" } }, scroll: { class: "arcade-panel" } } do %>
+  <div class="arcade__list" data-arcade-target="list">
+    <div class="arcade__well">
+      <% Arcade::GAMES.each do |key, game| %>
+        <% variants = game[:variants].presence || [ nil ] %>
+        <% shown = variants.map { |variant| best[[ key, variant ]] }.compact.first %>
+        <button type="button" class="arcade__tile" data-arcade-target="tile" data-game="<%= key %>"
+                data-variant="<%= shown&.variant %>" data-action="arcade#open" data-arcade-game-param="<%= key %>">
+          <span class="arcade__art arcade__art--<%= key %>"><%= arcade_sigil(key) %></span>
+          <span class="arcade__name"><%= arcade_tile(key)[:name] %></span>
+          <span class="arcade__best tally" data-field="best"><%= shown ? "Best #{arcade_score(key, shown.score)}" : "Not played" %></span>
+        </button>
+      <% end %>
+    </div>
+  </div>
+
+  <% Arcade::GAMES.each do |key, game| %>
+    <% tile = arcade_tile(key) %>
+    <section class="arcade__game" data-arcade-target="game" data-game="<%= key %>" data-unit="<%= tile[:unit] %>" data-units="<%= tile[:unit]&.pluralize %>"
+             aria-labelledby="arcade-title-<%= key %>" hidden>
+      <%= render Ui::BackLinkComponent.new(href: map_region_path("arcade"), label: "Games", data: { action: "arcade#back" }) %>
+      <h3 id="arcade-title-<%= key %>" class="<%= class_names("pill-heading", "arcade__title", "pill-heading--#{tile[:pill]}" => tile[:pill]) %>"><%= tile[:name] %></h3>
+      <dl class="arcade__records">
+        <% (game[:variants].presence || [ nil ]).each do |variant| %>
+          <% record = best[[ key, variant ]] %>
+          <div data-variant="<%= variant %>">
+            <dt><%= variant ? variant.capitalize : "Best" %></dt>
+            <dd class="tally" data-field="best"><%= record ? arcade_score(key, record.score) : "Not played" %></dd>
+          </div>
+        <% end %>
+      </dl>
+      <div class="arcade__keys">
+        <%= render Ui::ButtonComponent.new(:primary, label: "Resume", data: { arcade_target: "resume", action: "arcade#resume" }, hidden: true) %>
+        <%= render Ui::ButtonComponent.new(:primary, label: tile[:restart], data: { arcade_target: "restart", action: "arcade#restart" }) %>
+      </div>
+    </section>
+  <% end %>
+
+  <template data-arcade-target="toast"><%= render Ui::ToastComponent.new("Not saved", tone: :alert) %></template>
+<% end %>

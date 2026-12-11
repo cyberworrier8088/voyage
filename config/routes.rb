@@ -123,6 +123,8 @@ Rails.application.routes.draw do
   post "fishing/cast", to: "fishing#cast", as: :fishing_cast
   post "fishing/reel", to: "fishing#reel", as: :fishing_reel
   patch "fishing/gear", to: "fishing#gear", as: :fishing_gear
+  post "arcade/start", to: "arcade#start", as: :arcade_start
+  post "arcade/finish", to: "arcade#finish", as: :arcade_finish
   post "rainbow/claim", to: "rainbows#claim", as: :rainbow_claim
   post "tbh/sync", to: "tbh#sync", as: :tbh_sync
   post "tbh/buy", to: "tbh#buy", as: :tbh_buy

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_200000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -77,6 +77,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_180000) do
     t.datetime "updated_at", null: false
     t.index ["created_by_id"], name: "index_announcements_on_created_by_id"
     t.index ["published_at"], name: "index_announcements_on_published_at"
+  end
+
+  create_table "arcade_runs", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "game", null: false
+    t.string "variant"
+    t.uuid "run_id", null: false
+    t.integer "score", null: false
+    t.integer "moves", null: false
+    t.boolean "won", null: false
+    t.integer "duration_ms", null: false
+    t.datetime "created_at", null: false
+    t.index ["run_id"], name: "index_arcade_runs_on_run_id", unique: true
+    t.index ["user_id", "game", "score"], name: "index_arcade_runs_on_user_id_and_game_and_score"
   end
 
   create_table "badges", force: :cascade do |t|
@@ -1197,6 +1211,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_180000) do
   add_foreign_key "activity_days", "users"
   add_foreign_key "admin_actions", "users", column: "actor_id"
   add_foreign_key "announcements", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "arcade_runs", "users"
   add_foreign_key "badges", "users"
   add_foreign_key "campaign_enrollments", "campaign_paths"
   add_foreign_key "campaign_enrollments", "campaigns"
