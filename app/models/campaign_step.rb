@@ -20,6 +20,13 @@ class CampaignStep < ApplicationRecord
     "catch_fish" => "Catch a fish"
   }.freeze
 
+  # Progress is recorded by events, never backfilled: see Campaigns::Progress.record! and Project#count_toward_campaign.
+  COUNTING_RULES = {
+    "ship_project" => "This counts once a reviewer approves the project.",
+    "write_devlogs" => "Devlogs count once a reviewer approves their project.",
+    "catch_fish" => "Only fish you catch after reaching this step count."
+  }.freeze
+
   belongs_to :campaign, inverse_of: :steps
   belongs_to :path, class_name: "CampaignPath", foreign_key: :campaign_path_id, optional: true,
              inverse_of: :steps
