@@ -50,6 +50,10 @@ Rails.application.routes.draw do
       constraints: { username: Usernames::SEGMENT }
   get "/u/:username/projects", to: "profile_projects#show", as: :profile_projects,
       constraints: { username: Usernames::SEGMENT }
+  get "/u/:username/followers", to: "follower_lists#show", as: :profile_followers,
+      defaults: { list: "followers" }, constraints: { username: Usernames::SEGMENT }
+  get "/u/:username/following", to: "follower_lists#show", as: :profile_following,
+      defaults: { list: "following" }, constraints: { username: Usernames::SEGMENT }
 
   resources :profile_comments, only: %i[create destroy], path: "u/:username/notes"
   resources :guestbook_stickers, only: %i[create update destroy], path: "u/:username/guestbook"
@@ -63,6 +67,7 @@ Rails.application.routes.draw do
   resources :devlogs, only: [] do
     resources :comments, only: %i[create destroy], controller: "devlog_comments"
     resource :like, only: %i[create destroy]
+    resources :likers, only: :index, controller: "devlog_likers"
   end
 
   get "/feed", to: "feed#show", as: :feed
