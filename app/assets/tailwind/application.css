@@ -5521,6 +5521,7 @@
   }
 
   .project-sheet {
+    overflow: clip;
     border-width: 0;
   }
 
