@@ -664,16 +664,30 @@ class User < ApplicationRecord
 
   def hidden_from_public? = suspended? || hackatime_restricted?
 
-  # Old usernames are never freed — a reused name would let old shared links start pointing at a stranger.
-  def rename!(to)
+  RENAME_COOLDOWN = 3.days
+
+  def rename_available_at
+    username_changed_at && username_changed_at + RENAME_COOLDOWN
+  end
+
+  # Only the latest former name redirects, and only until someone else takes it.
+  def rename!(to, cooldown: true)
     previous = username
+    self.username = to
+    renaming = username_changed?
+
+    if renaming && cooldown && rename_available_at&.future?
+      errors.add(:username, "can only be changed once every 3 days")
+      return false
+    end
 
     transaction do
-      self.username = to
+      self.username_changed_at = Time.current if renaming && cooldown
       return false unless save(context: :rename)
 
-      if previous.present? && previous != username
-        FormerUsername.find_or_create_by!(username: previous) { it.user = self }
+      if renaming
+        FormerUsername.where(user_id: id).or(FormerUsername.where(username: [ previous, username ])).delete_all
+        FormerUsername.create!(user: self, username: previous) if previous.present?
       end
     end
 
@@ -760,8 +774,6 @@ class User < ApplicationRecord
       errors.add(:username, "is reserved")
     elsif Usernames.profane?(username)
       errors.add(:username, "is not allowed")
-    elsif FormerUsername.where(username: username).where.not(user_id: id).exists?
-      errors.add(:username, "has already been used by somebody else")
     end
   end
 end

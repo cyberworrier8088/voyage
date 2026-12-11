@@ -25,7 +25,7 @@ module PublicProfiles
     # Admins still reach a hidden profile, where the view shows them the suspension banner.
     return user if admin? && user&.hidden_from_public? && user.username.present?
 
-    former = FormerUsername.find_by(username: name)
+    former = FormerUsername.find_by(username: name) unless user
     if former&.user&.profile_visible?
       redirect_to_current_name(former.user)
       return nil

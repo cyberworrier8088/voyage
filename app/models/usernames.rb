@@ -79,10 +79,9 @@ module Usernames
     suffixed || "#{base.first(MAX_LENGTH - 12)}#{SecureRandom.hex(5)}"
   end
 
-  # Includes former usernames too, so a shared name can't become someone else's page.
   def self.taken?(name)
     return true if reserved?(name)
 
-    User.where(username: name).exists? || FormerUsername.where(username: name).exists?
+    User.where(username: name).exists?
   end
 end
