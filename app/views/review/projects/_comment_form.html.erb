@@ -2,8 +2,7 @@
 <%= form_with url: review_project_comments_path(project), scope: :project_event,
       id: "review_comment_form", class: "space-y-3" do |f| %>
   <%= render Ui::FieldComponent.new(form: f, name: :body, as: :text_area, rows: 3,
-        label: "Comment",
-        placeholder: "I think this is a tutorial project") %>
+        label: "Comment") %>
 
   <div class="review-decision__actions flex flex-wrap items-center justify-end gap-3">
     <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Add comment") %>

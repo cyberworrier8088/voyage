@@ -51,7 +51,7 @@
     </div>
 
     <div class="review-summary__about">
-      <% ships = LedgerEntry.where(user: project.user, kind: :shipped).count %>
+      <% ships = LedgerEntry.where(user: project.user, kind: [ :shipped, :reshipped ]).count %>
       <p class="text-sm text-ink-700">
         <%= user_link(project.user, class: "font-semibold") %>
         · <%= ships <= 1 ? "first ship" : "#{ships} ships" %>

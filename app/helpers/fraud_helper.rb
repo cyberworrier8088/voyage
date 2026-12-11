@@ -29,10 +29,10 @@ module FraudHelper
   end
 
   FRAUD_PILLS = {
-    "unchecked" => [ "No fraud report", :neutral ],
-    "pending" => [ "Fraud report pending", :grape ],
-    "passed" => [ "Fraud report passed", :green ],
-    "failed" => [ "Fraud report failed", :red ]
+    "unchecked" => [ "No report", :neutral ],
+    "pending" => [ "Pending", :grape ],
+    "passed" => [ "Passed", :green ],
+    "failed" => [ "Failed", :red ]
   }.freeze
 
   def fraud_pill(project)
