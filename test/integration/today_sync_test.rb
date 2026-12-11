@@ -43,22 +43,17 @@ class TodaySyncTest < ActionDispatch::IntegrationTest
     assert_no_enqueued_jobs only: StreakTodaySyncJob
   end
 
-  test "the owner's project page refreshes linked time once per interval; visitors don't trigger it" do
+  test "the owner's devlog payout frame refreshes linked time, not a job; visitors get neither" do
     owner = create_user(hackatime_access_token: "ht_live")
     project = create_project(user: owner)
 
     sign_in_as(create_user)
     get project_path(project)
-    assert_no_enqueued_jobs only: HackatimeRefreshJob
+    assert_select "turbo-frame#devlog_payout", count: 0
 
     sign_in_as(owner)
     get project_path(project)
-    get project_path(project)
-    assert_enqueued_jobs 1, only: HackatimeRefreshJob
-
-    travel HackatimeRefreshJob::INTERVAL + 1.second do
-      get project_path(project)
-      assert_enqueued_jobs 2, only: HackatimeRefreshJob
-    end
+    assert_select "turbo-frame#devlog_payout[src]"
+    assert_no_enqueued_jobs only: HackatimeRefreshJob
   end
 end

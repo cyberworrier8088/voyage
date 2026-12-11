@@ -18,7 +18,7 @@
       <% if owner || hours.positive? %>
         <div class="kv">
           <dt class="caps-label">Tracked</dt>
-          <dd class="kv__value tally"><%= hours %>h</dd>
+          <dd class="kv__value tally" id="project-tracked-hours"><%= hours %>h</dd>
         </div>
       <% end %>
       <% if approved_hours %>

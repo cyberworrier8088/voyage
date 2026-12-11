@@ -1,5 +1,4 @@
 <%# locals: (project:, devlog:) %>
-<% payout = Devlog.payout(project) %>
 <%= render Ui::PanelComponent.new(title: "New devlog", class: "project-devlogs", id: "devlogs") do %>
   <%= form_with model: devlog, url: project_devlogs_path(project), class: "space-y-3",
                 data: { controller: "markdown-toolbar autosave",
@@ -7,20 +6,9 @@
     <%= render "devlogs/fields", f: f, devlog: devlog, autosave: true %>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <p class="devlog-payout flex items-center gap-1.5 text-sm text-ink-600">
-        <span>
-          Covers <%= hours_words(payout.covered_seconds) %> and earns <%= pluralize(payout.coins, "coin") %>.
-          <% if payout.max? %>
-            That's the most one devlog can earn.
-          <% else %>
-            <%= hours_words(payout.seconds_to_next_coin) %> more earns the next coin.
-          <% end %>
-        </span>
-        <%= render Ui::HintComponent.new(label: "How devlog coins work", id: "hint-devlog-coins") do %>
-          Each devlog earns 1 coin per 4 hours it covers, up to <%= pluralize(Devlog::MAX_COINS, "coin") %>.
-          Leftover time carries over to your next devlog.
-        <% end %>
-      </p>
+      <%= turbo_frame_tag "devlog_payout", src: project_devlog_payout_path(project), class: "contents" do %>
+        <%= render "devlogs/payout", project: project %>
+      <% end %>
       <%= render Ui::ButtonComponent.new(:gold, type: :submit, label: "Post devlog", icon: :pencil, burst: 1,
             class: "devlog-post") %>
     </div>

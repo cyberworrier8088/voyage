@@ -126,7 +126,7 @@
             line: (queue_line if @celebrate)) %>
     <% end %>
 
-    <% if !tutorial && Devlog.open_for?(@project) %>
+    <% if devlog_form_shown? %>
       <%= render "projects/devlogs", project: @project, devlog: @devlog %>
     <% end %>
 
