@@ -3420,9 +3420,6 @@
   .map-rainbow__pot:disabled .map-rainbow__gold {
     display: none;
   }
-  .map-rainbow__pot:disabled .map-rainbow__star {
-    fill: #8a8598;
-  }
   .overview--region .map-rainbow__pot {
     pointer-events: none;
   }
