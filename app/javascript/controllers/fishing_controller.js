@@ -5,6 +5,8 @@ import { createReel, stepReel, TRACK, BAR_HEIGHT, TICK } from "fishing_reel"
 const NIBBLE_MS = 800
 const SHAKE_MS = 500
 const PERFECT_MS = 1500
+// stepReel counts the fish as in the bar from 16 units above its top, so the sprite is drawn that much lower.
+const FISH_DRAW_OFFSET = 16
 
 // Map units: the tip of the rod drawn in public/map3/fishing-islet.svg.
 const ROD_TIP = [182.1, 996.5]
@@ -284,7 +286,8 @@ export default class extends Controller {
     this.barTarget.style.height = `${BAR_HEIGHT * scale}px`
     this.barTarget.style.transform = `translateY(${at("barPos") * scale}px)`
     this.barTarget.style.opacity = g.inBar ? 1 : 0.25 + (Math.sin(now / 100) + 1) / 2 * 0.5
-    this.fishTarget.style.transform = `translateY(${at("fishPos") * scale}px)`
+    const fishFloor = TRACK - this.fishTarget.offsetHeight / scale
+    this.fishTarget.style.transform = `translateY(${Math.min(at("fishPos") + FISH_DRAW_OFFSET, fishFloor) * scale}px)`
     this.progressTarget.style.transform = `scaleY(${progress})`
     this.progressTarget.style.setProperty("--progress-hue", `${Math.round(progress * 120)}deg`)
     this.handleTarget.style.transform = `rotate(${at("reelRotation")}rad)`
