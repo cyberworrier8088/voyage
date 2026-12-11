@@ -94,9 +94,11 @@ class TbhTest < ActionDispatch::IntegrationTest
   end
 
   test "prestige level n needs n to the fourth million lifetime tbhs and keeps the lifetime score" do
+    freeze_time
     game = @clicker.create_tbh_game!(bank: 5, lifetime: 999_999, producers: { "plush" => 3 }, upgrades: [ "plush_1" ], synced_at: Time.current)
     post tbh_prestige_path, as: :json
     assert_response :unprocessable_content
+    assert_equal 1, response.parsed_body.dig("state", "to_next_prestige")
 
     assert_equal 1, TbhGame.prestige_level(15_999_999)
     game.update!(lifetime: 16_000_000)
@@ -108,6 +110,7 @@ class TbhTest < ActionDispatch::IntegrationTest
     assert_empty game.producers
     assert_empty game.upgrades
     assert_in_delta 1.2, game.click_power, 0.001
+    assert_equal 65_000_000, response.parsed_body.dig("state", "to_next_prestige")
     board = response.parsed_body["leaderboard"]
     assert_equal 1, board["rank"]
     assert_equal "@clicker", board["rows"].first["name"]
@@ -115,6 +118,7 @@ class TbhTest < ActionDispatch::IntegrationTest
 
     get overview_path
     assert_select ".tbh-prestige__text", text: /resets your tbhs, producers and upgrades/
+    assert_select "[data-tbh-target=toNextPrestige]", text: /\A65\.000 /
     File.write(Rails.root.join("tmp/screenshots/tbh-prestige-panel.html"), response.body)
   end
 
