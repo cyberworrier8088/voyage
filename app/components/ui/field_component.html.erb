@@ -10,7 +10,7 @@
   </div>
 <% else %>
   <div>
-    <%= form.label name, **label_options("caps-label mb-1.5 block") do %>
+    <%= form.label name, **label_options(@hide_label ? "sr-only" : "caps-label mb-1.5 block") do %>
       <%= label_text %>
       <% if required_note? %>
         <span class="field-note field-note--required">(required)</span>
