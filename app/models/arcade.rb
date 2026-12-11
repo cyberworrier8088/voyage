@@ -8,7 +8,7 @@ module Arcade
   GAMES = {
     "lights" => { better: :lower, variants: %w[small large], verifier: Lights.new },
     "tide" => { better: :higher, variants: [], verifier: Plausible.new(min_move_ms: 400, max_score_per_move: 2_000) },
-    "crates" => { better: :higher, variants: [], verifier: Plausible.new(min_move_ms: 50, max_score_per_move: 4) },
+    "crates" => { better: :higher, variants: [], verifier: Plausible.new(min_move_ms: 40, max_score_per_move: 1) },
     "market" => { better: :higher, variants: [], verifier: Plausible.new(min_move_ms: 300, max_score_per_move: 5_000) }
   }.freeze
 
