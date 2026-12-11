@@ -1,7 +1,7 @@
 <%# locals: (records:, counts:) %>
 <% best = records.index_by(&:species) %>
 <% rod, bait = FishingGear.equipped(current_user, counts) %>
-<%= render layout: "map/panel", locals: { region: "fishing", title: "The jetty" } do %>
+<%= render layout: "map/panel", locals: { region: "fishing", title: "The jetty", scroll: { class: "fishing-panel" } } do %>
   <div class="fishing__log" data-controller="tabs" data-tabs-key-value="zone">
     <h3 class="fishing__heading">
       Fish log <span class="fishing__tally"><span data-fishing-target="caught"><%= best.size %></span>/<%= Fish.all.size %></span>

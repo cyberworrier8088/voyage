@@ -10392,7 +10392,8 @@
     }
   }
 
-  .map-panel__scroll.tbh-panel {
+  .map-panel__scroll.tbh-panel,
+  .map-panel__scroll.fishing-panel {
     overflow-y: auto;
   }
   .tbh-panel__row {
