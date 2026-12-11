@@ -4530,6 +4530,16 @@
   .home-book__sheet .noticeboard__entry {
     padding: 0.375rem 0;
   }
+  .home-book__sheet .circuit-page {
+    height: 100%;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .home-book__sheet .circuit-page > [role="tabpanel"] {
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
   .home-book__sheet .circuit-sky__title {
     font-size: var(--text-lg);
   }
