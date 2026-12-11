@@ -112,6 +112,34 @@ class CircuitsTest < ApplicationSystemTestCase
     assert_no_selector "[aria-label='Invitations for you']"
   end
 
+  [ [ 1280, 720 ], [ 390, 844 ] ].each do |width, height|
+    test "the last member deletes the circuit from the journal on the home page at #{width}px" do
+      circuit = create_circuit(@ada)
+      3.times do |i|
+        invitee = connected_user(name: "Guest #{i}", username: "guest#{i}")
+        circuit.invitations.create!(inviter: @ada, invitee: invitee, expires_at: 2.days.from_now)
+      end
+
+      sign_in_as(@ada)
+      page.current_window.resize_to(width, height)
+      visit overview_path
+      if width < 1024
+        click_on "Open journal"
+        find("[role=tab]", text: "Circuit").click
+      else
+        find(".home-book__cover").click
+      end
+      find("#home-book-page-circuit [role=tab]", text: "Invite").click
+      screenshot "circuit-invite-in-journal-#{width}"
+      accept_confirm { click_on "Delete circuit" }
+
+      assert_text "Deleted The Night Shift"
+      assert_field "Circuit name"
+      assert circuit.reload.dissolved?
+      screenshot "circuit-deleted-from-journal-#{width}"
+    end
+  end
+
   test "an admin sees the stats and changes the threshold" do
     admin = create_user(admin: true, username: "quirrel")
     circuit = create_circuit(@ada, @bex, name: "Lantern Bearers")
