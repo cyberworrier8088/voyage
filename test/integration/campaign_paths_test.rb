@@ -40,7 +40,7 @@ class CampaignPathsTest < ActionDispatch::IntegrationTest
     enrollment.reload
     assert enrollment.at_fork?
     assert_nil enrollment.current_step
-    assert_equal 3, @user.coins
+    assert_equal 3, LedgerEntry.where(user: @user, kind: :campaign_step_completed).sum(:coins)
     assert @user.unlocked?(:profile_frame, "brass")
 
     create_devlog(create_project(user: @user))
