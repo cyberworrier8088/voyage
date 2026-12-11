@@ -8,7 +8,7 @@ const BOARD_EVERY = 6
 const BOARD_MIN_MS = 15000
 const AWAY_MIN_SECONDS = 60
 const SUFFIXES = ["million", "billion", "trillion", "quadrillion", "quintillion", "sextillion", "septillion",
-  "octillion", "nonillion", "decillion"]
+  "octillion", "nonillion", "decillion", "undecillion", "duodecillion", "tredecillion"]
 
 // Matches TbhHelper#tbh_number.
 export function formatCount(value) {

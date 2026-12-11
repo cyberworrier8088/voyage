@@ -10455,6 +10455,9 @@
     text-overflow: ellipsis;
     white-space: nowrap;
   }
+  .tbh-shop__row--upgrade .tbh-shop__name {
+    white-space: normal;
+  }
   .tbh-shop__owned {
     min-width: 1.5rem;
     text-align: right;

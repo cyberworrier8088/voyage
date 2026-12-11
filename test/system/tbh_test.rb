@@ -76,4 +76,45 @@ class TbhSystemTest < ApplicationSystemTestCase
     assert_current_path "/home"
     assert_no_selector ".tbh-spot", visible: :visible
   end
+
+  test "a late-game save sees the new producers, large prices and the new tiers" do
+    owned = Tbh::PRODUCERS.first(8).to_h { |p| [ p.key, 120 ] }.merge("multiverse" => 60, "timeline" => 12, "dream" => 1)
+    tiers = Tbh::PRODUCERS.first(8).flat_map { |p| (1..4).map { |t| "#{p.key}_#{t}" } }
+    @clicker.create_tbh_game!(producers: owned, upgrades: tiers, bank: 4e22, lifetime: 9e22, prestige: 30, synced_at: Time.current)
+
+    visit "/map/tbh"
+    assert_selector ".tbh-shop__row[data-producer=paradox]", visible: :visible
+    assert_selector ".tbh-shop__row[data-producer=myth]", visible: :visible
+    assert_no_selector ".tbh-shop__row[data-producer=law]", visible: :visible
+    assert_selector ".tbh-shop__row[data-producer=dream] [data-field=cost]", text: "trillion"
+    find(".tbh-shop__row[data-producer=myth]").execute_script("this.scrollIntoView({ block: 'center' })")
+    screenshot "tbh-late-shop"
+
+    click_on "buy 10"
+    assert_selector ".tbh-shop__row[data-producer=myth] [data-field=cost]", text: "quadrillion"
+    screenshot "tbh-late-shop-10"
+
+    click_on "upgrades"
+    assert_selector ".tbh-shop__row[data-upgrade=universe_5]", visible: :visible, text: "tbh universe (mythic)"
+    assert_selector ".tbh-shop__row[data-upgrade=multiverse_4]", visible: :visible, text: "tbh multiverse (radiant)"
+    screenshot "tbh-late-upgrades"
+
+    click_on "prestige"
+    assert_selector ".tbh-prestige__bonus", text: "+300% to everything"
+    screenshot "tbh-late-prestige"
+
+    @clicker.tbh_game.update!(producers: owned.merge("everything" => 250), upgrades: tiers + (1..7).map { |t| "everything_#{t}" })
+    visit "/map/tbh"
+    click_on "upgrades"
+    assert_selector ".tbh-shop__row[data-upgrade=everything_8]", visible: :visible, text: "tbh everything (transcendent)"
+    assert_selector ".tbh-shop__row[data-upgrade=everything_8] .tbh-shop__buy", text: "13.500 undecillion"
+    find(".tbh-shop__row[data-upgrade=everything_8]").execute_script("this.scrollIntoView({ block: 'center' })")
+    screenshot "tbh-worst-upgrade"
+
+    page.driver.browser.manage.window.resize_to(390, 844)
+    click_on "shop"
+    find(".tbh-shop__row[data-producer=everything]").execute_script("this.scrollIntoView({ block: 'center' })")
+    assert_selector ".tbh-shop__row[data-producer=everything] [data-field=cost]", text: "undecillion"
+    screenshot "tbh-worst-shop-phone"
+  end
 end
