@@ -1,34 +1,34 @@
 <% content_for :title, "#{@project.title} · #{Keep::NAME}" %>
 <%= render "projects/open_graph", project: @project, digest: @card_digest %>
 
-<div>
+<div class="project-public">
   <%= render Ui::BackLinkComponent.new(href: profile_path(@project.user.username), label: @project.user.display_name,
         class: "mb-3") %>
-  <header class="project-head project-status">
-    <div class="project-head__line">
-      <h1 class="project-head__title"><%= @project.title %></h1>
-      <%= public_status_badge(@project, class: "chip--lg") %>
-      <%= project_tag_badges(@project) %>
-    </div>
-    <% if @project.description.present? %>
-      <p class="project-head__blurb"><%= @project.description %></p>
-    <% end %>
-    <p class="project-head__meta">
-      by <%= user_link(@project.user) %><% if @project.shipped_at %> · Shipped <%= short_date(@project.shipped_at) %><% end %>
-    </p>
-  </header>
-
-  <div class="project-head__actions">
-    <% if @preview %>
-      <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Back to your view",
-            href: project_path(@project), class: "project-owner-view") %>
-    <% else %>
-      <%= render FollowButtonComponent.new(viewer: current_user, followable: @project) %>
-    <% end %>
-  </div>
-
   <div class="project-page">
-    <%= render ProjectSheetComponent.new(project: @project, owner: false) %>
+    <%= render ProjectSheetComponent.new(project: @project, owner: false) do %>
+      <header class="project-head project-status">
+        <div class="project-head__line">
+          <h1 class="project-head__title"><%= @project.title %></h1>
+          <%= public_status_badge(@project, class: "chip--lg") %>
+          <%= project_tag_badges(@project) %>
+        </div>
+        <% if @project.description.present? %>
+          <p class="project-head__blurb"><%= @project.description %></p>
+        <% end %>
+        <p class="project-head__meta">
+          by <%= user_link(@project.user) %><% if @project.shipped_at %> · Shipped <%= short_date(@project.shipped_at) %><% end %>
+        </p>
+      </header>
+
+      <div class="project-head__actions">
+        <% if @preview %>
+          <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Back to your view",
+                href: project_path(@project), class: "project-owner-view") %>
+        <% else %>
+          <%= render FollowButtonComponent.new(viewer: current_user, followable: @project) %>
+        <% end %>
+      </div>
+    <% end %>
 
     <div class="project-page__main">
     <%= render Ui::PanelComponent.new(title: "Devlogs") do %>

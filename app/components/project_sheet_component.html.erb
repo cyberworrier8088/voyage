@@ -1,4 +1,5 @@
-<aside class="plate project-sheet project-summary" aria-label="About this project">
+<%= content_tag (content? ? :section : :aside), class: class_names("plate project-sheet project-summary", "project-sheet--headed": content?),
+      aria: { label: "About this project" } do %>
   <div class="project-sheet__shot">
     <%= helpers.project_screenshot_tag(project, loading: "lazy") %>
     <% if owner && !project.screenshot_viewable? && project.owner_editable? %>
@@ -8,6 +9,9 @@
       <%= render ProjectLinksComponent.new(project: project, labelled: true, short: true) %>
     </div>
   </div>
+  <% if content? %>
+    <div class="project-sheet__head"><%= content %></div>
+  <% end %>
 
   <div class="project-sheet__body">
     <dl class="project-sheet__facts">
@@ -46,4 +50,4 @@
             empty: "No Hackatime projects linked yet." %>
     </details>
   <% end %>
-</aside>
+<% end %>
