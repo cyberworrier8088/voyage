@@ -61,7 +61,7 @@ class ArcadeSystemTest < ApplicationSystemTestCase
     page.driver.browser.action.move_to_location(x, y).click.perform
 
     assert_current_path "/map/arcade"
-    assert_selector ".map-panel[data-region=arcade]", text: "Playhouse Cay"
+    assert_selector ".map-panel[data-region=arcade]", text: "Fairgrounds"
     assert_framed WorldMap::ARCADE_FRAME
     assert_equal [ "Not played" ] * 4, all(".arcade__tile [data-field=best]").map(&:text)
     screenshot "arcade/islet-1440-list"

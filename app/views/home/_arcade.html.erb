@@ -1,6 +1,6 @@
 <%# locals: (records:) %>
 <% best = records.index_by { |run| [ run.game, run.variant ] } %>
-<%= render layout: "map/panel", locals: { region: "arcade", title: "Playhouse Cay",
+<%= render layout: "map/panel", locals: { region: "arcade", title: "Fairgrounds",
       root: { data: { arcade_target: "panel" } }, scroll: { class: "arcade-panel" } } do %>
   <div class="arcade__list" data-arcade-target="list">
     <div class="arcade__well">

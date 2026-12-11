@@ -8,7 +8,7 @@ const NUDGE_MS = 120
 const MAX_NOTCHES = 20
 const ARROWS = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }
 
-// Market Swap, the match-3 game in the Playhouse Cay shell (see arcade_controller.js).
+// Market Swap, the match-3 game in the Fairgrounds shell (see arcade_controller.js).
 export default class extends Controller {
   connect() {
     this.timers = []

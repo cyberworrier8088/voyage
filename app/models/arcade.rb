@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The Playhouse Cay games. Each verifier responds to `verify(result)` and returns the result to save,
+# The Fairgrounds games. Each verifier responds to `verify(result)` and returns the result to save,
 # possibly with a corrected score or won flag, or nil to refuse the run.
 module Arcade
   Result = Data.define(:game, :variant, :seed, :moves, :score, :won, :duration_ms)

@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import { reducedMotion } from "settings"
 
-// The Playhouse Cay panel and the shell every game runs in.
+// The Fairgrounds panel and the shell every game runs in.
 //
 // A game is a Stimulus controller in controllers/<game>_controller.js. Its identifier is the board's
 // data-game-controller, and the board is the [data-game] element in home/_arcade_spot. Opening a tile
