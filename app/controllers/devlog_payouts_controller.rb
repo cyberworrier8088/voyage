@@ -19,5 +19,10 @@ class DevlogPayoutsController < ApplicationController
                                           expires_in: REFRESH_INTERVAL, unless_exist: true)
 
     Hackatime::Refresher.call(@project).ok?
+  # A frame response without the frame shows "Content missing", so any failure keeps the cached line.
+  rescue StandardError => e
+    Sentry.capture_exception(e, extra: { project_id: @project.id })
+    @project.hackatime_links.reload
+    false
   end
 end
