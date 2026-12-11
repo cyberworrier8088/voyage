@@ -20,7 +20,7 @@
 
   <% Arcade::GAMES.each do |key, game| %>
     <% tile = arcade_tile(key) %>
-    <section class="arcade__game" data-arcade-target="game" data-game="<%= key %>" data-unit="<%= tile[:unit] %>"
+    <section class="arcade__game" data-arcade-target="game" data-game="<%= key %>" data-unit="<%= tile[:unit] %>" data-units="<%= tile[:unit]&.pluralize %>"
              aria-labelledby="arcade-title-<%= key %>" hidden>
       <%= render Ui::BackLinkComponent.new(href: map_region_path("arcade"), label: "Games", data: { action: "arcade#back" }) %>
       <h3 id="arcade-title-<%= key %>" class="<%= class_names("pill-heading", "arcade__title", "pill-heading--#{tile[:pill]}" => tile[:pill]) %>"><%= tile[:name] %></h3>

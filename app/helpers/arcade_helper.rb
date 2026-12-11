@@ -2,16 +2,16 @@
 
 module ArcadeHelper
   ARCADE_TILES = {
-    "lights" => { name: "Harbor Lights", sigil: "voyager", unit: "taps", pill: "gold", restart: "New board" },
+    "lights" => { name: "Harbor Lights", sigil: "voyager", unit: "tap", pill: "gold", restart: "New board" },
     "tide" => { name: "Tide Pop", sigil: "mount-blair", unit: nil, pill: "sky", restart: "New game" },
-    "crates" => { name: "Crate Hold", sigil: "merino-fields", unit: "rows", pill: "green", restart: "New game" },
+    "crates" => { name: "Crate Hold", sigil: "merino-fields", unit: "row", pill: "green", restart: "New game" },
     "market" => { name: "Market Swap", sigil: "ferris-city", unit: nil, pill: nil, restart: "New game" }
   }.freeze
 
   def arcade_tile(game) = ARCADE_TILES.fetch(game)
 
   def arcade_score(game, score)
-    [ number_with_delimiter(score), arcade_tile(game)[:unit] ].compact.join(" ")
+    [ number_with_delimiter(score), arcade_tile(game)[:unit]&.pluralize(score) ].compact.join(" ")
   end
 
   def arcade_sigil(game)

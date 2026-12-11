@@ -200,7 +200,8 @@ export default class extends Controller {
 
   showBest(game, variant, score) {
     const section = this.gameTargets.find((s) => s.dataset.game === game)
-    const text = [score.toLocaleString("en-US"), section.dataset.unit].filter(Boolean).join(" ")
+    const unit = score === 1 ? section.dataset.unit : section.dataset.units
+    const text = [score.toLocaleString("en-US"), unit].filter(Boolean).join(" ")
     const row = section.querySelector(`[data-variant="${variant || ""}"] [data-field=best]`)
     if (row) row.textContent = text
 
