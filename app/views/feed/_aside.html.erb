@@ -1,0 +1,30 @@
+<%# locals: (aside:) %>
+<aside class="feed-aside">
+  <% if aside.top_devlogs.any? %>
+    <section class="plate plate--sunken feed-aside__section" aria-labelledby="feed-aside-top">
+      <h2 id="feed-aside-top" class="feed-aside__title">Top devlogs this week</h2>
+      <ol class="feed-aside__rows feed-aside__rows--ranked">
+        <% aside.top_devlogs.each do |devlog| %>
+          <% likes, comments = aside.activity.like_count(devlog), aside.activity.comment_count(devlog) %>
+          <li class="feed-aside__row">
+            <%= link_to devlog.project.title, devlog_link_path(devlog), class: "feed-aside__name" %>
+            <span class="feed-aside__meta"><%= devlog.project.user.display_name %><% if likes.positive? %> · <%= pluralize(likes, "like") %><% end %><% if comments.positive? %> · <%= pluralize(comments, "comment") %><% end %></span>
+          </li>
+        <% end %>
+      </ol>
+    </section>
+  <% end %>
+  <% if aside.new_projects.any? %>
+    <section class="plate plate--sunken feed-aside__section" aria-labelledby="feed-aside-new">
+      <h2 id="feed-aside-new" class="feed-aside__title">New today</h2>
+      <ul class="feed-aside__rows">
+        <% aside.new_projects.each do |project| %>
+          <li class="feed-aside__row">
+            <%= link_to project.title, project_path(project), class: "feed-aside__name" %>
+            <span class="feed-aside__meta"><%= project.user.display_name %></span>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+</aside>

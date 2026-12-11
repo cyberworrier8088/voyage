@@ -64,6 +64,12 @@ class FeedController < ApplicationController
     @follower_counts = Follow.where(followable_type: "User", followable_id: owner_ids)
                              .group(:followable_id).count
     @next_url = next_url
+    unless turbo_frame_request?
+      @view = list_view
+      first_page = params[:after].blank? && params[:page].to_i <= 1
+      @aside = Feed::Aside.current if @view == "list" && first_page
+      @first_devlog_prompt = @tab == :latest && first_page && signed_in? && !Devlog.exists?(user_id: current_user.id)
+    end
     render_page
   end
 

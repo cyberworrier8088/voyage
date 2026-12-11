@@ -242,4 +242,84 @@ class FeedTest < ActionDispatch::IntegrationTest
     get projects_path
     assert_select ".collection--gallery a[href=?]", project_path(long)
   end
+
+  test "devlog tabs default to one column beside a side panel of listed work, and gallery drops the panel" do
+    liked = devlog_at(create_project(user: @maker, title: "Liked ledger"), 2.days.ago)
+    2.times { member.like!(liked) }
+    DevlogComment.create!(devlog: liked, author: member, body: "nice")
+    rejected = devlog_at(create_project(user: member, title: "Rejected rover"), 2.days.ago)
+    member.like!(rejected)
+    rejected.update_columns(status: Devlog.statuses[:rejected])
+    fresh = create_project(user: member, title: "Fresh kiln")
+    create_devlog(fresh)
+    older = create_project(user: member, title: "Older moss")
+    devlog_at(older, 3.days.ago)
+    create_devlog(older)
+    first_rejected = create_project(user: member, title: "Hidden synth")
+    create_devlog(first_rejected).update_columns(status: Devlog.statuses[:rejected])
+    20.times { |i| devlog_at(create_project(user: member, title: "Filler #{i}"), (i + 3).days.ago) }
+
+    sign_in_as @viewer
+    get feed_path
+    assert_select ".feed-columns .feed-list--list:not([data-controller])"
+    assert_select ".view-switch a[aria-current=true][aria-label=List]"
+    assert_select ".feed-aside" do
+      assert_select "ol li:first-child a[href=?]", devlog_link_path(liked), text: "Liked ledger"
+      assert_select "ol li:first-child .feed-aside__meta", text: "#{@maker.display_name} · 2 likes · 1 comment"
+      assert_select "a", text: "Rejected rover", count: 0
+      assert_select "ul a[href=?]", project_path(fresh), text: "Fresh kiln"
+      assert_select "ul a", count: 1
+    end
+    save_body("feed/feed-list")
+
+    frame = css_select("turbo-frame.feed-more").sole
+    get frame["src"], headers: { "Turbo-Frame" => frame["id"] }
+    assert_select ".feed-card"
+    assert_select ".feed-aside", count: 0
+
+    get popular_feed_path(view: "gallery")
+    assert_select ".feed-list[data-controller=masonry]"
+    assert_select ".feed-aside", count: 0
+    get feed_path
+    assert_select ".feed-list[data-controller=masonry]"
+    assert_equal "gallery", cookies["feed_view"]
+    assert_nil cookies["feed_projects_view"]
+    get projects_feed_path
+    assert_select ".feed-projects[data-controller=masonry]"
+  end
+
+  test "the side panel leaves out a section with no rows" do
+    devlog_at(create_project(user: @maker, title: "Quiet"), 10.days.ago)
+
+    get feed_path
+    assert_select ".feed-card"
+    assert_select ".feed-aside", count: 0
+
+    create_devlog(create_project(user: @maker, title: "Fresh kiln"))
+    get feed_path
+    assert_select ".feed-aside h2", count: 1, text: "New today"
+  end
+
+  test "a member with no devlog sees a prompt to post one on the first page of Latest only" do
+    devlog_at(create_project(user: @maker), 1.hour.ago)
+    prompt = ".feed-prompt"
+
+    get feed_path
+    assert_select prompt, count: 0
+
+    sign_in_as @viewer
+    get feed_path
+    assert_select prompt do
+      assert_select "h2", text: "Post your first devlog"
+      assert_select "a[href=?]", projects_path, text: "Projects"
+    end
+    get feed_path(after: "x")
+    assert_select prompt, count: 0
+    get popular_feed_path
+    assert_select prompt, count: 0
+
+    sign_in_as @maker
+    get feed_path
+    assert_select prompt, count: 0
+  end
 end

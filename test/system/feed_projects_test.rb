@@ -36,13 +36,20 @@ class FeedProjectsTest < ApplicationSystemTestCase
 
   def theme(name) = page.execute_script("document.cookie = 'theme=#{name}; path=/'")
 
+  # The masonry controller sets each span from a ResizeObserver callback, after `is-packed` is already on.
+  def packed_without_overlap?
+    eventually do
+      page.evaluate_script("[...document.querySelectorAll('.project-card')].every((card) => card.style.gridRowEnd)") &&
+        !page.evaluate_script(OVERLAP_JS)
+    end
+  end
+
   test "the projects tab packs cover cards and switches to rows that are kept on reload" do
     page.current_window.resize_to(1440, 1100)
     visit projects_feed_path
     assert_selector ".feed-projects.is-packed .project-card", count: 12
     assert_selector ".project-card .plate__art[title='Cover from a devlog']", count: 6
-    settle_the_screen
-    assert_not page.evaluate_script(OVERLAP_JS), "project cards overlap"
+    assert packed_without_overlap?, "project cards overlap"
 
     click_on "List"
     assert_selector ".project-row", count: 12
@@ -57,7 +64,7 @@ class FeedProjectsTest < ApplicationSystemTestCase
         %w[gallery list].each do |view|
           visit projects_feed_path(view: view)
           assert_selector(view == "list" ? ".project-row" : ".feed-projects.is-packed .project-card", count: 12)
-          assert_not page.evaluate_script(OVERLAP_JS), "project cards overlap" if view == "gallery"
+          assert packed_without_overlap?, "project cards overlap" if view == "gallery"
           screenshot "feed/projects-#{view}-#{width}-#{name}"
         end
       end

@@ -12,7 +12,7 @@
         <span class="feed-card__when">
           · <time datetime="<%= devlog.created_at.iso8601 %>"
                   title="<%= devlog.created_at.strftime("%-d %B %Y at %H:%M") %>"><%= posted_ago %></time>
-          <% if hours %>· <%= hours %>h of work<% end %>
+          <% if hours %>· <%= hours %>h<span class="feed-card__of-work"> of work</span><% end %>
         </span>
       </p>
     </div>

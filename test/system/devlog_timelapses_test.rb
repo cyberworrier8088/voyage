@@ -43,10 +43,10 @@ class DevlogTimelapsesSystemTest < ApplicationSystemTestCase
     screenshot "lapse_picker_chosen"
 
     click_on "Post devlog"
-    assert_selector ".lapse-card", count: 2
-    assert_selector ".lapse-card .lapse-pill", text: "3 Dec 2026"
-    scroll_to find(".lapse-strip"), align: :center
-    screenshot "devlog_timelapse_strip"
+    assert_selector ".devlog-media--grid .lapse-card__media", count: 2
+    assert_selector ".devlog-media .lapse-pill", text: "3 Dec 2026"
+    scroll_to find(".devlog-media--grid"), align: :center
+    screenshot "feed/project-page-timelapses"
     assert_equal %w[tl-case tl-ok], Devlog.last.timelapses.map(&:lapse_id).sort
   end
 

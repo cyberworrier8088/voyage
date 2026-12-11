@@ -27,7 +27,9 @@
         <% if Devlog.video?(item) %>
           <video src="<%= url_for(devlog.media_for_display(item)) %>" controls preload="metadata"></video>
         <% else %>
-          <%= image_tag devlog.media_for_display(item), alt: "Attached to this devlog", loading: "lazy" %>
+          <% box = item.blob.metadata.values_at("width", "height") %>
+          <%= image_tag devlog.media_for_display(item), alt: "Attached to this devlog", loading: "lazy",
+                width: box.first, height: box.last %>
         <% end %>
       <% end %>
       <% timelapses.each do |item| %>
