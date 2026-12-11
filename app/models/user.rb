@@ -331,11 +331,22 @@ class User < ApplicationRecord
   def sync_identity_notice!
     if identity_verified?
       notifications.identity.destroy_all
-    elsif onboarded? && notifications.identity.none?
-      Notification.record!(user: self, kind: :identity,
-                           title: "We need to verify your identity before we can ship prizes",
-                           body: "It usually takes 1 to 2 days.",
-                           path: Rails.application.config.hack_club_auth.base_url)
+    elsif onboarded?
+      text = identity_notice_text
+      notice = notifications.identity.first
+      if notice
+        notice.update!(text) if notice.title != text[:title]
+      else
+        Notification.record!(user: self, kind: :identity, path: Rails.application.config.hack_club_auth.base_url, **text)
+      end
+    end
+  end
+
+  def identity_notice_text
+    if ship_override?
+      { title: "We're still verifying your identity", body: "An organizer has cleared you to ship in the meantime." }
+    else
+      { title: "We need to verify your identity before we can ship prizes", body: "It usually takes 1 to 2 days." }
     end
   end
 
