@@ -18,7 +18,7 @@
           </div>
           <div class="flex gap-2">
             <%= render Ui::ButtonComponent.new(:primary, href: shop_item_path(@tutorial_stickers, region: @region),
-                  label: "Buy stickers") %>
+                  label: "Buy stickers", class: "tutorial-stickers__buy") %>
             <%= render Ui::ButtonComponent.new(:secondary, href: skip_tutorial_stickers_shop_path, method: :post,
                   label: "Skip",
                   form: { data: { turbo_confirm: "Skip the tutorial stickers even though your coins will still be spent?" } }) %>

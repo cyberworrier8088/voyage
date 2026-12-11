@@ -83,6 +83,34 @@ class TourSystemTest < ApplicationSystemTestCase
     screenshot("tour-escape-skips-to-shop")
   end
 
+  test "the shipped practice project points at Shop once, then the shop points at Buy stickers" do
+    stickers = create_tutorial_reward
+    maker = create_user(name: "Myla", email: "myla@example.com", slack_id: "U0MYLA", tour_seen_at: nil,
+                        address_line_1: "1 Crossroads Way", country: "US")
+    sign_in_as(maker)
+    visit new_project_path
+    assert_selector ".tour__card", text: Ui::TourComponent::TUTORIAL_FORM_STEPS.first[:title]
+    page.driver.browser.action.send_keys(:escape).perform
+    assert_current_path shop_path
+
+    visit project_path(maker.projects.sole)
+    assert_selector ".tour__card", text: Ui::TourComponent::TUTORIAL_DONE_STEPS.sole[:body]
+    assert_no_selector ".tour__card button", text: "Next"
+    find("#tour-title").click
+    screenshot("tour-tutorial-done-points-at-shop")
+    find(".dock__item--shop").click
+
+    assert_selector ".tour__card", text: "Welcome to the shop"
+    next_step
+    assert_selector ".tour__card", text: Ui::TourComponent::SHOP_STEPS.last[:body]
+    assert_no_selector ".tour__card button", text: "Next"
+    find("#tour-title").click
+    screenshot("tour-shop-points-at-buy-stickers")
+
+    find(".tutorial-stickers__buy").click
+    assert_current_path shop_item_path(stickers), ignore_query: true
+  end
+
   test "the walk waits for the journal to open before the quest step" do
     visit overview_path
     2.times { next_step }
