@@ -10871,11 +10871,6 @@
   .map-panel.is-playing .map-panel__head {
     display: none;
   }
-  .arcade__empty {
-    margin-bottom: 0.5rem;
-    font-size: var(--text-sm);
-    color: var(--color-ink-700);
-  }
   .arcade__well {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

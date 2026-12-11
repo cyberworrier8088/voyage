@@ -21,7 +21,7 @@ const MOUNT_TIMEOUT_MS = 10000
 const STORAGE_PREFIX = "arcade:"
 
 export default class extends Controller {
-  static targets = ["panel", "list", "empty", "tile", "game", "stage", "board", "resume", "restart", "toast"]
+  static targets = ["panel", "list", "tile", "game", "stage", "board", "resume", "restart", "toast"]
   static values = { startUrl: String, finishUrl: String }
 
   connect() {
@@ -210,7 +210,6 @@ export default class extends Controller {
       tile.dataset.variant = variant || ""
       tile.querySelector("[data-field=best]").textContent = `Best ${text}`
     }
-    this.emptyTarget.hidden = true
   }
 
   async post(url, body) {

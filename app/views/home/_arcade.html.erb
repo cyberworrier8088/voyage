@@ -3,7 +3,6 @@
 <%= render layout: "map/panel", locals: { region: "arcade", title: "Playhouse Cay",
       root: { data: { arcade_target: "panel" } }, scroll: { class: "arcade-panel" } } do %>
   <div class="arcade__list" data-arcade-target="list">
-    <p class="arcade__empty" data-arcade-target="empty" <%= "hidden" if records.any? %>>You haven't played anything yet. Pick a game to start.</p>
     <div class="arcade__well">
       <% Arcade::GAMES.each do |key, game| %>
         <% variants = game[:variants].presence || [ nil ] %>

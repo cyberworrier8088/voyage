@@ -63,7 +63,6 @@ class ArcadeSystemTest < ApplicationSystemTestCase
     assert_current_path "/map/arcade"
     assert_selector ".map-panel[data-region=arcade]", text: "Playhouse Cay"
     assert_framed WorldMap::ARCADE_FRAME
-    assert_text "You haven't played anything yet. Pick a game to start."
     assert_equal [ "Not played" ] * 4, all(".arcade__tile [data-field=best]").map(&:text)
     screenshot "arcade/islet-1440-list"
 
@@ -117,7 +116,6 @@ class ArcadeSystemTest < ApplicationSystemTestCase
     assert focused?(".arcade__tile[data-game=tide]"), "focus returns to the tile"
     assert page.evaluate_script("Array.isArray(window.arcadeCalls)"), "Games goes back without a page load"
     assert_selector ".arcade__tile[data-game=tide] [data-field=best]", text: "Best 1,240"
-    assert_no_text "You haven't played anything yet."
     find(".arcade__tile[data-game=tide]").send_keys(:escape)
     assert_current_path "/home"
     assert_no_selector ".map-panel[data-region=arcade]", visible: :visible
