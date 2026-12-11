@@ -20,7 +20,7 @@ export default class extends Controller {
   }
 
   observeAll() {
-    this.element.querySelectorAll(".feed-card, .feed-more, .feed-end").forEach((item) => this.resizes.observe(item))
+    this.element.querySelectorAll(".feed-card, .project-card, .feed-more, .feed-end").forEach((item) => this.resizes.observe(item))
   }
 
   pack(item) {

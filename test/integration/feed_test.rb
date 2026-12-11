@@ -135,4 +135,111 @@ class FeedTest < ActionDispatch::IntegrationTest
     assert_select "##{dom_id(stale, :feed)}", count: 0
     save_body("feed-popular")
   end
+
+  def bare_project(title)
+    project = create_project(user: member, title: title)
+    project.screenshot.purge
+    project.reload
+  end
+
+  def timelapse_on(devlog, id, **attrs)
+    DevlogTimelapse.create!({ devlog: devlog, lapse_id: id, name: id, hackatime_project: "thing",
+                              playback_url: "https://cdn.lapse.example/#{id}.mp4",
+                              thumbnail_url: "https://cdn.lapse.example/#{id}.jpg",
+                              duration: 754, recorded_at: 1.day.ago }.merge(attrs))
+  end
+
+  def card_for(project) = "a.project-card[href='#{project_path(project)}']"
+
+  test "projects take a cover from listed devlog images, then available timelapses, else show no art" do
+    imaged = bare_project("Imaged")
+    devlog_at(imaged, 3.hours.ago).tap { |d| d.media.attach(screenshot_upload(as: "older.png")) }
+    devlog_at(imaged, 2.hours.ago).tap { |d| d.media.attach(screenshot_upload(as: "newest.png")) }
+    devlog_at(imaged, 1.hour.ago).tap do |d|
+      d.media.attach(screenshot_upload(as: "rejected.png"))
+      d.update_columns(status: Devlog.statuses[:rejected])
+    end
+
+    lapsed = bare_project("Lapsed")
+    timelapse_on(devlog_at(lapsed, 3.hours.ago), "kept")
+    timelapse_on(devlog_at(lapsed, 2.hours.ago), "gone", unavailable_at: 1.hour.ago)
+    timelapse_on(devlog_at(lapsed, 1.hour.ago), "hidden").devlog.update_columns(status: Devlog.statuses[:rejected])
+
+    bare = bare_project("Bare")
+    devlog_at(bare, 4.hours.ago)
+    shot = create_project(user: member, title: "Shot")
+    devlog_at(shot, 5.hours.ago).tap { |d| d.media.attach(screenshot_upload(as: "ignored.png")) }
+
+    get projects_feed_path
+
+    assert_select "#{card_for(imaged)} .plate__art[title='Cover from a devlog'] img" do |img|
+      assert_match "newest", img.sole["src"]
+    end
+    assert_select "#{card_for(lapsed)} .plate__art[title='Cover from a devlog'] img[src=?]",
+                  "https://cdn.lapse.example/kept.jpg"
+    assert_select "#{card_for(bare)} .plate__art", count: 0
+    assert_select "#{card_for(shot)} .plate__art:not([title]) img[alt='Screenshot of Shot']"
+    %w[older rejected hidden gone ignored].each { |name| assert_no_match(/#{name}\.(webp|png|jpg)/, response.body) }
+    save_body("feed/projects-covers")
+  end
+
+  test "loading covers costs the same number of queries for two projects as for six" do
+    count_for = lambda do
+      queries = 0
+      counter = ->(*, payload) { queries += 1 unless payload[:name].in?(%w[SCHEMA TRANSACTION]) || payload[:cached] }
+      ActiveSupport::Notifications.subscribed(counter, "sql.active_record") { get projects_feed_path }
+      assert_response :ok
+      queries
+    end
+    add_pair = lambda do
+      devlog_at(bare_project("Image"), 1.hour.ago).media.attach(screenshot_upload)
+      timelapse_on(devlog_at(bare_project("Lapse"), 1.hour.ago), SecureRandom.hex(4))
+    end
+
+    add_pair.call
+    two = count_for.call
+    2.times { add_pair.call }
+
+    assert_equal two, count_for.call
+    assert_select ".plate__art[title='Cover from a devlog']", count: 6
+  end
+
+  test "the projects tab switches to rows that stay rows on later pages, in a cookie of its own" do
+    25.times { |i| devlog_at(create_project(user: member, title: "Project #{i}"), (i + 1).minutes.ago) }
+    long = bare_project("Icewind Suite (Dirge of Coppelia / Nemesis of Coppelius) and a much longer tail")
+    devlog_at(long, 30.seconds.ago)
+
+    get projects_feed_path
+    assert_select ".feed-projects .project-card", count: FeedController::PROJECTS_PER
+    assert_select ".view-switch a[aria-current=true][aria-label=Gallery]"
+
+    get projects_feed_path(view: "list")
+    assert_select ".project-row", count: FeedController::PROJECTS_PER
+    assert_select ".project-card", count: 0
+    assert_select ".view-switch a[aria-current=true][aria-label=List]"
+    assert_select "a.project-row[href=?]", project_path(long) do
+      assert_select ".project-row__initial", text: "I"
+      assert_select ".project-row__meta", text: /#{Regexp.escape(long.user.display_name)} · 1m ago/
+    end
+    save_body("feed/projects-list")
+
+    frame = css_select("turbo-frame.feed-more").sole
+    get frame["src"], headers: { "Turbo-Frame" => frame["id"] }
+    assert_select ".project-row", count: 2
+    assert_select ".project-card", count: 0
+
+    get projects_feed_path
+    assert_select ".project-row", count: FeedController::PROJECTS_PER
+
+    get feed_path(view: "gallery")
+    get projects_feed_path
+    assert_select ".project-row", count: FeedController::PROJECTS_PER
+    assert_equal "list", cookies["feed_projects_view"]
+    assert_equal "gallery", cookies["feed_view"]
+    assert_nil cookies["list_view"]
+
+    sign_in_as long.user
+    get projects_path
+    assert_select ".collection--gallery a[href=?]", project_path(long)
+  end
 end

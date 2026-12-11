@@ -36,11 +36,15 @@ class FeedController < ApplicationController
                                                               screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD)
                   .offset((page - 1) * PROJECTS_PER).limit(PROJECTS_PER + 1).to_a
     @projects = rows.first(PROJECTS_PER)
-    @next_url = projects_feed_path(as_of: as_of_param, page: page + 1) if rows.size > PROJECTS_PER
+    @covers = Feed::ProjectCovers.for(@projects)
+    @view = list_view("gallery")
+    @next_url = projects_feed_path(as_of: as_of_param, page: page + 1, view: @view) if rows.size > PROJECTS_PER
     render_page
   end
 
   private
+
+  def list_view_cookie = action_name == "projects" ? :feed_projects_view : :feed_view
 
   def latest(scope, per_project: Feed::LatestPage::PER_PROJECT)
     page = Feed::LatestPage.new(scope, cursor: params[:after], per_project: per_project)

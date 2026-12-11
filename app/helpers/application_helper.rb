@@ -163,10 +163,19 @@ module ApplicationHelper
     "approved" => [ "Approved", :green ]
   }.freeze
 
-  def project_screenshot_tag(project, **options)
+  def project_screenshot_tag(project, cover: nil, **options)
     return image_tag(project.screenshot_card, alt: "Screenshot of #{project.title}", **options) if project.screenshot_viewable?
+    return image_tag(cover, alt: "", **options) if cover
 
     image_tag("screenshot_placeholder.svg", alt: "", width: 1600, height: 1000, **options)
+  end
+
+  def short_time_ago(time)
+    seconds = (Time.current - time).to_i
+    if seconds < 1.hour then "#{[ seconds / 60, 1 ].max}m ago"
+    elsif seconds < 1.day then "#{seconds / 1.hour}h ago"
+    else "#{seconds / 1.day}d ago"
+    end
   end
 
   def status_badge(project, position: nil, coins: 0, **options)

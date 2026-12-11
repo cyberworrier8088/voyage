@@ -13,12 +13,17 @@
               aria: { current: @tab == tab ? "page" : nil } %>
       <% end %>
     </div>
+    <% if @tab == :projects %>
+      <div class="book__tools"><%= render Ui::ViewSwitchComponent.new(current: @view) %></div>
+    <% end %>
   </nav>
 
   <div class="book__page">
   <% if (@tab == :projects ? @projects : @devlogs).any? %>
-    <% if @tab == :projects %>
-      <div class="collection collection--gallery"><%= render "feed/items" %></div>
+    <% if @tab == :projects && @view == "list" %>
+      <div class="project-rows"><%= render "feed/items" %></div>
+    <% elsif @tab == :projects %>
+      <div class="collection collection--gallery feed-projects" data-controller="masonry"><%= render "feed/items" %></div>
     <% else %>
       <div class="feed-list" data-controller="masonry"><%= render "feed/items" %></div>
     <% end %>
