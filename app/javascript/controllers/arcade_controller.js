@@ -147,6 +147,7 @@ export default class extends Controller {
     this.listTarget.hidden = view !== "list"
     this.gameTargets.forEach((section) => { section.hidden = section.dataset.game !== view })
     this.panelTarget.classList.toggle("is-playing", view !== "list")
+    this.element.classList.toggle("overview--playing", view !== "list")
     this.boardTargets.forEach((board) => { if (board.dataset.game !== view) board.hidden = true })
   }
 

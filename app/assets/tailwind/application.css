@@ -10962,6 +10962,10 @@
   .arcade-spot > * {
     position: absolute;
   }
+  /* The weather canvas and the cursor layer are siblings of the zoom layer, after it in the stage. */
+  .overview--playing .map-stage__zoom {
+    z-index: 1;
+  }
   .arcade-spot__stage {
     left: var(--arcade-left);
     top: var(--arcade-top);
