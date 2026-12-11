@@ -7,10 +7,11 @@
   <div class="space-y-4 xl:col-start-2 xl:row-start-1">
     <%= render "admin/users/standing", user: @user %>
 
+    <% balance = "#{@user.coins} earned · #{@user.spendable_coins} to spend" %>
     <% if current_user.super_admin? %>
       <%= render Ui::PanelComponent.new(title: "Coins", dense: true) do |panel| %>
         <% panel.with_action do %>
-          <span class="tally text-sm font-bold"><%= @user.coins %> earned · <%= @user.spendable_coins %> to spend</span>
+          <span class="tally text-sm font-bold"><%= balance %></span>
         <% end %>
         <%= form_with scope: :adjustment, url: admin_user_coin_adjustments_path(@user), class: "space-y-3" do |f| %>
           <div class="grid grid-cols-[6.5rem_minmax(0,1fr)] items-start gap-2">
@@ -35,6 +36,10 @@
             <% end %>
           </ul>
         <% end %>
+      <% end %>
+    <% else %>
+      <%= render Ui::PanelComponent.new(title: "Coins", dense: true) do %>
+        <p class="tally text-sm font-bold"><%= balance %></p>
       <% end %>
     <% end %>
 
