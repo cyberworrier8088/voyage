@@ -1,9 +1,11 @@
 <% o = @overview %>
-<div class="grid grid-cols-2 gap-3 lg:grid-cols-5">
+<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
   <%= render Ui::StatComponent.new(label: "Signups", value: o[:signups].value,
         hint: stat_delta(o[:signups]), tone: stat_delta_tone(o[:signups])) %>
   <%= render Ui::StatComponent.new(label: "Active today", value: o[:dau].value,
         hint: "#{o[:dau].previous} yesterday", tone: :sky) %>
+  <%= render Ui::StatComponent.new(label: "Coded 15m+ today", value: o[:coders].value,
+        hint: "#{o[:coders].previous} yesterday", tone: :green) %>
   <%= render Ui::StatComponent.new(label: "Active this week", value: o[:wau].value,
         hint: stat_delta(o[:wau]), tone: stat_delta_tone(o[:wau])) %>
   <%= render Ui::StatComponent.new(label: "Active this month", value: o[:mau].value,
@@ -20,5 +22,6 @@
         title: "Daily active members and signups",
         x_labels: o[:daily].map { |d| d[:on].strftime("%-d %b") },
         series: [ { label: "Active", values: o[:daily].map { |d| d[:active] }, tone: :grape },
+                  { label: "Coded 15m+", values: o[:daily].map { |d| d[:coders] }, tone: :green },
                   { label: "Signups", values: o[:daily].map { |d| d[:signups] }, tone: :gold } ]) %>
 <% end %>
