@@ -1,6 +1,7 @@
+<%# locals: (region:, title:, label:, frame:, bounds:, art:, hit:, narrow: frame) %>
 <%= link_to map_region_path(region), class: "map-#{region}", aria: { label: label },
       data: { action: "explore#focus", explore_region_param: region, explore_title_param: title,
-              explore_frame_param: frame, explore_narrow_param: frame, explore_bounds_param: bounds } do %>
+              explore_frame_param: frame, explore_narrow_param: narrow, explore_bounds_param: bounds } do %>
   <%= art %>
   <path class="map-<%= region %>__hit" d="<%= hit %>" />
 <% end %>

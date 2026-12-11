@@ -11,6 +11,7 @@ class MapRegionsController < ApplicationController
     load_current_circuit
     @fish_records = FishCatch.records_for(current_user)
     @fish_counts = FishCatch.counts_for(current_user)
+    @arcade_records = ArcadeRun.records_for(current_user)
     load_tbh_game
     @locked = submissions_locked?
     load_map_weather

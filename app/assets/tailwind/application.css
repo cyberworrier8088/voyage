@@ -10844,6 +10844,170 @@
     color: var(--color-ink-700);
   }
 
+  .map-arcade {
+    cursor: var(--cursor-pointer);
+    outline: none;
+  }
+  .map-arcade__hit {
+    fill: transparent;
+  }
+  .overview:not(.overview--region) .map-arcade:focus-visible .map-islets {
+    filter: var(--map-night) drop-shadow(5px 0 0 var(--color-map-ring)) drop-shadow(-5px 0 0 var(--color-map-ring))
+      drop-shadow(0 5px 0 var(--color-map-ring)) drop-shadow(0 -5px 0 var(--color-map-ring));
+  }
+  @media (hover: hover) {
+    .overview:not(.overview--region) .map-arcade:hover .map-islets {
+      filter: var(--map-night) drop-shadow(5px 0 0 var(--color-map-ring)) drop-shadow(-5px 0 0 var(--color-map-ring))
+        drop-shadow(0 5px 0 var(--color-map-ring)) drop-shadow(0 -5px 0 var(--color-map-ring));
+    }
+  }
+  .overview--region .map-arcade {
+    pointer-events: none;
+  }
+
+  .map-panel__scroll.arcade-panel {
+    overflow-y: auto;
+  }
+  .map-panel.is-playing .map-panel__head {
+    display: none;
+  }
+  .arcade__empty {
+    margin-bottom: 0.5rem;
+    font-size: var(--text-sm);
+    color: var(--color-ink-700);
+  }
+  .arcade__well {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem;
+    padding: 0.375rem;
+    border-radius: 1rem;
+    background-color: var(--color-soft-fill);
+  }
+  .arcade__tile {
+    display: grid;
+    gap: 0.125rem;
+    padding: 0.375rem 0.375rem 0.5rem;
+    border-radius: 0.75rem;
+    background-color: var(--color-paper-50);
+    text-align: left;
+    cursor: var(--cursor-pointer);
+  }
+  @media (hover: hover) {
+    .arcade__tile:hover {
+      background-color: var(--color-paper-200);
+    }
+  }
+  .arcade__tile:focus-visible {
+    background-color: var(--color-paper-200);
+    outline: 3px solid var(--color-blue-700);
+    outline-offset: 2px;
+  }
+  .arcade__art {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 2 / 1;
+    margin-bottom: 0.25rem;
+    border-radius: 0.5rem;
+    color: var(--color-cream);
+  }
+  .arcade__art--lights { background-color: var(--color-shade); color: var(--color-gold-500); }
+  .arcade__art--tide { background-color: var(--color-blue-500); }
+  .arcade__art--crates { background-color: var(--color-wood-500); }
+  .arcade__art--market { background-color: var(--color-grape-500); }
+  .arcade__sigil {
+    height: auto;
+    width: 32%;
+  }
+  .arcade__name {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.2;
+  }
+  .arcade__best {
+    font-size: var(--text-xs);
+    color: var(--color-ink-700);
+  }
+  .arcade__game {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+  }
+  .arcade__game[hidden] {
+    display: none;
+  }
+  .arcade__title {
+    justify-self: stretch;
+    font-size: var(--text-2xl);
+  }
+  .arcade__records {
+    display: grid;
+    justify-self: stretch;
+    gap: 0.25rem;
+  }
+  .arcade__records > div {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-field);
+    background-color: var(--color-paper-100);
+  }
+  .arcade__records dt {
+    color: var(--color-ink-700);
+  }
+  .arcade__records dd {
+    font-weight: 700;
+  }
+  .arcade__keys {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .arcade-spot > * {
+    position: absolute;
+  }
+  .arcade-spot__stage {
+    left: var(--arcade-left);
+    top: var(--arcade-top);
+    width: var(--arcade-width);
+    height: var(--arcade-height);
+  }
+  @media (width < 64rem) {
+    .arcade-spot {
+      position: static;
+    }
+    .arcade-spot__stage {
+      inset: 0.5rem;
+      width: auto;
+      height: auto;
+    }
+  }
+  .arcade-board {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-plate);
+    background-color: var(--color-shade);
+    color: var(--color-cream);
+    pointer-events: auto;
+    overflow: hidden;
+  }
+  .arcade-board:focus-visible {
+    outline: 3px solid var(--color-paper-50);
+    outline-offset: 3px;
+  }
+
+  .arcade-lights {
+  }
+  .arcade-tide {
+  }
+  .arcade-crates {
+  }
+  .arcade-market {
+  }
+
   .map-region {
     cursor: var(--cursor-pointer);
     outline: none;

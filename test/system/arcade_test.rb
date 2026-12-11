@@ -1,0 +1,192 @@
+# frozen_string_literal: true
+
+require "application_system_test_case"
+
+# The shell is tested with a stub game registered from the test, since each real game ships in its own phase.
+# Ways it could fail: the islet is covered or opens the wrong frame, the board lands under the panel, a tile
+# doesn't mount its game or start a run, Escape closes the islet instead of going back, focus is lost on the
+# way back, Resume is never offered, a finish is posted twice or not retried, or the best doesn't update.
+module ArcadeSteps
+  STUB_GAME = <<~JS
+    const done = arguments[arguments.length - 1]
+    const { imports } = JSON.parse(document.querySelector("script[type=importmap]").textContent)
+    import(imports["@hotwired/stimulus"]).then(({ Controller }) => {
+      window.arcadeCalls = []
+      window.Stimulus.register("arcade-stub", class extends Controller {
+        mount({ seed, state }) { window.arcadeCalls.push(["mount", seed, state]); this.element.textContent = `Seed ${seed}` }
+        pause() { window.arcadeCalls.push(["pause"]) }
+        resume() { window.arcadeCalls.push(["resume"]) }
+      })
+      document.querySelectorAll(".arcade-board").forEach((board) => { board.dataset.gameController = "arcade-stub" })
+      done(true)
+    }, (error) => done(String(error)))
+  JS
+
+  def stub_games
+    assert_equal true, page.evaluate_async_script(STUB_GAME)
+  end
+
+  def assert_framed(view_box)
+    framed = eventually { page.evaluate_script("document.querySelector('.overview__stage-svg').getAttribute('viewBox')") == view_box }
+    assert framed, "the map is framed on #{view_box}"
+  end
+
+  def rect(selector)
+    page.evaluate_script("document.querySelector(#{selector.to_json}).getBoundingClientRect().toJSON()")
+  end
+end
+
+class ArcadeSystemTest < ApplicationSystemTestCase
+  include ArcadeSteps
+
+  HIT_POINT = <<~JS
+    (() => {
+      const hit = document.querySelector(".map-arcade__hit")
+      const box = hit.getBBox()
+      const p = new DOMPoint(box.x + box.width * 0.5, box.y + box.height * 0.6).matrixTransform(hit.getScreenCTM())
+      return [Math.round(p.x), Math.round(p.y), document.elementFromPoint(p.x, p.y)?.closest("a")?.className?.baseVal]
+    })()
+  JS
+
+  setup do
+    @player = sign_in_as(create_user(username: "player"))
+  end
+
+  test "the islet lists the games, runs one in the shell, and Escape steps back to the list, then the map" do
+    visit "/home"
+    resize_viewport(1440, 900)
+    assert_selector ".overview--explored"
+    x, y, hit = page.evaluate_script(HIT_POINT)
+    assert_equal "map-arcade", hit, "the islet is covered at its click point"
+    page.driver.browser.action.move_to_location(x, y).click.perform
+
+    assert_current_path "/map/arcade"
+    assert_selector ".map-panel[data-region=arcade]", text: "Playhouse Cay"
+    assert_framed WorldMap::ARCADE_FRAME
+    assert_text "You haven't played anything yet. Pick a game to start."
+    assert_equal [ "Not played" ] * 4, all(".arcade__tile [data-field=best]").map(&:text)
+    screenshot "arcade/islet-1440-list"
+
+    stub_games
+    click_on "Market Swap"
+    assert_selector ".arcade__game[data-game=market] .pill-heading", text: "Market Swap"
+    assert_button "New game", class: "key--primary"
+    assert eventually { page.evaluate_script("window.arcadeCalls.some(([call, seed]) => call === 'mount' && seed > 0)") }
+    assert focused?(".arcade-board[data-game=market]")
+    assert_board_clears_panel
+    screenshot "arcade/islet-1440-game"
+
+    board = find(".arcade-market")
+    board.execute_script("this.dispatchEvent(new CustomEvent('arcade:change', { bubbles: true, detail: { state: { moved: 1 } } }))")
+    board.send_keys(:escape)
+    assert_current_path "/map/arcade"
+    assert_selector ".arcade__tile", count: 4
+    assert focused?(".arcade__tile[data-game=market]"), "focus returns to the tile"
+    assert_includes page.evaluate_script("window.arcadeCalls.map(([call]) => call)"), "pause"
+
+    click_on "Market Swap"
+    assert_button "New game", class: "key--secondary"
+    click_on "Resume"
+    assert_no_button "Resume"
+    calls = page.evaluate_script("window.arcadeCalls")
+    assert_includes calls, [ "mount", calls.find { it[0] == "mount" }[1], { "moved" => 1 } ]
+    assert_equal [ "resume" ], calls.last
+
+    sleep 0.7
+    board.execute_script("this.dispatchEvent(new CustomEvent('arcade:finished', { bubbles: true, detail: { moves: [[0, 1], [1, 2]], score: 1240, won: false } }))")
+    assert_selector ".arcade__game[data-game=market] [data-field=best]", text: "1,240"
+    run = @player.arcade_runs.sole
+    assert_equal [ "market", 1240, 2 ], [ run.game, run.score, run.moves ]
+
+    click_on "New game"
+    assert eventually { page.evaluate_script("window.arcadeCalls.filter(([call]) => call === 'mount').length") == 3 }
+    page.execute_script(<<~JS)
+      window.finishAttempts = 0
+      window.__realFetch = window.fetch
+      window.fetch = (url, init) => url.includes("finish") ? (window.finishAttempts++, Promise.reject(new TypeError("offline"))) : window.__realFetch(url, init)
+    JS
+    board.execute_script("this.textContent = 'Final board'; this.dispatchEvent(new CustomEvent('arcade:finished', { bubbles: true, detail: { moves: [1], score: 10, won: false } }))")
+    assert_selector ".toast", text: "Not saved"
+    assert_equal 2, page.evaluate_script("window.finishAttempts")
+    assert_selector ".arcade-market", text: "Final board"
+    page.execute_script("window.fetch = window.__realFetch")
+    assert_equal 1, @player.arcade_runs.count
+
+    click_on "Games"
+    assert focused?(".arcade__tile[data-game=market]"), "focus returns to the tile"
+    assert page.evaluate_script("Array.isArray(window.arcadeCalls)"), "Games goes back without a page load"
+    assert_selector ".arcade__tile[data-game=market] [data-field=best]", text: "Best 1,240"
+    assert_no_text "You haven't played anything yet."
+    find(".arcade__tile[data-game=market]").send_keys(:escape)
+    assert_current_path "/home"
+    assert_no_selector ".map-panel[data-region=arcade]", visible: :visible
+  end
+
+  test "the board stays clear of the panel at 1280x720 and 1024x768" do
+    visit "/home"
+    [ [ 1280, 720 ], [ 1024, 768 ] ].each do |width, height|
+      resize_viewport(width, height)
+      visit "/map/arcade"
+      assert_framed WorldMap::ARCADE_FRAME
+      screenshot "arcade/islet-#{width}-list"
+      stub_games
+      click_on "Tide Pop"
+      assert_selector ".arcade__game[data-game=tide]", visible: :visible
+      assert_board_clears_panel
+      screenshot "arcade/islet-#{width}-game"
+    end
+
+    # Turbo caches the page through explore#reset, which leaves the islet's depth.
+    page.execute_script("document.dispatchEvent(new Event('turbo:before-cache'))")
+    assert_no_selector ".arcade-tide", visible: :visible
+    assert_includes page.evaluate_script("window.arcadeCalls.map(([call]) => call)"), "pause"
+  end
+
+  private
+
+  def resize_viewport(width, height)
+    chrome = page.evaluate_script("[window.outerWidth - window.innerWidth, window.outerHeight - window.innerHeight]")
+    page.current_window.resize_to(width + chrome[0], height + chrome[1])
+  end
+
+  def assert_board_clears_panel
+    card = rect(".map-panel[data-region=arcade] .map-panel__card")
+    board = rect(".arcade-spot__stage")
+    assert_operator board["width"], :>, 250
+    assert_operator board["left"], :>=, card["right"], "the board overlaps the panel"
+  end
+
+  def focused?(selector)
+    page.evaluate_script("document.activeElement.matches(#{selector.to_json})")
+  end
+end
+
+class ArcadeMobileSystemTest < ApplicationSystemTestCase
+  include ArcadeSteps
+
+  # Firefox won't shrink a window below 500px, so phones are emulated in Chrome.
+  driven_by :selenium, using: :headless_chrome, options: { name: :mobile_chrome } do |options|
+    options.add_emulation(device_metrics: { width: MobileViewport::WIDTH, height: MobileViewport::HEIGHT,
+                                            pixelRatio: 2, touch: true, mobile: true })
+  end
+
+  test "on a phone the board fills the map above the panel" do
+    sign_in_as(create_user(username: "player"))
+    visit "/map/arcade"
+    assert_framed WorldMap::ARCADE_NARROW
+    assert_selector ".arcade__tile", count: 4
+    find(".arcade__tile[data-game=market]").execute_script("this.scrollIntoView({ block: 'center' })")
+    screenshot "arcade/islet-390-list"
+
+    stub_games
+    click_on "Crate Hold"
+    assert_selector ".arcade__game[data-game=crates]", visible: :visible
+    page.execute_script("window.scrollTo(0, 0)")
+    board = rect(".arcade-spot__stage")
+    stage = rect(".overview__stage")
+    assert_operator board["bottom"], :<=, rect(".map-panel[data-region=arcade] .map-panel__card")["top"], "the board sits above the panel"
+    assert_in_delta stage["width"] - 16, board["width"], 1, "the board fills the map"
+    assert_equal MobileViewport::WIDTH, page.evaluate_script("document.documentElement.scrollWidth"), "no sideways scroll"
+    screenshot "arcade/islet-390-game"
+  end
+end

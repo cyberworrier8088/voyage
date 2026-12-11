@@ -1,0 +1,13 @@
+<% frame = WorldMap::ARCADE_FRAME.split.map(&:to_f) %>
+<% board = WorldMap::ARCADE_BOARD %>
+<div class="map-trail-frame arcade-spot" data-map-zoom-target="trail" data-region="arcade" hidden
+     style="--arcade-left: <%= ((board[:x] - frame[0]) / frame[2] * 100).round(2) %>%; --arcade-top: <%= ((board[:y] - frame[1]) / frame[3] * 100).round(2) %>%; --arcade-width: <%= (board[:width] / frame[2] * 100).round(2) %>%; --arcade-height: <%= (board[:height] / frame[3] * 100).round(2) %>%"
+     data-action="keydown.esc@window->arcade#escape:capture arcade:change->arcade#change arcade:finished->arcade#finished arcade:restart->arcade#restart">
+  <div class="arcade-spot__stage" data-arcade-target="stage" hidden>
+    <% Arcade::GAMES.each do |key, game| %>
+      <div class="arcade-board arcade-<%= key %>" data-arcade-target="board" data-game="<%= key %>"
+           data-game-controller="<%= key %>" data-variant="<%= game[:variants].first %>"
+           role="group" aria-label="<%= arcade_tile(key)[:name] %>" tabindex="0" hidden></div>
+    <% end %>
+  </div>
+</div>
