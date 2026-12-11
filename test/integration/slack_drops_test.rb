@@ -249,13 +249,18 @@ class SlackDropsTest < ActionDispatch::IntegrationTest
   end
 
   test "refuses someone banned on Hackatime" do
-    create_user(slack_id: "UALICE", hackatime_trust_level: "red")
+    alice = create_user(slack_id: "UALICE", hackatime_trust_level: "red")
     drop = huddle_drop(participants: { "UALICE" => 10.minutes.ago })
 
     perform_enqueued_jobs { claim(drop, "UALICE") }
 
     assert_nil drop.reload.claimed_at
     assert_includes @ephemerals.last["text"], "banned on Hackatime"
+
+    sign_in_as(create_user(admin: true))
+    get "/admin/users/#{alice.id}"
+    assert_includes response.body, "Can't collect Slack drops while banned on Hackatime."
+    save_artifact("admin_user_drops_hackatime_banned", response.body, ext: "html")
   end
 
   test "an admin disables and re-enables someone's drops from their user page" do
