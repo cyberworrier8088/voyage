@@ -320,7 +320,7 @@ export default class extends Controller {
     this.resultTarget.hidden = false
   }
 
-  log({ key, species, grams, zone, entry, record, count, unlocked }) {
+  log({ key, species, grams, zone, record, count, unlocked }) {
     const tile = this.element.querySelector(`#fish-tile-${key}`)
     const detail = this.element.querySelector(`#fish-${key}`)
     if (!tile || !detail) return
@@ -331,8 +331,6 @@ export default class extends Controller {
       tile.setAttribute("aria-label", species)
       detail.classList.add("is-caught")
       field("name").textContent = species
-      field("entry").textContent = entry
-      field("entry").hidden = false
       detail.querySelector(".fishing__stats").hidden = false
       this.bump(this.caughtTarget)
       this.bump(this.zoneCaughtTargets.find((target) => target.dataset.zone === zone))
