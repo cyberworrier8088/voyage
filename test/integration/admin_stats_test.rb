@@ -124,6 +124,37 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
     assert_equal "2", active.at(".stat__value").text
   end
 
+  test "coding DAU counts members with 15 minutes on Voyage-linked Hackatime projects that day" do
+    coder = connected_user(time_zone: "Australia/Sydney")
+    create_project(user: coder, hackatime_names: %w[engine])
+    side_project = connected_user
+    create_project(user: side_project, hackatime_names: %w[voyage-thing])
+    short_day = connected_user
+    create_project(user: short_day, hackatime_names: %w[tiny])
+
+    stub_hackatime_hours(40 * 60)
+    stub_hackatime_ai_seconds(20 * 60, account: coder.hackatime_user_id)
+    stub_hackatime_ai_seconds(10 * 60, account: side_project.hackatime_user_id)
+    [ coder, side_project ].each { |user| Streaks::Backfill.call(user, limit: 1) }
+    stub_hackatime_hours(10 * 60)
+    Streaks::Backfill.call(short_day, limit: 1)
+
+    sydney_day = Time.find_zone("Australia/Sydney").local(2026, 10, 6)
+    assert_requested :get, %r{/users/#{coder.hackatime_user_id}/stats},
+                     query: hash_including("filter_by_project" => "engine",
+                                           "start_date" => sydney_day.utc.iso8601,
+                                           "end_date" => sydney_day.end_of_day.utc.iso8601)
+    assert_not_requested :get, %r{/users/#{short_day.hackatime_user_id}/stats}
+    assert_equal [ 20 * 60, 10 * 60, 0 ],
+                 [ coder, side_project, short_day ].map { |user| user.activity_days.sole.linked_seconds }
+
+    ActivityDay.where(user: coder).update_all(on: "2026-10-06")
+    get admin_stats_path
+    save_body("activity_coding")
+    coded = css_select(".stat").find { |stat| stat.at(".stat__label").text == "Coded 15m+ today" }
+    assert_equal "1", coded.at(".stat__value").text
+  end
+
   test "unknown filter values fall back to the defaults" do
     get admin_stats_path(tab: "nope", range: "999d", segment: "robots")
     assert_response :success
