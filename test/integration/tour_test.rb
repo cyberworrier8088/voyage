@@ -28,7 +28,8 @@ class TourTest < ActionDispatch::IntegrationTest
     steps = JSON.parse(css_select("[data-controller='tour']").first["data-tour-steps-value"])
     titles = steps.pluck("title")
 
-    assert_equal [ "Open your journal", "Your journal" ], titles.values_at(2, 3)
+    assert steps[2]["await_journal"]
+    assert_equal "Your journal", titles[3]
     assert_select steps[3]["target"], count: 1
   end
 
@@ -73,7 +74,7 @@ class TourTest < ActionDispatch::IntegrationTest
     get new_project_path
 
     steps = JSON.parse(css_select("[data-controller='tour']").first["data-tour-steps-value"])
-    step = steps.find { it["title"] == "Link Hackatime" }
+    step = steps.find { it["target"] == ".time-tracked" }
 
     assert step["open"]
     assert_select step["target"], text: /Connect Hackatime/
@@ -94,7 +95,8 @@ class TourTest < ActionDispatch::IntegrationTest
     steps = JSON.parse(css_select("[data-controller='tour']").first["data-tour-steps-value"])
 
     assert_equal Ui::TourComponent::PROJECTS_STEPS.size, steps.size
-    assert_equal "Start a practice project", steps.last["title"]
+    assert_equal "a[href='/projects/new']", steps.last["target"]
+    assert steps.last["hold"]
     assert_select "a[href=?]", new_project_path
   end
 

@@ -177,7 +177,7 @@ class SecurityAuditTest < ActionDispatch::IntegrationTest
   test "campaign rewards have a maximum and every change is logged" do
     campaign = create_published_campaign
     step = campaign.steps.first
-    sign_in_as create_user(admin: true)
+    sign_in_as create_user(role: :super_admin)
 
     patch admin_campaign_path(campaign), params: {
       campaign: { gem_reward: 1_000, steps_attributes: { "0" => { id: step.id, kind: step.kind, coins: 1_000_000 } } }
