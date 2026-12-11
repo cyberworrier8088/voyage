@@ -58,20 +58,21 @@
     <div class="space-y-3">
       <% ShopItemRegion.regions.each_key do |key| %>
         <% row = item.shop_item_regions.find { |r| r.region == key } %>
-        <div class="group flex flex-wrap items-center gap-x-4 gap-y-2 rounded-field bg-ground-100 px-3 py-2"
+        <%# Not group-has-[:checked]: it compiles to a global :has(:checked) rule that slows style recalc on every page. %>
+        <div class="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-field bg-ground-100 px-3 py-2"
              data-region="<%= key %>">
           <%= render Ui::InputComponent.new(name: "shop_item[regions][#{key}][available]", as: :check_box,
-                value: "1", checked: row.nil? || row.available?, id: "regions_#{key}") %>
+                value: "1", checked: row.nil? || row.available?, id: "regions_#{key}", class: "peer") %>
           <label for="regions_<%= key %>" class="w-32 text-sm font-semibold">
             <%= ShopItemRegion::LABELS.fetch(key) %>
           </label>
-          <span class="hidden items-center gap-2 group-has-[:checked]:flex">
+          <span class="hidden items-center gap-2 peer-checked:flex">
             <%= render Ui::InputComponent.new(name: "shop_item[regions][#{key}][hours]", as: :number_field,
                   value: row&.hours, min: 0, class: "w-24",
                   aria: { label: "Hours for #{ShopItemRegion::LABELS.fetch(key)}" }) %>
             <span class="text-xs text-ink-500">hours</span>
           </span>
-          <span class="flex-1 group-has-[:checked]:hidden">
+          <span class="flex-1 peer-checked:hidden">
             <%= render Ui::InputComponent.new(name: "shop_item[regions][#{key}][reason]",
                   value: row&.unavailable_reason, placeholder: "No vendor", class: "w-full",
                   aria: { label: "Reason unavailable in #{ShopItemRegion::LABELS.fetch(key)}" }) %>
