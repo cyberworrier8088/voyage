@@ -26,9 +26,43 @@ class TbhTest < ActionDispatch::IntegrationTest
     game.update!(producers: { "pile" => 10 }, bank: 0)
     travel 3.days do
       post tbh_sync_path, params: { clicks: 0 }, as: :json
-      assert_in_delta 10 * TbhGame::OFFLINE_CAP.to_i, game.reload.bank, 1
+      assert_in_delta 10 * TbhGame::OFFLINE_CAP.to_i * TbhGame::AWAY_SHARE, game.reload.bank, 1
       assert_equal TbhGame::OFFLINE_CAP.to_i, response.parsed_body.dig("away", "seconds")
     end
+  end
+
+  test "heartbeats from any page keep full-rate income, and a longer gap pays the away share" do
+    freeze_time
+    game = @clicker.create_tbh_game!(producers: { "pile" => 10 }, synced_at: Time.current)
+
+    travel 60.seconds
+    post heartbeat_path, params: { path: "/projects" }
+    assert_response :no_content
+    assert_in_delta 600, game.reload.bank, 0.01
+
+    travel 10.minutes
+    post heartbeat_path, params: { path: "/projects" }
+    assert_in_delta 600 + 6_000 * TbhGame::AWAY_SHARE, game.reload.bank, 0.01
+
+    other = create_user(username: "noclicker")
+    sign_in_as(other)
+    post heartbeat_path, params: { path: "/projects" }
+    assert_response :no_content
+    assert_nil other.reload.tbh_game, "a heartbeat doesn't start a game"
+  end
+
+  test "the shop shows the first eight producers and two past the furthest one owned" do
+    game = @clicker.create_tbh_game!(synced_at: Time.current)
+    assert_equal Tbh::PRODUCERS.first(8), Tbh::PRODUCERS.select { |p| game.shown?(p) }
+
+    game.update!(producers: { "universe" => 1 })
+    get overview_path
+    assert_select ".tbh-shop__row[data-producer=timeline]:not([hidden])"
+    assert_select ".tbh-shop__row[data-producer=dream][hidden]"
+    File.write(Rails.root.join("tmp/screenshots/tbh-shop-producers.html"), response.body)
+    post tbh_sync_path, params: { clicks: 0 }, as: :json
+    assert response.parsed_body.dig("state", "producers", "multiverse", "shown")
+    assert_not response.parsed_body.dig("state", "producers", "dream", "shown")
   end
 
   test "the shop sells only what the bank covers and what has unlocked" do
@@ -58,12 +92,13 @@ class TbhTest < ActionDispatch::IntegrationTest
     File.write(Rails.root.join("tmp/tbh-buy.json"), response.body)
   end
 
-  test "prestige needs a cube of a million lifetime tbhs and keeps the lifetime score" do
+  test "prestige level n needs n to the fourth million lifetime tbhs and keeps the lifetime score" do
     game = @clicker.create_tbh_game!(bank: 5, lifetime: 999_999, producers: { "plush" => 3 }, upgrades: [ "plush_1" ], synced_at: Time.current)
     post tbh_prestige_path, as: :json
     assert_response :unprocessable_content
 
-    game.update!(lifetime: 8_000_000)
+    assert_equal 1, TbhGame.prestige_level(15_999_999)
+    game.update!(lifetime: 16_000_000)
     post tbh_prestige_path, params: { leaderboard: true }, as: :json
     assert_response :success
     game.reload

@@ -6,11 +6,15 @@ class TbhGame < ApplicationRecord
   belongs_to :user
 
   OFFLINE_CAP = 8.hours
+  # Visible pages send a heartbeat every minute (heartbeat_controller.js), which syncs the game; a
+  # longer gap means nobody had the site open.
+  PRESENT_GAP = 150.seconds
+  AWAY_SHARE = 0.10
   CLICK_WINDOW = 30.seconds
   CLICKS_PER_SECOND = 20
   CLICK_SLACK = 5
-  # Cookie Clicker's cube-root prestige, with a million tbhs where it has a trillion cookies.
-  PRESTIGE_UNIT = 1_000_000.0
+  # Level n needs n**4 million lifetime tbhs.
+  PRESTIGE_UNIT = 1_000_000
   PRESTIGE_BONUS = 0.10
   BOARD_SIZE = 10
   BOARD_TTL = 30.seconds
@@ -32,6 +36,12 @@ class TbhGame < ApplicationRecord
   def owned(key) = producers.fetch(key, 0)
 
   def bought?(upgrade) = upgrades.include?(upgrade.key)
+
+  # The first eight always show; past them, the shop shows the next two after the furthest one owned.
+  def shown?(producer)
+    furthest = Tbh::PRODUCERS.rindex { |p| owned(p.key).positive? } || -1
+    Tbh::PRODUCERS.index(producer) < [ furthest + 3, 8 ].max
+  end
 
   def multiplier = 1 + prestige * PRESTIGE_BONUS
 
@@ -75,7 +85,9 @@ class TbhGame < ApplicationRecord
     end
   end
 
-  def prestige_gain = [ Math.cbrt(lifetime / PRESTIGE_UNIT).floor - prestige, 0 ].max
+  def self.prestige_level(lifetime) = Integer.sqrt(Integer.sqrt((lifetime / PRESTIGE_UNIT).floor))
+
+  def prestige_gain = [ self.class.prestige_level(lifetime) - prestige, 0 ].max
 
   Settlement = Data.define(:seconds, :passive)
 
@@ -83,7 +95,7 @@ class TbhGame < ApplicationRecord
   # the passive income came to so the page can say what came in while the person was away.
   def sync!(clicks, now: Time.current)
     elapsed = synced_at ? (now - synced_at).clamp(0, OFFLINE_CAP) : 0
-    passive = rate * elapsed
+    passive = rate * elapsed * (elapsed > PRESENT_GAP ? AWAY_SHARE : 1)
     earn(passive)
     claimable = ([ elapsed, CLICK_WINDOW ].min * CLICKS_PER_SECOND).ceil + CLICK_SLACK
     clicks = clicks.to_i.clamp(0, claimable)
@@ -122,7 +134,7 @@ class TbhGame < ApplicationRecord
     {
       bank: bank, lifetime: lifetime, rate: rate, click_power: click_power, manual_clicks: manual_clicks,
       prestige: prestige, prestige_gain: prestige_gain, upgrade_hint: upgrade_hint, bonus: (prestige * PRESTIGE_BONUS * 100).round,
-      producers: Tbh::PRODUCERS.to_h { |p| [ p.key, { owned: owned(p.key), cost: cost(p), cost_10: cost(p, 10) } ] },
+      producers: Tbh::PRODUCERS.to_h { |p| [ p.key, { owned: owned(p.key), cost: cost(p), cost_10: cost(p, 10), shown: shown?(p) } ] },
       upgrades: Tbh::UPGRADES.to_h { |u| [ u.key, bought?(u) ? "bought" : (available?(u) ? "available" : "locked") ] }
     }
   end

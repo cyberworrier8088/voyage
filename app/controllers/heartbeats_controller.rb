@@ -5,7 +5,10 @@ class HeartbeatsController < ApplicationController
   throttle to: 10, within: 1.minute, by: -> { current_user&.id || request.remote_ip }, with: -> { head :too_many_requests }
 
   def create
-    PageActivity.record!(current_user, page: PageActivity.page_for(params[:path])) unless impersonating?
+    unless impersonating?
+      PageActivity.record!(current_user, page: PageActivity.page_for(params[:path]))
+      current_user.tbh_game&.with_lock { current_user.tbh_game.sync!(0) }
+    end
     head :no_content
   end
 end

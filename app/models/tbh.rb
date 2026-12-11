@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # The catalogue for the clicker on the tbh islet: what can be bought and what it does. Prices and
-# rates follow Cookie Clicker's first eight buildings; each copy of a producer costs 15% more.
+# rates follow Cookie Clicker's buildings; each copy of a producer costs 15% more.
 module Tbh
   COST_GROWTH = 1.15
 
@@ -18,11 +18,27 @@ module Tbh
     Producer.new(key: "factory", name: "tbh factory", blurb: "Stamps out tbhs on a never-ending belt.", cost: 130_000, rate: 260),
     Producer.new(key: "moon", name: "tbh moon", blurb: "A whole moon made of tbhs.", cost: 1_400_000, rate: 1_400),
     Producer.new(key: "portal", name: "tbh portal", blurb: "Pulls in tbhs from other worlds.", cost: 20_000_000, rate: 7_800),
-    Producer.new(key: "universe", name: "tbh universe", blurb: "Every star is a tbh.", cost: 330_000_000, rate: 44_000)
+    Producer.new(key: "universe", name: "tbh universe", blurb: "Every star is a tbh.", cost: 330_000_000, rate: 44_000),
+    Producer.new(key: "multiverse", name: "tbh multiverse", blurb: "Every other universe is full of tbhs too.", cost: 5.1e9, rate: 260_000),
+    Producer.new(key: "timeline", name: "tbh timeline", blurb: "Every year that ever happened has more tbhs in it.", cost: 7.5e10, rate: 1.6e6),
+    Producer.new(key: "dream", name: "tbh dream", blurb: "Everyone who falls asleep dreams of tbhs.", cost: 1e12, rate: 1e7),
+    Producer.new(key: "paradox", name: "tbh paradox", blurb: "A tbh that made itself, which made it.", cost: 1.4e13, rate: 6.5e7),
+    Producer.new(key: "myth", name: "tbh myth", blurb: "Every story ever told turns out to be about a tbh.", cost: 1.7e14, rate: 4.3e8),
+    Producer.new(key: "law", name: "tbh law", blurb: "A rule of physics says there must be more tbhs.", cost: 2.1e15, rate: 2.9e9),
+    Producer.new(key: "number", name: "tbh number", blurb: "Counting higher always ends at another tbh.", cost: 2.6e16, rate: 2.1e10),
+    Producer.new(key: "void", name: "tbh void", blurb: "Where nothing was, a tbh is.", cost: 3.1e17, rate: 1.5e11),
+    Producer.new(key: "idea", name: "tbh idea", blurb: "Just thinking of a tbh makes one.", cost: 7.1e18, rate: 1.1e12),
+    Producer.new(key: "reality", name: "tbh reality", blurb: "The world itself agrees to be tbhs.", cost: 1.2e20, rate: 8.3e12),
+    Producer.new(key: "eternity", name: "tbh eternity", blurb: "Forever is full of tbhs, and it's still going.", cost: 1.9e21, rate: 6.4e13),
+    Producer.new(key: "everything", name: "tbh everything", blurb: "There's nothing left that isn't a tbh.", cost: 2.7e22, rate: 5.1e14)
   ].freeze
 
   # Each tier doubles its producer: [copies owned to unlock, price as a multiple of the producer's, name suffix].
-  TIERS = [ [ 1, 10, "polished" ], [ 10, 50, "gilded" ], [ 25, 500, "legendary" ] ].freeze
+  # Saves store upgrades as "<producer>_<tier>", so tiers and producers are only ever appended.
+  TIERS = [
+    [ 1, 10, "polished" ], [ 10, 50, "gilded" ], [ 25, 500, "legendary" ], [ 50, 5e4, "radiant" ],
+    [ 100, 5e6, "mythic" ], [ 150, 5e8, "celestial" ], [ 200, 5e11, "eternal" ], [ 250, 5e14, "transcendent" ]
+  ].freeze
 
   CLICK_UPGRADES = [
     Upgrade.new(key: "click_1", name: "Firm clicks", blurb: "Each click earns double.", cost: 100, clicks: 100, effect: "double_click"),

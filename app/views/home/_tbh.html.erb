@@ -20,7 +20,7 @@
     </div>
     <ul class="tbh-shop" data-tbh-target="producers">
       <% Tbh::PRODUCERS.each do |producer| %>
-        <li class="tbh-shop__row" data-producer="<%= producer.key %>" title="<%= producer.blurb %>">
+        <li class="tbh-shop__row" data-producer="<%= producer.key %>" title="<%= producer.blurb %>" <%= "hidden" unless game.shown?(producer) %>>
           <span class="tbh-shop__name"><%= producer.name %></span>
           <span class="tbh-shop__owned" data-field="owned"><%= game.owned(producer.key) %></span>
           <button type="button" class="tbh-shop__buy" data-action="tbh#buy" data-tbh-producer-param="<%= producer.key %>" disabled>
