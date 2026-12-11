@@ -99,13 +99,15 @@ class FeedCardsTest < ActionDispatch::IntegrationTest
     save_body("feed-cards-media-pages")
 
     assert_select "##{dom_id(five, :feed)} .devlog-media-pages[tabindex='0'][aria-label='Attachments']", count: 1
+    assert_select "##{dom_id(five, :feed)} .devlog-media-dot", count: 2
+    assert_select "##{dom_id(five, :feed)} .devlog-media-dot[aria-current=true][aria-label='Page 1 of 2']", count: 1
     assert_select "##{dom_id(five, :feed)} .devlog-media-pages > .devlog-media.devlog-media--grid", count: 2 do |pages|
       assert_select pages.first, "> img", count: 4
       assert_select pages.last, "> img", count: 1
       assert_select pages.last, ".lapse-card__media", count: 1
     end
     assert_select "##{dom_id(four, :feed)} .devlog-media-pages", count: 0
-    assert_select "##{dom_id(four, :feed)} .devlog-card__media:not([tabindex]):not([aria-label])", count: 1
+    assert_select "##{dom_id(four, :feed)} .devlog-card__media [tabindex], ##{dom_id(four, :feed)} .devlog-media-dots", count: 0
     assert_select "##{dom_id(four, :feed)} .devlog-media--grid > img", count: 4
 
     get project_path(@project)
