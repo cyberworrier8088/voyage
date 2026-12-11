@@ -30,6 +30,7 @@ class User < ApplicationRecord
 
   has_many :campaign_enrollments, dependent: :destroy
   has_many :fish_catches, dependent: :destroy
+  has_many :arcade_runs, dependent: :delete_all
   has_many :map_chat_messages, dependent: :delete_all
   has_one :tbh_game, dependent: :destroy
   acts_as_follower
