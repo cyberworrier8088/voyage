@@ -6,7 +6,7 @@
       </p>
     <% end %>
     <% if earlier_comments.any? %>
-      <details class="comment-earlier">
+      <details class="comment-earlier" data-controller="comment-earlier">
         <summary class="link text-xs"><%= "Show #{pluralize(earlier_comments.size, 'earlier comment')}" %></summary>
         <ol class="comment-list">
           <% earlier_comments.each do |comment| %>
