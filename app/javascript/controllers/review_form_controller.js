@@ -5,11 +5,11 @@ export default class extends Controller {
     "kind", "pane", "verdict", "button", "hours", "hoursFields",
     "hoursInput", "aiToggle", "justification", "internal", "quality",
     "hardware", "hardwareItem", "hardwareComponent", "hardwareOverride", "hardwareError",
-    "rejectionTemplates", "message", "was", "openNext",
+    "rejectionTemplates", "message", "was", "openNext", "total",
     "preview", "previewVerdict", "previewHours", "previewWas", "previewMessage", "previewJustification",
     "previewApproveOnly", "previewCoins"
   ]
-  static values = { defaultHours: Number }
+  static values = { defaultHours: Number, devlogCoins: Number, coinsPerHour: Number }
 
   connect() {
     this.show()
@@ -18,6 +18,7 @@ export default class extends Controller {
   }
 
   hoursMoved() {
+    this.updateTotal()
     if (!this.hasJustificationTarget) return
 
     const typed = this.hasHoursInputTarget ? Number(this.hoursInputTarget.value) : NaN
@@ -57,15 +58,30 @@ export default class extends Controller {
       this.previewHoursTarget.textContent = `${hours.toFixed(1)}h`
       this.previewWasTarget.textContent =
         hours === this.defaultHoursValue ? "" : `(was ${this.defaultHoursValue.toFixed(1)}h)`
-      if (this.hasPreviewCoinsTarget) {
-        const { devlogCoins, coinsPerHour } = this.previewCoinsTarget.dataset
-        const coins = Math.floor(hours * Number(coinsPerHour)) + Number(devlogCoins)
-        this.previewCoinsTarget.textContent = `${coins} ${coins === 1 ? "coin" : "coins"}`
-      }
+      if (this.hasPreviewCoinsTarget) this.previewCoinsTarget.textContent = this.coinsLabel(hours)
       this.previewJustificationTarget.textContent = form.elements["review_decision[justification]"].value
     }
 
     this.previewTarget.showModal()
+  }
+
+  coinsLabel(hours) {
+    const coins = Math.floor(hours * this.coinsPerHourValue) + this.devlogCoinsValue
+    return `${coins} ${coins === 1 ? "coin" : "coins"}`
+  }
+
+  updateTotal() {
+    if (!this.hasTotalTarget || !this.hasHoursInputTarget) return
+
+    const typed = this.hoursInputTarget.value.trim()
+    const hours = Number(typed)
+    this.totalTarget.hidden = this.kind !== "approve" || typed === "" || !Number.isFinite(hours)
+    if (!this.totalTarget.hidden) this.totalTarget.textContent = `${hours.toFixed(1)}h · ${this.coinsLabel(hours)}`
+  }
+
+  get kind() {
+    const input = this.kindTargets.find((element) => element.type === "hidden" || element.checked)
+    return input ? input.value : "comment"
   }
 
   send(event) {
@@ -115,7 +131,7 @@ export default class extends Controller {
   }
 
   show() {
-    const kind = this.kindTarget.value
+    const kind = this.kind
     const decision = kind === "approve" || kind === "reject"
     const pane = decision ? "decision" : kind
 
@@ -135,7 +151,9 @@ export default class extends Controller {
       element.hidden = kind !== "approve"
       element.disabled = kind !== "approve"
     })
+    if (kind !== "approve" && this.hasHardwareErrorTarget) this.hardwareErrorTarget.hidden = true
     this.rejectionTemplatesTargets.forEach((element) => { element.hidden = kind !== "reject" })
+    this.updateTotal()
     // Disabled, not just hidden: a hidden-but-enabled invalid input blocks submission of an unrelated verdict.
     this.hoursFieldsTargets.forEach((element) => { element.disabled = kind !== "approve" })
 

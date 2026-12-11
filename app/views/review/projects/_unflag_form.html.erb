@@ -5,7 +5,7 @@
         label: "Internal note",
         placeholder: "Typo already fixed in the latest commit, doesn't need a second look") %>
 
-  <div class="flex justify-end">
+  <div class="review-decision__actions flex justify-end">
     <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Return to the queue") %>
   </div>
 <% end %>

@@ -3,41 +3,41 @@
                    "rejected" => "Rejected", "approved" => "Approved" }
    admin_back_to(list_labels.fetch(review_queue_params["list"], "Review"), review_root_path(review_queue_params)) %>
 
-<header class="page-header mb-4">
-  <div class="page-header__row page-header__row--actions flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-    <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
-      <h1 class="headline min-w-0 text-2xl sm:text-3xl"><%= @project.title %></h1>
-      <%= status_badge(@project) %>
-      <% if @queue_position %>
-        <span class="text-sm text-ink-500"><%= @queue_position %> of <%= @queue_total %> waiting</span>
-      <% end %>
-    </div>
-    <div class="flex flex-wrap items-center gap-2">
-      <% if @project.submitted? %>
-        <%= button_to "Skip", review_project_skip_path(@project), params: review_queue_params,
-              class: "key key--secondary key--sm" %>
-      <% end %>
-      <% if admin? || @project.claimed_by_id == current_user.id %>
-        <details class="review-more relative">
-          <summary class="key key--secondary key--sm tap-target list-none">More</summary>
-          <div class="plate absolute right-0 z-30 mt-2 flex w-48 flex-col items-stretch gap-1 p-2">
-            <% if @project.claimed_by_id == current_user.id %>
-              <%= button_to "Release", review_project_claim_path(@project), method: :delete, params: review_queue_params,
-                    class: "min-h-11 w-full rounded-md px-2 text-left text-sm font-semibold hover:bg-paper-200" %>
-            <% end %>
-            <% if admin? %>
-              <%= link_to "Open in admin", admin_project_path(@project),
-                    class: "flex min-h-11 items-center rounded-md px-2 text-sm font-semibold hover:bg-paper-200" %>
-            <% end %>
-          </div>
-        </details>
-      <% end %>
-    </div>
-  </div>
-</header>
-
 <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
   <div class="min-w-0 space-y-4">
+    <header class="page-header">
+      <div class="page-header__row page-header__row--actions flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <div class="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
+          <h1 class="headline min-w-0 text-2xl sm:text-3xl"><%= @project.title %></h1>
+          <%= status_badge(@project) %>
+          <% if @queue_position %>
+            <span class="text-sm text-ink-500"><%= @queue_position %> of <%= @queue_total %> waiting</span>
+          <% end %>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <% if @project.submitted? %>
+            <%= button_to "Skip", review_project_skip_path(@project), params: review_queue_params,
+                  class: "key key--secondary key--sm" %>
+          <% end %>
+          <% if admin? || @project.claimed_by_id == current_user.id %>
+            <details class="review-more relative">
+              <summary class="key key--secondary key--sm tap-target list-none">More</summary>
+              <div class="plate absolute right-0 z-30 mt-2 flex w-48 flex-col items-stretch gap-1 p-2">
+                <% if @project.claimed_by_id == current_user.id %>
+                  <%= button_to "Release", review_project_claim_path(@project), method: :delete, params: review_queue_params,
+                        class: "min-h-11 w-full rounded-md px-2 text-left text-sm font-semibold hover:bg-paper-200" %>
+                <% end %>
+                <% if admin? %>
+                  <%= link_to "Open in admin", admin_project_path(@project),
+                        class: "flex min-h-11 items-center rounded-md px-2 text-sm font-semibold hover:bg-paper-200" %>
+                <% end %>
+              </div>
+            </details>
+          <% end %>
+        </div>
+      </div>
+    </header>
+
     <% if @open_return %>
       <%= render "review/projects/return_form", review_return: @open_return %>
     <% end %>
