@@ -15,25 +15,27 @@
   <% grid = entries.many? %>
   <% pages = entries.each_slice(4).to_a %>
   <% paged = pages.many? %>
-  <%= tag.div class: [ "mt-3", ("devlog-media-pages" if paged) ],
-        tabindex: (0 if paged), aria: { label: ("Attachments" if paged) } do %>
-    <% pages.each do |page| %>
-      <div class="devlog-media <%= 'devlog-media--grid' if grid %>">
-        <% page.each do |item| %>
-          <% if item.is_a?(DevlogTimelapse) %>
-            <div><%= render "devlogs/timelapse", item: item %></div>
-          <% elsif Devlog.video?(item) %>
-            <video src="<%= url_for(devlog.media_for_display(item)) %>" controls preload="metadata"
-                   class="<%= 'max-h-96' unless grid %> w-full bg-ink-900"></video>
-          <% else %>
-            <% box = item.blob.metadata.values_at("width", "height") %>
-            <%= image_tag devlog.media_for_display(item), alt: "Attached to this devlog", loading: "lazy",
-                  width: box.first, height: box.last,
-                  class: [ ("h-auto max-h-96 object-contain" unless grid), "w-full bg-ground-100" ] %>
+  <%= tag.div class: "mt-3", data: { controller: ("media-pages" if paged) } do %>
+    <%= tag.div(**devlog_media_track_attributes(paged)) do %>
+      <% pages.each do |page| %>
+        <div class="devlog-media <%= 'devlog-media--grid' if grid %>">
+          <% page.each do |item| %>
+            <% if item.is_a?(DevlogTimelapse) %>
+              <div><%= render "devlogs/timelapse", item: item %></div>
+            <% elsif Devlog.video?(item) %>
+              <video src="<%= url_for(devlog.media_for_display(item)) %>" controls preload="metadata"
+                     class="<%= 'max-h-96' unless grid %> w-full bg-ink-900"></video>
+            <% else %>
+              <% box = item.blob.metadata.values_at("width", "height") %>
+              <%= image_tag devlog.media_for_display(item), alt: "Attached to this devlog", loading: "lazy",
+                    width: box.first, height: box.last,
+                    class: [ ("h-auto max-h-96 object-contain" unless grid), "w-full bg-ground-100" ] %>
+            <% end %>
           <% end %>
-        <% end %>
-      </div>
+        </div>
+      <% end %>
     <% end %>
+    <%= render "devlogs/media_dots", count: pages.size if paged %>
   <% end %>
 <% end %>
 
