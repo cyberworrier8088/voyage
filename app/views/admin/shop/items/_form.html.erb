@@ -8,8 +8,7 @@
       <%= render Ui::FieldComponent.new(form: f, name: :name, required: true, maxlength: 120) %>
       <div class="grid gap-5 sm:grid-cols-2">
         <%= render Ui::FieldComponent.new(form: f, name: :tier, as: :select,
-              choices: ShopItem.tiers.keys.map { |t| [ t.humanize, t ] }, include_blank: true,
-              hint: "Price band from the catalogue.") %>
+              choices: ShopItem.tiers.keys.map { |t| [ t.humanize, t ] }, include_blank: true) %>
         <%= render Ui::FieldComponent.new(form: f, name: :kind, as: :select,
               choices: ShopItem.kinds.keys.map { |k| [ ShopItem::KIND_LABELS.fetch(k, k.humanize), k ] },
               hint: "A re-import sets this back.") %>
@@ -49,7 +48,7 @@
             hint: "Priced at the tutorial payout, one per person. Only listed for someone who just finished the tutorial.") %>
       <%= render Ui::FieldComponent.new(form: f, name: :fulfilment_instructions, as: :text_area,
             rows: 4, label: "Fulfilment instructions",
-            note: "staff only", hint: "How to get the item to the buyer.") %>
+            note: "staff only") %>
     </div>
   <% end %>
 

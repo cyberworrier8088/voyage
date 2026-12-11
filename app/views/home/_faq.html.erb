@@ -1,10 +1,7 @@
-<%# locals: (title:, items:, subtitle: nil) %>
+<%# locals: (title:, items:) %>
 <section id="dirt">
   <div>
     <h2 class="pill-heading pill-heading--inline"><%= title %></h2>
-    <% if subtitle %>
-      <p><%= subtitle %></p>
-    <% end %>
   </div>
   <div>
     <% items.each do |question, answer| %>
