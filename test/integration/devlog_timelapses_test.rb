@@ -83,10 +83,10 @@ class DevlogTimelapsesTest < ActionDispatch::IntegrationTest
     follow_redirect!
 
     save_artifact("devlog_with_timelapses")
-    assert_select ".lapse-strip .lapse-card", count: 2
-    assert_select ".lapse-card video[src='https://cdn.lapse.example/tl-ok.mp4']"
-    assert_select ".lapse-card .lapse-pill", text: "3 Dec 2026"
-    assert_select ".lapse-card a[href='https://lapse.hackclub.com/timelapse/tl-two']", text: "Case print"
+    assert_select ".devlog-media--grid .lapse-card__media", count: 2
+    assert_select ".devlog-media .lapse-card__video[src='https://cdn.lapse.example/tl-ok.mp4']"
+    assert_select ".devlog-media .lapse-pill", text: "3 Dec 2026"
+    assert_select ".devlog-media a[href='https://lapse.hackclub.com/timelapse/tl-two']", text: "Case print"
     policy = response.headers["Content-Security-Policy"]
     %w[img-src media-src].each do |directive|
       assert_match %r{#{directive} [^;]*https://lookout\.hackclub-assets\.com}, policy
@@ -156,7 +156,7 @@ class DevlogTimelapsesTest < ActionDispatch::IntegrationTest
     assert_select ".review-lapses__item", text: /Not shown anywhere.*Not on a devlog/m
 
     get review_project_path(@project)
-    assert_select ".lapse-card video[src='https://cdn.lapse.example/tl-ok.mp4']"
+    assert_select ".devlog-media .lapse-card__video[src='https://cdn.lapse.example/tl-ok.mp4']"
   end
 
   test "the hourly refresh follows edits on Lapse and marks removed timelapses" do

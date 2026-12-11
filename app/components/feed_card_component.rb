@@ -16,4 +16,12 @@ class FeedCardComponent < Ui::BaseComponent
   def project = devlog.project
 
   def project_page = project_path(project)
+
+  def hours
+    return if devlog.covered_hours < 0.1
+
+    helpers.number_with_precision(devlog.covered_hours, precision: 1, strip_insignificant_zeros: true)
+  end
+
+  def posted_ago = helpers.short_time_ago(devlog.created_at)
 end

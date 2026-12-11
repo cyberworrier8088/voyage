@@ -10,8 +10,10 @@
 
 <div class="devlog-body mt-2"><%= MarkdownText.render(devlog.body) %></div>
 
-<% if (items = devlog.viewable_media).any? %>
-  <% grid = items.size > 1 %>
+<% items = devlog.viewable_media %>
+<% timelapses = devlog.viewable_timelapses %>
+<% if items.any? || timelapses.any? %>
+  <% grid = items.size + timelapses.size > 1 %>
   <div class="devlog-media mt-3 <%= 'devlog-media--grid' if grid %>">
     <% items.each do |item| %>
       <% if Devlog.video?(item) %>
@@ -24,10 +26,11 @@
               class: [ ("h-auto max-h-96 object-contain" unless grid), "w-full bg-ground-100" ] %>
       <% end %>
     <% end %>
+    <% timelapses.each do |item| %>
+      <div><%= render "devlogs/timelapse", item: item %></div>
+    <% end %>
   </div>
 <% end %>
-
-<%= render "devlogs/timelapses", devlog: devlog %>
 
 <% if devlog.link.present? %>
   <p class="mt-2 text-sm">

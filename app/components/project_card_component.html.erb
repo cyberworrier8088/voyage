@@ -1,10 +1,12 @@
 <%= link_to(href || project_path(project),
-      class: class_names("group plate lift block overflow-hidden", "plate--sunken" => sunken),
+      class: class_names("group plate lift block overflow-hidden", card_class, "plate--sunken" => sunken),
       data: { controller: "press" }) do %>
-  <div class="plate__art">
-    <%= helpers.project_screenshot_tag(project, loading: "lazy",
-          class: "h-full w-full object-cover") %>
-  </div>
+  <% if art? %>
+    <%= tag.div class: "plate__art", title: ("Cover from a devlog" if cover?) do %>
+      <%= helpers.project_screenshot_tag(project, cover: (cover if cover?), loading: "lazy",
+            class: "h-full w-full object-cover") %>
+    <% end %>
+  <% end %>
 
   <div class="p-4">
     <h2 class="font-heading text-lg font-bold leading-tight group-hover:text-grape-600 group-focus-visible:text-grape-600">
@@ -18,6 +20,7 @@
     <p class="mt-2 line-clamp-2 text-sm text-ink-700"><%= project.description %></p>
   </div>
 
+  <% if strip? %>
   <div class="plate__strip flex flex-wrap items-center gap-1.5 !py-2.5">
     <% if project.deleted? %>
       <%= render Ui::BadgeComponent.new("Deleted", tone: :red) %>
@@ -26,10 +29,13 @@
     <% if show_status && (position = project.review_queue_position) %>
       <%= render Ui::BadgeComponent.new("#{position.ordinalize} in queue", tone: :sky, class: "queue-badge") %>
     <% end %>
-    <%= render Ui::BadgeComponent.new("#{hours}h", tone: hours.positive? ? :green : :neutral) %>
+    <% if hours? %>
+      <%= render Ui::BadgeComponent.new("#{hours}h", tone: hours.positive? ? :green : :neutral) %>
+    <% end %>
     <% if link_count.positive? %>
       <%= render Ui::BadgeComponent.new("#{link_count} linked", tone: :sky, icon: :link,
             title: pluralize(link_count, "Hackatime project")) %>
     <% end %>
   </div>
+  <% end %>
 <% end %>

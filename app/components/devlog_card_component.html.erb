@@ -18,24 +18,25 @@
   </div>
 
   <% if clipped? %>
-    <div class="devlog-card__more">
-      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "See more", href: devlog_anchor) %>
-    </div>
+    <%= link_to "See more", devlog_anchor, class: "link devlog-card__more" %>
   <% end %>
 
-  <% if (items = devlog.viewable_media).any? %>
-    <div class="devlog-media devlog-card__media <%= 'devlog-media--grid' if items.size > 1 %>">
-      <% items.each do |item| %>
+  <% if media_count.positive? %>
+    <div class="devlog-media devlog-card__media <%= 'devlog-media--grid' if media_count > 1 %>">
+      <% media.each do |item| %>
         <% if Devlog.video?(item) %>
           <video src="<%= url_for(devlog.media_for_display(item)) %>" controls preload="metadata"></video>
         <% else %>
-          <%= image_tag devlog.media_for_display(item), alt: "Attached to this devlog", loading: "lazy" %>
+          <% box = item.blob.metadata.values_at("width", "height") %>
+          <%= image_tag devlog.media_for_display(item), alt: "Attached to this devlog", loading: "lazy",
+                width: box.first, height: box.last %>
         <% end %>
+      <% end %>
+      <% timelapses.each do |item| %>
+        <div><%= render "devlogs/timelapse", item: item %></div>
       <% end %>
     </div>
   <% end %>
-
-  <%= render "devlogs/timelapses", devlog: devlog %>
 
   <div class="devlog-card__deck">
     <%= render DevlogLikeComponent.new(devlog: devlog, viewer: viewer, activity: activity) %>

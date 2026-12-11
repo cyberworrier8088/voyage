@@ -1,0 +1,22 @@
+<% cover = project.screenshot_viewable? ? project.screenshot_card : @covers[project.id] %>
+<% hours = project.counted_hours %>
+<%= link_to project_path(project), class: "plate plate--sunken lift project-row", data: { controller: "press" } do %>
+  <% if cover %>
+    <%= image_tag cover, alt: "", loading: "lazy", class: "project-row__cover", width: 52, height: 52 %>
+  <% else %>
+    <span class="project-row__cover project-row__initial project-row__initial--<%= project.id % 4 %>" aria-hidden="true">
+      <%= project.title.strip.first&.upcase %>
+    </span>
+  <% end %>
+  <span class="project-row__about">
+    <span class="project-row__title"><%= project.title %></span>
+    <span class="project-row__meta">
+      <%= project.user.display_name %><% if project.latest_devlog_at %> ·
+        <time datetime="<%= project.latest_devlog_at.iso8601 %>"
+              title="<%= project.latest_devlog_at.strftime("%-d %B %Y at %H:%M") %>"><%= short_time_ago(project.latest_devlog_at) %></time><% end %>
+    </span>
+  </span>
+  <% if hours >= 0.1 %>
+    <span class="project-row__hours tally"><%= number_with_precision(hours, precision: 1, strip_insignificant_zeros: true) %>h</span>
+  <% end %>
+<% end %>

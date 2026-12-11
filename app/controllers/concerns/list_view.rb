@@ -11,14 +11,16 @@ module ListView
   end
 
   def list_view(default = "list")
-    params[:view].presence_in(VIEWS) || cookies[:list_view].presence_in(VIEWS) || default
+    params[:view].presence_in(VIEWS) || cookies[list_view_cookie].presence_in(VIEWS) || default
   end
 
   private
 
+  def list_view_cookie = :list_view
+
   def remember_list_view
     return unless params[:view].present?
 
-    cookies[:list_view] = { value: params[:view].presence_in(VIEWS), expires: 1.year } if params[:view].in?(VIEWS)
+    cookies[list_view_cookie] = { value: params[:view].presence_in(VIEWS), expires: 1.year } if params[:view].in?(VIEWS)
   end
 end

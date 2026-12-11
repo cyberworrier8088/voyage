@@ -97,6 +97,35 @@ class MobileLayoutTest < ApplicationSystemTestCase
     screenshot "mobile-notch"
   end
 
+  test "the feed fits four tabs at 375px and prompts a new member to post a first devlog" do
+    sign_in_as(create_user(username: "zote"))
+
+    %w[light dark].each do |name|
+      page.execute_script("document.cookie = 'theme=#{name}; path=/'")
+      visit feed_path
+      page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride", width: 375, height: 812,
+                                                                             deviceScaleFactor: 2, mobile: true)
+      assert_equal 375, page.evaluate_script("innerWidth")
+      tabs = find(".book__tabs")
+      assert_equal %w[Latest Popular For\ you Projects], tabs.all(".tab").map(&:text)
+      assert tabs.evaluate_script("this.scrollWidth <= this.clientWidth"), "the feed tabs scroll sideways"
+      assert_selector ".feed-prompt", text: "Post your first devlog"
+      assert_no_selector ".feed-aside", visible: :visible
+      screenshot "feed/feed-list-375-#{name}"
+      assert_fits_width "feed-#{name}"
+    end
+    assert_empty @overflows
+  end
+
+  test "a dismissed promo stays gone on the next page" do
+    visit feed_path
+    click_on "Maybe later"
+    assert_no_selector ".voyage-promo"
+    visit popular_feed_path
+    assert_selector "nav[aria-label=Feed]"
+    assert_no_selector ".voyage-promo", visible: :all
+  end
+
   test "the landing page fits a phone screen" do
     visit root_path
     screenshot "mobile-landing"

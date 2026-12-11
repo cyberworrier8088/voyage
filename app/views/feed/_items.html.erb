@@ -1,6 +1,9 @@
-<% if @tab == :projects %>
+<% if @tab == :projects && @view == "list" %>
+  <%= render partial: "feed/project_row", collection: @projects, as: :project %>
+<% elsif @tab == :projects %>
   <% @projects.each do |project| %>
-    <%= render ProjectCardComponent.new(project: project, show_owner: true, show_status: false, sunken: true) %>
+    <%= render ProjectCardComponent.new(project: project, show_owner: true, show_status: false, sunken: true,
+          cover: @covers[project.id], placeholder: false, show_hours_when_zero: false, card_class: "project-card") %>
   <% end %>
 <% else %>
   <% @devlogs.each do |devlog| %>

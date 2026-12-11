@@ -36,11 +36,15 @@ class FeedController < ApplicationController
                                                               screenshot_attachment: AttachedMedia::DISPLAY_PRELOAD)
                   .offset((page - 1) * PROJECTS_PER).limit(PROJECTS_PER + 1).to_a
     @projects = rows.first(PROJECTS_PER)
-    @next_url = projects_feed_path(as_of: as_of_param, page: page + 1) if rows.size > PROJECTS_PER
+    @covers = Feed::ProjectCovers.for(@projects)
+    @view = list_view("gallery")
+    @next_url = projects_feed_path(as_of: as_of_param, page: page + 1, view: @view) if rows.size > PROJECTS_PER
     render_page
   end
 
   private
+
+  def list_view_cookie = action_name == "projects" ? :feed_projects_view : :feed_view
 
   def latest(scope, per_project: Feed::LatestPage::PER_PROJECT)
     page = Feed::LatestPage.new(scope, cursor: params[:after], per_project: per_project)
@@ -60,6 +64,12 @@ class FeedController < ApplicationController
     @follower_counts = Follow.where(followable_type: "User", followable_id: owner_ids)
                              .group(:followable_id).count
     @next_url = next_url
+    unless turbo_frame_request?
+      @view = list_view
+      first_page = params[:after].blank? && params[:page].to_i <= 1
+      @aside = Feed::Aside.current if @view == "list" && first_page
+      @first_devlog_prompt = @tab == :latest && first_page && signed_in? && !Devlog.exists?(user_id: current_user.id)
+    end
     render_page
   end
 

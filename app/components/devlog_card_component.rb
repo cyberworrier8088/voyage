@@ -31,4 +31,10 @@ class DevlogCardComponent < Ui::BaseComponent
   def posted_at = devlog.created_at.strftime("%-d %B %Y at %H:%M")
 
   def devlog_anchor = helpers.devlog_link_path(devlog)
+
+  def media = @media ||= devlog.viewable_media
+
+  def timelapses = @timelapses ||= devlog.viewable_timelapses
+
+  def media_count = media.size + timelapses.size
 end

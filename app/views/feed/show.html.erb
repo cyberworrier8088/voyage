@@ -13,14 +13,27 @@
               aria: { current: @tab == tab ? "page" : nil } %>
       <% end %>
     </div>
+    <div class="<%= class_names("book__tools", "feed-page__columns-switch" => @tab != :projects) %>"><%= render Ui::ViewSwitchComponent.new(current: @view) %></div>
   </nav>
 
   <div class="book__page">
+  <% in_column = @first_devlog_prompt && @devlogs.any? && @view == "list" %>
+  <%= render "feed/first_devlog_prompt" if @first_devlog_prompt && !in_column %>
   <% if (@tab == :projects ? @projects : @devlogs).any? %>
-    <% if @tab == :projects %>
-      <div class="collection collection--gallery"><%= render "feed/items" %></div>
-    <% else %>
+    <% if @tab == :projects && @view == "list" %>
+      <div class="project-rows"><%= render "feed/items" %></div>
+    <% elsif @tab == :projects %>
+      <div class="collection collection--gallery feed-projects" data-controller="masonry"><%= render "feed/items" %></div>
+    <% elsif @view == "gallery" %>
       <div class="feed-list" data-controller="masonry"><%= render "feed/items" %></div>
+    <% else %>
+      <div class="feed-columns">
+        <div class="feed-list feed-list--list">
+          <%= render "feed/first_devlog_prompt" if in_column %>
+          <%= render "feed/items" %>
+        </div>
+        <%= render "feed/aside", aside: @aside if @aside && !@aside.empty? %>
+      </div>
     <% end %>
   <% elsif @tab == :for_you %>
     <%= render Ui::EmptyStateComponent.new(
