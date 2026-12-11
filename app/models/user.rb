@@ -88,14 +88,20 @@ class User < ApplicationRecord
              HACKATIME_BANNED_LEVEL)
   }
   scope :publicly_visible, -> { in_good_standing.where.not(username: nil) }
+
+  TUTORIAL_ITEM_IDS_SQL = "SELECT shop_items.id FROM shop_items WHERE shop_items.tutorial_reward"
+
   # SQL form of spendable_coins.
   def self.spendable_coins_sql
     returned = ShopOrder.statuses.values_at(*ShopOrder::RETURNED_STATUSES)
     available = sanitize_sql_array([ <<~SQL.squish, { returned: returned, tutorial: ShopItem::TUTORIAL_PRICE } ])
       ((SELECT COALESCE(SUM(ledger_entries.coins), 0) FROM ledger_entries WHERE ledger_entries.user_id = users.id)
       - (SELECT COALESCE(SUM(shop_orders.total_coins), 0) FROM shop_orders
-         WHERE shop_orders.user_id = users.id AND shop_orders.status NOT IN (:returned))
-      - CASE WHEN users.tutorial_reward_declined_at IS NULL THEN 0 ELSE :tutorial END)
+         WHERE shop_orders.user_id = users.id AND shop_orders.status NOT IN (:returned)
+           AND shop_orders.shop_item_id NOT IN (#{TUTORIAL_ITEM_IDS_SQL}))
+      - CASE WHEN users.tutorial_reward_declined_at IS NOT NULL OR EXISTS (
+          SELECT 1 FROM shop_orders WHERE shop_orders.user_id = users.id
+            AND shop_orders.shop_item_id IN (#{TUTORIAL_ITEM_IDS_SQL})) THEN :tutorial ELSE 0 END)
     SQL
     extras = LedgerEntry.sum_of_kinds_sql(LedgerEntry::EXTRA_KINDS)
     shipping = LedgerEntry.sum_of_kinds_sql(LedgerEntry::SHIPPING_KINDS)
@@ -547,15 +553,19 @@ class User < ApplicationRecord
 
   def tutorial_finished? = projects.where(tutorial: true, status: :approved).exists?
 
+  # A refunded or rejected sticker order still counts, so the stickers are bought at most once.
   def tutorial_reward_claimed?
-    shop_orders.counted.joins(:shop_item).where(shop_items: { tutorial_reward: true }).exists?
+    shop_orders.joins(:shop_item).where(shop_items: { tutorial_reward: true }).exists?
   end
 
   def tutorial_reward_declined? = tutorial_reward_declined_at.present?
 
   def tutorial_reward_available? = tutorial_finished? && !tutorial_reward_claimed? && !tutorial_reward_declined?
 
-  # Skipping the stickers spends their coins all the same: the tutorial payout is earmarked for them.
+  # The tutorial payout is earmarked for the stickers: ordering them or skipping them spends it for good,
+  # even if staff later refund or reject the order.
+  def tutorial_reward_used? = tutorial_reward_declined? || tutorial_reward_claimed?
+
   # Locked like a shop order, so a skip and a sticker order sent together can't both take the coins.
   def decline_tutorial_reward!
     with_lock do
@@ -581,8 +591,8 @@ class User < ApplicationRecord
   end
 
   def spent_coins
-    shop_orders.counted.sum(:total_coins) +
-      (tutorial_reward_declined? ? ShopItem::TUTORIAL_PRICE : 0)
+    shop_orders.counted.joins(:shop_item).where(shop_items: { tutorial_reward: false }).sum(:total_coins) +
+      (tutorial_reward_used? ? ShopItem::TUTORIAL_PRICE : 0)
   end
 
   def spendable_coins

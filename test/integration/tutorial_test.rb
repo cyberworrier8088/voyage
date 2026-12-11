@@ -3,6 +3,7 @@
 require "test_helper"
 
 class TutorialTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
   setup do
     @user = create_user(name: "Cornifer", tour_seen_at: nil, address_line_1: "1 Crossroads Way", country: "US")
     @stickers = create_tutorial_reward
@@ -134,6 +135,41 @@ class TutorialTest < ActionDispatch::IntegrationTest
     get project_path(project)
     assert_select "a", text: "Go to shop", count: 0
     assert_select ".tutorial-note", text: /real project/
+  end
+
+  test "refunding or rejecting the tutorial stickers keeps their coins spent" do
+    admin = create_user(admin: true, name: "Elderbug")
+    buyers = { refund: @user, reject: create_user(name: "Quirrel", address_line_1: "2 Crossroads Way", country: "US") }
+
+    buyers.each do |action, buyer|
+      create_tutorial_project(buyer)
+      sign_in_as buyer
+      post shop_orders_path, params: { item_id: @stickers.id, region: "usa", quantity: 1, address_confirm: "1" }
+      order = buyer.shop_orders.sole
+      spendable = buyer.reload.spendable_coins
+
+      sign_in_as admin
+      already = enqueued_jobs.size
+      post action == :refund ? refund_fulfilment_order_path(order) : reject_fulfilment_order_path(order),
+           params: { shop_order: { external_note: "Lost in the post." } }
+      assert order.reload.status.in?(ShopOrder::RETURNED_STATUSES)
+      dm = enqueued_jobs.drop(already).find { |job| job["job_class"] == "SlackDmJob" }["arguments"].first["text"]
+      assert_includes dm, "Lost in the post."
+      assert_no_match(/balance|coins are back/i, dm)
+
+      buyer.reload
+      assert_equal spendable, buyer.spendable_coins
+      assert_equal spendable, User.with_spendable_coins.find(buyer.id).selected_spendable_coins
+      assert_equal spendable, Airtable::UserRow::Lookup.new([ buyer ]).coins(buyer)
+
+      sign_in_as buyer
+      get shop_path(region: "usa")
+      assert_select ".tutorial-stickers", count: 0
+      save_page("tutorial_stickers_#{action}_shop")
+      post shop_orders_path, params: { item_id: @stickers.id, region: "usa", quantity: 1, address_confirm: "1" }
+      assert_response :not_found
+      assert_equal 1, buyer.shop_orders.count
+    end
   end
 
   test "the practice project cannot be deleted and never counts as a shipped project" do

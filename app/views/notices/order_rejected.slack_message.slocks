@@ -1,6 +1,10 @@
 header "🚫 Order ##{order.id} rejected"
 
-section "Your order for *#{slack_order_summary(order)}* has been rejected.", markdown: true,
-        fields: [ mrkdwn_text("*Returned to your balance*\n#{order.price_line}") ]
+if order.shop_item.tutorial_reward?
+  section "Your order for *#{slack_order_summary(order)}* has been rejected.", markdown: true
+else
+  section "Your order for *#{slack_order_summary(order)}* has been rejected.", markdown: true,
+          fields: [ mrkdwn_text("*Returned to your balance*\n#{order.price_line}") ]
+end
 
 section slack_quote(order.external_note, label: "Reason"), markdown: true if order.external_note.present?
