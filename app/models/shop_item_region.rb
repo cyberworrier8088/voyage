@@ -9,7 +9,7 @@ class ShopItemRegion < ApplicationRecord
   LABELS = {
     "usa" => "USA", "canada" => "Canada", "south_asia" => "South Asia", "asia" => "Asia",
     "europe" => "Europe (EU)", "uk" => "UK", "oceania" => "Oceania",
-    "africa" => "Africa", "south_america" => "South America"
+    "africa" => "Africa", "south_america" => "Latin America & Caribbean"
   }.freeze
 
   # Every ISO 3166 code, so every member has a region for the tutorial stickers.
