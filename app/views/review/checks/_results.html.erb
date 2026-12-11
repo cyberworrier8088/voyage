@@ -1,4 +1,4 @@
-<%# locals: (run:, project:) %>
+<%# locals: (run:, project:, overrides_link: false) %>
 <% if run.nil? %>
   <p class="text-sm text-ink-500">No checks have run on this project.</p>
 <% elsif run.in_progress? && !run.stalled? %>
@@ -31,4 +31,8 @@
       </li>
     <% end %>
   </ul>
+<% end %>
+<% if overrides_link %>
+  <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Overrides",
+        href: review_project_checks_path(project)) %>
 <% end %>

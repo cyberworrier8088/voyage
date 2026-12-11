@@ -178,7 +178,7 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     sign_in_as create_user(admin: true)
     get review_project_path(@project)
 
-    assert_select ".review-card p", html: /verified.*\(U0DEADBEEF\)/m
+    assert_select ".review-card p", text: /verified\s+·\s+U0DEADBEEF/
     assert_select ".review-card", text: /Counting from|Created/, count: 0
   end
 
