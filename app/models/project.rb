@@ -968,17 +968,9 @@ class Project < ApplicationRecord
 
     unless entries.nil?
       export_hours!
-      count_toward_campaign(entries)
+      Campaigns::Progress.record!(user: user, kind: :ship_project, subject: self)
     end
     entries
-  end
-
-  # Campaign steps count work once it's reviewed and paid, so unreviewed drafts and devlogs can't complete them.
-  def count_toward_campaign(entries)
-    entries.select(&:devlogged?).each do |entry|
-      Campaigns::Progress.record!(user: user, kind: :write_devlogs, subject: entry.source)
-    end
-    Campaigns::Progress.record!(user: user, kind: :ship_project, subject: self)
   end
 
   def export_hours!
