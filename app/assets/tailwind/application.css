@@ -5412,6 +5412,24 @@
       position: sticky;
       top: calc(var(--top-bar) + 1rem);
     }
+
+    .project-sheet--headed {
+      max-height: calc(100dvh - var(--top-bar) - var(--dock) - 2rem);
+      overflow-y: auto;
+      scrollbar-width: thin;
+    }
+  }
+
+  .project-sheet__head {
+    padding: 1rem 1.1rem 0;
+  }
+
+  .project-sheet__head .project-head__title {
+    font-size: var(--text-2xl);
+  }
+
+  .project-sheet__head .project-head__actions {
+    margin-block: 0.75rem 0.25rem;
   }
 
   .project-head__line {
@@ -5493,11 +5511,15 @@
     margin-bottom: 1.25rem;
   }
 
+  .project-sheet {
+    border-width: 0;
+  }
+
   .project-sheet__shot {
     position: relative;
     aspect-ratio: 16 / 10;
     overflow: hidden;
-    border-radius: calc(var(--radius-plate) - var(--line)) calc(var(--radius-plate) - var(--line)) 0 0;
+    border-radius: var(--radius-plate) var(--radius-plate) 0 0;
     background-color: var(--color-ground-100);
   }
 
