@@ -1,7 +1,8 @@
 # frozen_string_literal: true
 
 module TbhHelper
-  TBH_SUFFIXES = %w[million billion trillion quadrillion quintillion sextillion septillion octillion nonillion decillion].freeze
+  TBH_SUFFIXES = %w[million billion trillion quadrillion quintillion sextillion septillion octillion nonillion decillion
+                    undecillion duodecillion tredecillion].freeze
 
   # Cookie Clicker's style: plain digits under a million, then three decimals and a word.
   def tbh_number(value)

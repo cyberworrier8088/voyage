@@ -8,7 +8,7 @@ const BOARD_EVERY = 6
 const BOARD_MIN_MS = 15000
 const AWAY_MIN_SECONDS = 60
 const SUFFIXES = ["million", "billion", "trillion", "quadrillion", "quintillion", "sextillion", "septillion",
-  "octillion", "nonillion", "decillion"]
+  "octillion", "nonillion", "decillion", "undecillion", "duodecillion", "tredecillion"]
 
 // Matches TbhHelper#tbh_number.
 export function formatCount(value) {
@@ -162,7 +162,7 @@ export default class extends Controller {
   }
 
   async sync({ leaderboard = false } = {}) {
-    if (this.inflight) return
+    if (this.inflight || (document.hidden && !this.pending)) return
     this.syncs += 1
     const board = leaderboard || this.syncs % BOARD_EVERY === 0
     if (!this.pending && !board) return
@@ -212,6 +212,7 @@ export default class extends Controller {
     this.rateTarget.textContent = formatRate(state.rate)
     Object.entries(state.producers).forEach(([key, producer]) => {
       const row = this.producersTarget.querySelector(`[data-producer="${key}"]`)
+      row.hidden = !producer.shown
       row.querySelector("[data-field=owned]").textContent = producer.owned
       const buy = row.querySelector(".tbh-shop__buy")
       buy.dataset.producerCost = producer.cost
