@@ -49,6 +49,7 @@ module ProjectChecks
     "readme_visual" => "README has a screenshot or video",
     "readme_links" => "Links in the README work",
     "readme_ai_generated" => "README written by you",
+    "readme_folder_tree" => "README has no folder tree",
     "readme_ai_disclosure" => "README says whether AI was used",
     "demo_login_required" => "Test account for the demo",
     "release_present" => "Downloadable build or store listing",

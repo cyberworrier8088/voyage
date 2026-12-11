@@ -407,7 +407,7 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
     result = project.check_runs.first.result_list.index_by(&:key)["readme_ai_generated"]
     assert result.failed? && result.soft?
     assert_includes result.evidence, "4 headings start with an emoji"
-    assert_includes result.evidence, "a drawn folder tree"
+    assert_not result.evidence.any? { |signal| signal.include?("tree") }
     assert_select "input[name='project[acknowledged_checks][]'][value=readme_ai_generated]"
     save_artifact("project_checks_ai_readme.html")
 
@@ -421,6 +421,17 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
                   "so feel free to open an issue.\n"
     stub_github_repo(REPO, readme: GOOD_README + boilerplate, paths: SOURCE)
     assert check_results(create_project(user: create_user, checks_passed: false))["readme_ai_generated"].passed?
+  end
+
+  test "a drawn folder tree in the README is a warning on its own" do
+    tree = "\n```\na-thing/\n├── src/\n│   └── main.py\n└── README.md\n```\n"
+    stub_github_repo(REPO, readme: GOOD_README + tree, paths: SOURCE)
+    results = check_results(create_project(user: create_user, checks_passed: false))
+    assert results["readme_folder_tree"].failed? && results["readme_folder_tree"].soft?
+    assert results["readme_ai_generated"].passed?
+
+    stub_github_repo(REPO, readme: GOOD_README + "\n```\nsrc/main.py\nsrc/game.py\n```\n", paths: SOURCE)
+    assert check_results(create_project(user: create_user, checks_passed: false))["readme_folder_tree"].passed?
   end
 
   test "a README that doesn't say whether AI was used is a warning" do
