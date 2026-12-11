@@ -7,72 +7,72 @@
 }
 
 @theme {
-  --color-ink-900: light-dark(#231339, #f3eedb);
-  --color-ink-700: light-dark(#363255, #d8d2e6);
-  --color-ink-500: light-dark(#555171, #aca7c6);
-  --color-ink-300: light-dark(#a9afd0, #6c6689);
-  --color-ink-200: light-dark(#cacbd5, #4c4668);
+  --color-ink-900: light-dark(#231339, #f4eee0);
+  --color-ink-700: light-dark(#363255, #dad4e6);
+  --color-ink-500: light-dark(#555171, #bab3c8);
+  --color-ink-300: light-dark(#a9afd0, #7d768c);
+  --color-ink-200: light-dark(#cacbd5, #585166);
 
-  --color-paper-50: light-dark(#fdfaf1, #2a1c43);
-  --color-paper-100: light-dark(#f3eedb, #201537);
-  --color-paper-200: light-dark(#ece2cd, #362957);
-  --color-paper-300: light-dark(#baa284, #4a3d68);
+  --color-paper-50: light-dark(#fdfaf1, #2e263d);
+  --color-paper-100: light-dark(#f3eedb, #1f172c);
+  --color-paper-200: light-dark(#ece2cd, #3c344c);
+  --color-paper-300: light-dark(#baa284, #59506b);
 
-  --color-ground-100: light-dark(#f8f4e6, #1d1230);
-  --color-ground-200: light-dark(#f3eedb, #170d27);
-  --color-ground-300: light-dark(#e7d9c1, #2a1c43);
+  --color-ground-100: light-dark(#f8f4e6, #170f23);
+  --color-ground-200: light-dark(#f3eedb, #0f081a);
+  --color-ground-300: light-dark(#e7d9c1, #2e263d);
 
-  --color-red-50: light-dark(#f4ded2, #3d1a24);
-  --color-red-100: light-dark(#f5d0cb, #4a1d29);
-  --color-red-200: light-dark(#f6b8be, #5e2430);
-  --color-red-400: light-dark(#ee848f, #c4505c);
-  --color-red-500: light-dark(#e65160, #ee6b78);
-  --color-red-600: light-dark(#ce3944, #f08a94);
-  --color-red-700: light-dark(#b72128, #f6b8be);
+  --color-red-50: light-dark(#f4ded2, #3f2221);
+  --color-red-100: light-dark(#f5d0cb, #4f2828);
+  --color-red-200: light-dark(#f6b8be, #683736);
+  --color-red-400: light-dark(#ee848f, #c46665);
+  --color-red-500: light-dark(#e65160, #f98e8b);
+  --color-red-600: light-dark(#ce3944, #ffaaa7);
+  --color-red-700: light-dark(#b72128, #ffc6c2);
 
-  --color-gold-100: light-dark(#f2eab1, #3a3118);
-  --color-gold-300: light-dark(#f1e78e, #5c4a1c);
-  --color-gold-400: light-dark(#ecda7a, #8a7230);
+  --color-gold-100: light-dark(#f2eab1, #433215);
+  --color-gold-300: light-dark(#f1e78e, #614820);
+  --color-gold-400: light-dark(#ecda7a, #99732b);
   --color-gold-500: #e7cd65;
-  --color-gold-600: light-dark(#cfa04d, #ecda7a);
-  --color-gold-700: light-dark(#8b5636, #f1e78e);
-  --color-wood-300: light-dark(#e7d9c1, #3b2f57);
+  --color-gold-600: light-dark(#cfa04d, #ebcf7a);
+  --color-gold-700: light-dark(#8b5636, #f1dda1);
+  --color-wood-300: light-dark(#e7d9c1, #493f5a);
   --color-wood-500: #baa284;
   --color-wood-700: light-dark(#926850, #e7d9c1);
 
-  --color-yellow-100: light-dark(#f2ecc4, #3a3118);
+  --color-yellow-100: light-dark(#f2ecc4, #433215);
   --color-yellow-500: #e7cd65;
   --color-yellow-600: light-dark(#b77235, #e8b77a);
 
-  --color-green-50: light-dark(#e1ecc2, #1c3320);
-  --color-green-100: light-dark(#d2ebae, #23401f);
-  --color-green-200: light-dark(#b7e889, #2f5a26);
-  --color-green-400: light-dark(#93d36f, #5fa847);
-  --color-green-500: light-dark(#6fbe55, #7fcc63);
-  --color-green-600: light-dark(#237a19, #93d36f);
-  --color-green-700: light-dark(#236b1e, #b7e889);
+  --color-green-50: light-dark(#e1ecc2, #1f311b);
+  --color-green-100: light-dark(#d2ebae, #243d1f);
+  --color-green-200: light-dark(#b7e889, #2f5227);
+  --color-green-400: light-dark(#93d36f, #69a45c);
+  --color-green-500: light-dark(#6fbe55, #83c575);
+  --color-green-600: light-dark(#237a19, #9ad78c);
+  --color-green-700: light-dark(#236b1e, #bfe4b7);
 
-  --color-sky-100: light-dark(#c4e1e6, #183a4f);
-  --color-sky-400: light-dark(#9dd7ef, #2a6f91);
-  --color-sky-500: light-dark(#9dd7ef, #2a6f91);
-  --color-sky-600: light-dark(#2150a7, #9dd7ef);
+  --color-sky-100: light-dark(#c4e1e6, #19394b);
+  --color-sky-400: light-dark(#9dd7ef, #286484);
+  --color-sky-500: light-dark(#9dd7ef, #286484);
+  --color-sky-600: light-dark(#2150a7, #b1dffa);
 
-  --color-blue-100: light-dark(#c4e1e6, #183a4f);
-  --color-blue-500: light-dark(#2494cc, #4fb3e3);
-  --color-blue-600: light-dark(#2272ba, #6cc2ea);
-  --color-blue-700: light-dark(#2150a7, #9dd7ef);
-  --color-blue-800: light-dark(#2150a7, #c4e1e6);
+  --color-blue-100: light-dark(#c4e1e6, #19394b);
+  --color-blue-500: light-dark(#2494cc, #64bced);
+  --color-blue-600: light-dark(#2272ba, #7ac8f5);
+  --color-blue-700: light-dark(#2150a7, #b1dffa);
+  --color-blue-800: light-dark(#2150a7, #cceafc);
 
-  --color-grape-100: light-dark(#eed7d8, #43213f);
-  --color-grape-300: light-dark(#e4a0d0, #5e2a55);
-  --color-grape-400: light-dark(#c26ca8, #a8508f);
-  --color-grape-500: light-dark(#9f3880, #d067ac);
-  --color-grape-600: #902c76;
-  --color-grape-700: light-dark(#801f6d, #e4a0d0);
+  --color-grape-100: light-dark(#eed7d8, #4a283c);
+  --color-grape-300: light-dark(#e4a0d0, #74435f);
+  --color-grape-400: light-dark(#c26ca8, #b55d92);
+  --color-grape-500: light-dark(#9f3880, #eb8ec4);
+  --color-grape-600: light-dark(#902c76, #a23e7c);
+  --color-grape-700: light-dark(#801f6d, #fbc5e2);
 
-  --color-pink-100: light-dark(#ebc3d5, #43213f);
-  --color-pink-500: light-dark(#e4a0d0, #5e2a55);
-  --color-pink-600: light-dark(#9f3880, #e4a0d0);
+  --color-pink-100: light-dark(#ebc3d5, #4a283c);
+  --color-pink-500: light-dark(#e4a0d0, #74435f);
+  --color-pink-600: light-dark(#9f3880, #fbc5e2);
 
   --font-heading: "Balsamiq Sans", ui-rounded, system-ui, sans-serif;
   --font-hand: "Rock Salt", "Balsamiq Sans", cursive;
@@ -124,17 +124,17 @@
   --shadow-well: inset 0 3px 0 light-dark(rgb(35 19 57 / 0.12), rgb(0 0 0 / 0.35));
   --shadow-lift: 0 10px 18px -6px light-dark(rgb(35 19 57 / 0.22), rgb(0 0 0 / 0.5));
   --shadow-lift-sm: 0 8px 10px -4px light-dark(rgb(35 19 57 / 0.25), rgb(0 0 0 / 0.5));
-  --shadow-soft: 0 1px 2px light-dark(rgb(35 19 57 / 0.06), rgb(0 0 0 / 0.3)), 0 10px 28px light-dark(rgb(35 19 57 / 0.08), rgb(0 0 0 / 0.35));
-  --shadow-soft-sm: 0 1px 2px light-dark(rgb(35 19 57 / 0.1), rgb(0 0 0 / 0.3)), 0 4px 10px light-dark(rgb(35 19 57 / 0.08), rgb(0 0 0 / 0.3));
+  --shadow-soft: inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 0.07)), 0 1px 2px light-dark(rgb(35 19 57 / 0.06), rgb(0 0 0 / 0.3)), 0 10px 28px light-dark(rgb(35 19 57 / 0.08), rgb(0 0 0 / 0.35));
+  --shadow-soft-sm: inset 0 1px 0 light-dark(transparent, rgb(255 255 255 / 0.07)), 0 1px 2px light-dark(rgb(35 19 57 / 0.1), rgb(0 0 0 / 0.3)), 0 4px 10px light-dark(rgb(35 19 57 / 0.08), rgb(0 0 0 / 0.35));
   --shadow-soft-edge: inset 0 -3px 0 light-dark(rgb(35 19 57 / 0.12), rgb(0 0 0 / 0.3));
   --shadow-soft-press: inset 0 2px 4px light-dark(rgb(35 19 57 / 0.16), rgb(0 0 0 / 0.4));
   --shadow-chat: 0 2px 0 light-dark(rgb(35 19 57 / 0.35), rgb(0 0 0 / 0.35));
-  --color-soft-fill: light-dark(#e7d9c1, #3b2f57);
-  --color-field: light-dark(#fff, #1a1030);
+  --color-soft-fill: light-dark(#e7d9c1, #493f5a);
+  --color-field: light-dark(#fff, #161021);
   /* Dims and drop shades stay dark in both themes, unlike ink-900. */
   --color-shade: light-dark(#231339, #07030d);
   /* Text on fixed mid-tone fills, which stay the same colour in both themes. */
-  --color-cream: light-dark(#fdfaf1, #f3eedb);
+  --color-cream: light-dark(#fdfaf1, #f4eee0);
   --color-map-ring: light-dark(#f1e78e, #e7cd65);
 }
 

@@ -3,7 +3,7 @@
 require "application_system_test_case"
 
 class ThemeTest < ApplicationSystemTestCase
-  DARK_GROUND = "rgb(23, 13, 39)"
+  DARK_GROUND = "rgb(15, 8, 26)"
   LIGHT_GROUND = "rgb(243, 238, 219)"
 
   setup do
