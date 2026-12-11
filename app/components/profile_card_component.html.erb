@@ -75,7 +75,7 @@
           <span class="tally"><%= list[:count] %></span> <%= list[:label] %>
         </button>
         <%= render Ui::DialogComponent.new(id: "#{list[:kind]}-dialog", title: list[:kind].capitalize, close: true,
-              scrolls: true, data: { dialog_target: "panel" }) do %>
+              panel_class: "space-y-3 text-left", data: { dialog_target: "panel" }) do %>
           <%= helpers.turbo_frame_tag "#{list[:kind]}-list", src: list[:path], loading: :lazy do %>
             <p class="text-sm text-ink-500">Loading…</p>
           <% end %>

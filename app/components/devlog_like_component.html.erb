@@ -11,7 +11,7 @@
         <%= like_label %>
       </button>
       <%= render Ui::DialogComponent.new(id: helpers.dom_id(devlog, :likers_dialog), title: "Liked by", close: true,
-            scrolls: true, data: { dialog_target: "panel" }) do %>
+            panel_class: "space-y-3 text-left", data: { dialog_target: "panel" }) do %>
         <%= helpers.turbo_frame_tag helpers.dom_id(devlog, :likers), src: helpers.devlog_likers_path(devlog), loading: :lazy do %>
           <p class="text-sm text-ink-500">Loading…</p>
         <% end %>
