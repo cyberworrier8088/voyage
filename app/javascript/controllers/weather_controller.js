@@ -38,7 +38,6 @@ export default class extends Controller {
     this.onTheme = () => this.#themeChanged()
     window.addEventListener(THEME_CHANGED, this.onTheme)
 
-    this.#syncPot()
     this.#fit()
     weather(this.kind)
     this.#scheduleLightning()
@@ -95,16 +94,9 @@ export default class extends Controller {
 
   #themeChanged() {
     this.night = darkTheme()
-    this.#syncPot()
     this.#populate(this.canvasTarget.width, this.canvasTarget.height)
     this.#draw(0)
     this.#schedule()
-  }
-
-  // The claim's flash messages name the fallen star when the page shows one.
-  #syncPot() {
-    const sky = this.element.querySelector("[data-rainbow-pot]")?.form?.querySelector("input[name='sky']")
-    if (sky) sky.value = this.night ? "night" : "day"
   }
 
   #animating() {
