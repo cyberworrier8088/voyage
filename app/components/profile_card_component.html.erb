@@ -69,6 +69,19 @@
       </span>
     <% end %>
     <span>Joined <%= helpers.short_date(user.created_at.to_date) %></span>
+    <% people_lists.each do |list| %>
+      <span class="contents" data-controller="dialog">
+        <button type="button" class="chip cursor-pointer" data-action="dialog#open" aria-haspopup="dialog">
+          <span class="tally"><%= list[:count] %></span> <%= list[:label] %>
+        </button>
+        <%= render Ui::DialogComponent.new(id: "#{list[:kind]}-dialog", title: list[:kind].capitalize, close: true,
+              scrolls: true, data: { dialog_target: "panel" }) do %>
+          <%= helpers.turbo_frame_tag "#{list[:kind]}-list", src: list[:path], loading: :lazy do %>
+            <p class="text-sm text-ink-500">Loading…</p>
+          <% end %>
+        <% end %>
+      </span>
+    <% end %>
   </div>
 
   <% unless preview %>

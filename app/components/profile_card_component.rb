@@ -40,5 +40,17 @@ class ProfileCardComponent < Ui::BaseComponent
       share_card_value: helpers.profile_card_path(user.username, v: card_digest) }
   end
 
-  def slack_url = helpers.signed_in? && helpers.slack_profile_url(user)
+  def people_lists
+    return [] unless owner && !preview
+
+    followers = PeopleList.count(PeopleList.followers(user))
+    [
+      { kind: "followers", count: followers, label: "follower".pluralize(followers),
+        path: helpers.profile_followers_path(user.username) },
+      { kind: "following", count: PeopleList.count(PeopleList.following(user)), label: "following",
+        path: helpers.profile_following_path(user.username) }
+    ]
+  end
+
+  def slack_url =helpers.signed_in? && helpers.slack_profile_url(user)
 end
