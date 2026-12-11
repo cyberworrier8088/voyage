@@ -89,6 +89,8 @@ class TbhGame < ApplicationRecord
 
   def prestige_gain = [ self.class.prestige_level(lifetime) - prestige, 0 ].max
 
+  def tbhs_to_next_prestige = [ ((prestige + prestige_gain + 1)**4 * PRESTIGE_UNIT) - lifetime, 0 ].max
+
   Settlement = Data.define(:seconds, :passive)
 
   # Pays the passive income since the last sync and the clicks made meanwhile, and returns what
@@ -133,7 +135,7 @@ class TbhGame < ApplicationRecord
   def as_state
     {
       bank: bank, lifetime: lifetime, rate: rate, click_power: click_power, manual_clicks: manual_clicks,
-      prestige: prestige, prestige_gain: prestige_gain, upgrade_hint: upgrade_hint, bonus: (prestige * PRESTIGE_BONUS * 100).round,
+      prestige: prestige, prestige_gain: prestige_gain, to_next_prestige: tbhs_to_next_prestige, upgrade_hint: upgrade_hint, bonus: (prestige * PRESTIGE_BONUS * 100).round,
       producers: Tbh::PRODUCERS.to_h { |p| [ p.key, { owned: owned(p.key), cost: cost(p), cost_10: cost(p, 10), shown: shown?(p) } ] },
       upgrades: Tbh::UPGRADES.to_h { |u| [ u.key, bought?(u) ? "bought" : (available?(u) ? "available" : "locked") ] }
     }
