@@ -5247,6 +5247,8 @@
 
   .feed-aside {
     display: flex;
+    position: sticky;
+    top: calc(var(--top-bar) + 1rem);
     flex: 0 0 330px;
     flex-direction: column;
     gap: 1rem;
