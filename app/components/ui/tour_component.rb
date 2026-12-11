@@ -79,8 +79,8 @@ module Ui
     SHOP_STEPS = [
       { target: ".shop-screen__top", title: "The shop", place: "bottom",
         body: "Welcome to the shop! Here you can buy prizes, merch, and goodies." },
-      { target: ".tutorial-stickers__buy", title: "Buy stickers", place: "bottom", hold: true, pose: "cheer",
-        body: "Your shipped project earned three coins, just enough for these stickers. Click Buy stickers to get them." }
+      { target: ".tutorial-stickers", title: "Buy stickers", place: "bottom", hold: true, pose: "cheer",
+        body: "Your shipped project earned three coins, just enough for these stickers. Click 'buy stickers' to get them or skip it." }
     ].freeze
 
     DEVLOG_STEPS = [
