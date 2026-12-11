@@ -286,7 +286,8 @@ export default class extends Controller {
     this.barTarget.style.height = `${BAR_HEIGHT * scale}px`
     this.barTarget.style.transform = `translateY(${at("barPos") * scale}px)`
     this.barTarget.style.opacity = g.inBar ? 1 : 0.25 + (Math.sin(now / 100) + 1) / 2 * 0.5
-    const fishFloor = TRACK - this.fishTarget.offsetHeight / scale
+    const fishHeight = this.fishTarget.getBoundingClientRect().height / (scale * (g.scale || 1))
+    const fishFloor = TRACK - fishHeight
     this.fishTarget.style.transform = `translateY(${Math.min(at("fishPos") + FISH_DRAW_OFFSET, fishFloor) * scale}px)`
     this.progressTarget.style.transform = `scaleY(${progress})`
     this.progressTarget.style.setProperty("--progress-hue", `${Math.round(progress * 120)}deg`)
