@@ -1,25 +1,50 @@
 <%# locals: (f:, devlog:, autosave: false) %>
 <% autosave_data = autosave ? { autosave_target: "field" } : {} %>
+<% link_open = devlog.link.present? || devlog.errors[:link].any? %>
+<% lapse_open = Array(params.dig(:devlog, :lapse_ids)).compact_blank.any? || devlog.viewable_timelapses.any? %>
+<% media_errors = devlog.errors.full_messages_for(:media) %>
 <%= render Ui::ErrorsComponent.new(devlog, base_only: true) %>
 
-<%= render "projects/markdown_bar" %>
+<div class="composer" data-controller="devlog-composer" data-devlog-composer-min-value="<%= Devlog::BODY_MIN %>">
+  <%= render Ui::FieldComponent.new(form: f, name: :body, as: :text_area, rows: 5, hide_label: true,
+        label: "What did you build?",
+        placeholder: "What did you build, change or fix since your last update?",
+        maxlength: Devlog::BODY_MAX, class: "composer__body",
+        data: { markdown_toolbar_target: "field", devlog_composer_target: "body",
+                action: "keydown->markdown-toolbar#submitShortcut input->devlog-composer#count", **autosave_data }) %>
 
-<%= render Ui::FieldComponent.new(form: f, name: :body, as: :text_area, rows: 6,
-      label: "What did you build?",
-      hint: "At least #{Devlog::BODY_MIN} characters. Describe what you've built, changed or fixed since your last update!",
-      placeholder: "Got the login page working today! The hardest part was probably getting it to work on the actual website, and not locally.",
-      maxlength: Devlog::BODY_MAX,
-      data: { markdown_toolbar_target: "field", action: "keydown->markdown-toolbar#submitShortcut", **autosave_data }) %>
+  <ul class="composer__files" data-devlog-composer-target="files" hidden></ul>
 
-<%= render Ui::FieldComponent.new(form: f, name: :media, as: :file_field,
-      label: "Images or videos",
-      hint: "Optional. Up to #{Devlog::MEDIA_MAX_COUNT} files: PNG, JPEG, GIF, WebP, AVIF, MP4, WebM or MOV, " \
-            "up to #{Devlog::MEDIA_MAX_BYTES / 1.megabyte} MB each. You can drop or paste files." +
-            (devlog.persisted? && devlog.media.attached? ? " Choosing new files replaces the current ones." : ""),
-      multiple: true, include_hidden: false, accept: Devlog::MEDIA_TYPES.join(",")) %>
+  <div class="composer__tools">
+    <%= render "projects/markdown_bar" %>
+    <span class="composer__divider" aria-hidden="true"></span>
+    <%= f.file_field :media, multiple: true, include_hidden: false, accept: Devlog::MEDIA_TYPES.join(","),
+          class: "composer__file", aria: { invalid: (true if media_errors.any?) },
+          data: { controller: "dropzone", devlog_composer_target: "media", action: "change->devlog-composer#listFiles" } %>
+    <label for="devlog_media" class="composer__tool" title="Up to <%= Devlog::MEDIA_MAX_COUNT %> images or videos, <%= Devlog::MEDIA_MAX_BYTES / 1.megabyte %> MB each. You can also drop or paste them.">
+      <%= render Ui::IconComponent.new(:plus) %> Media
+    </label>
+    <button type="button" class="composer__tool" aria-expanded="<%= lapse_open %>" aria-controls="composer-lapse"
+            data-action="devlog-composer#toggle">Lapse</button>
+    <button type="button" class="composer__tool" aria-expanded="<%= link_open %>" aria-controls="composer-link"
+            data-action="devlog-composer#toggle">Release link</button>
+    <span class="composer__count" data-devlog-composer-target="counter" aria-hidden="true"></span>
+  </div>
+</div>
 
-<%= render "devlogs/lapse_field", devlog: devlog %>
+<% if devlog.persisted? && devlog.media.attached? %>
+  <p class="text-sm text-ink-700">New media replaces the <%= pluralize(devlog.media.count, "file") %> already on this devlog.</p>
+<% end %>
+<% if media_errors.any? %>
+  <p id="devlog_media_error" class="text-sm font-semibold text-red-700"><%= media_errors.first %></p>
+<% end %>
 
-<%= render Ui::FieldComponent.new(form: f, name: :link, as: :url_field,
-      label: "Link", hint: "Optional. Link to a GitHub release.",
-      placeholder: "https://…", maxlength: 2_000, data: autosave_data) %>
+<div id="composer-lapse" <%= "hidden" unless lapse_open %>>
+  <%= render "devlogs/lapse_field", devlog: devlog %>
+</div>
+
+<div id="composer-link" <%= "hidden" unless link_open %>>
+  <%= render Ui::FieldComponent.new(form: f, name: :link, as: :url_field,
+        label: "Release link", placeholder: "https://github.com/you/project/releases/…",
+        maxlength: 2_000, data: autosave_data) %>
+</div>

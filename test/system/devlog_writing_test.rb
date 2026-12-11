@@ -69,6 +69,28 @@ class DevlogWritingSystemTest < ApplicationSystemTestCase
     assert_equal "shipped the **ledger**", box.value
   end
 
+  test "the composer previews chosen media, counts characters and opens the link field" do
+    page.driver.browser.manage.window.resize_to(2100, 1100)
+    visit project_path(@project)
+
+    box.fill_in with: "short note"
+    assert_selector ".composer__count", text: "30 more characters"
+    attach_file "devlog_media", [ file_fixture("screenshot.png").to_s ] * 2, make_visible: true
+    assert_selector ".composer__file-item", count: 2
+    first(".composer__file-remove").click
+    assert_selector ".composer__file-item", count: 1
+
+    assert_no_field "Release link"
+    click_button "Release link"
+    assert_field "Release link", focused: true
+    box.fill_in with: "Got the login page working on the deployed site, not only locally."
+    assert_no_selector ".composer__count", text: /more/
+    scroll_to find(".project-devlogs"), align: :top
+    screenshot "devlog_composer_wide"
+  ensure
+    page.driver.browser.manage.window.resize_to(1400, 1100)
+  end
+
   test "typing after a heading keeps the heading" do
     visit project_path(@project)
 
