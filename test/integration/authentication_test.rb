@@ -18,6 +18,15 @@ class AuthenticationTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "the session cookie outlives the browser for as long as the server keeps the session" do
+    sign_in_as(create_user)
+
+    cookie = Array(response.headers["Set-Cookie"]).join("\n").lines.find { |line| line.start_with?("_v2_session=") }
+    assert cookie, "no _v2_session cookie was set"
+    expires = Time.httpdate(cookie[/expires=([^;]+)/i, 1])
+    assert_in_delta User::SESSION_LIFETIME.from_now.to_i, expires.to_i, 60
+  end
+
   test "every sign-in button opts out of Turbo so the provider redirect is followed" do
     get root_path
     assert_select "form[action=?][data-turbo=?]",
