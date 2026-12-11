@@ -72,18 +72,15 @@ module Ui
     ].freeze
 
     TUTORIAL_DONE_STEPS = [
-      { target: ".dock__item--shop", title: "The shop", place: "top",  pose: "crouch",
-        body: "By shipping your project, you get coins to spend in the shop!" },
-
-      { target: ".dock__item--shop", title: "The shop", place: "top", hold: true, pose: "crouch-sparkle",
-        body: "Normally, you'll need to wait for a reviewer to verify your project, but just for this tutorial we've automatically accepted it for you!" }
+      { target: ".dock__item--shop", title: "Your reward", place: "top", hold: true, pose: "crouch-sparkle",
+        body: "Shipping your project earned you coins to spend in the shop. A reviewer would normally check it first, but we've accepted it for you this time, so click Shop." }
     ].freeze
 
     SHOP_STEPS = [
       { target: ".shop-screen__top", title: "The shop", place: "bottom",
         body: "Welcome to the shop! Here you can buy prizes, merch, and goodies." },
-      { target: ".tutorial-stickers", title: "The shop", place: "bottom", hold: true, pose: "cheer",
-        body: "Your shipped project gave you three coins, just enough to buy these stickers! Click on them to buy it." }
+      { target: ".tutorial-stickers__buy", title: "Buy stickers", place: "bottom", hold: true, pose: "cheer",
+        body: "Your shipped project earned three coins, just enough for these stickers. Click Buy stickers to get them." }
     ].freeze
 
     DEVLOG_STEPS = [
