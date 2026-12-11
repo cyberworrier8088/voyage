@@ -120,4 +120,13 @@ class CampaignPathsTest < ActionDispatch::IntegrationTest
     assert_response :not_found
     assert_nil enrollment.reload.path
   end
+
+  test "the current ship step says it counts only once the project is approved" do
+    CampaignEnrollment.start!(user: @user, campaign: @campaign)
+
+    get map_region_path(@campaign.region_id)
+    assert_response :success
+    assert_select ".campaign-scene__hint", text: CampaignStep::COUNTING_RULES.fetch("ship_project")
+    File.write(Rails.root.join("tmp/screenshots/campaign-step-counting-rule.html"), response.body)
+  end
 end

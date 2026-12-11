@@ -54,6 +54,9 @@
     <% if !step.prize? && stop.state != :done && step_detail(step, stop.state).present? %>
       <p class="campaign-scene__hint"><%= step_detail(step, stop.state) %></p>
     <% end %>
+    <% if stop.state != :done && (rule = CampaignStep::COUNTING_RULES[step.kind]) %>
+      <p class="campaign-scene__hint"><%= rule %></p>
+    <% end %>
     <% if stop.state == :current && counted?(step) %>
       <%= render Ui::MeterComponent.new(value: progress_on(step), max: step.requirement, tone: :gold,
             label: "Progress on #{step.descriptor}") %>
