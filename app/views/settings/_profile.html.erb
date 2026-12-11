@@ -99,7 +99,13 @@
       <%= form_with model: current_user, url: username_path, method: :patch, data: dirty_form_data(current_user) do |f| %>
         <%= render "onboarding/username_field", f: f, label: "Username" %>
         <div class="mt-2 flex items-center justify-between gap-3">
-          <p class="text-xs font-semibold text-ink-500">Old links keep working. Nobody else can claim them.</p>
+          <p class="text-xs font-semibold text-ink-500">
+            <% if current_user.rename_available_at&.future? %>
+              You can change your username again on <%= current_user.rename_available_at.strftime("%b %-d") %>.
+            <% else %>
+              Your previous username redirects here. It stops if someone takes it.
+            <% end %>
+          </p>
           <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Save", type: :submit) %>
         </div>
       <% end %>

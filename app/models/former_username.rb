@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Written on every rename, never deleted: keeps /u/old-name redirecting to the current profile, and blocks the old name from being reused by someone else.
+# One per user: the name before the latest rename, so /@old-name redirects until another member takes it.
 class FormerUsername < ApplicationRecord
   belongs_to :user
 

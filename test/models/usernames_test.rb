@@ -47,14 +47,6 @@ class UsernamesTest < ActiveSupport::TestCase
     assert_equal "bram2", Usernames.available("bram")
   end
 
-  test "a name somebody used to answer to is still taken" do
-    user = create_user(username: "bram")
-    user.rename!("corr")
-
-    assert Usernames.taken?("bram")
-    assert_equal "bram2", Usernames.available("bram")
-  end
-
   test "the Slack handle is what a new account is offered" do
     user = create_user(slack_id: "U1")
     Rails.application.config.slack.token = "xoxb-test"

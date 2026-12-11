@@ -67,14 +67,49 @@ class UsernameChangeTest < ActionDispatch::IntegrationTest
     assert_match(/not allowed/, flash[:alert])
   end
 
-  test "a name this member used before can't be claimed back by someone else" do
+  test "a second rename within three days is refused" do
+    patch username_path, params: { user: { username: "quiet-name" } }
+
+    travel 2.days
+    patch username_path, params: { user: { username: "third-name" } }
+
+    assert_equal "quiet-name", @user.reload.username
+    assert_match(/once every 3 days/, flash[:alert])
+
+    travel 1.day + 1.minute
+    patch username_path, params: { user: { username: "third-name" } }
+
+    assert_equal "third-name", @user.reload.username
+  end
+
+  test "only the latest old name redirects" do
+    patch username_path, params: { user: { username: "quiet-name" } }
+    travel 4.days
+    patch username_path, params: { user: { username: "third-name" } }
+
+    assert_equal [ "quiet-name" ], @user.former_usernames.pluck(:username)
+
+    delete sign_out_path
+    get profile_path("quiet-name")
+    assert_redirected_to profile_path("third-name")
+
+    get profile_path("bramric")
+    assert_response :not_found
+  end
+
+  test "someone else can take an old name, which ends its redirect" do
     patch username_path, params: { user: { username: "quiet-name" } }
 
     other = create_user(username: "other-person")
     sign_in_as(other)
     patch username_path, params: { user: { username: "bramric" } }
 
-    assert_equal "other-person", other.reload.username
-    assert_match(/already been used/, flash[:alert])
+    assert_equal "bramric", other.reload.username
+    assert_empty FormerUsername.where(user: @user)
+
+    delete sign_out_path
+    get profile_path("bramric")
+    assert_response :success
+    File.write(Rails.root.join("tmp/screenshots/username_old_name_reclaimed.html"), response.body)
   end
 end

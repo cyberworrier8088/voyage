@@ -139,7 +139,7 @@ module Admin
         renaming = name.present? && Usernames.normalize(name) != @user.username
 
         @user.assign_attributes(permitted)
-        renaming ? @user.rename!(name) : @user.save
+        renaming ? @user.rename!(name, cooldown: false) : @user.save
       end
 
       if saved

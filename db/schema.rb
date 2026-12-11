@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_200000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_11_230000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -399,7 +399,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_200000) do
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
     t.string "username", null: false
-    t.index ["user_id"], name: "index_former_usernames_on_user_id"
+    t.index ["user_id"], name: "index_former_usernames_on_user_id", unique: true
     t.index ["username"], name: "index_former_usernames_on_username", unique: true
   end
 
@@ -1169,6 +1169,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_200000) do
     t.string "muted_notification_kinds", default: [], null: false, array: true
     t.string "fishing_rod"
     t.string "fishing_bait"
+    t.datetime "username_changed_at"
     t.index "lower((username)::text) text_pattern_ops", name: "index_users_on_lower_username_pattern"
     t.index ["email"], name: "index_users_on_email"
     t.index ["hackatime_user_id"], name: "index_users_on_hackatime_user_id", unique: true, where: "(hackatime_user_id IS NOT NULL)"

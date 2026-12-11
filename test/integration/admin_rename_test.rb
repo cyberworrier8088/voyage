@@ -34,7 +34,18 @@ class AdminRenameTest < ActionDispatch::IntegrationTest
     patch admin_user_path(@user), params: { user: { username: "quiet-name" } }
 
     assert_equal "quiet-name", @user.reload.username
-    assert_equal %w[bramric quiet-name], @user.former_usernames.pluck(:username).sort
+    assert_equal %w[bramric], @user.former_usernames.pluck(:username)
+  end
+
+  test "a forced rename skips the member's three-day wait and doesn't start one" do
+    @user.rename!("quiet-name")
+    member_renamed_at = @user.reload.username_changed_at
+
+    travel 1.hour
+    patch admin_user_path(@user), params: { user: { username: "third-name" } }
+
+    assert_equal "third-name", @user.reload.username
+    assert_equal member_renamed_at, @user.username_changed_at
   end
 
   test "a rename to a name that is taken is refused rather than swallowed" do
