@@ -9923,9 +9923,9 @@
       calc(var(--px) * -0.2) calc(var(--py) * -0.2),
       calc(var(--px) * -0.35) calc(var(--py) * -0.35);
     background-blend-mode: screen;
-    mix-blend-mode: color-dodge;
-    filter: brightness(1.1) contrast(1.6) saturate(1.4);
-    opacity: calc(0.3 + var(--holo) * 0.45);
+    mix-blend-mode: soft-light;
+    filter: saturate(1.4);
+    opacity: calc(0.3 + var(--holo) * 0.3);
     transition: opacity var(--dur-travel) var(--ease-key);
   }
 
@@ -9939,9 +9939,9 @@
     background-size: 300% 300%, 200% 200%;
     background-position: calc(100% - var(--px) * 0.6) center, center;
     background-blend-mode: color-dodge;
-    mix-blend-mode: color-dodge;
-    filter: brightness(0.9) contrast(2.4) saturate(1.6);
-    opacity: calc(0.35 + var(--holo) * 0.5);
+    mix-blend-mode: soft-light;
+    filter: saturate(1.2);
+    opacity: calc(0.35 + var(--holo) * 0.65);
     transition: opacity var(--dur-travel) var(--ease-key);
   }
 
