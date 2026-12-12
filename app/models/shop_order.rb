@@ -275,7 +275,9 @@ class ShopOrder < ApplicationRecord
       return false unless on_hold?
 
       unannounced = hold_reason == NO_HACKATIME
-      update!(status: released_status, hold_reason: nil, released_at: Time.current)
+      # Only a hold from placement delayed the stickers email; moving released_at on a later hold would resend it.
+      self.released_at ||= Time.current if hold_reason.in?([ NO_HACKATIME, NO_ADDRESS ])
+      update!(status: released_status, hold_reason: nil)
       AdminAction.record(actor: actor, target: self, action: "order.released")
     end
     # A Hackatime hold skipped the order-placed message, so releasing it sends that instead.
