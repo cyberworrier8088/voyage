@@ -18,6 +18,10 @@ export default class extends Controller {
     document.removeEventListener("visibilitychange", this.onVisible)
   }
 
+  stopIfRejected(response) {
+    if (response.type === "opaqueredirect" || [401, 403, 422].includes(response.status)) this.disconnect()
+  }
+
   visible() {
     return document.visibilityState === "visible"
   }
@@ -32,7 +36,8 @@ export default class extends Controller {
       body,
       headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content || "" },
       credentials: "same-origin",
+      redirect: "manual",
       keepalive: true
-    }).catch(() => {})
+    }).then((response) => this.stopIfRejected(response)).catch(() => {})
   }
 }
