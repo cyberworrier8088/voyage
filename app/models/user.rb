@@ -159,7 +159,7 @@ class User < ApplicationRecord
                if: -> { saved_change_to_slack_id? && slack_id.present? && Rails.application.config.slack.join_channel_ids.any? }
 
   # Any save of a working token, so a refresh after expiry releases the order as well as a first link.
-  after_commit :hackatime_link_changed,
+  after_commit :sync_hackatime_notice!,
                if: -> { saved_change_to_hackatime_access_token? || saved_change_to_hackatime_token_expires_at? }
 
   def self.from_omniauth(auth)
@@ -513,7 +513,10 @@ class User < ApplicationRecord
     end
   end
 
+  # Called after the trust level is recorded, so a banned account's order moves to the ban hold instead of out.
   def release_hackatime_holds!
+    return unless hackatime_connected?
+
     shop_orders.on_hold.where(hold_reason: ShopOrder::NO_HACKATIME, held_by_id: nil).find_each(&:hackatime_linked!)
   end
 
@@ -776,11 +779,6 @@ class User < ApplicationRecord
   end
 
   private
-
-  def hackatime_link_changed
-    release_hackatime_holds! if hackatime_connected?
-    sync_hackatime_notice!
-  end
 
   # The cable connection checks the account only when it opens. Sent after commit so the
   # reconnect check can't read the account from before the change.

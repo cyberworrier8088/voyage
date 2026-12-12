@@ -306,7 +306,7 @@ class ShopOrder < ApplicationRecord
         AdminAction.record(actor: nil, target: self, action: "order.released")
       end
     end
-    Notices.order_placed(self)
+    Notices.order_placed(self) unless user.restriction_reason
     ShopTransactionJob.perform_later(id)
     ShopAutoApproveJob.perform_later(id) if placed?
     true

@@ -26,8 +26,8 @@ class TutorialStickersHackatimeTest < ActionDispatch::IntegrationTest
     ShopOrder.last
   end
 
-  def connect_hackatime
-    OmniAuth.config.mock_auth[:hackatime] = hackatime_auth_hash(trust_factor: { trust_level: "blue", trust_value: 1 })
+  def connect_hackatime(trust_level: "blue")
+    OmniAuth.config.mock_auth[:hackatime] = hackatime_auth_hash(trust_factor: { trust_level: trust_level, trust_value: 1 })
     get "/auth/hackatime/callback"
   end
 
@@ -135,9 +135,22 @@ class TutorialStickersHackatimeTest < ActionDispatch::IntegrationTest
     order = order_stickers
     assert_equal ShopOrder::NO_HACKATIME, order.hold_reason
 
-    @user.update!(hackatime_access_token: "ht_new", hackatime_token_expires_at: 1.month.from_now)
+    connect_hackatime
 
     assert order.reload.placed?
+  end
+
+  test "linking a Hackatime account that Hackatime banned moves the stickers to the ban hold without an order message" do
+    order = order_stickers
+    clear_enqueued_jobs
+
+    connect_hackatime(trust_level: User::HACKATIME_BANNED_LEVEL)
+
+    order.reload
+    assert order.on_hold?
+    assert_equal User::HACKATIME_HOLD_REASON, order.hold_reason
+    assert_not LoopsEvent.exists?(user: @user, key: "order_placed")
+    assert(dm_texts.none? { it.include?("Order ##{order.id} placed") })
   end
 
   test "a linked member's stickers are placed as before" do
