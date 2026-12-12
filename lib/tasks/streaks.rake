@@ -15,6 +15,15 @@ namespace :streaks do
       Rails.logger.warn("[streaks] refetch raised for user #{user.id}: #{e.message}")
     end
 
-    puts "refetched #{done} members, #{failed} failed"
+    # Recounted here so the hourly sweep doesn't send "streak ended" for days that stopped counting under the new rule.
+    recounted = 0
+    User.where("streak_days > 0").find_each do |user|
+      Streaks::Recount.call(user)
+      recounted += 1
+    rescue StandardError => e
+      Rails.logger.warn("[streaks] recount raised for user #{user.id}: #{e.message}")
+    end
+
+    puts "refetched #{done} members, #{failed} failed, recounted #{recounted}"
   end
 end
