@@ -17,7 +17,10 @@ class ReviewSummaryTest < ActionDispatch::IntegrationTest
   end
 
   test "the submission card holds the hours, checks and fraud facts with their actions" do
-    record_ship_hours(@project, seconds: 12 * 3600, ai_seconds: 3 * 3600)
+    @project.current_ship_snapshot.record_fetch!([
+      { "name" => "alpha", "seconds" => 9 * 3600, "ai_seconds" => 3 * 3600 },
+      { "name" => "beta", "seconds" => 3 * 3600, "ai_seconds" => 0 }
+    ])
     record_check_run(@project, results: [
       ProjectChecks::Result.failure(:demo_reachable, :hard, "The demo link answered 404 Not Found.")
     ]).update!(ship_snapshot: @project.current_ship_snapshot)
@@ -33,7 +36,9 @@ class ReviewSummaryTest < ActionDispatch::IntegrationTest
     assert_select ".review-card .plate__head a[href$='/projects/joe-1'][target=_blank]", text: "Telescreen ↗"
     assert_select facts do
       assert_select "dd > span > button.chip", text: "12.0h"
-      assert_select "dd > span", text: "1 project"
+      assert_select "#review-tracked-projects li", count: 2
+      assert_select "#review-tracked-projects li:nth-child(1)", text: /\A\s*alpha\s+9\.0h\s*\z/
+      assert_select "#review-tracked-projects li:nth-child(2)", text: /\A\s*beta\s+3\.0h\s*\z/
       assert_select "dd", text: "3.0h AI-assisted"
       assert_select "dd .chip--red", text: "1 check failed"
       assert_select "form[action='#{review_project_checks_path(@project)}'][method=post] " \
@@ -52,6 +57,7 @@ class ReviewSummaryTest < ActionDispatch::IntegrationTest
     get review_project_path(@project)
     assert_select "#{facts} dd button.chip--red", text: "Not fetched"
     assert_select "#{facts} dt", text: "AI time", count: 0
+    assert_select "#review-tracked-projects li", text: "alpha"
     assert_select ".review-card .plate__head", text: /Telescreen/, count: 0
 
     @project.current_ship_snapshot.update!(links: [])
