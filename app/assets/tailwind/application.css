@@ -13465,6 +13465,16 @@
       scrollbar-color: var(--color-paper-300) transparent;
       scroll-padding-bottom: 6rem;
     }
+
+    /* A sticky footer can't rise above its form, so the form and its pane hand their children to the panel's column. */
+    .review-decision [data-review-form-target="pane"]:not([hidden]),
+    .review-decision [data-review-form-target="pane"] > form {
+      display: contents;
+    }
+
+    .review-decision [data-review-form-target="pane"] > form > * {
+      margin-block: 0;
+    }
   }
 }
 

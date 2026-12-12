@@ -24,6 +24,33 @@ class ReviewDecisionPanelTest < ApplicationSystemTestCase
     screenshot "review-page/decision-hardware"
   end
 
+  test "the decision panel ends above the dock before and after it sticks, and under a notice" do
+    project = create_shipped_project(project_type: :hardware, platforms: [], hackatime_names: %w[board])
+    record_ship_hours(project, seconds: 11_160)
+    6.times { create_devlog(project) }
+    sign_in_as create_reviewer
+
+    [ [ 1400, 1014 ], [ 1440, 740 ] ].each do |width, height|
+      page.current_window.resize_to(width, height)
+      visit review_project_path(project, review_kind: "approve")
+      approve = find(".review-decision").find_button("Approve")
+      assert_above_dock approve
+
+      execute_script("window.scrollTo(0, 400)")
+      assert_above_dock approve
+      screenshot "review-page/decision-above-dock-#{width}"
+    end
+
+    execute_script(<<~JS)
+      window.scrollTo(0, 0)
+      const notice = document.createElement("div")
+      notice.style.height = "80px"
+      document.querySelector("#main").prepend(notice)
+      window.dispatchEvent(new Event("resize"))
+    JS
+    assert_above_dock find(".review-decision").find_button("Approve")
+  end
+
   test "hovering the coin total shows coins from hours and from devlogs" do
     project = create_shipped_project(hackatime_names: %w[thing])
     record_ship_hours(project, seconds: 10_080)
@@ -62,6 +89,13 @@ class ReviewDecisionPanelTest < ApplicationSystemTestCase
   end
 
   private
+
+  def assert_above_dock(element)
+    sleep 0.1
+    bottom = evaluate_script("arguments[0].getBoundingClientRect().bottom", element)
+    assert_operator bottom, :<=, evaluate_script("document.querySelector('.dock').getBoundingClientRect().top")
+    assert_operator bottom, :<=, evaluate_script("document.querySelector('.review-decision').getBoundingClientRect().bottom")
+  end
 
   def assert_in_view(element)
     bottom = evaluate_script("arguments[0].getBoundingClientRect().bottom", element)
