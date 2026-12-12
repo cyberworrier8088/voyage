@@ -3,8 +3,8 @@
 module Fulfilment
   class OrdersController < ApplicationController
     before_action :require_fulfiller!
-    before_action :set_order, except: %i[index export bulk_approve bulk_fulfil]
-    before_action :refuse_own_order, except: %i[index export bulk_approve bulk_fulfil show]
+    before_action :set_order, except: %i[index export mailing_export bulk_approve bulk_fulfil]
+    before_action :refuse_own_order, except: %i[index export mailing_export bulk_approve bulk_fulfil show]
     before_action :require_admin_once_shipped, only: %i[refund reopen]
 
     BULK_LIMIT = 100
@@ -19,6 +19,13 @@ module Fulfilment
     def export
       export = ShopOrderExport.new(filtered_orders)
       AdminAction.record(actor: current_user, target: current_user, action: "orders.exported",
+                         changes: { "filters" => params.permit(*EXPORT_FILTERS).to_h.compact_blank })
+      send_data export.to_csv, filename: export.filename, type: "text/csv"
+    end
+
+    def mailing_export
+      export = ShopOrderMailingExport.new(filtered_orders)
+      AdminAction.record(actor: current_user, target: current_user, action: "orders.mailing_exported",
                          changes: { "filters" => params.permit(*EXPORT_FILTERS).to_h.compact_blank })
       send_data export.to_csv, filename: export.filename, type: "text/csv"
     end

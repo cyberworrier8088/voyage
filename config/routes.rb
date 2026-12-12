@@ -212,6 +212,7 @@ Rails.application.routes.draw do
     root "orders#index"
     resources :orders, only: %i[show update] do
       get :export, on: :collection
+      get :mailing_export, on: :collection
       post :bulk_approve, on: :collection
       post :bulk_fulfil, on: :collection
       member do
