@@ -5,6 +5,7 @@ const REQUIREMENTS = {
   follow_project: [1, 3], mutual_follow: [1, 2], leave_guestbook_sticker: [1, 3], find_rainbow_pot: [1, 2],
   circuit_streak: [1, 4]
 }
+const SHIP_MIN_HOURS = 5
 
 // A step's column decides its path and its place in the trail, so positions and path keys are rewritten
 // from the DOM after every drag, move, add or remove. The selected node's fields are moved into the
@@ -142,6 +143,10 @@ export default class extends Controller {
       fields.querySelector("input[name$='[requirement]']").value = this.between(min, max)
       fields.querySelector("input[name$='[descriptor]']").value = select.selectedOptions[0].text
       if (kind === "circuit_streak") fields.querySelector("input[name$='[min_members]']").value = this.between(2, 4)
+      if (kind === "ship_project") {
+        fields.querySelector("input[name$='[min_hours]']").value = SHIP_MIN_HOURS
+        fields.querySelector("input[name$='[descriptor]']").value = `Ship a project (${SHIP_MIN_HOURS}h+)`
+      }
     })
   }
 
@@ -258,6 +263,9 @@ export default class extends Controller {
     const circuitSize = fields.querySelector("[data-trail-editor-circuit-size]")
     circuitSize.hidden = kind.value !== "circuit_streak"
     circuitSize.querySelectorAll("input").forEach((input) => { input.disabled = circuitSize.hidden })
+    const shipHours = fields.querySelector("[data-trail-editor-ship-hours]")
+    shipHours.hidden = kind.value !== "ship_project"
+    shipHours.querySelectorAll("input").forEach((input) => { input.disabled = shipHours.hidden })
   }
 
   showProblems(paths) {

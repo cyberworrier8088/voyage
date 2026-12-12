@@ -54,7 +54,7 @@
     <% if !step.prize? && stop.state != :done && step_detail(step, stop.state).present? %>
       <p class="campaign-scene__hint"><%= step_detail(step, stop.state) %></p>
     <% end %>
-    <% if stop.state != :done && (rule = CampaignStep::COUNTING_RULES[step.kind]) %>
+    <% if stop.state != :done && (rule = step.counting_rule) %>
       <p class="campaign-scene__hint"><%= rule %></p>
     <% end %>
     <% if stop.state == :current && counted?(step) %>

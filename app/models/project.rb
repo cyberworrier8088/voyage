@@ -968,7 +968,10 @@ class Project < ApplicationRecord
 
     unless entries.nil?
       export_hours!
-      Campaigns::Progress.record!(user: user, kind: :ship_project, subject: self)
+      # The review round is the subject, so each approved reship of one project counts as its own ship.
+      round = hour_reviews.live.newest_first.first
+      Campaigns::Progress.record!(user: user, kind: :ship_project, subject: round || self,
+                                  approved_seconds: round&.approved_seconds)
     end
     entries
   end

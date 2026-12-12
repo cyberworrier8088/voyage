@@ -123,6 +123,7 @@ class CampaignPathsTest < ActionDispatch::IntegrationTest
     get map_region_path(@campaign.region_id)
     assert_response :success
     assert_select ".campaign-scene__hint", text: CampaignStep::COUNTING_RULES.fetch("ship_project")
+    assert_select ".campaign-scene__hint", text: /h\+ each/, count: 0
     File.write(Rails.root.join("tmp/screenshots/campaign-step-counting-rule.html"), response.body)
   end
 end

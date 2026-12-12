@@ -2,7 +2,8 @@
 
 module Campaigns
   module Progress
-    def self.record!(user:, kind:, subject:)
+    # `approved_seconds:` is this review round's approved time, checked against a ship step's min_hours.
+    def self.record!(user:, kind:, subject:, approved_seconds: nil)
       return unless user.can_earn?
 
       enrollment = user.campaign_enrollments.active
@@ -14,6 +15,7 @@ module Campaigns
       enrollment.with_lock do
         step = enrollment.current_step
         break unless step && step.kind == kind.to_s
+        break if step.ship_project? && !step.counts_ship?(approved_seconds)
 
         if step.circuit_streak?
           # The streak is worked out from the weeks, so a week paid out again after a revert still rechecks it.
