@@ -179,10 +179,19 @@
     <% end %>
     <div class="flex flex-wrap items-center justify-end gap-3">
       <% hours = (decision.approved_hours.presence || decision.hour_review.computed_hours).to_f
-         coins = ShopItem.coins_for_hours(hours) + project.unpaid_devlog_coins %>
-      <span class="tally mr-auto text-sm font-semibold" data-review-form-target="total"
-            <%= "hidden" unless verdict == "approve" %>>
-        <%= format("%.1fh", hours) %> · <%= pluralize(coins, "coin") %>
+         hour_coins = ShopItem.coins_for_hours(hours)
+         devlog_coins = project.unpaid_devlog_coins %>
+      <span class="hint hint--inline coin-total mr-auto" tabindex="0" aria-describedby="coin-breakdown"
+            data-review-form-target="total" <%= "hidden" unless verdict == "approve" %>>
+        <span class="tally text-sm font-semibold" data-review-form-target="totalLabel">
+          <%= format("%.1fh", hours) %> · <%= pluralize(hour_coins + devlog_coins, "coin") %>
+        </span>
+        <span class="hint__bubble coin-total__bubble" role="tooltip" id="coin-breakdown">
+          <span data-review-form-target="hoursLabel"><%= format("%.1fh", hours) %> × <%= ShopItem::COINS_PER_HOUR %></span>
+          <span class="tally" data-review-form-target="hourCoins"><%= hour_coins %></span>
+          <span>Devlogs</span>
+          <span class="tally"><%= devlog_coins %></span>
+        </span>
       </span>
       <div data-review-form-target="button" data-verdict="reject" <%= "hidden" if verdict == "approve" %>>
         <%= render Ui::ButtonComponent.new(:danger, type: :submit, label: "Reject", icon: :x_mark) %>

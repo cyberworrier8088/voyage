@@ -24,6 +24,32 @@ class ReviewDecisionPanelTest < ApplicationSystemTestCase
     screenshot "review-page/decision-hardware"
   end
 
+  test "hovering the coin total shows coins from hours and from devlogs" do
+    project = create_shipped_project(hackatime_names: %w[thing])
+    record_ship_hours(project, seconds: 10_080)
+    3.times { create_devlog(project) }
+    devlog_coins = project.reload.unpaid_devlog_coins
+    sign_in_as create_reviewer
+
+    visit review_project_path(project, review_kind: "approve")
+    total = find(".coin-total")
+    assert_no_selector "#coin-breakdown", visible: :visible
+
+    total.hover
+    within "#coin-breakdown" do
+      assert_text "2.8h × #{ShopItem::COINS_PER_HOUR}"
+      assert_text ShopItem.coins_for_hours(2.8).to_s
+      assert_text "Devlogs"
+      assert_text devlog_coins.to_s
+    end
+    screenshot "review-page/coin-breakdown"
+
+    fill_in "review_decision[approved_hours]", with: "4"
+    total.hover
+    within("#coin-breakdown") { assert_text "4.0h × #{ShopItem::COINS_PER_HOUR}" }
+    assert_text "4.0h · #{ShopItem.coins_for_hours(4) + devlog_coins} coins"
+  end
+
   private
 
   def assert_in_view(element)
