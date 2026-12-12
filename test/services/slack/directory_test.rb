@@ -70,6 +70,29 @@ module Slack
       assert_not_nil user.reload.slack_checked_at
     end
 
+    test "a timeout raises without stamping, so the caller can retry" do
+      user = create_user
+      stub_request(:any, slack_url("users.lookupByEmail")).with(query: hash_including({})).to_timeout
+
+      assert_raises(Client::Unavailable) { Directory.slack_id_for(user) }
+      assert_nil user.reload.slack_checked_at
+    end
+
+    test "a rate limit raises without stamping" do
+      user = create_user
+      stub_slack("users.lookupByEmail", { ok: false, error: "ratelimited" }, status: 429, headers: { "Retry-After" => "7" })
+
+      assert_raises(Client::RateLimited) { Directory.slack_id_for(user) }
+      assert_nil user.reload.slack_checked_at
+    end
+
+    test "handle_for gives nil on a timeout" do
+      user = create_user
+      stub_request(:any, slack_url("users.lookupByEmail")).with(query: hash_including({})).to_timeout
+
+      assert_nil Directory.handle_for(user)
+    end
+
     test "nothing happens at all without a token" do
       Rails.application.config.slack.token = nil
       user = create_user

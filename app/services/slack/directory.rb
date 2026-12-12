@@ -13,7 +13,8 @@ module Slack
       user.slack_id
     end
 
-    # `slack_checked_at` is stamped whatever happens, including on failure; that stamp is the whole rate limiter.
+    # `slack_checked_at` is stamped on any answer from Slack; that stamp is the whole rate limiter. A timeout or
+    # rate limit raises unstamped so the caller can retry.
     def self.refresh!(user)
       return false unless Client.configured?
 
@@ -35,6 +36,8 @@ module Slack
       user.save!
       fetch_avatar(user)
       profile.present?
+    rescue Client::Unavailable, Client::RateLimited
+      raise
     rescue Client::Error => e
       Rails.logger.warn("[slack] lookup failed for user #{user.id}: #{e.message}")
       user.update_columns(slack_checked_at: Time.current)
