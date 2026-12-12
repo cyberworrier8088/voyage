@@ -7,6 +7,8 @@ class CodingDaysSyncJob < ApplicationJob
 
   queue_as :default
   queue_with_priority 20
+  # A Hackatime outage can stretch one run past the hour; a second run would sync the same members again.
+  limits_concurrency to: 1, key: "coding-days-sync", duration: 2.hours, on_conflict: :discard
 
   def perform
     User.in_good_standing.where.not(hackatime_access_token: nil).where.not(hackatime_user_id: [ nil, "" ])
