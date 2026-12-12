@@ -24,7 +24,7 @@
       <% end %>
     </header>
 
-    <div class="project-head__actions">
+    <div class="project-head__actions project-head__actions--grid">
       <% if shippable_now %>
         <%= render Ui::ButtonComponent.new(:primary, href: "#ship",
               icon: :flag, label: @project.shipped_before? ? "Reship" : "Ship",
@@ -41,13 +41,13 @@
               icon: :flag, label: "Ship", class: "project-ship") %>
       <% end %>
       <% if !tutorial && @project.owner_editable? && !submissions_locked? %>
-        <%= render Ui::ButtonComponent.new(:secondary, href: edit_project_path(@project), label: "Edit project") %>
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: edit_project_path(@project), label: "Edit project") %>
       <% end %>
       <% if !tutorial && can_review? && !@project.draft? %>
-        <%= render Ui::ButtonComponent.new(:secondary, href: review_project_path(@project), label: "Open in review") %>
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: review_project_path(@project), label: "Open in review") %>
       <% end %>
       <% unless tutorial %>
-        <%= render Ui::ButtonComponent.new(:secondary, href: project_path(@project, view: "public"), icon: :arrow_right, label: "Public view", class: "project-public-view") %>
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: project_path(@project, view: "public"), icon: :arrow_right, label: "Public view", class: "project-public-view") %>
       <% end %>
     </div>
 
@@ -66,10 +66,10 @@
           </div>
         <% end %>
         <% if @project.rejected? %>
-          <p class="text-sm font-semibold text-ink-700">Reship your project once you've fixed what the reviewer requested!</p>
+          <p class="text-sm text-ink-700">Reship your project once you've fixed what the reviewer requested!</p>
         <% end %>
         <% if @project.awaiting_release? %>
-          <p class="text-sm font-semibold text-ink-900">
+          <p class="text-sm text-ink-700">
             <% if @project.integrity_failed? %>
               Your last ship was approved. Its reward is held while an admin checks it. You can reship after that.
             <% else %>
@@ -78,12 +78,12 @@
           </p>
         <% end %>
         <% if @project.shippable? && @project.missing_to_ship.any? %>
-          <p class="project-links-wanted text-sm font-semibold text-ink-900">
+          <p class="project-links-wanted text-sm text-ink-700">
             Needs <%= @project.missing_to_ship.to_sentence %> before you can ship.
           </p>
         <% end %>
         <% if @project.shippable? && !@project.user.can_ship? %>
-          <p class="text-sm font-semibold text-ink-900">
+          <p class="text-sm text-ink-700">
             <% if @project.user.last_name_incomplete? %>
               Shipping is locked until your Hack Club Auth account has your correct personal details.
             <% else %>
@@ -92,7 +92,7 @@
           </p>
         <% end %>
         <% if @project.shippable? && submissions_locked? %>
-          <p class="text-sm font-semibold text-ink-900">Shipping is paused right now.</p>
+          <p class="text-sm text-ink-700">Shipping is paused right now.</p>
         <% end %>
       </div>
     <% end %>

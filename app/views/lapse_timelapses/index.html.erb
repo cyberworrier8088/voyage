@@ -54,7 +54,7 @@
               <% end %>
             </ul>
           <% end %>
-          <div class="flex justify-end gap-3">
+          <div class="gate__actions flex justify-end gap-3">
             <%= render Ui::ButtonComponent.new(:ghost, type: :button, label: "Cancel", data: { action: "lapse-picker#cancel" }) %>
             <%= render Ui::ButtonComponent.new(:gold, type: :button, label: "Next", data: { action: "lapse-picker#next" }) %>
           </div>
@@ -69,7 +69,7 @@
             <%= link_to "Lapse", Rails.application.config.lapse.site_url, target: "_blank", rel: "noopener", class: "link" %>
             before you attach them.
           </p>
-          <div class="flex justify-end gap-3">
+          <div class="gate__actions flex justify-end gap-3">
             <%= render Ui::ButtonComponent.new(:ghost, type: :button, label: "Back", data: { action: "lapse-picker#back" }) %>
             <%= render Ui::ButtonComponent.new(:gold, type: :button, label: "Attach", data: { action: "lapse-picker#apply" }) %>
           </div>
