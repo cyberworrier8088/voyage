@@ -162,6 +162,22 @@ class TutorialStickersHackatimeTest < ActionDispatch::IntegrationTest
     assert_equal "Connect Hackatime", @user.notifications.hackatime.sole.title
   end
 
+  test "a staff hold and release of placed stickers keeps the stickers email time where it was" do
+    @user.update!(hackatime_user_id: "42", hackatime_access_token: "ht_live")
+    order = order_stickers
+    audience = -> { Airtable::UserRow::AUDIENCES.fetch("voyageTutorialStickersOrdered").call([ @user ]).transform_values(&:to_i) }
+    before = audience.call
+
+    admin = create_user(admin: true)
+    travel 2.days do
+      order.hold!(actor: admin, announce: false)
+      order.release!(actor: admin, announce: false)
+    end
+
+    assert_nil order.reload.released_at
+    assert_equal before, audience.call
+  end
+
   test "an order placed before the rule is left alone" do
     order = ShopOrder.create!(user: @user, shop_item: @stickers, item_name: @stickers.name, region: "usa", quantity: 1,
                               status: :placed, shipping_name: "Cornifer", shipping_address: "1 Crossroads Way",
