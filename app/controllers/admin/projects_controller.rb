@@ -118,6 +118,10 @@ module Admin
       end
     end
 
+    def project_params
+      super.merge(params.require(:project).permit(:min_hours_waived))
+    end
+
     def set_project
       @project = Project.including_deleted.includes(:user, :hackatime_links).find(params[:id])
     end

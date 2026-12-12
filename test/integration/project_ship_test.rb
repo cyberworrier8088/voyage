@@ -34,6 +34,35 @@ class ProjectShipTest < ActionDispatch::IntegrationTest
     assert_select "a.project-ship[href='#ship']", count: 0
   end
 
+  test "an admin can waive the minimum tracked hours so the owner can ship" do
+    user = connected_user
+    project = create_project(user: user)
+    project.hackatime_links.first.update!(counted_seconds: 3600)
+    names = project.hackatime_links.map(&:hackatime_project_name)
+
+    sign_in_as(user)
+    patch project_path(project), params: { project: { min_hours_waived: "1", hackatime_project_names: names } }
+    assert_not project.reload.min_hours_waived?
+
+    sign_in_as(create_user(role: :admin))
+    patch admin_project_path(project), params: { project: { min_hours_waived: "1", hackatime_project_names: names } }
+    assert project.reload.min_hours_waived?
+    assert_equal names, project.hackatime_links.map(&:hackatime_project_name)
+    assert AdminAction.exists?(target: project, action: "project.updated")
+
+    get admin_project_path(project)
+    assert_select "dd", text: /Waived/
+
+    sign_in_as(user)
+    get project_path(project)
+    assert_select ".project-links-wanted", text: /tracked hours/, count: 0
+    assert_select "a.project-ship[href='#ship']"
+
+    post ship_project_path(project), params: { project: { used_tutorial: "false" } }
+    assert project.reload.submitted?, flash[:alert]
+    File.write(Rails.root.join("tmp/ship_minimum_hours_waived.txt"), flash[:notice])
+  end
+
   test "the ship form needs an answer to the tutorial question" do
     user = connected_user
     project = create_project(user: user, tutorial_links: [ "https://example.com/old-guide" ])
