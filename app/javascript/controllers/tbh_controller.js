@@ -60,6 +60,8 @@ export default class extends Controller {
     this.tick = this.tick.bind(this)
     this.frame = requestAnimationFrame(this.tick)
     this.timer = setInterval(() => this.sync(), SYNC_MS)
+    this.onVisibility ??= () => this.visibility()
+    document.addEventListener("visibilitychange", this.onVisibility)
     this.opened = true
     this.sync({ leaderboard: true })
   }
@@ -67,7 +69,15 @@ export default class extends Controller {
   stop() {
     cancelAnimationFrame(this.frame)
     clearInterval(this.timer)
+    document.removeEventListener("visibilitychange", this.onVisibility)
     this.flush()
+  }
+
+  // A hidden tab stops sending heartbeats, so the server pays only TbhGame::AWAY_SHARE of the
+  // time it was hidden. The count holds at its value when hidden until the server says what came in.
+  visibility() {
+    if (document.hidden) this.hiddenAt ??= performance.now()
+    else this.sync({ force: true })
   }
 
   ignore(event) {
@@ -88,7 +98,7 @@ export default class extends Controller {
   }
 
   shown() {
-    const since = (performance.now() - this.syncedAt) / 1000
+    const since = ((this.hiddenAt ?? performance.now()) - this.syncedAt) / 1000
     return this.state.bank + this.state.rate * since + this.pending * this.state.click_power
   }
 
@@ -161,11 +171,11 @@ export default class extends Controller {
     this.sync({ leaderboard: true })
   }
 
-  async sync({ leaderboard = false } = {}) {
+  async sync({ leaderboard = false, force = false } = {}) {
     if (this.inflight || (document.hidden && !this.pending)) return
     this.syncs += 1
     const board = leaderboard || this.syncs % BOARD_EVERY === 0
-    if (!this.pending && !board) return
+    if (!this.pending && !board && !force) return
     const result = await this.post(this.syncUrlValue, { leaderboard: board })
     if (result) this.apply(result.payload)
   }
@@ -209,6 +219,7 @@ export default class extends Controller {
   apply({ state, away, leaderboard }) {
     this.state = state
     this.syncedAt = performance.now()
+    this.hiddenAt = document.hidden ? this.syncedAt : null
     this.rateTarget.textContent = formatRate(state.rate)
     Object.entries(state.producers).forEach(([key, producer]) => {
       const row = this.producersTarget.querySelector(`[data-producer="${key}"]`)

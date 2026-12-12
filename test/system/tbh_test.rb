@@ -77,6 +77,35 @@ class TbhSystemTest < ApplicationSystemTestCase
     assert_no_selector ".tbh-spot", visible: :visible
   end
 
+  test "a tab hidden for ten minutes shows what the server paid, not ten minutes at the full rate" do
+    @clicker.create_tbh_game!(producers: { "pile" => 100 }, bank: 1_000, lifetime: 1_000, synced_at: Time.current)
+
+    visit "/map/tbh"
+    assert_selector ".tbh-spot__rate", text: "100 per second"
+    assert_selector ".tbh-board__row.is-me", visible: :all, text: "@clicker"
+
+    page.execute_script(<<~JS)
+      Object.defineProperty(document, "hidden", { configurable: true, get: () => true })
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" })
+      document.dispatchEvent(new Event("visibilitychange"))
+      const now = performance.now.bind(performance)
+      performance.now = () => now() + 600000
+    JS
+    @clicker.tbh_game.update_columns(synced_at: 10.minutes.ago)
+    page.evaluate_async_script("requestAnimationFrame(() => requestAnimationFrame(arguments[0]))")
+    assert_selector ".tbh-spot__bank", text: /\A1,\d{3}\z/
+    screenshot "tbh-hidden"
+
+    page.execute_script(<<~JS)
+      Object.defineProperty(document, "hidden", { configurable: true, get: () => false })
+      Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "visible" })
+      document.dispatchEvent(new Event("visibilitychange"))
+    JS
+    assert_selector ".tbh-spot__bank", text: /\A7,\d{3}\z/
+    screenshot "tbh-returned"
+    assert_in_delta 7_000, @clicker.tbh_game.reload.bank, 1_000
+  end
+
   test "a late-game save sees the new producers, large prices and the new tiers" do
     owned = Tbh::PRODUCERS.first(8).to_h { |p| [ p.key, 120 ] }.merge("multiverse" => 60, "timeline" => 12, "dream" => 1)
     tiers = Tbh::PRODUCERS.first(8).flat_map { |p| (1..4).map { |t| "#{p.key}_#{t}" } }
