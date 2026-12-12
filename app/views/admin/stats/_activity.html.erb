@@ -1,17 +1,29 @@
 <% o = @overview %>
 <div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
   <%= render Ui::StatComponent.new(label: "Signups", value: o[:signups].value,
-        hint: stat_delta(o[:signups]), tone: stat_delta_tone(o[:signups])) %>
+        hint: stat_delta(o[:signups]), tone: stat_delta_tone(o[:signups]),
+        about: "Counts participants whose account was created within the selected range, using New York days. " \
+               "The line below compares with the previous range of the same length.") %>
   <%= render Ui::StatComponent.new(label: "Active today", value: o[:dau].value,
-        hint: "#{o[:dau].previous} yesterday", tone: :sky) %>
+        hint: "#{o[:dau].previous} yesterday", tone: :sky,
+        about: "Counts participants who loaded any page while signed in on today's New York date. Visits are " \
+               "filed under each member's local date (UTC if unknown), so it's not an exact New York day.") %>
   <%= render Ui::StatComponent.new(label: "Coded 15m+ today", value: o[:coders].value,
-        hint: "#{o[:coders].previous} yesterday", tone: :green) %>
+        hint: "#{o[:coders].previous} yesterday", tone: :green,
+        about: "Counts participants with at least 15 minutes of Hackatime time today (New York date) on projects " \
+               "linked to one of their Voyage projects. Synced from Hackatime every hour.") %>
   <%= render Ui::StatComponent.new(label: "Active this week", value: o[:wau].value,
-        hint: stat_delta(o[:wau]), tone: stat_delta_tone(o[:wau])) %>
+        hint: stat_delta(o[:wau]), tone: stat_delta_tone(o[:wau]),
+        about: "Counts participants with a signed-in visit in the last 7 days, including today. " \
+               "The line below compares with the 7 days before.") %>
   <%= render Ui::StatComponent.new(label: "Active this month", value: o[:mau].value,
-        hint: stat_delta(o[:mau]), tone: stat_delta_tone(o[:mau])) %>
+        hint: stat_delta(o[:mau]), tone: stat_delta_tone(o[:mau]),
+        about: "Counts participants with a signed-in visit in the last 30 days, including today. " \
+               "The line below compares with the 30 days before.") %>
   <%= render Ui::StatComponent.new(label: "Daily / monthly", value: stat_percent(o[:stickiness]),
-        hint: stat_target_hint(:stickiness), tone: stat_target_tone(o[:stickiness], :stickiness)) %>
+        hint: stat_target_hint(:stickiness), tone: stat_target_tone(o[:stickiness], :stickiness),
+        about: "Divides the average daily active members over the last 30 days by the monthly active members. " \
+               "The target is 20%.") %>
 </div>
 
 <%= render Ui::PanelComponent.new(title: "Members active each day", class: "mt-4", accent: :sky, dense: true) do |panel| %>
