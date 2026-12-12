@@ -5028,7 +5028,7 @@
     white-space: nowrap;
   }
 
-  .check-row:is(:hover, :focus-visible) .check-row__detail {
+  .check-row:is(:hover, :focus) .check-row__detail {
     left: 1.5rem;
     right: 0;
     top: calc(100% + 0.25rem);
@@ -5045,7 +5045,7 @@
     box-shadow: var(--shadow-lift-sm);
   }
 
-  .check-row:nth-last-child(-n + 3):is(:hover, :focus-visible) .check-row__detail {
+  .check-row:nth-last-child(-n + 3):is(:hover, :focus) .check-row__detail {
     top: auto;
     bottom: calc(100% + 0.25rem);
   }
