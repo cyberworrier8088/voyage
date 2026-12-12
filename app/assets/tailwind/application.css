@@ -4763,6 +4763,11 @@
     .home-book.is-open .home-book__ribbon {
       display: none;
     }
+    /* The sheet's transform and filter make it the containing block for fixed children. */
+    .home-book__sheet--circuit .hint.hint--below .hint__bubble {
+      inset: 5rem 0.75rem auto;
+      max-height: calc(100% - 6rem);
+    }
   }
   @media (width < 64rem) {
     .home-book:not(.is-open) {

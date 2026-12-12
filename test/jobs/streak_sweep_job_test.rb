@@ -94,11 +94,18 @@ class StreakSweepJobTest < ActiveSupport::TestCase
   end
 
   test "a failure on one participant does not stop the others" do
-    broken = create_user(streak_days: 2, time_zone: "Nowhere/Invented")
+    broken = create_user(streak_days: 2, time_zone: "Europe/London")
     fine = create_user(streak_days: 2, time_zone: "Europe/London")
+    recount = Streaks::Recount.method(:call)
+    Streaks::Recount.define_singleton_method(:call) do |user, **options|
+      raise "recount failed" if user.id == broken.id
+      recount.call(user, **options)
+    end
 
     assert_nothing_raised { StreakSweepJob.perform_now }
     assert_equal 0, fine.reload.streak_days
     assert_equal 2, broken.reload.streak_days
+  ensure
+    Streaks::Recount.define_singleton_method(:call, recount) if recount
   end
 end

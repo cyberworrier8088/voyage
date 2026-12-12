@@ -47,6 +47,7 @@ class AppPolishTest < ActionDispatch::IntegrationTest
     sign_in_as owner
 
     project.hackatime_links.first.update!(counted_seconds: 8.hours.to_i)
+    stub_hackatime_for(project)
     post project_devlogs_path(project),
          params: { devlog: { body: "Wired the display up to the tide table and fixed an off-by-one in the refresh timer." } }
     assert_equal "Devlog posted on Tide <Clock>.", flash[:notice]

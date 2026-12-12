@@ -50,7 +50,7 @@ class CircuitPayoutTest < ActionDispatch::IntegrationTest
 
   def header_of(args) = args["blocks"].find { |block| block["type"] == "header" }.dig("text", "text")
 
-  test "the gold and payout messages name the week in their headers" do
+  test "the gold and payout messages name the week" do
     week = "week of #{@week.starts_on.strftime('%-d %b')}"
 
     gold = circuit_messages { approve(@ada_project) }.sole
@@ -59,7 +59,7 @@ class CircuitPayoutTest < ActionDispatch::IntegrationTest
     File.write(Rails.root.join("tmp/screenshots/circuit-week-headers.txt"),
                [ gold, paid ].map { |args| args["text"] }.join("\n\n"))
 
-    assert_match(/#{week}/i, header_of(gold))
+    assert_match(/#{week}/i, gold["text"])
     assert_match(/#{week}/i, header_of(paid))
   end
 

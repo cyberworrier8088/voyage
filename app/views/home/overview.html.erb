@@ -4,7 +4,7 @@
 <% content_for :head, tag.meta(name: "turbo-cache-control", content: "no-preview") %>
 <%# Not preload_link_tag: it also adds every file to the Link response header. %>
 <% content_for :head do %>
-  <% WorldMap.image_hrefs.each do |href| %>
+  <% WorldMap.image_hrefs(arcade: fairgrounds?).each do |href| %>
     <%= tag.link rel: "preload", as: "image", href: href %>
   <% end %>
 <% end %>
