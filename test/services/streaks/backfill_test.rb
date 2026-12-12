@@ -18,9 +18,15 @@ module Streaks
                    headers: { "Content-Type" => "application/json" })
     end
 
+    def local_day(date)
+      start = Time.find_zone(@user.time_zone_or_default).local(date.year, date.month, date.day)
+      [ start, start.end_of_day ]
+    end
+
     def stub_day(date, seconds)
       stub_stats(seconds, query: hash_including(
-        "start_date" => date.iso8601, "end_date" => date.iso8601, "filter_by_project" => "boat"
+        "start_date" => local_day(date).first.utc.iso8601, "end_date" => local_day(date).last.utc.iso8601,
+        "filter_by_project" => "boat"
       ))
     end
 
@@ -150,7 +156,7 @@ module Streaks
       @user.update!(hackatime_start_on: @user.today - 3)
       stub_day(@user.today, 3.hours.to_i)
       stub_day(@user.today - 1, 3.hours.to_i)
-      stub_stats(0, query: hash_including("start_date" => (@user.today - 2).iso8601), status: 500)
+      stub_stats(0, query: hash_including("start_date" => local_day(@user.today - 2).first.utc.iso8601), status: 500)
 
       result = Backfill.call(@user)
 
