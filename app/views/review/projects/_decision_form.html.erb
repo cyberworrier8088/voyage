@@ -31,7 +31,7 @@
           placeholder: "Commits match claimed hours") %>
 
     <% if note.present? || previous.present? %>
-      <dl class="space-y-3 rounded-field bg-ground-100 p-3 text-sm">
+      <dl class="space-y-3 rounded-field bg-well-100 p-3 text-sm">
         <div>
           <dt class="caps-label mb-1">Participant's reship note</dt>
           <dd class="whitespace-pre-line text-ink-700"><%= note.presence || "None written." %></dd>
@@ -152,7 +152,7 @@
         </div>
         <div>
           <dt class="font-semibold">Message to participant</dt>
-          <dd class="whitespace-pre-line rounded-field bg-ground-100 p-2" data-review-form-target="previewMessage"></dd>
+          <dd class="whitespace-pre-line rounded-field bg-well-100 p-2" data-review-form-target="previewMessage"></dd>
         </div>
         <div data-review-form-target="previewApproveOnly">
           <dt class="font-semibold">Hour justification <span class="font-normal text-ink-500">(staff only)</span></dt>
