@@ -6,13 +6,51 @@ module Streaks
   class BackfillTest < ActiveSupport::TestCase
     setup do
       @user = connected_user
+      create_project(user: @user, hackatime_names: %w[boat])
       Setting.current.update!(default_hackatime_start_on: nil)
     end
 
+    def stats_url = %r{\A#{Regexp.escape(hackatime_url("/api/v1/users/#{@user.hackatime_user_id}/stats"))}}
+
+    def stub_stats(seconds, query: hash_including({}), status: 200)
+      stub_request(:get, stats_url).with(query: query)
+        .to_return(status: status, body: { total_seconds: seconds }.to_json,
+                   headers: { "Content-Type" => "application/json" })
+    end
+
     def stub_day(date, seconds)
-      stub_hackatime_hours(seconds, query: hash_including(
-        "start_date" => date.iso8601, "end_date" => date.iso8601
+      stub_stats(seconds, query: hash_including(
+        "start_date" => date.iso8601, "end_date" => date.iso8601, "filter_by_project" => "boat"
       ))
+    end
+
+    test "only time on the member's linked projects is asked for" do
+      @user.update!(hackatime_start_on: @user.today)
+      create_project(user: create_user, hackatime_names: %w[raft])
+      deleted = create_project(user: @user, hackatime_names: %w[canoe])
+      deleted.update_columns(deleted_at: Time.current)
+      hours = stub_hackatime_hours(5.hours.to_i)
+      today = stub_day(@user.today, 1.hour.to_i)
+
+      Backfill.call(@user)
+
+      assert_requested today, times: 1
+      assert_not_requested hours
+      assert_equal 1, @user.reload.streak_days
+    end
+
+    test "a member with no linked projects is never asked, so other time can't count" do
+      @user.projects.each { it.hackatime_links.delete_all }
+      @user.update!(hackatime_start_on: @user.today)
+      hours = stub_hackatime_hours(5.hours.to_i)
+      stats = stub_stats(5.hours.to_i)
+
+      result = Backfill.call(@user)
+
+      assert result.ok?
+      assert_not_requested hours
+      assert_not_requested stats
+      assert_equal 0, @user.reload.streak_days
     end
 
     test "a day is fetched once and never asked about again" do
@@ -78,7 +116,7 @@ module Streaks
 
     test "the first run is capped and works backwards from today" do
       @user.update!(hackatime_start_on: @user.today - 20)
-      stub_hackatime_hours(2.hours.to_i)
+      stub_stats(2.hours.to_i)
 
       result = Backfill.call(@user, limit: 3)
 
@@ -100,9 +138,7 @@ module Streaks
 
     test "a dead token disconnects rather than failing the same way forever" do
       @user.update!(hackatime_start_on: @user.today)
-      stub_request(:get, hackatime_url("/api/v1/authenticated/hours"))
-        .with(query: hash_including({}))
-        .to_return(status: 401)
+      stub_stats(0, status: 401)
 
       result = Backfill.call(@user)
 
@@ -114,9 +150,7 @@ module Streaks
       @user.update!(hackatime_start_on: @user.today - 3)
       stub_day(@user.today, 3.hours.to_i)
       stub_day(@user.today - 1, 3.hours.to_i)
-      stub_request(:get, hackatime_url("/api/v1/authenticated/hours"))
-        .with(query: hash_including("start_date" => (@user.today - 2).iso8601))
-        .to_return(status: 500)
+      stub_stats(0, query: hash_including("start_date" => (@user.today - 2).iso8601), status: 500)
 
       result = Backfill.call(@user)
 

@@ -10,9 +10,11 @@ class SecurityAuditTest < ActionDispatch::IntegrationTest
   test "a once-only grant that loses a race to a concurrent request pays nothing" do
     user = create_user
     # Stands in for a second request that commits the same grant between this one's check and its insert.
-    original = LedgerEntry.method(:mark_the_day)
-    LedgerEntry.singleton_class.send(:define_method, :mark_the_day) do |*|
-      LedgerEntry.create!(user: user, kind: :onboarding_completed, coins: 3, generation: 0)
+    original = LedgerEntry.method(:live_generation?)
+    LedgerEntry.define_singleton_method(:live_generation?) do |*args, **kwargs|
+      original.call(*args, **kwargs).tap do
+        LedgerEntry.create!(user: user, kind: :onboarding_completed, coins: 3, generation: 0)
+      end
     end
 
     entry = LedgerEntry.grant!(user: user, kind: :onboarding_completed)
@@ -20,8 +22,10 @@ class SecurityAuditTest < ActionDispatch::IntegrationTest
     assert_nil entry
     assert_equal 1, user.ledger_entries.onboarding_completed.count
   ensure
-    LedgerEntry.singleton_class.send(:define_method, :mark_the_day, original)
-    LedgerEntry.singleton_class.send(:private, :mark_the_day)
+    if original
+      LedgerEntry.define_singleton_method(:live_generation?, original)
+      LedgerEntry.singleton_class.send(:private, :live_generation?)
+    end
   end
 
   test "a fulfiller can't ship to a suspended buyer by releasing the hold first" do

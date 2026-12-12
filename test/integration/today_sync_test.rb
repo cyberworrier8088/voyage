@@ -13,7 +13,8 @@ class TodaySyncTest < ActionDispatch::IntegrationTest
   teardown { Rails.cache = @cache }
 
   test "opening the overview pulls today's time once per interval, and stops once today counts" do
-    user = sign_in_as(create_user(hackatime_access_token: "ht_live", streak_days: 3))
+    user = sign_in_as(create_user(hackatime_access_token: "ht_live", hackatime_user_id: "4242", streak_days: 3))
+    create_project(user: user, hackatime_names: %w[boat])
 
     get overview_path
     assert_match "Nothing tracked yet today", response.body
@@ -22,7 +23,7 @@ class TodaySyncTest < ActionDispatch::IntegrationTest
     get overview_path
     assert_enqueued_jobs 1, only: StreakTodaySyncJob
 
-    stub_hackatime_hours(3600)
+    stub_hackatime_ai_seconds(3600, account: "4242")
     perform_enqueued_jobs(only: StreakTodaySyncJob)
     assert user.activity_days.find_by(on: user.today)&.qualified?
 

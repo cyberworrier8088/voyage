@@ -35,6 +35,9 @@ module Streaks
     private
 
     def fetch_missing_days
+      # With no project filter, Hackatime's stats return the account's total time.
+      return 0 if project_names.empty? || @user.hackatime_user_id.blank?
+
       known = @user.activity_days.pluck(:on).to_set
       fetched = 0
       yesterday = @user.today - 1
@@ -46,7 +49,9 @@ module Streaks
         next if known.include?(date) && date != @user.today
         break if fetched >= @limit
 
-        seconds = client.total_seconds(start_date: date, end_date: date)
+        seconds = client.stats_seconds(@user.hackatime_user_id, projects: project_names, start_date: date, end_date: date)
+        raise Hackatime::Client::Error, "Hackatime answered without a total for #{date}" if seconds.nil?
+
         day = ActivityDay.record!(user: @user, on: date, seconds: seconds, source: :tracked)
         day.touch if date == yesterday && !day.saved_changes?
         fetched += 1
@@ -61,6 +66,11 @@ module Streaks
       return [] if start_on > today
 
       (start_on..today).to_a.reverse
+    end
+
+    def project_names
+      @project_names ||= HackatimeLink.joins(:project).where(projects: { user_id: @user.id, deleted_at: nil })
+                                      .distinct.pluck(:hackatime_project_name)
     end
 
     def client = @client ||= Hackatime::Client.new(@user.hackatime_access_token)
