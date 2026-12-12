@@ -264,6 +264,13 @@ module ActiveSupport
                    headers: { "Content-Type" => "application/json" })
     end
 
+    # The devlog payout frame refreshes Hackatime on each project page load, so seeded hours need a matching stub.
+    def stub_hackatime_for(project)
+      links = project.hackatime_links.to_a
+      stub_hackatime_projects(links.map { |link| { name: link.hackatime_project_name, total_seconds: link.counted_seconds.to_i } })
+      stub_hackatime_hours(links.sum { |link| link.counted_seconds.to_i })
+    end
+
     def stub_hackatime_ai_seconds(seconds, account: nil)
       path = %r{/api/v1/users/#{account || '[^/]+'}/stats}
 

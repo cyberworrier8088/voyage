@@ -6,6 +6,7 @@ class DialogErrorsTest < ApplicationSystemTestCase
   test "a ship refused by the server keeps the dialog open with the reason inside it" do
     maker = connected_user
     project = create_project(user: maker)
+    stub_hackatime_for(project)
     sign_in_as(maker)
 
     visit project_path(project)
