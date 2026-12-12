@@ -5489,6 +5489,26 @@
     margin-block: 1rem 1.5rem;
   }
 
+  .project-head__actions--grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .project-head__actions--grid > * {
+    justify-content: center;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .project-head__actions--grid > :is(.project-ship, #ship-wait-note) {
+    grid-column: 1 / -1;
+  }
+
+  .project-head__actions--grid + .project-notes {
+    margin-top: 0.75rem;
+  }
+
   .project-notes__hackatime {
     display: flex;
     flex-wrap: wrap;
