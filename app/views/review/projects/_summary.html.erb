@@ -107,9 +107,16 @@
                           tone: snapshot&.fetched? ? :neutral : :red } do %>
             <%= render HoursBreakdownComponent.new(project: project, review: review) %>
           <% end %>
-          <% if snapshot&.fetched? %>
-            <span class="text-ink-500"><%= pluralize(snapshot.link_names.size, "project") %></span>
-          <% end %>
+          <ul class="w-full text-xs" id="review-tracked-projects">
+            <% (snapshot ? snapshot.links : project.hackatime_links.map { |link| { "name" => link.hackatime_project_name } }).each do |link| %>
+              <li class="flex items-baseline justify-between gap-2">
+                <span class="truncate"><%= link["name"] %></span>
+                <% if snapshot&.fetched? %>
+                  <span class="tally shrink-0 font-semibold"><%= hours(link["seconds"]) %></span>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
         <% end %>
       </dd>
 
