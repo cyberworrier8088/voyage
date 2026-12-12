@@ -25,6 +25,20 @@ class AdminProjectEditTrailTest < ActionDispatch::IntegrationTest
     File.write(Rails.root.join("tmp/screenshots/admin_project_edit_trail.html"), response.body)
   end
 
+  test "waiving the hour minimum is on the trail as false to true" do
+    project = create_project(hackatime_names: %w[alpha])
+    sign_in_as create_user(admin: true)
+
+    patch admin_project_path(project), params: { project: { min_hours_waived: "1", hackatime_project_names: %w[alpha] } }
+
+    edit = project.events.where(kind: :edited).sole
+    assert_equal({ "from" => "false", "to" => "true" }, edit.details["min_hours_waived"])
+
+    get admin_audit_log_path
+    File.write(Rails.root.join("tmp/screenshots/admin_project_waiver_trail.html"), response.body)
+    assert_select "body", text: /false → true/
+  end
+
   test "saving a submission with no changes records nothing" do
     project = create_shipped_project(hackatime_names: %w[alpha])
     sign_in_as create_user(admin: true)
