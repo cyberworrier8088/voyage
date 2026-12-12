@@ -50,6 +50,19 @@ class CampaignShipEventsTest < ActionDispatch::IntegrationTest
     assert_not @enrollment.step_completions.exists?(campaign_step: @step)
   end
 
+  test "a reverted ship stops counting, so revert and reship is still one ship" do
+    project = create_shipped_project(user: @user)
+    release_round(project, hours: 6)
+    assert_equal 1, @enrollment.reload.progress_on(@step)
+
+    assert project.revert!(actor: create_user(admin: true), reason: "Hours were padded.")
+    assert_equal 0, @enrollment.reload.progress_on(@step)
+
+    release_round(project, hours: 6)
+    assert_equal 1, @enrollment.reload.progress_on(@step)
+    assert_not @enrollment.step_completions.exists?(campaign_step: @step)
+  end
+
   test "a single 10h ship counts once" do
     release_round(create_shipped_project(user: @user), hours: 10)
 
