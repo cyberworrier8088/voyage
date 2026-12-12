@@ -11993,7 +11993,13 @@
   }
 
   .kv:nth-child(even) {
-    background-color: var(--color-ground-100);
+    background-color: light-dark(var(--color-ground-100), rgb(255 255 255 / 0.05));
+  }
+
+  .project-sheet__facts .kv {
+    margin-inline: -0.6rem;
+    padding-inline: 0.6rem;
+    border-radius: 0.5rem;
   }
 
   .kv__value {
