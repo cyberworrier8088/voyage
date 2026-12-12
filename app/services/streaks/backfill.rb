@@ -11,6 +11,11 @@ module Streaks
 
     def self.call(...) = new(...).call
 
+    def self.project_names(user)
+      HackatimeLink.joins(:project).where(projects: { user_id: user.id, deleted_at: nil })
+                   .distinct.pluck(:hackatime_project_name)
+    end
+
     def initialize(user, limit: DEFAULT_LIMIT)
       @user = user
       @limit = limit
@@ -68,10 +73,7 @@ module Streaks
       (start_on..today).to_a.reverse
     end
 
-    def project_names
-      @project_names ||= HackatimeLink.joins(:project).where(projects: { user_id: @user.id, deleted_at: nil })
-                                      .distinct.pluck(:hackatime_project_name)
-    end
+    def project_names = @project_names ||= self.class.project_names(@user)
 
     def client = @client ||= Hackatime::Client.new(@user.hackatime_access_token)
 
