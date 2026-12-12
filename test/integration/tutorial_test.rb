@@ -74,7 +74,8 @@ class TutorialTest < ActionDispatch::IntegrationTest
     assert_equal @stickers, order.shop_item
     assert_equal ShopItem::TUTORIAL_PRICE, order.total_coins
     assert_redirected_to overview_path
-    assert Notification.exists?(user: @user, kind: :delivery, subject: order)
+    assert order.on_hold?
+    assert @user.notifications.hackatime.exists?
     assert_not_nil @user.reload.tour_seen_at
 
     get shop_path(region: "usa")

@@ -1,0 +1,4 @@
+header "⏱️ Connect Hackatime to start"
+
+section "Psst, last step: start your first project and connect Hackatime there. " \
+        "You'll need it to log your coding time and earn coins.", markdown: true

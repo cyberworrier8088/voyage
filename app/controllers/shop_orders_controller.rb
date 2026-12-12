@@ -35,6 +35,12 @@ class ShopOrdersController < ApplicationController
     if order.persisted?
       ShopTransactionJob.perform_later(order.id)
       ShopAutoApproveJob.perform_later(order.id) if order.placed?
+      if order.hold_reason == ShopOrder::NO_HACKATIME
+        Notices.tutorial_stickers_held(order)
+        finish_walkthrough!
+        redirect_to overview_path, notice: "Stickers ordered! They'll ship once you link Hackatime."
+        return
+      end
       Notices.order_placed(order)
       if item.tutorial_reward?
         Notification.record!(user: current_user, kind: :delivery, subject: order,

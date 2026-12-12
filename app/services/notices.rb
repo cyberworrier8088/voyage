@@ -176,6 +176,19 @@ module Notices
                      path: routes.shop_order_path(order), link_label: "View order", order: order)
     end
 
+    # The bell side of both is the pinned row from User#sync_hackatime_notice!.
+    def tutorial_stickers_held(order)
+      order.user.sync_hackatime_notice!
+      Notice.deliver(user: order.user, category: :shop, template: :tutorial_stickers_held,
+                     path: order.user.hackatime_notice_text[:path], link_label: "Start project")
+    end
+
+    def tutorial_hackatime_last_step(user)
+      user.sync_hackatime_notice!
+      Notice.deliver(user: user, category: :reminder, template: :tutorial_hackatime_last_step,
+                     path: user.hackatime_notice_text[:path], link_label: "Start project")
+    end
+
     # The fulfiller's note is where tracking numbers and carrier details land, so it goes out in full.
     def order_fulfilled(order)
       loops_order(order, :order_shipped)

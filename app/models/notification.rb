@@ -5,7 +5,10 @@ class Notification < ApplicationRecord
   belongs_to :subject, polymorphic: true, optional: true
 
   enum :kind, { review: 0, delivery: 1, streak: 2, comment: 3, mention: 4, circuit: 5, like: 6, follow: 7,
-                welcome: 8, coins: 9, campaign: 10, message: 11, project: 12, identity: 13 }
+                welcome: 8, coins: 9, campaign: 10, message: 11, project: 12, identity: 13, hackatime: 14 }
+
+  # Shown first and counted in the bell until the member fixes what they ask for; reading them doesn't clear them.
+  PINNED_KINDS = %w[identity hackatime].freeze
 
   # Reviews, deliveries, coins, welcome, campaign and staff messages report money or decisions, so they can't be muted.
   MUTABLE_KINDS = { "like" => "Likes", "follow" => "Follows", "comment" => "Comments", "mention" => "Mentions",
@@ -15,6 +18,8 @@ class Notification < ApplicationRecord
 
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
   scope :unread, -> { where(read_at: nil) }
+  scope :pinned, -> { where(kind: PINNED_KINDS) }
+  scope :unpinned, -> { where.not(kind: PINNED_KINDS) }
 
   def self.routes = Rails.application.routes.url_helpers
 
@@ -81,6 +86,10 @@ class Notification < ApplicationRecord
   end
 
   def read? = read_at.present?
+
+  def pinned? = kind.in?(PINNED_KINDS)
+
+  def self.badge_count(user) = user.notifications.unread.unpinned.count + user.notifications.pinned.count
 
   # A row whose subject has gone, or been taken down, would only link to a 404.
   def showable?

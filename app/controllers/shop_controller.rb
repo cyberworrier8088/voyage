@@ -33,6 +33,7 @@ class ShopController < ApplicationController
 
   def skip_tutorial_stickers
     if current_user.decline_tutorial_reward!
+      Notices.tutorial_hackatime_last_step(current_user) unless current_user.hackatime_connected?
       finish_walkthrough!
       redirect_to overview_path, notice: User::TUTORIAL_DONE_NOTICE
     else
