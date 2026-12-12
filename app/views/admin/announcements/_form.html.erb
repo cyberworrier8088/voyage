@@ -25,7 +25,7 @@
         <ul class="grid gap-3 sm:grid-cols-2">
           <% announcement.images.each do |image| %>
             <% url = rails_blob_path(image, only_path: true) %>
-            <li class="flex items-center gap-3 rounded-[var(--radius-plate-sm)] bg-ground-100 p-2">
+            <li class="flex items-center gap-3 rounded-[var(--radius-plate-sm)] bg-well-100 p-2">
               <%= image_tag url, alt: "", class: "h-16 w-16 shrink-0 rounded object-cover" %>
               <span class="min-w-0 flex-1 truncate text-xs text-ink-700"><%= image.filename %></span>
               <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :button, label: "Insert",

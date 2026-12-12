@@ -1556,6 +1556,8 @@
   }
 
   .voyage-promo {
+    --plate-fill: light-dark(var(--color-ink-900), var(--color-paper-100));
+    color: light-dark(var(--color-paper-50), var(--color-ink-900));
     position: fixed;
     bottom: 1rem;
     inset-inline: var(--gutter-x);
@@ -1656,17 +1658,17 @@
     width: 1.75rem;
     height: 1.75rem;
     border-radius: 999px;
-    color: var(--color-paper-50);
+    color: inherit;
     cursor: var(--cursor-pointer);
     transition: background-color var(--dur-swap) var(--ease-key);
   }
   .voyage-promo__dismiss:focus-visible {
-    background-color: var(--color-ink-700);
+    background-color: light-dark(var(--color-ink-700), var(--color-well-300));
   }
 
   @media (hover: hover) {
     .voyage-promo__dismiss:hover {
-      background-color: var(--color-ink-700);
+      background-color: light-dark(var(--color-ink-700), var(--color-well-300));
     }
   }
   .voyage-promo__dismiss .icon {
@@ -6351,7 +6353,7 @@
     aspect-ratio: 4 / 3;
     object-fit: cover;
     border-radius: 0.5rem;
-    background-color: var(--color-ground-100);
+    background-color: var(--color-well-100);
   }
 
   .composer__file-name {

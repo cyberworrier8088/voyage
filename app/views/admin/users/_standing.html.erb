@@ -1,6 +1,6 @@
 <%# locals: (user:) %>
 <%= render Ui::PanelComponent.new(title: "Standing", dense: true) do %>
-  <div class="divide-y-2 divide-ground-100">
+  <div class="divide-y-2 divide-well-100">
     <div class="py-2 first:pt-0">
       <% if user.suspended? %>
         <div class="flex items-start justify-between gap-3">
