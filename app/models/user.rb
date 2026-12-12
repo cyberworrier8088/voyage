@@ -456,7 +456,9 @@ class User < ApplicationRecord
     return unless newly_banned && hackatime_restricted?
 
     close_cable_connections
-    Notices.hackatime_banned(self, orders_held: hold_open_orders!(restriction_reason, announce: false))
+    # Orders waiting on Hackatime move to the ban hold right after this, so the DM counts them as held.
+    waiting = shop_orders.on_hold.where(hold_reason: ShopOrder::NO_HACKATIME, held_by_id: nil).count
+    Notices.hackatime_banned(self, orders_held: hold_open_orders!(restriction_reason, announce: false) + waiting)
   end
 
   def override_hackatime_ban! = update_column(:hackatime_ban_overridden_at, Time.current)

@@ -153,6 +153,10 @@ class TutorialStickersHackatimeTest < ActionDispatch::IntegrationTest
     assert_equal User::HACKATIME_HOLD_REASON, order.hold_reason
     assert_not LoopsEvent.exists?(user: @user, key: "order_placed")
     assert(dm_texts.none? { it.include?("Order ##{order.id} placed") })
+    ban_dm = dm_texts.find { it.include?("detected as banned") }
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots/tutorial-stickers-hackatime"))
+    File.write(Rails.root.join("tmp/screenshots/tutorial-stickers-hackatime/ban_dm.txt"), ban_dm.to_s)
+    assert_includes ban_dm, "Your open shop orders are on hold."
   end
 
   test "a linked member's stickers are placed as before" do
