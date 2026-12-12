@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_140000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -633,6 +633,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_140000) do
     t.text "integrity_reason"
     t.integer "integrity_status", default: 0, null: false
     t.integer "integrity_trust_score"
+    t.boolean "min_hours_waived", default: false, null: false
     t.string "outcome_seen_key"
     t.string "platforms", default: [], null: false, array: true
     t.integer "project_type"

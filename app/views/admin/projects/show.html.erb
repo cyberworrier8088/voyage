@@ -58,6 +58,13 @@
           subtitle: "Scoped to #{short_date(@project.user.counting_start_on)}") do %>
       <%= render "projects/hackatime_hours", project: @project,
             empty: "No Hackatime projects linked." %>
+      <% if @project.min_hours_waived? %>
+        <div class="mt-4">
+          <%= render Ui::DefinitionListComponent.new do |list| %>
+            <% list.with_row(label: "#{Project::MIN_SHIP_HOURS}-hour minimum", value: "Waived") %>
+          <% end %>
+        </div>
+      <% end %>
     <% end %>
 
     <%= render Ui::PanelComponent.new(title: "Links", accent: :gold) do %>
