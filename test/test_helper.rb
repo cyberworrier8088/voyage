@@ -187,7 +187,7 @@ module ActiveSupport
                                                "html_url" => "https://github.com/someone/original" } : nil) })
       if readme
         stub_request(:get, github_url("/repos/#{full_name}/readme"))
-          .to_return(status: 200, body: readme, headers: { "Content-Type" => "text/plain" })
+          .to_return { |req| { status: 200, body: readme, headers: { "Content-Type" => "#{req.headers['Accept']}; charset=utf-8" } } }
       else
         stub_github_json("/repos/#{full_name}/readme", { "message" => "Not Found" }, status: 404)
       end

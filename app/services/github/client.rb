@@ -56,7 +56,8 @@ module Github
     def readme(repo)
       subdir = repo.subdir&.split("/")&.map { |part| ERB::Util.url_encode(part) }&.join("/")
       path = [ "/repos/#{repo.full_name}/readme", subdir ].compact.join("/")
-      response = request(path, accept: "application/vnd.github.raw+json")
+      # Not raw+json: GitHub echoes it as the Content-Type, and the JSON middleware then parses the markdown.
+      response = request(path, accept: "application/vnd.github.raw")
       return if response.status == 404
 
       raise_unless_ok(response)
