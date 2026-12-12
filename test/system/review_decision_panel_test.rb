@@ -50,6 +50,17 @@ class ReviewDecisionPanelTest < ApplicationSystemTestCase
     assert_text "4.0h · #{ShopItem.coins_for_hours(4) + devlog_coins} coins"
   end
 
+  test "tapping the coin total opens the breakdown" do
+    project = create_shipped_project(hackatime_names: %w[thing])
+    record_ship_hours(project, seconds: 10_080)
+    sign_in_as create_reviewer
+
+    visit review_project_path(project, review_kind: "approve")
+    find("h1").hover
+    execute_script("document.querySelector('.coin-total').focus({ focusVisible: false })")
+    assert_selector "#coin-breakdown", visible: :visible, text: "Devlogs"
+  end
+
   private
 
   def assert_in_view(element)
