@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_130100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -840,6 +840,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_110000) do
     t.integer "region", null: false
     t.datetime "rejected_at"
     t.bigint "rejected_by_id"
+    t.datetime "released_at"
     t.text "shipping_address"
     t.string "shipping_name"
     t.bigint "shop_item_id", null: false

@@ -158,6 +158,10 @@ class User < ApplicationRecord
   after_commit -> { SlackChannelJoinJob.perform_later(user_id: id) },
                if: -> { saved_change_to_slack_id? && slack_id.present? && Rails.application.config.slack.join_channel_ids.any? }
 
+  # Any save of a working token, so a refresh after expiry releases the order as well as a first link.
+  after_commit :hackatime_link_changed,
+               if: -> { saved_change_to_hackatime_access_token? || saved_change_to_hackatime_token_expires_at? }
+
   def self.from_omniauth(auth)
     hca_id = auth.uid.presence or raise ArgumentError, "Hack Club Auth returned no uid"
     raw = auth.dig(:extra, :raw_info) || {}
@@ -206,6 +210,7 @@ class User < ApplicationRecord
     user.fill_waiting_addresses!
     user.settle_waiting_orders!
     user.sync_identity_notice!
+    user.sync_hackatime_notice!
     user
   end
 
@@ -508,6 +513,34 @@ class User < ApplicationRecord
     end
   end
 
+  def release_hackatime_holds!
+    shop_orders.on_hold.where(hold_reason: ShopOrder::NO_HACKATIME, held_by_id: nil).find_each(&:hackatime_linked!)
+  end
+
+  # One pinned Hackatime prompt from the tutorial stickers step (ordered or skipped) until a working token is saved.
+  def sync_hackatime_notice!
+    notice = notifications.hackatime.first
+    return notice&.destroy if hackatime_connected? || !tutorial_reward_used?
+
+    text = hackatime_notice_text
+    if notice
+      notice.update!(text) if notice.slice(:title, :path).symbolize_keys != text.slice(:title, :path)
+    else
+      Notification.record!(user: self, kind: :hackatime, **text)
+    end
+  end
+
+  def hackatime_notice_text
+    routes = Rails.application.routes.url_helpers
+    project = projects.real.order(created_at: :desc).first
+    path = project ? routes.edit_project_path(project) : routes.new_project_path
+    if shop_orders.on_hold.exists?(hold_reason: ShopOrder::NO_HACKATIME)
+      { title: "Your stickers are on hold", body: "Connect Hackatime on a new project to release your stickers.", path: path }
+    else
+      { title: "Connect Hackatime", body: "Start your first project and connect Hackatime to earn coins.", path: path }
+    end
+  end
+
   def onboarded? = onboarding_done?
 
   def walkable_onboarding_step
@@ -743,6 +776,11 @@ class User < ApplicationRecord
   end
 
   private
+
+  def hackatime_link_changed
+    release_hackatime_holds! if hackatime_connected?
+    sync_hackatime_notice!
+  end
 
   # The cable connection checks the account only when it opens. Sent after commit so the
   # reconnect check can't read the account from before the change.

@@ -87,11 +87,14 @@ module Ui
     def notifications
       return [] unless current_user
 
-      @notifications ||= current_user.notifications.newest_first.includes(:subject)
+      @notifications ||= current_user.notifications.pinned.newest_first.to_a +
+                         current_user.notifications.unpinned.newest_first.includes(:subject)
                                      .limit([ 20, [ unread_count, 100 ].min ].max).select(&:showable?)
     end
 
-    def unread_count = @unread_count ||= current_user ? current_user.notifications.unread.count : 0
+    def unread_count = @unread_count ||= current_user ? Notification.badge_count(current_user) : 0
+
+    def pinned_count = @pinned_count ||= current_user ? current_user.notifications.pinned.count : 0
 
     def alerts_label
       unread_count.zero? ? "Notifications" : "Notifications, #{helpers.pluralize(unread_count, 'unread')}"
@@ -101,7 +104,7 @@ module Ui
       safe_join([
         tag.span(note.title, class: "alerts__title"),
         (tag.span(note.body, class: "alerts__body") if note.body.present?),
-        tag.span(helpers.time_ago_in_words(note.created_at) + " ago", class: "alerts__when")
+        tag.span(note.pinned? ? "Pinned" : "#{helpers.time_ago_in_words(note.created_at)} ago", class: "alerts__when")
       ].compact)
     end
 
