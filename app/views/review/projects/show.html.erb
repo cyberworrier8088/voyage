@@ -78,6 +78,25 @@
         <%= @project.claimed_by.display_name %> is reviewing this for <%= @project.claim_time_left %>.
         You can still comment on it.
       </p>
+      <% if @project.decidable_by?(current_user) %>
+        <div class="mb-3" data-controller="dialog">
+          <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Take over", type: :button,
+                aria: { haspopup: "dialog" }, data: { action: "dialog#open" }) %>
+          <%= render Ui::DialogComponent.new(id: "take-over-claim", title: "Take over this review?",
+                panel_class: "space-y-4", data: { dialog_target: "panel" }) do %>
+            <p class="text-sm text-ink-700">
+              <%= @project.claimed_by.display_name %> is reviewing this for <%= @project.claim_time_left %>.
+              Taking over moves the claim to you, and they won't be able to decide it.
+            </p>
+            <div class="flex flex-wrap gap-3">
+              <%= button_to "Take over", review_project_claim_path(@project),
+                    params: review_queue_params.merge(from: @project.claimed_by_id), class: "key key--primary" %>
+              <%= render Ui::ButtonComponent.new(:ghost, label: "Cancel", type: :button,
+                    data: { action: "modal#close" }) %>
+            </div>
+          <% end %>
+        </div>
+      <% end %>
     <% elsif @project.claimed_by_id == current_user.id && @project.claimed_until&.future? %>
       <p class="mb-3 text-xs text-ink-500">Yours for <%= @project.claim_time_left %>.</p>
     <% end %>

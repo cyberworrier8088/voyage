@@ -473,6 +473,16 @@ class Project < ApplicationRecord
     taken
   end
 
+  # Matches on the holder the reviewer saw, so a claim that changed hands since is left alone.
+  def take_over_claim!(user, from:)
+    return false if from.blank? || !decidable_by?(user)
+
+    taken = self.class.where(id: id, claimed_by_id: from).where.not(claimed_by_id: user.id)
+                .update_all(claimed_by_id: user.id, claimed_until: CLAIM_LENGTH.from_now) == 1
+    reload if taken
+    taken
+  end
+
   def release_claim!(user = nil)
     scope = self.class.where(id: id)
     scope = scope.where(claimed_by_id: user.id) if user
