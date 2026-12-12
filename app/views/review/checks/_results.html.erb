@@ -13,9 +13,10 @@
       Overridden by <%= run.overridden_by&.display_name || "a reviewer" %>: <%= run.override_reason %>
     <% end %>
   </p>
-  <ul class="space-y-1.5">
+  <ul class="space-y-1">
     <% run.result_list.sort_by { |r| [ r.failed? ? 0 : 1, %w[hard soft suggestion info].index(r.severity).to_i ] }.each do |result| %>
-      <li class="flex gap-2 text-sm">
+      <% detail = result.message.present? || result.evidence.any? %>
+      <li class="check-row flex gap-2 text-sm" <%= "tabindex=0" if detail && !result.failed? %>>
         <span class="flex w-4 shrink-0 justify-center pt-0.5"><%= render Ui::IconComponent.new({ "pass" => :check, "fail" => :x_mark, "skipped" => :minus, "error" => :question_mark_circle }.fetch(result.status, :question_mark_circle), class: "size-4") %></span>
         <span class="sr-only"><%= { "pass" => "Passed", "fail" => "Failed", "skipped" => "Skipped", "error" => "Error" }[result.status] %>:</span>
         <span class="min-w-0">
@@ -23,9 +24,13 @@
           <span class="text-xs text-ink-500">
             <%= result.severity %><%= ", #{result.status}" unless result.passed? || result.failed? %><%= ", overridden" if run.overridden?(result) %><%= ", acknowledged by the owner" if result.failed? && run.acknowledged_keys.include?(result.key) %>
           </span>
-          <% if result.message.present? %><span class="block text-xs text-ink-700"><%= result.message %></span><% end %>
-          <% if result.evidence.any? %>
-            <span class="block break-all text-xs text-ink-500"><%= result.evidence.join(" · ") %></span>
+          <% if detail %>
+            <span class="<%= result.failed? ? 'block' : 'check-row__detail' %>">
+              <% if result.message.present? %><span class="block text-xs text-ink-700"><%= result.message %></span><% end %>
+              <% if result.evidence.any? %>
+                <span class="block break-all text-xs text-ink-500"><%= result.evidence.join(" · ") %></span>
+              <% end %>
+            </span>
           <% end %>
         </span>
       </li>
