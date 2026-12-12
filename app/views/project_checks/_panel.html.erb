@@ -1,6 +1,6 @@
 <%# locals: (project:, run:) %>
 <% pending = run.nil? || (run.in_progress? && !run.stalled?) %>
-<section class="space-y-2 rounded-field bg-ground-100 p-3" aria-labelledby="checks-title" aria-live="polite"
+<section class="space-y-2 rounded-field bg-well-100 p-3" aria-labelledby="checks-title" aria-live="polite"
          data-controller="check-run"
          data-check-run-submit-value="<%= run.nil? %>"
          data-check-run-poll-value="<%= pending %>"

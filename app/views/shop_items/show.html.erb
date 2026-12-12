@@ -15,7 +15,7 @@
     <% if @row&.available? %>
       <div class="grid max-sm:content-start sm:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]">
         <%= tag.div(
-              class: class_names("relative h-56 overflow-hidden bg-ground-100",
+              class: class_names("relative h-56 overflow-hidden bg-well-100",
                                  "sm:h-full sm:min-h-[22rem]",
                                  "shop-foil" => @item.gemmed?)) do %>
           <% if @item.pictured? %>

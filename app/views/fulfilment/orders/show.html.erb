@@ -24,7 +24,7 @@
     <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)]">
       <div class="space-y-4">
         <% unless @order.fulfillable? %>
-          <div class="flex flex-wrap items-center justify-between gap-3 rounded-field bg-ground-100 px-4 py-2">
+          <div class="flex flex-wrap items-center justify-between gap-3 rounded-field bg-well-100 px-4 py-2">
             <% if @next_order %>
               <p class="text-sm font-semibold">
                 Next waiting: <%= @next_order.item_name %> for <%= @next_order.user.display_name %>.

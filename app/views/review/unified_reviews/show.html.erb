@@ -51,7 +51,7 @@
                     <% end %>
                   <% end %>
                 <% elsif value.is_a?(String) && value.include?("\n") %>
-                  <pre class="devlog-body overflow-x-auto whitespace-pre-wrap rounded-field bg-ground-200 p-3 font-mono text-xs"><%= value %></pre>
+                  <pre class="devlog-body overflow-x-auto whitespace-pre-wrap rounded-field bg-well-200 p-3 font-mono text-xs"><%= value %></pre>
                 <% elsif value == true || value == false %>
                   <%= value ? "Yes" : "No" %>
                 <% elsif value.is_a?(Array) || value.is_a?(Hash) %>
