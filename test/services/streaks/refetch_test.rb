@@ -13,7 +13,7 @@ module Streaks
 
     def stub_stats(seconds, status: 200)
       stub_request(:get, %r{/api/v1/users/#{@user.hackatime_user_id}/stats})
-        .with(query: hash_including("filter_by_project" => "boat"))
+        .with { |request| request.uri.query_values.values_at("filter_by_project", "start_date") in [ "boat", /T/ ] }
         .to_return(status: status, body: { total_seconds: seconds }.to_json,
                    headers: { "Content-Type" => "application/json" })
     end

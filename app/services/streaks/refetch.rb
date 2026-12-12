@@ -15,7 +15,7 @@ module Streaks
 
       rows = @user.activity_days.where(on: (@user.today - @days + 1)..@user.today).where.not(source: :frozen).to_a
       names = Backfill.project_names(@user)
-      seconds = rows.to_h { |day| [ day.on, names.empty? ? 0 : fetch(names, day.on) ] }
+      seconds = rows.to_h { |day| [ day.on, names.empty? ? 0 : Backfill.day_seconds(client, @user, names, day.on) ] }
 
       ActivityDay.transaction do
         rows.each { |day| day.update!(seconds: seconds.fetch(day.on)) }
@@ -31,13 +31,6 @@ module Streaks
     end
 
     private
-
-    def fetch(names, date)
-      total = client.stats_seconds(@user.hackatime_user_id, projects: names, start_date: date, end_date: date)
-      raise Hackatime::Client::Error, "Hackatime answered without a total for #{date}" if total.nil?
-
-      total
-    end
 
     def client = @client ||= Hackatime::Client.new(@user.hackatime_access_token)
   end
