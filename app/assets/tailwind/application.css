@@ -22,6 +22,11 @@
   --color-ground-200: light-dark(#f3eedb, #0f081a);
   --color-ground-300: light-dark(#e7d9c1, #2e263d);
 
+  /* Fills drawn on a card. ground-* are page tones and go near-black or card-coloured in dark. */
+  --color-well-100: light-dark(#f8f4e6, rgb(255 255 255 / 0.05));
+  --color-well-200: light-dark(#f3eedb, rgb(255 255 255 / 0.08));
+  --color-well-300: light-dark(#e7d9c1, rgb(255 255 255 / 0.12));
+
   --color-red-50: light-dark(#f4ded2, #3f2221);
   --color-red-100: light-dark(#f5d0cb, #4f2828);
   --color-red-200: light-dark(#f6b8be, #683736);
@@ -522,7 +527,7 @@
 
   .key:disabled,
   .key[aria-disabled="true"] {
-    --key-fill: var(--color-ground-300);
+    --key-fill: var(--color-well-300);
     --key-ink: var(--color-ink-500);
     --key-lift: 0px;
     cursor: var(--cursor-not-allowed);
@@ -556,9 +561,9 @@
   }
 
   .key--wait {
-    --key-fill: var(--color-ground-300);
+    --key-fill: var(--color-well-300);
     --key-ink: var(--color-ink-700);
-    --key-hover: var(--color-ground-300);
+    --key-hover: var(--color-well-300);
     --key-shade: transparent;
     --key-lift: 0px;
   }
@@ -769,7 +774,7 @@
     overflow: hidden;
     border-top-left-radius: calc(var(--radius-plate) - var(--line));
     border-top-right-radius: calc(var(--radius-plate) - var(--line));
-    background-color: var(--color-ground-300);
+    background-color: var(--color-well-300);
   }
 
   .plate__strip {
@@ -899,7 +904,7 @@
 
   .field:disabled {
     cursor: var(--cursor-not-allowed);
-    background-color: var(--color-ground-300);
+    background-color: var(--color-well-300);
     box-shadow: none;
     color: var(--color-ink-500);
   }
@@ -947,7 +952,7 @@
     align-items: center;
     padding: 0 0.75rem;
     border-radius: var(--radius-field) 0 0 var(--radius-field);
-    background-color: var(--color-ground-300);
+    background-color: var(--color-well-300);
     font-weight: 700;
     color: var(--color-ink-700);
     white-space: nowrap;
@@ -1427,7 +1432,7 @@
 
   .tick:disabled {
     cursor: var(--cursor-not-allowed);
-    background-color: var(--color-ground-300);
+    background-color: var(--color-well-300);
     box-shadow: none;
   }
 
@@ -1524,13 +1529,13 @@
   }
 
   .toast__dismiss:focus-visible {
-    background-color: var(--color-ground-200);
+    background-color: var(--color-well-200);
     color: var(--color-ink-900);
   }
 
   @media (hover: hover) {
     .toast__dismiss:hover {
-      background-color: var(--color-ground-200);
+      background-color: var(--color-well-200);
       color: var(--color-ink-900);
     }
   }
@@ -1826,7 +1831,7 @@
   .bar-list__track {
     height: 0.9rem;
     border-radius: 999px;
-    background-color: var(--color-ground-300);
+    background-color: var(--color-well-300);
     overflow: hidden;
   }
 
@@ -1874,7 +1879,7 @@
     grid-row: span 2;
     grid-template-rows: subgrid;
     padding: 0 0.35rem 0.5rem;
-    border-left: 1px solid var(--color-ground-300);
+    border-left: 1px solid var(--color-well-300);
   }
 
   .funnel__step:first-child { border-left: 0; }
@@ -1914,7 +1919,7 @@
   }
 
   .funnel__divider {
-    stroke: var(--color-ground-300);
+    stroke: var(--color-well-300);
     stroke-width: 1;
     vector-effect: non-scaling-stroke;
   }
@@ -1926,7 +1931,7 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .cohort-cell--0 { background-color: var(--color-ground-200); color: var(--color-ink-500); }
+  .cohort-cell--0 { background-color: var(--color-well-200); color: var(--color-ink-500); }
   .cohort-cell--1 { background-color: var(--color-grape-100); }
   .cohort-cell--2 { background-color: var(--color-grape-300); }
   .cohort-cell--3 { background-color: var(--color-grape-400); color: var(--color-paper-50); }
@@ -1994,7 +1999,7 @@
   }
 
   .badge-icon--locked .badge-icon__face {
-    fill: var(--color-ground-300);
+    fill: var(--color-well-300);
     stroke: none;
   }
 
@@ -5566,7 +5571,7 @@
     aspect-ratio: 16 / 10;
     overflow: hidden;
     border-radius: var(--radius-plate) var(--radius-plate) 0 0;
-    background-color: var(--color-ground-100);
+    background-color: var(--color-well-100);
   }
 
   .project-sheet__keys {
@@ -5951,7 +5956,7 @@
     height: 8rem;
     font-size: var(--text-sm);
     color: var(--color-ink-500);
-    background-color: var(--color-ground-100);
+    background-color: var(--color-well-100);
   }
 
   .review-lapses__meta {
@@ -6006,7 +6011,7 @@
   .devlog-body code {
     padding: 0.05rem 0.35rem;
     border-radius: 4px;
-    background: var(--color-ground-200);
+    background: var(--color-well-200);
     font-size: 0.8125rem;
   }
 
@@ -6014,7 +6019,7 @@
     overflow-x: auto;
     padding: 0.6rem 0.75rem;
     border-radius: var(--radius-field);
-    background: var(--color-ground-200);
+    background: var(--color-well-200);
   }
 
   .devlog-body pre code { padding: 0; background: none; }
@@ -6026,8 +6031,8 @@
     text-align: left;
   }
 
-  .devlog-body th { background: var(--color-ground-200); }
-  .devlog-body tr:nth-child(even) td { background: var(--color-ground-100); }
+  .devlog-body th { background: var(--color-well-200); }
+  .devlog-body tr:nth-child(even) td { background: var(--color-well-100); }
 
   .devlog-media > img,
   .devlog-media > video {
@@ -6164,7 +6169,7 @@
     height: 100%;
     font-size: var(--text-xs);
     color: var(--color-ink-500);
-    background-color: var(--color-ground-100);
+    background-color: var(--color-well-100);
   }
 
   .lapse-pill,
@@ -6741,7 +6746,7 @@
   .doc-body code {
     padding: 0.05rem 0.35rem;
     border-radius: 4px;
-    background: var(--color-ground-200);
+    background: var(--color-well-200);
     font-family: var(--font-mono);
     font-size: 0.9em;
   }
@@ -6779,7 +6784,7 @@
     vertical-align: top;
   }
 
-  .doc-body tr:nth-child(even) td { background: var(--color-ground-100); }
+  .doc-body tr:nth-child(even) td { background: var(--color-well-100); }
 
   .doc-body th {
     background: var(--color-paper-100);
@@ -7244,7 +7249,7 @@
     height: 0.5rem;
     width: 2.25rem;
     border-radius: 999px;
-    background-color: var(--color-ground-300);
+    background-color: var(--color-well-300);
   }
 
   .scene__progress-bar--reached {
@@ -7480,7 +7485,7 @@
   }
 
   .choice.is-said {
-    background-color: var(--color-ground-100);
+    background-color: var(--color-well-100);
     color: var(--color-ink-500);
   }
   .choice.is-said::after {
@@ -8071,7 +8076,7 @@
     height: 3.25rem;
     border-radius: 0.75rem;
     object-fit: cover;
-    background-color: var(--color-ground-300);
+    background-color: var(--color-well-300);
   }
 
   .gate__panel {
@@ -8656,12 +8661,12 @@
 
   @media (hover: hover) {
     .inventory-cosmetics__item:hover {
-      background-color: var(--color-ground-200);
+      background-color: var(--color-well-200);
     }
   }
 
   .inventory-cosmetics__item:focus-visible {
-    background-color: var(--color-ground-200);
+    background-color: var(--color-well-200);
   }
 
   .inventory-cosmetics__thumb {
@@ -8696,11 +8701,11 @@
     width: 4.25rem;
     height: 4.25rem;
     border-radius: 999px;
-    background-color: var(--color-ground-300);
+    background-color: var(--color-well-300);
   }
 
   .inventory-badges__socket--empty {
-    background-color: var(--color-ground-200);
+    background-color: var(--color-well-200);
   }
 
   .inventory-badges__grid {
@@ -8717,7 +8722,7 @@
     padding: 0.75rem 0.25rem 0.625rem;
     border: 0;
     border-radius: var(--radius-plate-sm);
-    background-color: var(--color-ground-100);
+    background-color: var(--color-well-100);
     cursor: var(--cursor-pointer);
   }
 
@@ -8727,7 +8732,7 @@
 
   @media (hover: hover) {
     .inventory-badges__tile:hover {
-      background-color: var(--color-ground-300);
+      background-color: var(--color-well-300);
     }
   }
 
@@ -8759,7 +8764,7 @@
     align-items: center;
     padding: 1.125rem;
     border-radius: var(--radius-plate-sm);
-    background-color: var(--color-ground-100);
+    background-color: var(--color-well-100);
     text-align: center;
   }
 
@@ -8965,7 +8970,7 @@
     aspect-ratio: 5 / 3;
     overflow: hidden;
     border-radius: calc(var(--radius-plate-sm) - var(--line));
-    background-color: var(--color-ground-100);
+    background-color: var(--color-well-100);
   }
 
   .shop-card__art img {
@@ -9275,7 +9280,7 @@
     width: 2.25rem;
     height: 2.25rem;
     margin: 0.4rem;
-    border: var(--line) solid var(--color-ground-300);
+    border: var(--line) solid var(--color-well-300);
     border-radius: 999px;
     background-color: var(--color-paper-50);
     font-size: 0.8rem;
@@ -10119,7 +10124,7 @@
     aspect-ratio: 16 / 9;
     overflow: hidden;
     border-radius: var(--radius-plate-sm);
-    background-color: var(--color-ground-300);
+    background-color: var(--color-well-300);
   }
 
   .ship-card__art img {
@@ -12860,17 +12865,13 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 0.5rem;
-    padding: 0.6rem 0;
+    margin-inline: -0.6rem;
+    padding: 0.6rem;
+    border-radius: 0.5rem;
   }
 
   .kv:nth-child(even) {
-    background-color: light-dark(var(--color-ground-100), rgb(255 255 255 / 0.05));
-  }
-
-  .project-sheet__facts .kv {
-    margin-inline: -0.6rem;
-    padding-inline: 0.6rem;
-    border-radius: 0.5rem;
+    background-color: var(--color-well-100);
   }
 
   .kv__value {
@@ -12883,11 +12884,11 @@
     display: grid;
     grid-template-columns: 7.5rem minmax(0, 1fr);
     gap: 0.75rem;
-    padding: 0.4rem 0;
+    padding: 0.4rem 0.6rem;
   }
 
   .kv-list--inline .kv:first-child { padding-top: 0; }
-  .kv-list--inline .kv:last-child { padding-bottom: 0; }
+  .kv-list--inline .kv:last-child:nth-child(odd) { padding-bottom: 0; }
 
   .kv-list--inline .kv__value {
     text-align: left;
@@ -12920,7 +12921,7 @@
   }
 
   .table tbody tr:nth-child(even) td {
-    background-color: var(--color-ground-100);
+    background-color: var(--color-well-100);
   }
 
   .table tbody tr.lift:focus-within {
@@ -12976,7 +12977,7 @@
     }
 
     .table--stack tbody tr:nth-child(even) {
-      background-color: var(--color-ground-100);
+      background-color: var(--color-well-100);
     }
 
     .table--stack td {
@@ -13052,7 +13053,7 @@
     }
   }
   .view-switch__option[aria-current="true"] {
-    background-color: var(--color-grape-100);
+    background-color: light-dark(var(--color-grape-100), var(--color-grape-300));
     color: var(--color-grape-700);
   }
   .view-switch__option:focus-visible {
@@ -13111,7 +13112,7 @@
     height: 52px;
     border-radius: calc(var(--radius-plate-sm) - 0.25rem);
     object-fit: cover;
-    background-color: var(--color-ground-300);
+    background-color: var(--color-well-300);
   }
   .project-row__initial {
     display: grid;
@@ -13844,7 +13845,7 @@
 
   .circuit-ring__dot--blue { background: var(--color-blue-500); }
   .circuit-ring__dot--gold { background: var(--color-yellow-500); }
-  .circuit-ring__dot--left { background: var(--color-ground-300); }
+  .circuit-ring__dot--left { background: var(--color-well-300); }
 
   /* The field's note sits under the input in the same column, so the button lines up with the input alone. */
   .claim-avatar {
@@ -14034,7 +14035,7 @@
       align-items: center;
       gap: 0.5rem 1rem;
       padding: 0.5rem 0;
-      background-color: var(--color-ground-200);
+      background-color: var(--color-well-200);
     }
   }
 
@@ -14102,7 +14103,7 @@
     gap: 0.75rem;
     padding: 0.25rem 0.25rem 0.75rem;
     margin-bottom: 0.25rem;
-    border-bottom: var(--line) solid var(--color-ground-300);
+    border-bottom: var(--line) solid var(--color-well-300);
   }
 
   .avatar-maker__color:last-child {
@@ -14272,14 +14273,14 @@
     aspect-ratio: 1;
     border-radius: var(--radius-plate-sm);
     background-color: var(--color-paper-100);
-    box-shadow: inset 0 0 0 var(--line) var(--color-ground-300);
+    box-shadow: inset 0 0 0 var(--line) var(--color-well-300);
     cursor: var(--cursor-pointer);
     transition: background-color var(--dur-swap) var(--ease-key);
   }
 
   @media (hover: hover) {
     .avatar-maker__option:hover {
-      background-color: var(--color-ground-300);
+      background-color: var(--color-well-300);
     }
   }
 
@@ -14398,7 +14399,7 @@
       align-items: stretch;
       gap: 0.25rem;
       padding-right: 0.75rem;
-      border-right: var(--line) solid var(--color-ground-300);
+      border-right: var(--line) solid var(--color-well-300);
     }
 
     .avatar-maker__tabs .tab {

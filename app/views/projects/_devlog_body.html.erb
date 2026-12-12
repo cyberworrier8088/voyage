@@ -29,7 +29,7 @@
               <% box = item.blob.metadata.values_at("width", "height") %>
               <%= image_tag devlog.media_for_display(item), alt: "Attached to this devlog", loading: "lazy",
                     width: box.first, height: box.last,
-                    class: [ ("h-auto max-h-96 object-contain" unless grid), "w-full bg-ground-100" ] %>
+                    class: [ ("h-auto max-h-96 object-contain" unless grid), "w-full bg-well-100" ] %>
             <% end %>
           <% end %>
         </div>
