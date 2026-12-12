@@ -2673,9 +2673,30 @@
 
   .hint.is-open .hint__bubble,
   .hint__button:focus-visible + .hint__bubble,
-  .hint > .key:focus-visible + .hint__bubble {
+  .hint > .key:focus-visible + .hint__bubble,
+  .coin-total:focus-visible > .hint__bubble {
     opacity: 1;
     visibility: visible;
+  }
+
+  .coin-total {
+    cursor: var(--cursor-help);
+  }
+
+  .coin-total[hidden] {
+    display: none;
+  }
+
+  .coin-total .coin-total__bubble {
+    display: grid;
+    grid-template-columns: auto auto;
+    gap: 0.15rem 1.25rem;
+    width: max-content;
+    white-space: nowrap;
+  }
+
+  .coin-total__bubble > :nth-child(even) {
+    text-align: right;
   }
 
   @media (hover: hover) {
