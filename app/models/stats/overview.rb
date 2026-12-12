@@ -39,7 +39,7 @@ module Stats
 
     def active_between(from, to) = visits.where(on: from..to).distinct.count(:user_id)
 
-    def coding = ActivityDay.coding.where(user_id: users.select(:id))
+    def coding = CodingDay.coded.where(user_id: users.select(:id))
 
     # Average daily actives over the last 30 days, divided by monthly actives.
     def stickiness
@@ -57,7 +57,7 @@ module Stats
       active = visits.where(on: filter.starts_on..today).group(:on).count
       coders = coding.where(on: filter.starts_on..today).group(:on).count
       signups = users.where(created_at: filter.window)
-                     .group(Arel.sql("(users.created_at AT TIME ZONE 'UTC')::date")).count
+                     .group(Arel.sql("(users.created_at AT TIME ZONE 'UTC' AT TIME ZONE '#{TIME_ZONE}')::date")).count
       (filter.starts_on..today).map do |day|
         { on: day, active: active.fetch(day, 0), coders: coders.fetch(day, 0), signups: signups.fetch(day, 0) }
       end

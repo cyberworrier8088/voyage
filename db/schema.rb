@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_12_100000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_110000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -267,6 +267,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_100000) do
     t.string "name", null: false
     t.datetime "updated_at", null: false
     t.index ["join_code"], name: "index_circuits_on_join_code", unique: true
+  end
+
+  create_table "coding_days", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.date "on", null: false
+    t.integer "seconds", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["on"], name: "index_coding_days_on_on"
+    t.index ["user_id", "on"], name: "index_coding_days_on_user_id_and_on", unique: true
+    t.index ["user_id"], name: "index_coding_days_on_user_id"
   end
 
   create_table "devlog_comments", force: :cascade do |t|
@@ -1237,6 +1248,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_12_100000) do
   add_foreign_key "circuit_week_members", "circuit_weeks"
   add_foreign_key "circuit_week_members", "users"
   add_foreign_key "circuit_weeks", "circuits"
+  add_foreign_key "coding_days", "users"
   add_foreign_key "devlog_comments", "devlogs"
   add_foreign_key "devlog_comments", "users", column: "author_id"
   add_foreign_key "devlog_drafts", "projects"

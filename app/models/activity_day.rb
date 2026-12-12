@@ -1,12 +1,10 @@
 # frozen_string_literal: true
 
 class ActivityDay < ApplicationRecord
-  # A member counts as coding on a day once this much time is tracked on projects linked to Voyage.
-  CODING_DAY_SECONDS = 15.minutes.to_i
+  # Replaced by CodingDay; drop the column once no running code reads it.
+  self.ignored_columns += [ "linked_seconds" ]
 
   belongs_to :user
-
-  scope :coding, -> { where(linked_seconds: CODING_DAY_SECONDS..) }
 
   # Without prefix: :day, `frozen: 2` would silently override Object#frozen?.
   enum :source, { tracked: 0, act: 1, frozen: 2 },

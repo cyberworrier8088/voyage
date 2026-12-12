@@ -12,6 +12,9 @@ production:
   sweep_circuits:
     class: CircuitSweepJob
     schedule: every hour at minute 35
+  sync_coding_days:
+    class: CodingDaysSyncJob
+    schedule: every hour at minute 40
   sweep_win_back:
     class: WinBackSweepJob
     schedule: "0 16 * * * UTC"

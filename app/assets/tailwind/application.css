@@ -1753,6 +1753,22 @@
     color: var(--color-ink-300);
   }
 
+  .stat--about {
+    position: relative;
+    cursor: help;
+  }
+
+  .stat--about .hint__bubble {
+    top: calc(100% + 0.25rem);
+    bottom: auto;
+    z-index: 5;
+  }
+
+  .stat--about:focus-visible .hint__bubble {
+    opacity: 1;
+    visibility: visible;
+  }
+
   .line-chart__svg {
     display: block;
     width: 100%;

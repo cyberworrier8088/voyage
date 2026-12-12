@@ -124,35 +124,41 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
     assert_equal "2", active.at(".stat__value").text
   end
 
-  test "coding DAU counts members with 15 minutes on Voyage-linked Hackatime projects that day" do
+  test "coding DAU counts members with 15 minutes on Voyage-linked Hackatime projects each New York day" do
     coder = connected_user(time_zone: "Australia/Sydney")
     create_project(user: coder, hackatime_names: %w[engine])
-    side_project = connected_user
-    create_project(user: side_project, hackatime_names: %w[voyage-thing])
-    short_day = connected_user
-    create_project(user: short_day, hackatime_names: %w[tiny])
-
-    stub_hackatime_hours(40 * 60)
+    light = connected_user(created_at: Time.utc(2026, 9, 20, 12))
+    create_project(user: light, hackatime_names: %w[voyage-thing])
+    unlinked = connected_user
     stub_hackatime_ai_seconds(20 * 60, account: coder.hackatime_user_id)
-    stub_hackatime_ai_seconds(10 * 60, account: side_project.hackatime_user_id)
-    [ coder, side_project ].each { |user| Streaks::Backfill.call(user, limit: 1) }
-    stub_hackatime_hours(10 * 60)
-    Streaks::Backfill.call(short_day, limit: 1)
+    stub_hackatime_ai_seconds(10 * 60, account: light.hackatime_user_id)
 
-    sydney_day = Time.find_zone("Australia/Sydney").local(2026, 10, 6)
+    CodingDaysSyncJob.perform_now
+
+    new_york_day = Time.find_zone("America/New_York").local(2026, 10, 6)
     assert_requested :get, %r{/users/#{coder.hackatime_user_id}/stats},
                      query: hash_including("filter_by_project" => "engine",
-                                           "start_date" => sydney_day.utc.iso8601,
-                                           "end_date" => sydney_day.end_of_day.utc.iso8601)
-    assert_not_requested :get, %r{/users/#{short_day.hackatime_user_id}/stats}
-    assert_equal [ 20 * 60, 10 * 60, 0 ],
-                 [ coder, side_project, short_day ].map { |user| user.activity_days.sole.linked_seconds }
+                                           "start_date" => new_york_day.utc.iso8601,
+                                           "end_date" => new_york_day.end_of_day.utc.iso8601)
+    assert_equal({ Date.new(2026, 10, 6) => 1200, Date.new(2026, 10, 5) => 1200 }, coder.coding_days.pluck(:on, :seconds).to_h)
+    assert_equal 2 + CodingDaysSyncJob::BACKFILL_DAYS_PER_RUN, light.coding_days.count, "today, yesterday and a week of older days"
+    assert_empty unlinked.coding_days
 
-    ActivityDay.where(user: coder).update_all(on: "2026-10-06")
     get admin_stats_path
     save_body("activity_coding")
     coded = css_select(".stat").find { |stat| stat.at(".stat__label").text == "Coded 15m+ today" }
-    assert_equal "1", coded.at(".stat__value").text
+    assert_equal [ "1", "1 yesterday" ], [ coded.at(".stat__value").text, coded.at(".stat__hint").text ]
+    assert_match "15 minutes", coded.at("[role=tooltip]").text
+  end
+
+  test "today is the New York date, even after midnight UTC" do
+    travel_to Time.utc(2026, 10, 7, 2) do
+      VisitDay.create!(user: @returner, on: "2026-10-06")
+
+      get admin_stats_path
+      active = css_select(".stat").find { |stat| stat.at(".stat__label").text == "Active today" }
+      assert_equal "1", active.at(".stat__value").text
+    end
   end
 
   test "unknown filter values fall back to the defaults" do

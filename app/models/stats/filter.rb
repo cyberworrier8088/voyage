@@ -5,7 +5,7 @@ module Stats
   class Filter
     attr_reader :range, :segment, :today
 
-    def initialize(range: nil, segment: nil, today: Date.current)
+    def initialize(range: nil, segment: nil, today: Time.current.in_time_zone(TIME_ZONE).to_date)
       @range = RANGES.key?(range) ? range : "30d"
       @segment = SEGMENTS.key?(segment) ? segment : "all"
       @today = today
@@ -19,14 +19,14 @@ module Stats
       return today - (days - 1) if days
 
       first = User.minimum(:created_at)
-      first ? first.to_date : today
+      first ? first.in_time_zone(TIME_ZONE).to_date : today
     end
 
-    def window = starts_on.beginning_of_day..today.end_of_day
+    def window = starts_on.in_time_zone(TIME_ZONE)..today.in_time_zone(TIME_ZONE).end_of_day
 
     def previous_window
       length = (today - starts_on).to_i + 1
-      (starts_on - length).beginning_of_day..(starts_on - 1).end_of_day
+      (starts_on - length).in_time_zone(TIME_ZONE)..(starts_on - 1).in_time_zone(TIME_ZONE).end_of_day
     end
 
     # Staff and suspended accounts are left out of every figure.
