@@ -125,6 +125,13 @@ class StreakTest < ActiveSupport::TestCase
     assert_equal 1, recount
   end
 
+  test "a freeze day with no worked day before it does not hold a streak" do
+    ActivityDay.record!(user: @user, on: @user.today - 2, source: :act)
+    ActivityDay.record!(user: @user, on: @user.today - 1, source: :frozen)
+
+    assert_equal 0, recount
+  end
+
   test "a week of days under the threshold earns no freeze" do
     (0..6).each { |n| worked(n, seconds: 0) }
     recount
