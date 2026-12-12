@@ -19,7 +19,7 @@ module Streaks
       @user.with_lock do
         days = @user.activity_days.reload.to_a
         by_date = days.index_by(&:on)
-        qualified = days.select { |day| day.qualified?(@threshold) }.map(&:on).to_set
+        qualified = days.select { |day| !day.day_frozen? && day.qualified?(@threshold) }.map(&:on).to_set
 
         available = freezes_available(days)
         current, available = walk(by_date, qualified, available)
