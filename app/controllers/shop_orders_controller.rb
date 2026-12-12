@@ -46,7 +46,7 @@ class ShopOrdersController < ApplicationController
         Notification.record!(user: current_user, kind: :delivery, subject: order,
                              title: "Your tutorial stickers are coming!",
                              body: if order.shipping_address.blank?
-                                     "Add an address on Hack Club Auth so we can mail them."
+                                     Notices::ADD_ADDRESS
                                    else
                                      "We'll mail them to the address on your Hack Club Auth account."
                                    end,

@@ -4,6 +4,8 @@
 module Notices
   def self.routes = Rails.application.routes.url_helpers
 
+  ADD_ADDRESS = "Add an address on Hack Club Auth so we can mail them."
+
   Standing = Data.define(:level, :badge_keys) do
     def self.take(user)
       new(level: user.level, badge_keys: user.badges.pluck(:key).to_set)
@@ -169,8 +171,8 @@ module Notices
     end
 
     def order_placed(order)
-      bell(order.user, :delivery, order, "Your #{order.item_name} order is in!", nil,
-           routes.shop_order_path(order))
+      bell(order.user, :delivery, order, "Your #{order.item_name} order is in!",
+           (ADD_ADDRESS if order.hold_reason == ShopOrder::NO_ADDRESS), routes.shop_order_path(order))
       loops_order(order, :order_placed)
       Notice.deliver(user: order.user, category: :shop, template: :order_placed,
                      path: routes.shop_order_path(order), link_label: "View order", order: order)

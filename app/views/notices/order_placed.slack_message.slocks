@@ -8,6 +8,8 @@ section "Howdy! I've got your order for *#{slack_order_summary(order)}*. Fine ch
           mrkdwn_text("*Shop region*\n#{ShopItemRegion::LABELS.fetch(order.region)}")
         ]
 
+section Notices::ADD_ADDRESS, markdown: true if order.hold_reason == ShopOrder::NO_ADDRESS
+
 if order.awaiting_verification?
   section "It'll be processed once your identity is verified by Hack Club Auth.", markdown: true
 end
