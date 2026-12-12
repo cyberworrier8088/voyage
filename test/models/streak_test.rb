@@ -109,33 +109,27 @@ class StreakTest < ActiveSupport::TestCase
                     "two freezes bridge two gaps, not every other day forever"
   end
 
-  test "shipping qualifies the day, so a phone does not break a run" do
-    project = create_project(user: @user)
-    project.ship!(actor: @user)
+  test "onboarding, creating and shipping a project do not qualify the day" do
+    LedgerEntry.grant!(user: @user, kind: :onboarding_completed)
+    create_project(user: @user).ship!(actor: @user)
 
-    day = ActivityDay.find_by(user: @user, on: @user.today)
-
-    assert day.day_act?
-    assert_equal 1, @user.reload.streak_days
+    assert_equal 0, @user.activity_days.count
+    assert_equal 0, recount
   end
 
-  test "a reviewer's verdict does not qualify the participant's day" do
-    project = create_shipped_project(user: @user)
-    @user.activity_days.destroy_all
-    project.approve!(reviewer: create_reviewer, message: "Good.", justification: nil)
+  test "a day recorded from site activity counts only if it also has tracked time" do
+    ActivityDay.record!(user: @user, on: @user.today - 1, source: :act)
+    assert_equal 0, recount
 
-    assert_equal 0, @user.activity_days.count,
-                 "being reviewed is not the participant turning up"
+    ActivityDay.record!(user: @user, on: @user.today - 1, seconds: 2.hours.to_i)
+    assert_equal 1, recount
   end
 
-  test "an act never downgrades a tracked day" do
-    worked(0, seconds: 4.hours.to_i)
-    create_project(user: @user)
+  test "a week of days under the threshold earns no freeze" do
+    (0..6).each { |n| worked(n, seconds: 0) }
+    recount
 
-    day = ActivityDay.find_by(user: @user, on: @user.today)
-
-    assert day.day_act?
-    assert_equal 4.hours.to_i, day.seconds, "the tracked reading is kept"
+    assert_equal 0, @user.reload.streak_freezes
   end
 
   test "a run never reaches back past the counting start date" do

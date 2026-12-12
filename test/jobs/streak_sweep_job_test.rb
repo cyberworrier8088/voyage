@@ -19,7 +19,7 @@ class StreakSweepJobTest < ActiveSupport::TestCase
 
   def worked_yesterday
     user = create_user(time_zone: "Europe/London")
-    ActivityDay.record!(user: user, on: user.today - 1, source: :act)
+    ActivityDay.record!(user: user, on: user.today - 1, seconds: 2.hours.to_i)
     Streaks::Recount.call(user)
     user
   end
@@ -53,21 +53,38 @@ class StreakSweepJobTest < ActiveSupport::TestCase
     assert_equal 1, Notification.streak.where(user: user).count
   end
 
-  test "hackatime time is pulled at 18:00 local and starts a streak without a project refresh" do
+  test "hackatime time on a linked project is pulled at 18:00 local and starts a streak" do
     Setting.current.update!(default_hackatime_start_on: nil)
-    hours = stub_hackatime_hours(2.hours.to_i)
+    stats = stub_hackatime_ai_seconds(2.hours.to_i)
 
     travel_to(Time.find_zone("Europe/London").now.change(hour: 18, min: 5)) do
       user = connected_user(time_zone: "Europe/London", hackatime_start_on: Date.current)
+      create_project(user: user, hackatime_names: [ "boat" ])
 
       assert_empty categories_from { StreakSweepJob.perform_now }
       assert_equal 1, user.reload.streak_days
     end
-    assert_requested hours, at_least_times: 1
+    assert_requested stats, at_least_times: 1
+    assert_requested :get, %r{/stats}, query: hash_including("filter_by_project" => "boat")
+  end
+
+  test "time outside Voyage projects does not start a streak" do
+    Setting.current.update!(default_hackatime_start_on: nil)
+    hours = stub_hackatime_hours(2.hours.to_i)
+    stats = stub_hackatime_ai_seconds(2.hours.to_i)
+
+    travel_to(Time.find_zone("Europe/London").now.change(hour: 18, min: 5)) do
+      user = connected_user(time_zone: "Europe/London", hackatime_start_on: Date.current)
+
+      StreakSweepJob.perform_now
+      assert_equal 0, user.reload.streak_days
+    end
+    assert_not_requested hours
+    assert_not_requested stats
   end
 
   test "hackatime is not asked outside the sync hours" do
-    hours = stub_hackatime_hours(2.hours.to_i)
+    hours = stub_hackatime_ai_seconds(2.hours.to_i)
 
     travel_to(Time.find_zone("Europe/London").now.change(hour: 11)) do
       connected_user(time_zone: "Europe/London")
@@ -86,7 +103,7 @@ class StreakSweepJobTest < ActiveSupport::TestCase
 
   test "somebody who already worked today is left alone" do
     user = worked_yesterday
-    ActivityDay.record!(user: user, on: user.today, source: :act)
+    ActivityDay.record!(user: user, on: user.today, seconds: 2.hours.to_i)
 
     in_their_evening(user) do
       assert_empty categories_from { StreakSweepJob.perform_now }
