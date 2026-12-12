@@ -1028,7 +1028,7 @@ class Project < ApplicationRecord
     LedgerEntry.grant!(user: user, kind: :first_project_created) unless tutorial?
   end
 
-  def truncate_for_trail(value) = value.presence && value.to_s.truncate(160)
+  def truncate_for_trail(value) = value.to_s.presence&.truncate(160)
 
   def platforms_must_be_known
     unknown = platforms - PLATFORMS.keys
