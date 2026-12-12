@@ -128,6 +128,8 @@ class TutorialStickersHackatimeTest < ActionDispatch::IntegrationTest
     assert_equal ShopOrder::NO_ADDRESS, order.hold_reason
     assert LoopsEvent.exists?(user: @user, key: "order_placed")
     assert_empty @user.notifications.hackatime
+    assert_equal Notices::ADD_ADDRESS, Notification.where(user: @user, subject: order).last.body
+    assert(dm_texts.any? { it.include?("Order ##{order.id} placed") && it.include?(Notices::ADD_ADDRESS) })
   end
 
   test "an expired Hackatime token counts as not linked, and refreshing it releases the stickers" do
