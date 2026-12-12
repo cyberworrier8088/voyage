@@ -158,7 +158,6 @@ class User < ApplicationRecord
   after_commit -> { SlackChannelJoinJob.perform_later(user_id: id) },
                if: -> { saved_change_to_slack_id? && slack_id.present? && Rails.application.config.slack.join_channel_ids.any? }
 
-  # Any save of a working token, so a refresh after expiry releases the order as well as a first link.
   after_commit :sync_hackatime_notice!,
                if: -> { saved_change_to_hackatime_access_token? || saved_change_to_hackatime_token_expires_at? }
 
