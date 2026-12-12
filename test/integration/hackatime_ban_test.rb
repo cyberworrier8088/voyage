@@ -78,7 +78,7 @@ class HackatimeBanTest < ActionDispatch::IntegrationTest
   test "a banned account's non-HTML request to the ban page gets a bare 403" do
     sign_in_as(create_user(hackatime_trust_level: "red"))
 
-    get hackatime_restriction_path, headers: { "Accept" => "text/javascript" }
+    get hackatime_restriction_path, headers: { "Accept" => "application/json" }
 
     assert_response :forbidden
     assert_empty response.body
