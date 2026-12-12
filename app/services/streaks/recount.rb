@@ -19,7 +19,7 @@ module Streaks
       @user.with_lock do
         days = @user.activity_days.reload.to_a
         by_date = days.index_by(&:on)
-        qualified = days.select { |day| day.qualified?(@threshold) }.map(&:on).to_set
+        qualified = days.select { |day| !day.day_frozen? && day.qualified?(@threshold) }.map(&:on).to_set
 
         available = freezes_available(days)
         current, available = walk(by_date, qualified, available)
@@ -41,7 +41,8 @@ module Streaks
 
     # Derived, not incremented, so running twice can't double-pay.
     def freezes_available(days)
-      earned = days.reject(&:day_frozen?).map { |day| day.on.strftime("%G-%V") }.uniq.size
+      earned = days.select { |day| !day.day_frozen? && day.qualified?(@threshold) }
+                   .map { |day| day.on.strftime("%G-%V") }.uniq.size
       spent = days.count(&:day_frozen?)
 
       (earned - spent).clamp(0, MAX_FREEZES)

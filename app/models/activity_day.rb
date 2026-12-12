@@ -1,9 +1,12 @@
 # frozen_string_literal: true
 
 class ActivityDay < ApplicationRecord
+  # Replaced by CodingDay; drop the column once no running code reads it.
+  self.ignored_columns += [ "linked_seconds" ]
+
   belongs_to :user
 
-  # Without prefix: :day, `frozen: 2` would silently override Object#frozen?.
+  # Without prefix: :day, `frozen: 2` would silently override Object#frozen?. `act` rows are legacy: site activity no longer counts.
   enum :source, { tracked: 0, act: 1, frozen: 2 },
        prefix: :day, validate: true, default: :tracked
 
@@ -17,7 +20,7 @@ class ActivityDay < ApplicationRecord
 
   # Threshold read at call time, not stored, so lowering it later re-qualifies already-recorded days.
   def qualified?(threshold = Setting.current.streak_threshold_seconds)
-    !day_tracked? || seconds >= threshold
+    day_frozen? || seconds >= threshold
   end
 
   # Idempotent: source only ever upgrades (frozen < tracked < act); row lock makes read-compute-write atomic against a concurrent refresh.

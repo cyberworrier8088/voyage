@@ -10,7 +10,7 @@ class DevlogStreakTest < ActionDispatch::IntegrationTest
   test "posting a devlog records today's tracked time for the streak straight away" do
     user = connected_user(created_at: Time.current)
     project = create_project(user: user, hackatime_names: %w[thing])
-    stub_hackatime_hours(20.minutes.to_i)
+    stub_hackatime_ai_seconds(20.minutes.to_i, account: user.hackatime_user_id)
     sign_in_as(user)
 
     perform_enqueued_jobs(only: StreaksBackfillJob) do

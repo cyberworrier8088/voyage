@@ -36,6 +36,9 @@ module WorldMap
   end
   private_class_method :digest_url
 
+  # Map pages that open an islet instead of a region in map_states.json.
+  ISLETS = %w[fishing tbh arcade].freeze
+
   # The jetty islet in public/map3/fishing-islet.svg, framed with room on its left for the reel.
   FISHING_FRAME = "-180 768 640 480"
   FISHING_BOUNDS = "140 927 374 1090"
@@ -46,6 +49,15 @@ module WorldMap
   TBH_BOUNDS = "-126 188 114 279"
   TBH_ART = { x: -21, y: 176, width: 71, height: 72 }.freeze
 
+  # The islet in public/map3/arcade-islet.svg sits in the open water above Merino Fields. The frame
+  # leaves the panel its left half, and ARCADE_BOARD is the water left of the islet where a game is drawn.
+  # Below 64rem the panel stacks under the map, so the narrow frame holds only the islet and a game
+  # fills the whole map.
+  ARCADE_FRAME = "495 -355 1000 750"
+  ARCADE_NARROW = "1220 -10 400 300"
+  ARCADE_BOUNDS = "1345 100 1495 180"
+  ARCADE_BOARD = { x: 1005, y: -228, width: 330, height: 525 }.freeze
+
   def self.region_id(sigil) = STATES.find { |state| state["sigil"] == sigil }&.fetch("id")
 
   # Campaigns open one region at a time, in this order.
@@ -54,9 +66,10 @@ module WorldMap
 
   def self.unlock_rank(region_id) = UNLOCK_ORDER.index(region_id) || UNLOCK_ORDER.size
 
-  def self.image_hrefs
-    %w[/map3/islets.svg /map3/tbh-islet.svg /map3/tbh.webp /map3/fishing-islet.svg /map3/shore.png]
-      .map { |path| versioned(path) } + layers.map { |art, _| art["href"] }
+  def self.image_hrefs(arcade:)
+    paths = %w[/map3/islets.svg /map3/tbh-islet.svg /map3/tbh.webp /map3/fishing-islet.svg /map3/shore.png]
+    paths << "/map3/arcade-islet.svg" if arcade
+    paths.map { |path| versioned(path) } + layers.map { |art, _| art["href"] }
   end
 
   # The art pieces overlap, so they are drawn back to front; a region later in the list also wins clicks on the overlap.

@@ -3,6 +3,9 @@
 module Stats
   CACHE_TTL = 10.minutes
 
+  # Which date "today" is, and where signup days start. Visit days stay each member's own date.
+  TIME_ZONE = "America/New_York"
+
   RANGES = { "30d" => 30, "90d" => 90, "all" => nil }.freeze
 
   SEGMENTS = {

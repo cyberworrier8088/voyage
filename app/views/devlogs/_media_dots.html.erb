@@ -1,0 +1,7 @@
+<%# locals: (count:) %>
+<div class="devlog-media-dots">
+  <% count.times do |index| %>
+    <button type="button" class="devlog-media-dot" aria-label="Page <%= index + 1 %> of <%= count %>"
+            aria-current="<%= index.zero? %>" data-media-pages-target="dot" data-action="media-pages#go"></button>
+  <% end %>
+</div>

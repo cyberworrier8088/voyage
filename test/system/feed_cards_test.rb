@@ -44,6 +44,29 @@ class FeedCardsSystemTest < ApplicationSystemTestCase
 
   def top(selector) = page.evaluate_script("document.querySelector(#{selector.to_json}).getBoundingClientRect().top")
 
+  test "a devlog with more than four media items pages through them with dots" do
+    paged = create_devlog(create_project(user: create_user(username: "quirrel"), title: "Paged"),
+                          media: Array.new(5) { |i| screenshot_upload(as: "shot-#{i}.png") })
+    visit feed_path
+
+    within("##{dom_id(paged, :feed)}") do
+      track = find(".devlog-media-pages")
+      assert_selector ".devlog-media-dot", count: 2
+      assert_selector ".devlog-media-dot[aria-current=true]", count: 1
+      shoot("media-pages-first")
+
+      find(".devlog-media-dot[aria-label='Page 2 of 2']").click
+      assert_selector ".devlog-media-dot[aria-label='Page 2 of 2'][aria-current=true]"
+      page.document.synchronize do
+        raise Capybara::ExpectationNotMet unless track.evaluate_script("this.scrollLeft + this.clientWidth >= this.scrollWidth - 1")
+      end
+      shoot("media-pages-second")
+
+      track.execute_script("this.scrollTo({ left: 0 })")
+      assert_selector ".devlog-media-dot[aria-label='Page 1 of 2'][aria-current=true]"
+    end
+  end
+
   test "feed cards lead with the title and keep timelapses in the media grid at desktop and phone widths" do
     [ [ 1440, 1100 ], [ 375, 812 ] ].each do |width, height|
       page.current_window.resize_to(width, height)

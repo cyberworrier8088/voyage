@@ -50,6 +50,10 @@ Rails.application.routes.draw do
       constraints: { username: Usernames::SEGMENT }
   get "/u/:username/projects", to: "profile_projects#show", as: :profile_projects,
       constraints: { username: Usernames::SEGMENT }
+  get "/u/:username/followers", to: "follower_lists#show", as: :profile_followers,
+      defaults: { list: "followers" }, constraints: { username: Usernames::SEGMENT }
+  get "/u/:username/following", to: "follower_lists#show", as: :profile_following,
+      defaults: { list: "following" }, constraints: { username: Usernames::SEGMENT }
 
   resources :profile_comments, only: %i[create destroy], path: "u/:username/notes"
   resources :guestbook_stickers, only: %i[create update destroy], path: "u/:username/guestbook"
@@ -63,6 +67,7 @@ Rails.application.routes.draw do
   resources :devlogs, only: [] do
     resources :comments, only: %i[create destroy], controller: "devlog_comments"
     resource :like, only: %i[create destroy]
+    resources :likers, only: :index, controller: "devlog_likers"
   end
 
   get "/feed", to: "feed#show", as: :feed
@@ -123,6 +128,8 @@ Rails.application.routes.draw do
   post "fishing/cast", to: "fishing#cast", as: :fishing_cast
   post "fishing/reel", to: "fishing#reel", as: :fishing_reel
   patch "fishing/gear", to: "fishing#gear", as: :fishing_gear
+  post "arcade/start", to: "arcade#start", as: :arcade_start
+  post "arcade/finish", to: "arcade#finish", as: :arcade_finish
   post "rainbow/claim", to: "rainbows#claim", as: :rainbow_claim
   post "tbh/sync", to: "tbh#sync", as: :tbh_sync
   post "tbh/buy", to: "tbh#buy", as: :tbh_buy
@@ -157,6 +164,7 @@ Rails.application.routes.draw do
     end
     resources :devlogs, only: [ :create, :edit, :update, :destroy ]
     resource :devlog_draft, only: :update
+    resource :devlog_payout, only: :show
     resources :lapse_timelapses, only: :index
     resource :checks, only: [ :show, :create ], controller: "project_checks"
   end
@@ -204,6 +212,7 @@ Rails.application.routes.draw do
     root "orders#index"
     resources :orders, only: %i[show update] do
       get :export, on: :collection
+      get :mailing_export, on: :collection
       post :bulk_approve, on: :collection
       post :bulk_fulfil, on: :collection
       member do

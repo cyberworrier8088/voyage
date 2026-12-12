@@ -25,6 +25,7 @@ module AuditLogHelper
     "order.note_changed" => "Changed an order note",
     "order.buyer_note_changed" => "Updated the note to the buyer",
     "orders.exported" => "Downloaded orders as CSV",
+    "orders.mailing_exported" => "Downloaded a mailing CSV of orders",
     "user.note_changed" => "Changed a staff note",
     "user.messaged" => "Sent a message",
     "users.messaged" => "Messaged a group"

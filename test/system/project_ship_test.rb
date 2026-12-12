@@ -38,6 +38,7 @@ class ProjectShipSystemTest < ApplicationSystemTestCase
   test "the ship dialog starts with the tutorial question unanswered and won't submit without it" do
     user = connected_user
     project = create_project(user: user, title: "Solar tracker")
+    stub_hackatime_for(project)
     sign_in_as(user)
 
     at_each_size do |size|

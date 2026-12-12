@@ -24,6 +24,7 @@ module Slack
     end
 
     class NotConfigured < Error; end
+    class Unavailable < Error; end
 
     UNREACHABLE = %w[
       users_not_found user_not_found user_not_visible account_inactive
@@ -157,6 +158,8 @@ module Slack
       raise Refused.new(body["error"], method) unless body["ok"]
 
       body
+    rescue Faraday::ConnectionFailed, Faraday::TimeoutError => e
+      raise Unavailable, "Slack request to #{method} failed: #{e.message}"
     rescue Faraday::Error => e
       raise Error, "Slack request to #{method} failed: #{e.message}"
     end

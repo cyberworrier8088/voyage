@@ -62,6 +62,7 @@ class Devlog < ApplicationRecord
   after_update_commit :settle_devlog_quest, if: :saved_change_to_status?
   after_destroy_commit -> { Quests::Weekly.unsettle!(user, at: created_at) }
   after_destroy_commit :uncount_from_unfinished_campaign_steps
+  after_commit :count_toward_campaign, on: %i[create update], if: -> { media.attached? }
 
   def event
     @event ||= project.events.shared.where(kind: :devlogged)
@@ -205,6 +206,14 @@ class Devlog < ApplicationRecord
     elsif status_before_last_save == "approved"
       Quests::Weekly.unsettle!(user, at: created_at)
     end
+  end
+
+  # The uniqueness index would refuse a repeat, but that error aborts record!'s locking transaction.
+  def count_toward_campaign
+    return if CampaignStepAction.exists?(subject: self, kind: CampaignStep.kinds[:write_devlogs],
+                                         campaign_enrollment: user.campaign_enrollments.active)
+
+    Campaigns::Progress.record!(user: user, kind: :write_devlogs, subject: self)
   end
 
   # Otherwise posting, deleting and reposting the same devlog fills a devlog step. Finished steps keep their credit.

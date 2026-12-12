@@ -91,7 +91,7 @@ class OrderMessagesTest < ActionDispatch::IntegrationTest
     save("released-unverified", released[:text])
 
     assert order.reload.awaiting_verification?
-    assert_match(/Hack Club Auth/, released[:text])
+    assert_match(/once your identity has been verified/, released[:text])
   end
 
   test "a cleared identity check tells the buyer the order is in the queue" do

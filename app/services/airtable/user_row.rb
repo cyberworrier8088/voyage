@@ -20,9 +20,12 @@ module Airtable
         ShopOrder.awaiting_verification.where(user_id: users.map(&:id), created_at: LOOK_BACK.ago..)
                  .group(:user_id).minimum(:created_at)
       },
+      # Counted from release for an order that was held, so one released after the look-back window still sends.
       "voyageTutorialStickersOrdered" => lambda { |users|
-        ShopOrder.where(user_id: users.map(&:id), status: %i[placed approved fulfilled], created_at: LOOK_BACK.ago..)
-                 .joins(:shop_item).where(shop_items: { tutorial_reward: true }).group(:user_id).minimum(:created_at)
+        since = Arel.sql("COALESCE(shop_orders.released_at, shop_orders.created_at)")
+        ShopOrder.where(user_id: users.map(&:id), status: %i[placed approved fulfilled])
+                 .where("#{since} >= ?", LOOK_BACK.ago)
+                 .joins(:shop_item).where(shop_items: { tutorial_reward: true }).group(:user_id).minimum(since)
       }
     }.freeze
 

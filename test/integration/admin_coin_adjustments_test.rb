@@ -57,10 +57,11 @@ class AdminCoinAdjustmentsTest < ActionDispatch::IntegrationTest
     assert_equal 500, @boss.reload.coins
   end
 
-  test "a plain admin cannot adjust coins or see the form" do
+  test "a plain admin sees the balance but cannot adjust coins or see the form" do
     sign_in_as create_user(admin: true)
 
     get admin_user_path(@maker)
+    assert_select ".tally", text: "0 earned · 0 to spend"
     assert_select "form[action=?]", admin_user_coin_adjustments_path(@maker), count: 0
 
     post admin_user_coin_adjustments_path(@maker), params: { adjustment: { coins: "50", reason: "Mine now." } }

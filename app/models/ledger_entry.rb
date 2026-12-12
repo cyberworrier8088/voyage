@@ -74,8 +74,6 @@ class LedgerEntry < ApplicationRecord
 
   INTERNAL_KINDS = [].freeze
 
-  QUALIFYING = %w[onboarding_completed first_project_created shipped reshipped devlogged].freeze
-
   validates :coins, :gems, numericality: { only_integer: true }
   validates :coins, :gems, numericality: { greater_than_or_equal_to: 0 },
             unless: -> { reversal? || granted? }
@@ -107,8 +105,6 @@ class LedgerEntry < ApplicationRecord
     # The paid check and the next generation come from one read, so two concurrent grants pick the same generation and the index refuses one.
     generations = rows.pluck(:generation)
     return nil if once && live_generation?(rows, user: user, kind: kind, source: source, generations: generations)
-
-    mark_the_day(user, kind)
 
     entry = begin
       # A savepoint, so a lost race inside a caller's transaction doesn't abort that transaction.
@@ -155,15 +151,6 @@ class LedgerEntry < ApplicationRecord
     exists?(user_id: entry.user_id, kind: REVERSALS.fetch(entry.kind), source_type: entry.source_type,
             source_id: entry.source_id, generation: entry.generation)
   end
-
-  def self.mark_the_day(user, kind)
-    return unless QUALIFYING.include?(kind.to_s)
-
-    ActivityDay.record!(user: user, on: user.today, source: :act)
-    # grant! refreshes badges once the entry exists.
-    Streaks::Recount.call(user, refresh_badges: false)
-  end
-  private_class_method :mark_the_day
 
   def self.paid?(user:, kind:, source: nil)
     rows = where(user: user, kind: kind, source_type: source&.class&.name, source_id: source&.id)

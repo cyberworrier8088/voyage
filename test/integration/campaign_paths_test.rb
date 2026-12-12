@@ -40,7 +40,7 @@ class CampaignPathsTest < ActionDispatch::IntegrationTest
     enrollment.reload
     assert enrollment.at_fork?
     assert_nil enrollment.current_step
-    assert_equal 3, @user.coins
+    assert_equal 3, LedgerEntry.where(user: @user, kind: :campaign_step_completed).sum(:coins)
     assert @user.unlocked?(:profile_frame, "brass")
 
     create_devlog(create_project(user: @user))
@@ -72,9 +72,7 @@ class CampaignPathsTest < ActionDispatch::IntegrationTest
     assert_equal @short, enrollment.reload.path, "switching before any progress on the path is allowed"
     post choose_path_campaign_enrollment_path(enrollment), params: { path_id: @long.id }
 
-    project = create_project(user: @user)
-    create_devlog(project)
-    release_project(project)
+    create_devlog(create_project(user: @user), media: [ screenshot_upload ])
     enrollment.reload
     assert enrollment.path_locked?
     assert_equal 1, @user.reload.gems
@@ -87,9 +85,7 @@ class CampaignPathsTest < ActionDispatch::IntegrationTest
     follow_redirect!
     assert_select ".toast-stack", text: /can't switch paths/
 
-    other = create_project(user: @user)
-    create_devlog(other)
-    release_project(other)
+    create_devlog(create_project(user: @user), media: [ screenshot_upload ])
     assert @user.unlocked?(:avatar_part, "neckwear/4")
     assert_not @user.unlocked?(:avatar_part, "headwear/9"), "the other path's prize leaked"
 
@@ -119,5 +115,15 @@ class CampaignPathsTest < ActionDispatch::IntegrationTest
     post choose_path_campaign_enrollment_path(enrollment), params: { path_id: stray.id }
     assert_response :not_found
     assert_nil enrollment.reload.path
+  end
+
+  test "the current ship step says it counts only once the project is approved" do
+    CampaignEnrollment.start!(user: @user, campaign: @campaign)
+
+    get map_region_path(@campaign.region_id)
+    assert_response :success
+    assert_select ".campaign-scene__hint", text: CampaignStep::COUNTING_RULES.fetch("ship_project")
+    assert_select ".campaign-scene__hint", text: /h\+ each/, count: 0
+    File.write(Rails.root.join("tmp/screenshots/campaign-step-counting-rule.html"), response.body)
   end
 end

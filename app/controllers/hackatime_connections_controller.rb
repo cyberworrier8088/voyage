@@ -34,6 +34,7 @@ class HackatimeConnectionsController < ApplicationController
       hackatime_connected_at: current_user.hackatime_connected_at || Time.current
     )
     current_user.record_hackatime_trust!(info.dig(:trust_factor, :trust_level))
+    current_user.release_hackatime_holds!
 
     finish_connection(true, "Hackatime connected.")
   rescue ActiveRecord::RecordNotUnique

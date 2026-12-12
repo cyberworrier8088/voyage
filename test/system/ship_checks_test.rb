@@ -8,6 +8,7 @@ class ShipChecksTest < ApplicationSystemTestCase
   setup do
     @maker = connected_user
     @project = create_project(user: @maker, checks_passed: false)
+    stub_hackatime_for(@project)
   end
 
   test "a hard failure disables the ship button and a warning needs a tick" do

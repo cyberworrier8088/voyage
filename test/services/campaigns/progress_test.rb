@@ -37,15 +37,15 @@ class CampaignsProgressTest < ActiveSupport::TestCase
   end
 
   test "an act of the wrong kind, or while parked, accrues nothing" do
-    campaign = three_step_campaign
+    campaign = three_step_campaign(region_id: 2)
     user = create_user
-    CampaignEnrollment.start!(user: user, campaign: campaign)
+    assert CampaignEnrollment.start!(user: user, campaign: campaign).persisted?
 
     Campaigns::Progress.record!(user: user, kind: :write_devlogs, subject: create_project(user: user))
     assert_equal 0, CampaignStepAction.count
 
-    other = create_published_campaign(region_id: 2, title: "The Fiverlisian Way")
-    CampaignEnrollment.start!(user: user, campaign: other)
+    other = create_published_campaign(region_id: 1, title: "The Fiverlisian Way")
+    assert CampaignEnrollment.start!(user: user, campaign: other).persisted?
     Campaigns::Progress.record!(user: user, kind: :ship_project, subject: create_project(user: user))
 
     assert_equal 1, CampaignStepAction.count

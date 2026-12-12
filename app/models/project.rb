@@ -88,7 +88,7 @@ class Project < ApplicationRecord
           "(SELECT id FROM users WHERE users.name ILIKE :t OR users.username ILIKE :t)", t: term)
   }
 
-  TRAILED_FIELDS = %w[title description repo_url demo_url project_type].freeze
+  TRAILED_FIELDS = %w[title description repo_url demo_url project_type min_hours_waived].freeze
 
   normalizes :title, :description, with: ->(text) { StyledText.plain(text) }
   validates :title, presence: true, length: { maximum: 120 }
@@ -177,8 +177,10 @@ class Project < ApplicationRecord
     [ ("a project type" if project_type.blank?), ("a screenshot" unless screenshot.attached?),
       ("a repository URL" if repo_url.blank?), ("a demo URL" if demo_url.blank?),
       ("a Hackatime project" unless hackatime_linked?),
-      ("#{MIN_SHIP_HOURS} tracked hours" if hackatime_linked? && tracked_seconds < MIN_SHIP_HOURS * 3600) ].compact
+      ("#{MIN_SHIP_HOURS} tracked hours" if hackatime_linked? && under_min_ship_hours?) ].compact
   end
+
+  def under_min_ship_hours? = !min_hours_waived? && tracked_seconds < MIN_SHIP_HOURS * 3600
 
   def ready_to_ship? = shippable? && missing_to_ship.empty?
 
@@ -303,7 +305,7 @@ class Project < ApplicationRecord
       "Your Hack Club account needs your full last name before you can ship. See the banner at the top of the page."
     elsif !user.can_ship?
       "Your identity needs to be verified before you can ship. See the banner at the top of the page."
-    elsif tracked_seconds < MIN_SHIP_HOURS * 3600
+    elsif under_min_ship_hours?
       "A project needs at least #{MIN_SHIP_HOURS} tracked hours before you can ship it. It has #{(tracked_seconds / 360) / 10.0} so far."
     elsif shipped_before? && summary.blank?
       "Write what's new since your last ship before reshipping."
@@ -968,17 +970,12 @@ class Project < ApplicationRecord
 
     unless entries.nil?
       export_hours!
-      count_toward_campaign(entries)
+      # The review round is the subject, so each approved reship of one project counts as its own ship.
+      round = hour_reviews.live.newest_first.first
+      Campaigns::Progress.record!(user: user, kind: :ship_project, subject: round || self,
+                                  approved_seconds: round&.approved_seconds)
     end
     entries
-  end
-
-  # Campaign steps count work once it's reviewed and paid, so unreviewed drafts and devlogs can't complete them.
-  def count_toward_campaign(entries)
-    entries.select(&:devlogged?).each do |entry|
-      Campaigns::Progress.record!(user: user, kind: :write_devlogs, subject: entry.source)
-    end
-    Campaigns::Progress.record!(user: user, kind: :ship_project, subject: self)
   end
 
   def export_hours!
@@ -1031,7 +1028,7 @@ class Project < ApplicationRecord
     LedgerEntry.grant!(user: user, kind: :first_project_created) unless tutorial?
   end
 
-  def truncate_for_trail(value) = value.presence && value.to_s.truncate(160)
+  def truncate_for_trail(value) = value.to_s.presence&.truncate(160)
 
   def platforms_must_be_known
     unknown = platforms - PLATFORMS.keys

@@ -260,6 +260,7 @@ class CampaignPanelComponent < Ui::BaseComponent
     step_actions.select { |action| action.campaign_step_id == step.id }.filter_map do |action|
       case action.subject
       when Project then action.subject.title
+      when HourReview then action.subject.project&.title
       when User then ("@#{action.subject.username}" if action.subject.username.present?)
       when Devlog then "a devlog on #{action.subject.project.title}"
       when ShopItem then action.subject.name
@@ -273,6 +274,7 @@ class CampaignPanelComponent < Ui::BaseComponent
       state == :ahead ? "#{step.requirement} needed" : "#{progress_on(step)} of #{step.requirement}"
     end
     size = "#{step.min_members}+ people" if step.circuit_streak?
+    size = "#{step.min_hours}h+ each" if step.min_hours
     hint = kind_hint(step) unless state == :current && counted?(step)
     [ hint, size, count ].compact.join(", ")
   end

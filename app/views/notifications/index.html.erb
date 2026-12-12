@@ -3,17 +3,18 @@
 <%= render Ui::PageHeaderComponent.new(title: "Notifications", dense: true) %>
 
 <div class="plate p-4 sm:p-6">
-  <% notes = @notifications.select(&:showable?) %>
+  <% notes = @pinned + @notifications.select(&:showable?) %>
   <% if notes.any? %>
     <ul class="alerts">
       <% notes.each do |note| %>
         <li>
           <%# Turbo drops the #anchor from redirects, which shop_order_path relies on. %>
-          <%= link_to note.path, class: "alerts__item #{"alerts__item--unread" unless note.read?}", data: { turbo: false } do %>
-            <% unless note.read? %><span class="sr-only">Unread</span><% end %>
+          <%= link_to note.path, class: "alerts__item #{"alerts__item--unread" unless note.read? && !note.pinned?}",
+                      data: { turbo: false } do %>
+            <% unless note.read? || note.pinned? %><span class="sr-only">Unread</span><% end %>
             <span class="alerts__title"><%= note.title %></span>
             <% if note.body.present? %><span class="alerts__body"><%= note.body %></span><% end %>
-            <span class="alerts__when"><%= time_ago_in_words(note.created_at) %> ago</span>
+            <span class="alerts__when"><%= note.pinned? ? "Pinned" : "#{time_ago_in_words(note.created_at)} ago" %></span>
           <% end %>
         </li>
       <% end %>

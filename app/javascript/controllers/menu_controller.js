@@ -40,7 +40,10 @@ export default class extends Controller {
 
   markAlertsRead() {
     if (!this.hasCountTarget || this.countTarget.hidden || !this.readUrlValue) return
-    this.countTarget.hidden = true
+    const pinned = Number(this.countTarget.dataset.pinned || 0)
+    if (Number(this.countTarget.textContent) <= pinned) return
+    this.countTarget.textContent = pinned
+    this.countTarget.hidden = pinned === 0
     fetch(this.readUrlValue, {
       method: "POST",
       credentials: "same-origin",

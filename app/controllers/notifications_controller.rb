@@ -2,7 +2,8 @@
 
 class NotificationsController < ApplicationController
   def index
-    @notifications = paginate(current_user.notifications.newest_first.includes(:subject))
+    @pinned = current_user.notifications.pinned.newest_first.to_a
+    @notifications = paginate(current_user.notifications.unpinned.newest_first.includes(:subject))
     current_user.notifications.unread.update_all(read_at: Time.current) unless impersonating?
   end
 

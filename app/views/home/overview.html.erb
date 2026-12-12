@@ -4,13 +4,14 @@
 <% content_for :head, tag.meta(name: "turbo-cache-control", content: "no-preview") %>
 <%# Not preload_link_tag: it also adds every file to the Link response header. %>
 <% content_for :head do %>
-  <% WorldMap.image_hrefs.each do |href| %>
+  <% WorldMap.image_hrefs(arcade: fairgrounds?).each do |href| %>
     <%= tag.link rel: "preload", as: "image", href: href %>
   <% end %>
 <% end %>
 <% content_for :module_preloads do %>
   <% map_controllers = %w[explore map_zoom water weather] %>
   <% map_controllers += %w[cursors fishing tbh region_unlock walk sky book] if signed_in? %>
+  <% map_controllers << "arcade" if signed_in? && fairgrounds? %>
   <%# weather_controller.js imports cable, which imports actioncable. %>
   <%= javascript_module_preload_tag(*map_controllers.map { |name| asset_path("controllers/#{name}_controller.js") },
         asset_path("cable.js"), asset_path("actioncable.esm.js")) %>
@@ -29,10 +30,11 @@
                 cursors_name_value: current_user.display_name, cursors_portrait_value: current_user.portrait_url,
                 cursors_tone_value: MapParty.tone_for(current_user),
                 region_unlock_user_value: current_user.id, region_unlock_regions_value: @progress_unlocked_region_ids.to_json } %>
+  <% player.merge!(arcade_start_url_value: arcade_start_path, arcade_finish_url_value: arcade_finish_path) if fairgrounds? %>
 <% end %>
 <div class="overview overview--explored <%= "overview--region" if @focus_region %>"
-     data-controller="<%= signed_in? ? "explore cursors fishing tbh region-unlock" : "explore" %>"
-     data-action="explore:enter->cursors#start book:toggle->cursors#journal island-view:toggle->cursors#island explore:depth->fishing#depth explore:depth->tbh#depth pagehide@window->tbh#flush keydown@window->fishing#keyPress keyup@window->fishing#keyRelease keydown.esc@window->explore#escape keydown@window->cursors#key tour:finished@window->region-unlock#openAfterTour turbo:before-cache@document->explore#reset"
+     data-controller="<%= signed_in? ? "explore cursors fishing tbh #{"arcade" if fairgrounds?} region-unlock".squish : "explore" %>"
+     data-action="explore:enter->cursors#start book:toggle->cursors#journal island-view:toggle->cursors#island fishing:reel->cursors#reel explore:depth->fishing#depth explore:depth->tbh#depth <%= "explore:depth->arcade#depth" if fairgrounds? %> pagehide@window->tbh#flush keydown@window->fishing#keyPress keyup@window->fishing#keyRelease keydown.esc@window->explore#escape keydown@window->cursors#key tour:finished@window->region-unlock#openAfterTour turbo:before-cache@document->explore#reset"
      data-explore-map-zoom-outlet=".map-stage__zoom"
      data-explore-focus-value="<%= @focus_region&.dig("id") %>"
      data-explore-home-title-value="<%= "Home · #{Keep::NAME}" %>"
@@ -61,23 +63,23 @@
         <% fishing_islet = capture do %>
           <image class="map-islets" href="<%= WorldMap.versioned("/map3/fishing-islet.svg") %>" x="0" y="0" width="<%= WorldMap::WIDTH.to_i %>" height="<%= WorldMap::HEIGHT.to_i %>" />
         <% end %>
+        <% arcade_islet = capture do %>
+          <image class="map-islets" href="<%= WorldMap.versioned("/map3/arcade-islet.svg") %>" x="0" y="0" width="<%= WorldMap::WIDTH.to_i %>" height="<%= WorldMap::HEIGHT.to_i %>" />
+        <% end %>
         <% if signed_in? %>
-          <%= link_to map_region_path("tbh"), class: "map-tbh", aria: { label: "Visit the tbh creature on the islet" },
-                data: { action: "explore#focus", explore_region_param: "tbh", explore_title_param: "The tbh islet",
-                        explore_frame_param: WorldMap::TBH_FRAME, explore_narrow_param: WorldMap::TBH_FRAME,
-                        explore_bounds_param: WorldMap::TBH_BOUNDS } do %>
-            <%= tbh_islet %>
-            <path class="map-tbh__hit" d="M-80,232 a95,44 0 1,0 190,0 a95,44 0 1,0 -190,0 M-30,176 v70 h80 v-70 Z" />
-          <% end %>
-          <%= link_to map_region_path("fishing"), class: "map-fishing", aria: { label: "Go fishing at the jetty" },
-                data: { action: "explore#focus", explore_region_param: "fishing", explore_title_param: "The jetty",
-                        explore_frame_param: WorldMap::FISHING_FRAME, explore_narrow_param: WorldMap::FISHING_FRAME,
-                        explore_bounds_param: WorldMap::FISHING_BOUNDS } do %>
-            <%= fishing_islet %>
-            <path class="map-fishing__hit" d="M190,985 a92,58 0 1,0 184,0 a92,58 0 1,0 -184,0 M190,1000 L140,1090 L230,1090 Z" />
+          <%= render "home/islet_link", region: "tbh", title: "The tbh islet", label: "Visit the tbh creature on the islet",
+                frame: WorldMap::TBH_FRAME, bounds: WorldMap::TBH_BOUNDS, art: tbh_islet,
+                hit: "M-80,232 a95,44 0 1,0 190,0 a95,44 0 1,0 -190,0 M-30,176 v70 h80 v-70 Z" %>
+          <%= render "home/islet_link", region: "fishing", title: "The jetty", label: "Go fishing at the jetty",
+                frame: WorldMap::FISHING_FRAME, bounds: WorldMap::FISHING_BOUNDS, art: fishing_islet,
+                hit: "M190,985 a92,58 0 1,0 184,0 a92,58 0 1,0 -184,0 M190,1000 L140,1090 L230,1090 Z" %>
+          <% if fairgrounds? %>
+            <%= render "home/islet_link", region: "arcade", title: "Fairgrounds", label: "Play games at the fairgrounds",
+                  frame: WorldMap::ARCADE_FRAME, narrow: WorldMap::ARCADE_NARROW, bounds: WorldMap::ARCADE_BOUNDS, art: arcade_islet,
+                  hit: "M1338,140 a82,44 0 1,0 164,0 a82,44 0 1,0 -164,0 M1410,80 h20 v30 h-20 Z" %>
           <% end %>
         <% else %>
-          <g aria-hidden="true"><%= tbh_islet %><%= fishing_islet %></g>
+          <g aria-hidden="true"><%= tbh_islet %><%= fishing_islet %><%= arcade_islet if fairgrounds? %></g>
         <% end %>
         <% WorldMap.layers.each do |art, region| %>
           <% art_tag = tag.image(class: "map-art", href: art["href"], x: art["x"], y: art["y"], width: art["width"], height: art["height"]) %>
@@ -151,6 +153,7 @@
         <% end %>
         <%= render "home/fishing_spot" %>
         <%= render "home/tbh_spot", game: @tbh_game %>
+        <%= render "home/arcade_spot" if fairgrounds? %>
       <% end %>
     </div>
     <%= render "home/island_view", panels: @map_panels if signed_in? && Flipper.enabled?(:island_view, current_user) %>
@@ -166,6 +169,7 @@
     <% end %>
     <%= render "home/fishing", records: @fish_records, counts: @fish_counts %>
     <%= render "home/tbh", game: @tbh_game %>
+    <%= render "home/arcade", records: @arcade_records if fairgrounds? %>
   <% end %>
 
   <%# The explore controller reads both targets on every depth change, so a signed-out page keeps them empty. %>

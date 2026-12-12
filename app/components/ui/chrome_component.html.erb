@@ -94,7 +94,7 @@
         <% if current_user %>
           <span class="band__slot">
             <%= icon_button(:bell, panel: "alerts", label: alerts_label) %>
-            <span class="notice-count" data-menu-target="count" aria-hidden="true"
+            <span class="notice-count" data-menu-target="count" data-pinned="<%= pinned_count %>" aria-hidden="true"
                   <%= "hidden" if unread_count.zero? %>><%= unread_count %></span>
           </span>
         <% end %>
@@ -165,7 +165,7 @@
                     </button>
                   <% else %>
                     <%# Turbo drops the #anchor from redirects, which shop_order_path relies on. %>
-                    <%= link_to note.path, class: "alerts__item #{"alerts__item--unread" unless note.read?}",
+                    <%= link_to note.path, class: "alerts__item #{"alerts__item--unread" unless note.read? && !note.pinned?}",
                                 data: { turbo: false } do %>
                       <%= alert_lines(note) %>
                     <% end %>

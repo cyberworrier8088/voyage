@@ -1,0 +1,17 @@
+<%# locals: (users:, frame:) %>
+<%= turbo_frame_tag frame do %>
+  <% if users.empty? %>
+    <p class="text-sm text-ink-700">Nobody yet.</p>
+  <% else %>
+    <ul class="flex flex-col text-left">
+      <% users.each do |user| %>
+        <li class="flex items-center gap-3 py-1.5">
+          <%= image_tag user.portrait_url, alt: "", loading: "lazy", class: "avatar h-9 w-9 shrink-0" %>
+          <%= user_link(user, class: "min-w-0 flex-1 truncate font-semibold", data: { turbo_frame: "_top" }) %>
+          <span class="tally shrink-0 text-xs text-ink-500"><%= short_date(user.listed_at) %></span>
+        </li>
+      <% end %>
+    </ul>
+    <%= render Ui::PagerComponent.new(paged: users, noun: "person", label: "Pages") if users.paged? %>
+  <% end %>
+<% end %>

@@ -15,6 +15,7 @@ class User < ApplicationRecord
   has_many :unlocks, dependent: :restrict_with_error
   has_many :activity_days, -> { order(:on) }, dependent: :destroy, inverse_of: :user
   has_many :visit_days, dependent: :delete_all
+  has_many :coding_days, dependent: :delete_all
   has_many :review_skips, dependent: :delete_all
   has_many :admin_actions, as: :target, dependent: :restrict_with_error
   has_many :authored_admin_actions, class_name: "AdminAction", foreign_key: :actor_id,
@@ -30,6 +31,7 @@ class User < ApplicationRecord
 
   has_many :campaign_enrollments, dependent: :destroy
   has_many :fish_catches, dependent: :destroy
+  has_many :arcade_runs, dependent: :delete_all
   has_many :map_chat_messages, dependent: :delete_all
   has_one :tbh_game, dependent: :destroy
   acts_as_follower
@@ -156,6 +158,9 @@ class User < ApplicationRecord
   after_commit -> { SlackChannelJoinJob.perform_later(user_id: id) },
                if: -> { saved_change_to_slack_id? && slack_id.present? && Rails.application.config.slack.join_channel_ids.any? }
 
+  after_commit :sync_hackatime_notice!,
+               if: -> { saved_change_to_hackatime_access_token? || saved_change_to_hackatime_token_expires_at? }
+
   def self.from_omniauth(auth)
     hca_id = auth.uid.presence or raise ArgumentError, "Hack Club Auth returned no uid"
     raw = auth.dig(:extra, :raw_info) || {}
@@ -204,6 +209,7 @@ class User < ApplicationRecord
     user.fill_waiting_addresses!
     user.settle_waiting_orders!
     user.sync_identity_notice!
+    user.sync_hackatime_notice!
     user
   end
 
@@ -450,7 +456,9 @@ class User < ApplicationRecord
     return unless newly_banned && hackatime_restricted?
 
     close_cable_connections
-    Notices.hackatime_banned(self, orders_held: hold_open_orders!(restriction_reason, announce: false))
+    # Orders waiting on Hackatime move to the ban hold right after this, so the DM counts them as held.
+    waiting = shop_orders.on_hold.where(hold_reason: ShopOrder::NO_HACKATIME, held_by_id: nil).count
+    Notices.hackatime_banned(self, orders_held: hold_open_orders!(restriction_reason, announce: false) + waiting)
   end
 
   def override_hackatime_ban! = update_column(:hackatime_ban_overridden_at, Time.current)
@@ -503,6 +511,37 @@ class User < ApplicationRecord
 
     shop_orders.on_hold.where(hold_reason: ShopOrder::NO_ADDRESS).find_each do |order|
       order.address_arrived!
+    end
+  end
+
+  # Called after the trust level is recorded, so a banned account's order moves to the ban hold instead of out.
+  def release_hackatime_holds!
+    return unless hackatime_connected?
+
+    shop_orders.on_hold.where(hold_reason: ShopOrder::NO_HACKATIME, held_by_id: nil).find_each(&:hackatime_linked!)
+  end
+
+  # One pinned Hackatime prompt from the tutorial stickers step (ordered or skipped) until a working token is saved.
+  def sync_hackatime_notice!
+    notice = notifications.hackatime.first
+    return notice&.destroy if hackatime_connected? || !tutorial_reward_used?
+
+    text = hackatime_notice_text
+    if notice
+      notice.update!(text) if notice.slice(:title, :path).symbolize_keys != text.slice(:title, :path)
+    else
+      Notification.record!(user: self, kind: :hackatime, **text)
+    end
+  end
+
+  def hackatime_notice_text
+    routes = Rails.application.routes.url_helpers
+    project = projects.real.order(created_at: :desc).first
+    path = project ? routes.edit_project_path(project) : routes.new_project_path
+    if shop_orders.on_hold.exists?(hold_reason: ShopOrder::NO_HACKATIME)
+      { title: "Your stickers are on hold", body: "Connect Hackatime on a new project to release your stickers.", path: path }
+    else
+      { title: "Connect Hackatime", body: "Start your first project and connect Hackatime to earn coins.", path: path }
     end
   end
 
@@ -663,16 +702,30 @@ class User < ApplicationRecord
 
   def hidden_from_public? = suspended? || hackatime_restricted?
 
-  # Old usernames are never freed — a reused name would let old shared links start pointing at a stranger.
-  def rename!(to)
+  RENAME_COOLDOWN = 3.days
+
+  def rename_available_at
+    username_changed_at && username_changed_at + RENAME_COOLDOWN
+  end
+
+  # Only the latest former name redirects, and only until someone else takes it.
+  def rename!(to, cooldown: true)
     previous = username
+    self.username = to
+    renaming = username_changed?
+
+    if renaming && cooldown && rename_available_at&.future?
+      errors.add(:username, "can only be changed once every 3 days")
+      return false
+    end
 
     transaction do
-      self.username = to
+      self.username_changed_at = Time.current if renaming && cooldown
       return false unless save(context: :rename)
 
-      if previous.present? && previous != username
-        FormerUsername.find_or_create_by!(username: previous) { it.user = self }
+      if renaming
+        FormerUsername.where(user_id: id).or(FormerUsername.where(username: [ previous, username ])).delete_all
+        FormerUsername.create!(user: self, username: previous) if previous.present?
       end
     end
 
@@ -759,8 +812,6 @@ class User < ApplicationRecord
       errors.add(:username, "is reserved")
     elsif Usernames.profane?(username)
       errors.add(:username, "is not allowed")
-    elsif FormerUsername.where(username: username).where.not(user_id: id).exists?
-      errors.add(:username, "has already been used by somebody else")
     end
   end
 end

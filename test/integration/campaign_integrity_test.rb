@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-# Ways progress could be gamed or misreported: unreviewed devlogs on throwaway drafts counting, a finished
+# Ways progress could be gamed or misreported: devlogs without media counting, a finished
 # step losing credit, and a suspended member being told they are over 18.
 class CampaignIntegrityTest < ActionDispatch::IntegrationTest
   setup do
@@ -15,23 +15,40 @@ class CampaignIntegrityTest < ActionDispatch::IntegrationTest
     sign_in_as @user
   end
 
-  test "devlogs count toward a devlog step only once they're reviewed and paid" do
-    2.times { create_devlog(create_project(user: @user)) }
-    create_devlog(@project)
-    create_devlog(@project)
-    assert_equal 0, @enrollment.progress_on(@campaign.steps.first)
+  test "devlogs with media count toward a devlog step when posted, before the project ships" do
+    create_devlog(@project, media: [ screenshot_upload ])
+    assert_equal 1, @enrollment.progress_on(@campaign.steps.first)
 
-    release_project(@project)
+    create_devlog(create_project(user: @user), media: [ screenshot_upload(filename: "clip.mp4", type: "video/mp4") ])
 
     assert @enrollment.reload.done?(@campaign.steps.first)
-    File.write(Rails.root.join("tmp/screenshots/campaign_devlog_reviewed.json"),
+    assert_not @project.reload.submitted?
+    File.write(Rails.root.join("tmp/screenshots/campaign_devlog_with_media.json"),
                JSON.pretty_generate(@enrollment.step_actions.reload.as_json))
   end
 
+  test "devlogs without media never count, even once the project is reviewed and paid" do
+    create_devlog(@project)
+    create_devlog(@project)
+    release_project(@project)
+
+    assert_equal 0, @enrollment.reload.progress_on(@campaign.steps.first)
+  end
+
+  test "a devlog counts once media is added to it in an edit, and only once" do
+    devlog = create_devlog(@project)
+    assert_equal 0, @enrollment.progress_on(@campaign.steps.first)
+
+    devlog.edit!(media: [ screenshot_upload ])
+    devlog.edit!(body: "#{devlog.body} Also tidied the streak page.")
+
+    assert_equal 1, @enrollment.reload.progress_on(@campaign.steps.first)
+  end
+
   test "a member who ages out mid-campaign stops progressing and collecting prizes" do
-    create_devlog(@project)
-    create_devlog(@project)
     @user.update!(aged_out: true)
+    create_devlog(@project, media: [ screenshot_upload ])
+    create_devlog(@project, media: [ screenshot_upload ])
     release_project(@project)
 
     assert_equal 0, @enrollment.progress_on(@campaign.steps.first)

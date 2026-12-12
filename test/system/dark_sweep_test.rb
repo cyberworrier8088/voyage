@@ -6,7 +6,7 @@ require "application_system_test_case"
 # Saves tmp/screenshots/dark-sweep/<page>.png, light/<page>.png and findings.json.
 class DarkSweepTest < ApplicationSystemTestCase
   PROBE = File.read(File.expand_path("dark_sweep_probe.js", __dir__))
-  INPUTS = /\A(input|textarea|select)\b|\.field\b|\.tick\b/
+  INPUTS = /\A(input|textarea|select)\b|\.field\b|\.tick\b|\.composer\b/
 
   setup do
     @maker = connected_user(name: "Quirrel", username: "quirrel", bio: "Maps and lanterns.")

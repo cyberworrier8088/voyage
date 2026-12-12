@@ -1,0 +1,92 @@
+<%# locals: (user:, projects:, orders:, staff_actions:) %>
+<%= render Ui::PanelComponent.new(title: "Submissions", subtitle: pluralize(user.projects.size, "submission"), dense: true) do %>
+  <% if projects.any? %>
+    <div class="overflow-x-auto">
+      <table class="table table--tight">
+        <thead>
+          <tr>
+            <th>Project</th>
+            <th>Status</th>
+            <th class="tally whitespace-nowrap text-right">Hours</th>
+            <th class="tally whitespace-nowrap text-right max-sm:hidden">Linked</th>
+            <th class="tally whitespace-nowrap text-right">Submitted</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% projects.each do |project| %>
+            <tr>
+              <td><%= link_to project.title, admin_project_path(project), class: "link" %></td>
+              <td>
+                <div class="flex flex-wrap items-center gap-1">
+                  <%= status_badge(project) %>
+                  <% if (position = project.review_queue_position)&.positive? %>
+                    <span class="text-xs text-ink-700"><%= position.ordinalize %> in queue</span>
+                  <% end %>
+                </div>
+              </td>
+              <td class="tally whitespace-nowrap text-right"><%= number_with_precision(project.counted_hours, precision: 1) %></td>
+              <td class="tally whitespace-nowrap text-right max-sm:hidden"><%= project.hackatime_links.size %></td>
+              <td class="tally whitespace-nowrap text-right"><%= project.shipped_at ? project.shipped_at.strftime("%-d %b") : "—" %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <%= render Ui::PagerComponent.new(paged: projects, noun: "submission") %>
+  <% else %>
+    <p class="text-sm text-ink-700">No submissions</p>
+  <% end %>
+<% end %>
+
+<%= render Ui::PanelComponent.new(title: "Orders", subtitle: pluralize(user.shop_orders.size, "order"), dense: true) do |panel| %>
+  <% panel.with_action do %>
+    <%= link_to "Open in fulfilment queue", fulfilment_root_path(status: "all", user_id: user.id), class: "link text-sm" %>
+  <% end %>
+  <% if orders.any? %>
+    <div class="overflow-x-auto">
+      <table class="table table--tight">
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Item</th>
+            <th>Status</th>
+            <th class="tally whitespace-nowrap text-right">Price</th>
+            <th class="tally whitespace-nowrap text-right">Placed</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% orders.each do |order| %>
+            <tr>
+              <td class="tally">#<%= order.id %></td>
+              <td>
+                <strong><%= order.item_name %></strong> × <%= order.quantity %>
+                <span class="text-xs text-ink-700">
+                  <%= safe_join([ *order.option_values, ShopItemRegion::LABELS.fetch(order.region) ], " · ") %>
+                </span>
+                <% if order.user_note.present? %>
+                  <span class="block break-words text-xs text-ink-700">Their note: <%= order.user_note %></span>
+                <% end %>
+              </td>
+              <td><%= order_status_badge(order) %></td>
+              <td class="tally whitespace-nowrap text-right"><%= order.price_line %></td>
+              <td class="tally whitespace-nowrap text-right" title="<%= l order.created_at, format: :long %>"><%= order.created_at.strftime("%-d %b") %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <p class="text-sm text-ink-700">No orders</p>
+  <% end %>
+<% end %>
+
+<%= render Ui::PanelComponent.new(title: "Staff history", dense: true) do |panel| %>
+  <% panel.with_action do %>
+    <%= link_to "Full log", admin_audit_log_path(target_type: "User", target_id: user.id), class: "link text-sm" %>
+  <% end %>
+  <% if staff_actions.any? %>
+    <%= render "admin/audit_log/rows", actions: staff_actions %>
+  <% else %>
+    <p class="text-sm text-ink-700">No staff action on this account yet.</p>
+  <% end %>
+<% end %>

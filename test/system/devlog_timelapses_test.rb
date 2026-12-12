@@ -29,6 +29,7 @@ class DevlogTimelapsesSystemTest < ApplicationSystemTestCase
   test "a member picks timelapses, reads the warning, and posts them on a devlog" do
     visit project_path(@project)
     find("#devlog_body").fill_in with: "Soldered the rotary encoder and got the firmware reading it cleanly."
+    click_button "Lapse", exact: true
     click_on "Choose"
     check "Encoder wiring", allow_label_click: true
     check "Case print", allow_label_click: true
@@ -52,6 +53,7 @@ class DevlogTimelapsesSystemTest < ApplicationSystemTestCase
 
   test "closing the picker without attaching keeps the earlier choice" do
     visit project_path(@project)
+    click_button "Lapse", exact: true
     click_on "Choose"
     check "Encoder wiring", allow_label_click: true
     find("dialog#lapse-picker").send_keys(:escape)

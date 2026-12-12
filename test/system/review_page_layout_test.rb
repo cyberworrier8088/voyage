@@ -85,7 +85,10 @@ class ReviewPageLayoutTest < ApplicationSystemTestCase
     sign_in_as @reviewer
 
     open_review(project, review_kind: "approve")
-    assert_text "Fraud report failed (3/10)"
+    assert_text "Failed (3/10)"
+    fraud = find("dt", text: "Fraud").find(:xpath, "following-sibling::dd[1]")
+    chip, key = fraud.find("button.chip"), fraud.find("a[aria-label='Open fraud review']")
+    assert_in_delta chip.rect.y, key.rect.y, 8, "the fraud key wrapped below its pill"
     assert_approve_in_view
     screenshot "review-page/edge-fraud-failed"
   end

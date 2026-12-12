@@ -13,7 +13,7 @@ class ShopRegionTest < ActionDispatch::IntegrationTest
   end
 
   def finished_tutorial(**attrs)
-    user = create_user(**attrs)
+    user = create_user(hackatime_user_id: SecureRandom.hex(4), hackatime_access_token: "ht_live", **attrs)
     create_tutorial_project(user)
     user
   end

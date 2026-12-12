@@ -70,4 +70,13 @@ class ReviewSummaryTest < ActionDispatch::IntegrationTest
     get review_project_path(@project)
     assert_select "#{facts} dd", text: /\A\d+ coins from the last approval\z/
   end
+
+  test "the submitter line counts reships alongside first ships" do
+    LedgerEntry.where(user: @project.user, kind: %i[shipped reshipped]).delete_all
+    LedgerEntry.grant!(user: @project.user, kind: :shipped, source: @project)
+    LedgerEntry.grant!(user: @project.user, kind: :reshipped, source: @project, once: false)
+
+    get review_project_path(@project)
+    assert_select ".review-summary__about p", text: /2 ships/
+  end
 end

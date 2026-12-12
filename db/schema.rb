@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_11_180000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_12_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -50,6 +50,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_180000) do
     t.integer "source", default: 0, null: false
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.integer "linked_seconds"
     t.index ["user_id", "on"], name: "index_activity_days_on_user_id_and_on", unique: true
     t.index ["user_id"], name: "index_activity_days_on_user_id"
   end
@@ -77,6 +78,20 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_180000) do
     t.datetime "updated_at", null: false
     t.index ["created_by_id"], name: "index_announcements_on_created_by_id"
     t.index ["published_at"], name: "index_announcements_on_published_at"
+  end
+
+  create_table "arcade_runs", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "game", null: false
+    t.string "variant"
+    t.uuid "run_id", null: false
+    t.integer "score", null: false
+    t.integer "moves", null: false
+    t.boolean "won", null: false
+    t.integer "duration_ms", null: false
+    t.datetime "created_at", null: false
+    t.index ["run_id"], name: "index_arcade_runs_on_run_id", unique: true
+    t.index ["user_id", "game", "score"], name: "index_arcade_runs_on_user_id_and_game_and_score"
   end
 
   create_table "badges", force: :cascade do |t|
@@ -155,6 +170,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_180000) do
     t.integer "gems", default: 0, null: false
     t.integer "kind", null: false
     t.text "lore_after"
+    t.integer "min_hours"
     t.integer "min_members"
     t.integer "position", null: false
     t.string "prize"
@@ -252,6 +268,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_180000) do
     t.string "name", null: false
     t.datetime "updated_at", null: false
     t.index ["join_code"], name: "index_circuits_on_join_code", unique: true
+  end
+
+  create_table "coding_days", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.date "on", null: false
+    t.integer "seconds", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["on"], name: "index_coding_days_on_on"
+    t.index ["user_id", "on"], name: "index_coding_days_on_user_id_and_on", unique: true
+    t.index ["user_id"], name: "index_coding_days_on_user_id"
   end
 
   create_table "devlog_comments", force: :cascade do |t|
@@ -385,7 +412,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_180000) do
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
     t.string "username", null: false
-    t.index ["user_id"], name: "index_former_usernames_on_user_id"
+    t.index ["user_id"], name: "index_former_usernames_on_user_id", unique: true
     t.index ["username"], name: "index_former_usernames_on_username", unique: true
   end
 
@@ -606,6 +633,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_180000) do
     t.text "integrity_reason"
     t.integer "integrity_status", default: 0, null: false
     t.integer "integrity_trust_score"
+    t.boolean "min_hours_waived", default: false, null: false
     t.string "outcome_seen_key"
     t.string "platforms", default: [], null: false, array: true
     t.integer "project_type"
@@ -814,6 +842,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_180000) do
     t.integer "region", null: false
     t.datetime "rejected_at"
     t.bigint "rejected_by_id"
+    t.datetime "released_at"
     t.text "shipping_address"
     t.string "shipping_name"
     t.bigint "shop_item_id", null: false
@@ -1155,6 +1184,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_180000) do
     t.string "muted_notification_kinds", default: [], null: false, array: true
     t.string "fishing_rod"
     t.string "fishing_bait"
+    t.datetime "username_changed_at"
     t.index "lower((username)::text) text_pattern_ops", name: "index_users_on_lower_username_pattern"
     t.index ["email"], name: "index_users_on_email"
     t.index ["hackatime_user_id"], name: "index_users_on_hackatime_user_id", unique: true, where: "(hackatime_user_id IS NOT NULL)"
@@ -1197,6 +1227,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_180000) do
   add_foreign_key "activity_days", "users"
   add_foreign_key "admin_actions", "users", column: "actor_id"
   add_foreign_key "announcements", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "arcade_runs", "users"
   add_foreign_key "badges", "users"
   add_foreign_key "campaign_enrollments", "campaign_paths"
   add_foreign_key "campaign_enrollments", "campaigns"
@@ -1220,6 +1251,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_11_180000) do
   add_foreign_key "circuit_week_members", "circuit_weeks"
   add_foreign_key "circuit_week_members", "users"
   add_foreign_key "circuit_weeks", "circuits"
+  add_foreign_key "coding_days", "users"
   add_foreign_key "devlog_comments", "devlogs"
   add_foreign_key "devlog_comments", "users", column: "author_id"
   add_foreign_key "devlog_drafts", "projects"

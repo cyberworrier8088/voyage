@@ -20,6 +20,13 @@ class CampaignStep < ApplicationRecord
     "catch_fish" => "Catch a fish"
   }.freeze
 
+  # Progress is recorded by events, never backfilled: see Campaigns::Progress.record!.
+  COUNTING_RULES = {
+    "ship_project" => "This counts once a reviewer approves the project.",
+    "write_devlogs" => "Only devlogs with attached media (images/video) count!",
+    "catch_fish" => "Only fish you catch after reaching this step count."
+  }.freeze
+
   belongs_to :campaign, inverse_of: :steps
   belongs_to :path, class_name: "CampaignPath", foreign_key: :campaign_path_id, optional: true,
              inverse_of: :steps
@@ -48,6 +55,7 @@ class CampaignStep < ApplicationRecord
   validates :min_members, numericality: { only_integer: true, in: Circuit::MIN_SIZE..Circuit::MAX_SIZE,
                                           message: "must be between #{Circuit::MIN_SIZE} and #{Circuit::MAX_SIZE}" },
             if: :circuit_streak?
+  validates :min_hours, numericality: { only_integer: true, in: 1..100 }, allow_nil: true
   validates :prize, inclusion: { in: ->(_) { CampaignPrize.all.map(&:to_s) } }, allow_blank: true
   validate :path_belongs_to_campaign
   validate :prize_item_is_campaign_only
@@ -57,9 +65,19 @@ class CampaignStep < ApplicationRecord
 
   before_validation :name_after_prizes, if: :prize?
   before_validation -> { self.min_members = circuit_streak? ? (min_members || Circuit::MIN_SIZE) : nil }
+  before_validation -> { self.min_hours = nil unless ship_project? }
   before_destroy :refuse_while_people_are_on_it
 
   def kind_label = KIND_LABELS.fetch(kind, kind.to_s.humanize)
+
+  def counting_rule
+    return "Each approved ship of at least #{min_hours} hours counts, including reships of the same project." if min_hours
+
+    COUNTING_RULES[kind]
+  end
+
+  # A ship counts only if that review round approved at least min_hours.
+  def counts_ship?(approved_seconds) = min_hours.nil? || approved_seconds.to_i >= min_hours * 3600
 
   def shared? = campaign_path_id.nil?
 

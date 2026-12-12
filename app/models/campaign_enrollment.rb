@@ -97,10 +97,18 @@ class CampaignEnrollment < ApplicationRecord
   def done?(step) = step_completions.exists?(campaign_step: step)
 
   def progress_on(step)
+    return live_ship_actions(step).count if step.ship_project?
     return step_actions.where(campaign_step: step).count unless step.circuit_streak?
     return step.requirement if done?(step)
 
     circuit_streak_on(step)
+  end
+
+  # A reverted round stops counting, so a revert and reship isn't two ships. Older actions name the project.
+  def live_ship_actions(step)
+    actions = step_actions.where(campaign_step: step)
+    actions.where.not(subject_type: "HourReview")
+           .or(actions.where(subject_type: "HourReview", subject_id: HourReview.live.select(:id)))
   end
 
   # Mirrors Circuit#recount_streak!: pending weeks are skipped.

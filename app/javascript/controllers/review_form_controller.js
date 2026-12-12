@@ -5,7 +5,7 @@ export default class extends Controller {
     "kind", "pane", "verdict", "button", "hours", "hoursFields",
     "hoursInput", "aiToggle", "justification", "internal", "quality",
     "hardware", "hardwareItem", "hardwareComponent", "hardwareOverride", "hardwareError",
-    "rejectionTemplates", "message", "was", "openNext", "total",
+    "rejectionTemplates", "message", "was", "openNext", "total", "totalLabel", "hoursLabel", "hourCoins",
     "preview", "previewVerdict", "previewHours", "previewWas", "previewMessage", "previewJustification",
     "previewApproveOnly", "previewCoins"
   ]
@@ -65,8 +65,12 @@ export default class extends Controller {
     this.previewTarget.showModal()
   }
 
+  hourCoins(hours) {
+    return Math.floor(hours * this.coinsPerHourValue)
+  }
+
   coinsLabel(hours) {
-    const coins = Math.floor(hours * this.coinsPerHourValue) + this.devlogCoinsValue
+    const coins = this.hourCoins(hours) + this.devlogCoinsValue
     return `${coins} ${coins === 1 ? "coin" : "coins"}`
   }
 
@@ -76,7 +80,11 @@ export default class extends Controller {
     const typed = this.hoursInputTarget.value.trim()
     const hours = Number(typed)
     this.totalTarget.hidden = this.kind !== "approve" || typed === "" || !Number.isFinite(hours)
-    if (!this.totalTarget.hidden) this.totalTarget.textContent = `${hours.toFixed(1)}h · ${this.coinsLabel(hours)}`
+    if (this.totalTarget.hidden) return
+
+    this.totalLabelTarget.textContent = `${hours.toFixed(1)}h · ${this.coinsLabel(hours)}`
+    this.hoursLabelTarget.textContent = `${hours.toFixed(1)}h × ${this.coinsPerHourValue}`
+    this.hourCoinsTarget.textContent = this.hourCoins(hours)
   }
 
   get kind() {

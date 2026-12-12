@@ -1,0 +1,32 @@
+<%# locals: (user:) %>
+<%= render Ui::PanelComponent.new(title: "Details", dense: true) do %>
+  <div class="grid gap-x-6 md:grid-cols-2">
+    <%= render Ui::DefinitionListComponent.new(inline: true) do |list| %>
+      <% list.with_row(label: "Hack Club Auth ID", value: user.hca_id, mono: true) %>
+      <% list.with_row(label: "Birthday", value: short_date(user.birthday)) %>
+      <% list.with_row(label: "First seen", value: short_date(user.created_at)) %>
+      <% list.with_row(label: "Onboarding") do %>
+        <% if !user.onboarded? %>
+          Not finished
+        <% elsif user.onboarding_skipped_at %>
+          Skipped on <%= short_date(user.onboarding_skipped_at) %>
+        <% else %>
+          Finished<%= " on #{short_date(user.onboarded_at)}" if user.onboarded_at %>
+        <% end %>
+      <% end %>
+      <% list.with_row(label: "Experience", value: Onboarding::EXPERIENCE_LEVELS[user.experience_level.to_s]) %>
+    <% end %>
+    <%= render Ui::DefinitionListComponent.new(inline: true) do |list| %>
+      <% list.with_row(label: "Referred by") do %>
+        <%= user.referrer ? link_to(user.referrer.display_name, admin_user_path(user.referrer), class: "link") : "—" %>
+      <% end %>
+      <% list.with_row(label: "Referrals") do %>
+        <span data-testid="referral-count"><%= user.referrals.count %></span>
+      <% end %>
+      <% list.with_row(label: "UTM") do %>
+        <span data-testid="utm-values"><%= UtmTracking::PARAMS.filter_map { user[_1].presence }.join(" / ").presence || "—" %></span>
+      <% end %>
+      <% list.with_row(label: "Token expires", value: user.hackatime_token_expires_at&.strftime("%-d %b %Y %H:%M")) %>
+    <% end %>
+  </div>
+<% end %>

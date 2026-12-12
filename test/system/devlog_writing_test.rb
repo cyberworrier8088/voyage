@@ -12,6 +12,34 @@ class DevlogWritingSystemTest < ApplicationSystemTestCase
 
   def box = find("#devlog_body")
 
+  test "the payout line and tracked hours pick up time Hackatime has but the page had not cached" do
+    coder = connected_user
+    project = create_project(user: coder, hackatime_names: %w[engine])
+    project.hackatime_links.first.update!(counted_seconds: 0)
+    stub_hackatime_projects([ { name: "engine", total_seconds: 14 * 60 } ])
+    stub_hackatime_hours(14 * 60)
+    stub_hackatime_ai_seconds(0)
+    sign_in_as(coder)
+
+    visit project_path(project)
+    assert_selector ".devlog-payout", text: "Covers 14m"
+    assert_selector "#project-tracked-hours", text: "#{project.reload.counted_hours}h"
+    page.execute_script("document.querySelector('.devlog-payout').scrollIntoView({ block: 'center' })")
+    screenshot "devlog_payout_refreshed"
+  end
+
+  test "a failed Hackatime refresh leaves the cached payout line in place" do
+    coder = connected_user
+    project = create_project(user: coder, hackatime_names: %w[engine])
+    stub_hackatime_projects([ "not a project" ])
+    stub_hackatime_hours(60)
+    sign_in_as(coder)
+
+    visit project_path(project)
+    assert_selector "turbo-frame#devlog_payout[complete] .devlog-payout", text: "Covers"
+    assert_no_text "Content missing"
+  end
+
   test "a devlog posted by mistake is deleted from its edit page" do
     devlog = create_devlog(@project)
     visit edit_project_devlog_path(@project, devlog)
@@ -67,6 +95,28 @@ class DevlogWritingSystemTest < ApplicationSystemTestCase
     click_on "Bold"
 
     assert_equal "shipped the **ledger**", box.value
+  end
+
+  test "the composer previews chosen media, counts characters and opens the link field" do
+    page.driver.browser.manage.window.resize_to(2100, 1100)
+    visit project_path(@project)
+
+    box.fill_in with: "short note"
+    assert_selector ".composer__count", text: "30 more characters"
+    attach_file "devlog_media", [ file_fixture("screenshot.png").to_s ] * 2, make_visible: true
+    assert_selector ".composer__file-item", count: 2
+    first(".composer__file-remove").click
+    assert_selector ".composer__file-item", count: 1
+
+    assert_no_field "Release link"
+    click_button "Release link"
+    assert_field "Release link", focused: true
+    box.fill_in with: "Got the login page working on the deployed site, not only locally."
+    assert_no_selector ".composer__count", text: /more/
+    scroll_to find(".project-devlogs"), align: :top
+    screenshot "devlog_composer_wide"
+  ensure
+    page.driver.browser.manage.window.resize_to(1400, 1100)
   end
 
   test "typing after a heading keeps the heading" do

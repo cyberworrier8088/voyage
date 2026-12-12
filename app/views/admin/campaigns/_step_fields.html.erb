@@ -36,6 +36,10 @@
         <%= render Ui::FieldComponent.new(form: sf, name: :min_members, as: :number_field,
               min: Circuit::MIN_SIZE, max: Circuit::MAX_SIZE, label: "Minimum circuit size") %>
       </div>
+      <div data-trail-editor-ship-hours <%= "hidden" unless step.ship_project? %>>
+        <%= render Ui::FieldComponent.new(form: sf, name: :min_hours, as: :number_field, min: 1, max: 100,
+              label: "Minimum hours per ship", note: "optional") %>
+      </div>
       <%= render Ui::FieldComponent.new(form: sf, name: :descriptor, maxlength: 200, required: true,
             label: "Title", placeholder: "Ship your first game") %>
       <%= render Ui::FieldComponent.new(form: sf, name: :lore_after, as: :text_area, rows: 3,

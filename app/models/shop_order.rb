@@ -31,6 +31,7 @@ class ShopOrder < ApplicationRecord
   CROSS_REGION = "Bought outside the region of the buyer's address on file, with a typed shipping address."
   NO_ADDRESS = "The buyer has no address on Hack Club Auth yet."
   ADDRESS_OUTSIDE_REGION = "The buyer's address on file is outside the region the order was placed in."
+  NO_HACKATIME = "The buyer hasn't linked Hackatime yet."
 
   validates :quantity, numericality: { greater_than_or_equal_to: 1, only_integer: true }
   validates :unit_coins, :total_coins, :unit_gems, :total_gems,
@@ -104,6 +105,9 @@ class ShopOrder < ApplicationRecord
         return order
       end
       order.assign_attributes(status: :on_hold, hold_reason: NO_ADDRESS, held_at: Time.current)
+    end
+    if item.tutorial_reward? && !user.hackatime_connected? && (!order.on_hold? || order.hold_reason == NO_ADDRESS)
+      order.assign_attributes(status: :on_hold, hold_reason: NO_HACKATIME, held_at: Time.current)
     end
 
     unit_coins = item.price_in(region)
@@ -266,13 +270,47 @@ class ShopOrder < ApplicationRecord
   end
 
   def release!(actor:, announce: true)
+    unannounced = false
     with_lock do
       return false unless on_hold?
 
+      unannounced = hold_reason == NO_HACKATIME
+      # Only a hold from placement delayed the stickers email; moving released_at on a later hold would resend it.
+      self.released_at ||= Time.current if hold_reason.in?([ NO_HACKATIME, NO_ADDRESS ])
       update!(status: released_status, hold_reason: nil)
       AdminAction.record(actor: actor, target: self, action: "order.released")
     end
-    Notices.order_released(self) if announce
+    # A Hackatime hold skipped the order-placed message, so releasing it sends that instead.
+    if unannounced
+      user.sync_hackatime_notice!
+      Notices.order_placed(self)
+    elsif announce
+      Notices.order_released(self)
+    end
+    true
+  end
+
+  def hackatime_linked!
+    with_lock do
+      return false unless on_hold? && hold_reason == NO_HACKATIME && held_by_id.nil?
+
+      if user.address_on_file?
+        self.shipping_name = user.shipping_name
+        self.shipping_address = user.address_lines.join("\n")
+      end
+      hold = user.restriction_reason || self.class.country_hold_reason(user)
+      hold ||= NO_ADDRESS unless user.address_on_file?
+      hold ||= ADDRESS_OUTSIDE_REGION if region_mismatch?
+      if hold
+        update!(hold_reason: hold)
+      else
+        update!(status: user.initial_order_status, hold_reason: nil, released_at: Time.current)
+        AdminAction.record(actor: nil, target: self, action: "order.released")
+      end
+    end
+    Notices.order_placed(self) unless user.restriction_reason
+    ShopTransactionJob.perform_later(id)
+    ShopAutoApproveJob.perform_later(id) if placed?
     true
   end
 
@@ -299,7 +337,7 @@ class ShopOrder < ApplicationRecord
       if hold
         update!(hold_reason: hold)
       else
-        update!(status: user.initial_order_status, hold_reason: nil)
+        update!(status: user.initial_order_status, hold_reason: nil, released_at: Time.current)
         AdminAction.record(actor: nil, target: self, action: "order.released")
       end
     end

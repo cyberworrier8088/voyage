@@ -13,7 +13,8 @@ class TodaySyncTest < ActionDispatch::IntegrationTest
   teardown { Rails.cache = @cache }
 
   test "opening the overview pulls today's time once per interval, and stops once today counts" do
-    user = sign_in_as(create_user(hackatime_access_token: "ht_live", streak_days: 3))
+    user = sign_in_as(create_user(hackatime_access_token: "ht_live", hackatime_user_id: "4242", streak_days: 3))
+    create_project(user: user, hackatime_names: %w[boat])
 
     get overview_path
     assert_match "Nothing tracked yet today", response.body
@@ -22,7 +23,7 @@ class TodaySyncTest < ActionDispatch::IntegrationTest
     get overview_path
     assert_enqueued_jobs 1, only: StreakTodaySyncJob
 
-    stub_hackatime_hours(3600)
+    stub_hackatime_ai_seconds(3600, account: "4242")
     perform_enqueued_jobs(only: StreakTodaySyncJob)
     assert user.activity_days.find_by(on: user.today)&.qualified?
 
@@ -43,22 +44,17 @@ class TodaySyncTest < ActionDispatch::IntegrationTest
     assert_no_enqueued_jobs only: StreakTodaySyncJob
   end
 
-  test "the owner's project page refreshes linked time once per interval; visitors don't trigger it" do
+  test "the owner's devlog payout frame refreshes linked time, not a job; visitors get neither" do
     owner = create_user(hackatime_access_token: "ht_live")
     project = create_project(user: owner)
 
     sign_in_as(create_user)
     get project_path(project)
-    assert_no_enqueued_jobs only: HackatimeRefreshJob
+    assert_select "turbo-frame#devlog_payout", count: 0
 
     sign_in_as(owner)
     get project_path(project)
-    get project_path(project)
-    assert_enqueued_jobs 1, only: HackatimeRefreshJob
-
-    travel HackatimeRefreshJob::INTERVAL + 1.second do
-      get project_path(project)
-      assert_enqueued_jobs 2, only: HackatimeRefreshJob
-    end
+    assert_select "turbo-frame#devlog_payout[src]"
+    assert_no_enqueued_jobs only: HackatimeRefreshJob
   end
 end

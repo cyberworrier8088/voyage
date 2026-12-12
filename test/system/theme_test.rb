@@ -3,7 +3,7 @@
 require "application_system_test_case"
 
 class ThemeTest < ApplicationSystemTestCase
-  DARK_GROUND = "rgb(23, 13, 39)"
+  DARK_GROUND = "rgb(15, 8, 26)"
   LIGHT_GROUND = "rgb(243, 238, 219)"
 
   setup do
@@ -107,7 +107,7 @@ class ThemeTest < ApplicationSystemTestCase
     assert_map_art_filter "brightness(1)"
   end
 
-  test "at night the rainbow is a shooting star and its pot is a fallen star that pays out" do
+  test "at night the rainbow is a shooting star and its pot of gold still pays out" do
     Setting.current.update!(map_weather: "rainbow")
     visit overview_path
     assert_selector ".overview--explored"
@@ -121,12 +121,11 @@ class ThemeTest < ApplicationSystemTestCase
       assert_text "Shooting star"
       assert_no_text "Rainbow"
     end
-    assert_no_text "Pot of gold, take the coins"
     screenshot "theme/night-shooting-star"
 
-    click_on "Fallen star, collect the coins"
-    assert_text "in the fallen star"
-    assert_button "Empty fallen star", disabled: true
+    click_on "Pot of gold, take the coins"
+    assert_selector ".toast", text: "in the pot of gold", wait: 10
+    assert_button "Empty pot of gold", disabled: true
   end
 
   test "every weather shows its day label in light and its night label in dark" do

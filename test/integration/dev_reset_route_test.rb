@@ -4,7 +4,7 @@ require "test_helper"
 
 # The route exists only in development. Storage is set to R2 for every request,
 # so one that gets past the admin check is still refused before anything is deleted.
-class DevResetTest < ActionDispatch::IntegrationTest
+class DevResetRouteTest < ActionDispatch::IntegrationTest
   test "a reset is refused to a visitor and a member, and to an admin while uploads are in R2" do
     member = create_user
     admin = create_user(admin: true)

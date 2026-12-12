@@ -20,7 +20,7 @@ class CampaignHooksTest < ActiveSupport::TestCase
     release_project(project)
 
     assert enrollment.reload.done?(campaign.steps.first)
-    assert_equal project, enrollment.step_actions.sole.subject
+    assert_equal project, enrollment.step_actions.sole.subject.project
   end
 
   test "a profile comment feeds the step, but not on your own page" do

@@ -1,0 +1,4 @@
+<%= turbo_frame_tag "devlog_payout", class: "contents" do %>
+  <%= render "devlogs/payout", project: @project %>
+  <%= turbo_stream.update "project-tracked-hours", "#{@project.counted_hours}h" if @refreshed %>
+<% end %>

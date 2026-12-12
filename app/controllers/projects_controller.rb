@@ -38,7 +38,8 @@ class ProjectsController < ApplicationController
     @outcome = Outcome.for(@project)
     @celebrate = @outcome.present? && @project.outcome_seen_key != @outcome.key
     @project.update_column(:outcome_seen_key, @outcome.key) if @celebrate && !impersonating?
-    HackatimeRefreshJob.enqueue_for_view(@project) unless impersonating?
+    # With the devlog form open, its payout frame refreshes Hackatime instead.
+    HackatimeRefreshJob.enqueue_for_view(@project) unless impersonating? || devlog_form_shown?
 
     if current_user.tour_seen_at.nil? && current_user.projects.real.count <= 1
       @tour_steps = Ui::TourComponent.show_steps(@project, current_user)
@@ -235,6 +236,8 @@ class ProjectsController < ApplicationController
   end
 
   def own_page? = signed_in? && current_user.onboarded? && @project&.user == current_user
+
+  def devlog_form_shown? = !@project.tutorial? && Devlog.open_for?(@project)
 
   # 404 rather than 403 for a hidden owner's project: whether it exists is not the requester's business.
   def show_public

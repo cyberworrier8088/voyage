@@ -23,6 +23,32 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
     ```
 
     See the [source](src/main.py) and the [docs site](https://docs.a-thing.example/guide).
+
+    I didn't use AI to write any of this.
+  MD
+
+  AI_README = <<~MD
+    # 🎮 A Thing
+
+    ## ✨ Features
+
+    - 🚀 Fast parcel sorting
+    - 🎯 Precise timers
+
+    ## 📁 Project Structure
+
+    ```
+    a-thing/
+    ├── src/
+    │   └── main.py
+    └── README.md
+    ```
+
+    ## 🤝 Contributing
+
+    Contributions are welcome! Feel free to open an issue.
+
+    Made with ❤️ by maker
   MD
 
   setup do
@@ -54,7 +80,8 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
 
   test "a warning has to be ticked, and the tick is kept on the ship event" do
     project = create_project(user: @owner, checks_passed: false)
-    stub_github_repo(REPO, readme: "# A Thing\n\n![shot](docs/shot.png)\n\nIt sorts parcels.\n\n## Install\n\npip install it",
+    stub_github_repo(REPO, readme: "# A Thing\n\n![shot](docs/shot.png)\n\nIt sorts parcels. No AI was used.\n\n" \
+                                   "## Install\n\npip install it",
                            paths: SOURCE)
     sign_in_as(@owner)
 
@@ -263,14 +290,15 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
     Rails.application.config.youtube.api_key = nil
   end
 
-  test "a missing screenshot is a suggestion for software and blocks hardware" do
+  test "a missing screenshot is a warning for software and blocks hardware" do
     stub_github_repo(REPO, readme: GOOD_README.sub("![screenshot](docs/shot.png)", ""), paths: SOURCE)
     project = create_project(user: @owner, checks_passed: false)
     sign_in_as(@owner)
     run_checks(project)
-    assert_select "li", text: /README has a screenshot or video\s+optional/
-    assert_select "input[value=readme_visual]", count: 0
+    assert_select "input[name='project[acknowledged_checks][]'][value=readme_visual]"
     post ship_project_path(project), params: { project: { used_tutorial: "false" } }
+    assert project.reload.draft?
+    post ship_project_path(project), params: { project: { used_tutorial: "false", acknowledged_checks: %w[readme_visual] } }
     assert project.reload.submitted?, flash[:alert]
 
     hardware = check_results(create_project(user: create_user, checks_passed: false, project_type: :hardware,
@@ -369,6 +397,76 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
     get review_project_path(project)
     assert_select "label:has(#hardware_check_pcb_files)", text: /Automated check: not found/
     assert_select "label:has(#hardware_check_firmware)", text: %r{Automated check: found \(firmware/main\.ino\)}
+  end
+
+  test "a README in the usual AI style is a warning, and one emoji heading isn't enough" do
+    stub_github_repo(REPO, readme: AI_README, paths: SOURCE)
+    project = create_project(user: @owner, checks_passed: false)
+    sign_in_as(@owner)
+    run_checks(project)
+    result = project.check_runs.first.result_list.index_by(&:key)["readme_ai_generated"]
+    assert result.failed? && result.soft?
+    assert_includes result.evidence, "4 headings start with an emoji"
+    assert_not result.evidence.any? { |signal| signal.include?("tree") }
+    assert_select "input[name='project[acknowledged_checks][]'][value=readme_ai_generated]"
+    save_artifact("project_checks_ai_readme.html")
+
+    stub_github_repo(REPO, readme: GOOD_README, paths: SOURCE)
+    assert check_results(create_project(user: create_user, checks_passed: false))["readme_ai_generated"].passed?
+
+    stub_github_repo(REPO, readme: GOOD_README.sub("## Install", "## 🛠 Install"), paths: SOURCE)
+    assert check_results(create_project(user: create_user, checks_passed: false))["readme_ai_generated"].passed?
+
+    boilerplate = "\n## License\n\nThis project is licensed under the MIT License. Contributions are welcome, " \
+                  "so feel free to open an issue.\n"
+    stub_github_repo(REPO, readme: GOOD_README + boilerplate, paths: SOURCE)
+    assert check_results(create_project(user: create_user, checks_passed: false))["readme_ai_generated"].passed?
+  end
+
+  test "a drawn folder tree in the README is a warning on its own" do
+    tree = "\n```\na-thing/\n├── src/\n│   └── main.py\n└── README.md\n```\n"
+    stub_github_repo(REPO, readme: GOOD_README + tree, paths: SOURCE)
+    results = check_results(create_project(user: create_user, checks_passed: false))
+    assert results["readme_folder_tree"].failed? && results["readme_folder_tree"].soft?
+    assert results["readme_ai_generated"].passed?
+
+    stub_github_repo(REPO, readme: GOOD_README + "\n```\nsrc/main.py\nsrc/game.py\n```\n", paths: SOURCE)
+    assert check_results(create_project(user: create_user, checks_passed: false))["readme_folder_tree"].passed?
+  end
+
+  test "a README that doesn't say whether AI was used is a warning" do
+    {
+      "I didn't use AI to write any of this." => "pass",
+      "I used ChatGPT to help debug the timer." => "pass",
+      "## AI usage\n\nCopilot autocompleted some boilerplate." => "pass",
+      "Written without any LLM help." => "pass",
+      "" => "fail"
+    }.each do |note, status|
+      stub_github_repo(REPO, readme: GOOD_README.sub("I didn't use AI to write any of this.", note), paths: SOURCE)
+      result = check_results(create_project(user: create_user, checks_passed: false))["readme_ai_disclosure"]
+      assert_equal status, result.status, "#{note.inspect} should #{status}"
+      assert result.soft?
+    end
+  end
+
+  test "a demo behind a login is a warning unless the README gives a test account" do
+    login_page = '<html><form action="/session"><input type="email"><input type="password"></form></html>'
+    stub_page("https://a-thing.example/", body: login_page)
+    stub_github_repo(REPO, readme: GOOD_README, paths: SOURCE)
+    result = check_results(create_project(user: create_user, checks_passed: false))["demo_login_required"]
+    assert result.failed? && result.soft?
+
+    stub_page("https://a-thing.example/", status: 302, headers: { "Location" => "https://a-thing.example/users/sign_in" })
+    stub_page("https://a-thing.example/users/sign_in")
+    assert check_results(create_project(user: create_user, checks_passed: false))["demo_login_required"].failed?
+
+    stub_github_repo(REPO, readme: GOOD_README + "\n## Demo account\n\nEmail: demo@a-thing.example\nPassword: parcels123\n",
+                           paths: SOURCE)
+    assert check_results(create_project(user: create_user, checks_passed: false))["demo_login_required"].passed?
+
+    stub_page("https://a-thing.example/")
+    stub_github_repo(REPO, readme: GOOD_README, paths: SOURCE)
+    assert check_results(create_project(user: create_user, checks_passed: false))["demo_login_required"].passed?
   end
 
   test "reviewers see every result, including the ones the owner doesn't" do

@@ -43,8 +43,11 @@
           </span>
         <% end %>
         <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Filter") %>
+        <% export_params = request.query_parameters.slice(*%w[status region shop_item_id user_id q]) %>
         <%= render Ui::ButtonComponent.new(:secondary, label: "Download CSV",
-              href: export_fulfilment_orders_path(request.query_parameters.slice(*%w[status region shop_item_id user_id q]))) %>
+              href: export_fulfilment_orders_path(export_params)) %>
+        <%= render Ui::ButtonComponent.new(:secondary, label: "Download mailing CSV",
+              href: mailing_export_fulfilment_orders_path(export_params)) %>
       <% end %>
     <% end %>
 

@@ -18,6 +18,8 @@ namespace :slack do
 
       asked += 1
       found += 1 if Slack::Directory.refresh!(user)
+    rescue Slack::Client::Unavailable => e
+      warn "skipped user #{user.id}: #{e.message}"
     end
 
     puts "asked Slack about #{asked} of #{scope.count}, matched #{found}"
