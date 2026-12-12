@@ -5,8 +5,11 @@
   <% end %>
   <div class="collection collection--gallery">
     <% cards.each do |project| %>
-      <% claimed = waiting && project.claimed_by_other?(current_user) %>
-      <%= link_to review_project_path(project, review_queue_params), class: class_names("plate lift block", "opacity-50": claimed) do %>
+      <% claimed = waiting && project.claimed_by_other?(current_user)
+         others = project.assigned_reviewers.reject { |reviewer| reviewer.id == current_user.id } %>
+      <%= link_to review_project_path(project, review_queue_params),
+            class: class_names("plate lift block review-card overflow-hidden", "opacity-50": claimed) do %>
+        <%= project_screenshot_tag(project, loading: "lazy", class: "aspect-[16/10] w-full object-cover") %>
         <div class="plate__body">
           <p class="caps-label"><%= project.user.display_name %></p>
           <h3 class="mt-1 font-heading text-base font-bold leading-tight"><%= project.title %></h3>
@@ -14,6 +17,9 @@
             <p class="mt-1 text-xs text-ink-700"><%= truncate(project.description, length: 100) %></p>
           <% end %>
           <p class="mt-1 text-xs text-ink-500"><%= pluralize(project.hackatime_links.size, "linked project") %></p>
+          <% if others.any? %>
+            <p class="mt-1 text-xs text-ink-500">Tagged for <%= others.map(&:display_name).to_sentence %></p>
+          <% end %>
           <% if project.project_type.present? || reship_ids.include?(project.id) %>
             <p class="mt-1 flex flex-wrap gap-1">
               <% if reship_ids.include?(project.id) %>
@@ -25,7 +31,7 @@
           <div class="mt-2 flex flex-wrap items-center gap-1.5">
             <%= render Ui::BadgeComponent.new("#{project.counted_hours}h", tone: :sky) %>
             <% if waiting %>
-              <span class="text-xs font-semibold text-ink-700"><%= waiting_for(project) %></span>
+              <span class="text-xs font-semibold text-ink-700">waiting <%= waiting_for(project) %></span>
               <% if claimed %>
                 <span class="text-xs font-semibold text-grape-700"><%= project.claimed_by.display_name %> is reviewing</span>
               <% end %>

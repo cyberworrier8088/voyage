@@ -23,7 +23,7 @@ module Review
         Notification.record!(user: reviewer, actor: current_user, kind: :review, subject: tagged.first,
                              title: "#{current_user.display_name} tagged you on " \
                                     "#{tagged.one? ? tagged.first.title : "#{tagged.size} submissions"}",
-                             path: tagged.one? ? review_project_path(tagged.first) : review_root_path(list: "tagged"))
+                             path: tagged.one? ? review_project_path(tagged.first) : review_root_path)
       end
       redirect_to back, notice: "Tagged #{reviewer.display_name} on #{tagged.size} #{'submission'.pluralize(tagged.size)}."
     end

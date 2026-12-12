@@ -26,10 +26,10 @@ module Review
     end
 
     # With no sort chosen each list keeps its own order, under the grouping if any.
-    def arranged(relation)
-      return relation unless @sort || @group
+    def arranged(relation, after_group: nil)
+      return relation unless @sort || @group || after_group
 
-      orders = [ group_order, sort_order ].compact
+      orders = [ group_order, after_group, sort_order ].compact
       orders += relation.order_values unless @sort
       relation.reorder(*orders, :id)
     end

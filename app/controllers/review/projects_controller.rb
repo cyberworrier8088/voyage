@@ -7,22 +7,28 @@ module Review
     throttle to: 6, within: 1.minute, only: :fetch_hours, by: -> { current_user.id },
              with: -> { redirect_to review_project_path(params[:id]), alert: "Try again in a moment." }
 
-    LISTS = %w[tagged waiting flagged rejected approved].freeze
+    LISTS = %w[waiting flagged rejected approved].freeze
 
     def index
-      tagged = tag_filtered(scope)
+      filtered = tag_filtered(scope)
+      waiting = filtered.awaiting_review.not_skipped_by(current_user)
+      mine = waiting.where(id: Project.assigned_to(current_user).select(:id))
+                    .or(waiting.where(claimed_by_id: current_user.id, claimed_until: Time.current..))
       lists = {
-        # Tagged submissions show only here, so the other lists never repeat them.
-        "tagged" => tagged.submitted.assigned_to(current_user).order(:shipped_at),
-        "waiting" => tagged.awaiting_review.not_assigned_to(current_user).not_skipped_by(current_user),
+        "waiting" => waiting.where.not(id: mine.select(:id)),
         # Visible to every reviewer, but only an admin can act on it.
-        "flagged" => tagged.submitted.flagged.not_assigned_to(current_user),
-        "rejected" => decided(tagged.rejected, :rejected),
-        "approved" => decided(tagged.approved, :approved)
+        "flagged" => filtered.submitted.flagged,
+        "rejected" => decided(filtered.rejected, :rejected),
+        "approved" => decided(filtered.approved, :approved)
       }
       @counts = lists.transform_values(&:count)
-      @list = params[:list].presence_in(LISTS) || (@counts["tagged"].positive? ? "tagged" : "waiting")
-      @projects = paginate(arranged(lists[@list]))
+      @list = params[:list].presence_in(LISTS) || "waiting"
+      if @list == "waiting"
+        @mine = arranged(mine).to_a
+        claimed_last = Arel.sql(claimed_by_other_sql)
+      end
+      @counts["waiting"] += @mine ? @mine.size : mine.count
+      @projects = paginate(arranged(lists[@list], after_group: claimed_last))
       @reship_ids = reship_ids(@projects)
       @returns_to_me = ReviewReturn.open.newest_first
                                    .joins(:hour_review)
@@ -55,6 +61,13 @@ module Review
     end
 
     private
+
+    def list_view_cookie = :review_view
+
+    def claimed_by_other_sql
+      Project.sanitize_sql_array([ "(projects.claimed_by_id IS NOT NULL AND projects.claimed_by_id <> ? " \
+                                   "AND projects.claimed_until > ?) ASC", current_user.id, Time.current ])
+    end
 
     def decided(projects, kind)
       projects = projects.where(id: ProjectEvent.where(actor: current_user, kind: kind).select(:project_id)) if params[:mine].present?

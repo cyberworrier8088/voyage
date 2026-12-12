@@ -9,6 +9,7 @@ class ReviewQueueArrangementTest < ActionDispatch::IntegrationTest
     @middle = queued("Middle reship", hours: 4, shipped: 2.days.ago)
     @middle.events.create!(actor: @middle.user, kind: :reshipped, visibility: :shared)
     sign_in_as create_reviewer
+    get review_root_path(view: "list")
   end
 
   test "the queue keeps oldest-first order with no options" do
