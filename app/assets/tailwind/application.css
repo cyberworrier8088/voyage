@@ -5004,6 +5004,52 @@
     background-color: var(--color-paper-100);
   }
 
+  .check-row {
+    position: relative;
+    border-radius: var(--radius-plate-sm);
+  }
+
+  .check-row:has(.check-row__detail) {
+    cursor: help;
+  }
+
+  .check-row:focus-visible {
+    outline: none;
+    box-shadow: var(--shadow-focus);
+  }
+
+  /* Clipped rather than display: none so screen readers still read the detail. */
+  .check-row__detail {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .check-row:is(:hover, :focus) .check-row__detail {
+    left: 1.5rem;
+    right: 0;
+    top: calc(100% + 0.25rem);
+    z-index: 10;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    clip-path: none;
+    white-space: normal;
+    padding: 0.5rem 0.625rem;
+    border: 1px solid var(--color-ink-200);
+    border-radius: var(--radius-plate-sm);
+    background-color: var(--color-paper-50);
+    box-shadow: var(--shadow-lift-sm);
+  }
+
+  .check-row:nth-last-child(-n + 3):is(:hover, :focus) .check-row__detail {
+    top: auto;
+    bottom: calc(100% + 0.25rem);
+  }
+
   .review-summary__facts dd {
     display: flex;
     flex-wrap: wrap;
