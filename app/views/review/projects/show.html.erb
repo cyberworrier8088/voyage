@@ -90,7 +90,7 @@
             </p>
             <div class="flex flex-wrap gap-3">
               <%= button_to "Take over", review_project_claim_path(@project),
-                    params: review_queue_params.merge(from: @project.claimed_by_id), class: "key key--primary" %>
+                    params: review_queue_params.merge(from: @project.claimed_by_id), class: "key key--primary key--md" %>
               <%= render Ui::ButtonComponent.new(:ghost, label: "Cancel", type: :button,
                     data: { action: "modal#close" }) %>
             </div>
