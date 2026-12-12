@@ -35,6 +35,55 @@ class ReviewClaimsTest < ActionDispatch::IntegrationTest
     File.write(Rails.root.join("tmp/screenshots/review_claim_held_by_other.html").tap { it.dirname.mkpath }, response.body)
   end
 
+  test "another reviewer can take over the claim after confirming in a dialog" do
+    get review_project_path(@project)
+
+    sign_in_as @other
+    get review_project_path(@project)
+    assert_select "dialog#take-over-claim", text: /Elderbug is reviewing this/
+    assert_select "dialog#take-over-claim form[action=?]", review_project_claim_path(@project)
+
+    freeze_time do
+      post review_project_claim_path(@project), params: { from: @reviewer.id }
+
+      assert_redirected_to review_project_path(@project)
+      @project.reload
+      assert_equal @other, @project.claimed_by
+      assert_equal 30.minutes.from_now, @project.claimed_until
+    end
+
+    follow_redirect!
+    assert_select "input[name=review_kind][value=approve]"
+    File.write(Rails.root.join("tmp/screenshots/review_claim_taken_over.html").tap { it.dirname.mkpath }, response.body)
+
+    sign_in_as @reviewer
+    post review_project_decision_path(@project),
+         params: { review_decision: { verdict: "reject", message: "The demo link is dead." } }
+    assert_response :unprocessable_content
+    assert @project.reload.submitted?
+  end
+
+  test "taking over fails if the claim changed hands since the page loaded" do
+    third = create_reviewer(name: "Sly")
+    get review_project_path(@project)
+
+    sign_in_as @other
+    post review_project_claim_path(@project), params: { from: third.id }
+
+    assert_redirected_to review_project_path(@project)
+    assert_equal @reviewer, @project.reload.claimed_by
+  end
+
+  test "a flagged submission can't be taken over by a reviewer" do
+    get review_project_path(@project)
+    @project.update_columns(flagged_at: Time.current)
+
+    sign_in_as @other
+    post review_project_claim_path(@project), params: { from: @reviewer.id }
+
+    assert_equal @reviewer, @project.reload.claimed_by
+  end
+
   test "a second reviewer can't decide a submission someone else holds" do
     get review_project_path(@project)
 
