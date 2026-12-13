@@ -27,7 +27,7 @@ class CecilComponent < Ui::BaseComponent
   def line
     case step.kind
     when :approved_review
-      "#{step.subject.subject&.title&.truncate(60) || 'A project'} was approved. There's a chest of coins with your name on it."
+      "#{step.subject.subject&.title&.truncate(60) || 'A project'} was approved!"
     when :streak_at_risk
       "Your #{step.subject}-day streak is on the line. Nothing tracked yet today!"
     when :devlog_due
