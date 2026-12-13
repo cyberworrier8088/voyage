@@ -35,23 +35,23 @@ class ShipTagsTest < ActionDispatch::IntegrationTest
     sign_in_as create_reviewer
 
     get review_root_path
-    assert_select "a", text: hardware.title
-    assert_select "a", text: web.title
-    assert_select "a", text: linux.title
+    assert_select ".review-card h3", text: hardware.title
+    assert_select ".review-card h3", text: web.title
+    assert_select ".review-card h3", text: linux.title
 
     get review_root_path(type: "hardware")
-    assert_select "a", text: hardware.title
-    assert_select "a", text: web.title, count: 0
+    assert_select ".review-card h3", text: hardware.title
+    assert_select ".review-card h3", text: web.title, count: 0
     assert_select "select#type option[selected][value=hardware]"
 
     get review_root_path(platform: "linux")
-    assert_select "a", text: linux.title
-    assert_select "a", text: web.title, count: 0
-    assert_select "a", text: hardware.title, count: 0
+    assert_select ".review-card h3", text: linux.title
+    assert_select ".review-card h3", text: web.title, count: 0
+    assert_select ".review-card h3", text: hardware.title, count: 0
 
     get review_root_path(type: "software", platform: "web")
-    assert_select "a", text: web.title
-    assert_select "a", text: linux.title, count: 0
+    assert_select ".review-card h3", text: web.title
+    assert_select ".review-card h3", text: linux.title, count: 0
   end
 
   test "an unknown filter value is ignored rather than failing" do
@@ -61,7 +61,7 @@ class ShipTagsTest < ActionDispatch::IntegrationTest
     get review_root_path(type: "firmware", platform: "amiga")
 
     assert_response :success
-    assert_select "a", text: project.title
+    assert_select ".review-card h3", text: project.title
   end
 end
 
