@@ -13489,6 +13489,11 @@
       padding-block: 0.5rem;
     }
   }
+
+  :root[data-reduced-animation] :is(.map-alert, .map-trail__node--current, .fish-sprite, .notice-dot,
+    .avatar-maker__star, .shop-stage__bubble) {
+    animation: none;
+  }
 }
 @layer utilities {
   /* iOS zooms the page on focus when an input is under 16px, even with text-sm on it. */

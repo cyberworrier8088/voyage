@@ -57,14 +57,14 @@
         <image class="map-islets" href="<%= WorldMap.versioned("/map3/islets.svg") %>" x="<%= -WorldMap::PAD %>" y="<%= -WorldMap::PAD %>" width="<%= (WorldMap::WIDTH + 2 * WorldMap::PAD).to_i %>" height="<%= (WorldMap::HEIGHT + 2 * WorldMap::PAD).to_i %>" aria-hidden="true" />
         <%= render "home/rainbow", emptied: @rainbow_emptied %>
         <% tbh_islet = capture do %>
-          <image class="map-islets" href="<%= WorldMap.versioned("/map3/tbh-islet.svg") %>" x="<%= -WorldMap::PAD %>" y="<%= -WorldMap::PAD %>" width="<%= (WorldMap::WIDTH + 2 * WorldMap::PAD).to_i %>" height="<%= (WorldMap::HEIGHT + 2 * WorldMap::PAD).to_i %>" />
+          <%= tag.image class: "map-islets", href: WorldMap.versioned("/map3/tbh-islet.svg"), **WorldMap::ISLET_ART["tbh"] %>
           <image class="map-islets map-tbh__creature" href="<%= WorldMap.versioned("/map3/tbh.webp") %>" x="<%= WorldMap::TBH_ART[:x] %>" y="<%= WorldMap::TBH_ART[:y] %>" width="<%= WorldMap::TBH_ART[:width] %>" height="<%= WorldMap::TBH_ART[:height] %>" />
         <% end %>
         <% fishing_islet = capture do %>
-          <image class="map-islets" href="<%= WorldMap.versioned("/map3/fishing-islet.svg") %>" x="0" y="0" width="<%= WorldMap::WIDTH.to_i %>" height="<%= WorldMap::HEIGHT.to_i %>" />
+          <%= tag.image class: "map-islets", href: WorldMap.versioned("/map3/fishing-islet.svg"), **WorldMap::ISLET_ART["fishing"] %>
         <% end %>
         <% arcade_islet = capture do %>
-          <image class="map-islets" href="<%= WorldMap.versioned("/map3/arcade-islet.svg") %>" x="0" y="0" width="<%= WorldMap::WIDTH.to_i %>" height="<%= WorldMap::HEIGHT.to_i %>" />
+          <%= tag.image class: "map-islets", href: WorldMap.versioned("/map3/arcade-islet.svg"), **WorldMap::ISLET_ART["arcade"] %>
         <% end %>
         <% if signed_in? %>
           <%= render "home/islet_link", region: "tbh", title: "The tbh islet", label: "Visit the tbh creature on the islet",

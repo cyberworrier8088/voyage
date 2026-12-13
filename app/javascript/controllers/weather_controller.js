@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { SETTINGS, SETTINGS_CHANGED, THEME_CHANGED, darkTheme, enabled } from "settings"
+import { SETTINGS, SETTINGS_CHANGED, THEME_CHANGED, chosen, darkTheme, enabled } from "settings"
 import { weather, thunder } from "sound"
 import { consumer } from "cable"
 
@@ -32,6 +32,12 @@ export default class extends Controller {
 
     this.resize = new ResizeObserver(() => this.#fit())
     this.resize.observe(this.element)
+    this.visible = true
+    this.intersection = new IntersectionObserver(([entry]) => {
+      this.visible = entry.isIntersecting
+      this.#schedule()
+    })
+    this.intersection.observe(this.element)
     this.onChange = () => this.#settingsChanged()
     window.addEventListener(SETTINGS_CHANGED, this.onChange)
     document.addEventListener("visibilitychange", this.onChange)
@@ -51,6 +57,7 @@ export default class extends Controller {
     clearTimeout(this.lightning)
     clearTimeout(this.rumble)
     this.resize.disconnect()
+    this.intersection.disconnect()
     window.removeEventListener(SETTINGS_CHANGED, this.onChange)
     window.removeEventListener(THEME_CHANGED, this.onTheme)
     document.removeEventListener("visibilitychange", this.onChange)
@@ -100,7 +107,7 @@ export default class extends Controller {
   }
 
   #animating() {
-    return !document.hidden && enabled(SETTINGS.transitions)
+    return this.visible && !document.hidden && enabled(SETTINGS.transitions) && !chosen(SETTINGS.reduced)
   }
 
   #fit() {
