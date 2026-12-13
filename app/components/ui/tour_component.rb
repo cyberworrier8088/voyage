@@ -90,7 +90,7 @@ module Ui
         body: "You can post a devlog whenever you want! Every 4 hours of coding time it covers earns a coin. Any time left over counts toward your next devlog." },
       { target: ".project-devlogs", title: "Devlogs", place: "left", pose: "crouch",
         body: "Each approved devlog earns 1 coin per 4 hours it covers, up to #{Devlog::MAX_COINS} coins. " \
-              "Time past 8 hours in one devlog earns nothing extra. You'll get the coins once your project passes review." }
+              "Time past 8 hours in one devlog earns nothing extra. You'll get the coins once a reviewer approves your project and the fraud team's check passes." }
     ].freeze
 
     SEEN_COLUMNS = { walkthrough: :tour_seen_at, devlog: :devlog_tour_seen_at }.freeze

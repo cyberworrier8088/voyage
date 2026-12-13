@@ -11,8 +11,8 @@ if approved
     context [ mrkdwn_text("🕐 A staff member is double-checking this review. " \
                           "The reward is on hold until they finish.") ]
   elsif held
-    context [ mrkdwn_text("⏳ The integrity check is still running, so your coins aren't paid yet. " \
-                          "I'll message you once it passes and they're paid.") ]
+    context [ mrkdwn_text("⏳ The fraud team is still checking your hours. Your coins aren't paid yet. " \
+                          "I'll message you once the check passes and they're paid.") ]
   end
 else
   header "↩️ Submission rejected"

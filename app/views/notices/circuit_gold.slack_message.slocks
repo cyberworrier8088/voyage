@@ -1,5 +1,5 @@
 header "🥇 Your Circuit"
 
-section "Your hours for #{week.label_in_sentence} in *#{slack_escape(week.circuit.name)}* have been approved! " \
+section "Your hours for #{week.label_in_sentence} in *#{slack_escape(week.circuit.name)}* are approved and passed the fraud team's check! " \
         "Your part of the circuit is now gold. Shiny!", markdown: true
-context [ mrkdwn_text("⏳ You'll earn coins once the rest of the circuit is approved too.") ]
+context [ mrkdwn_text("⏳ You'll earn coins once the rest of the circuit is gold too.") ]

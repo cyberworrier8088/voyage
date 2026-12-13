@@ -40,14 +40,13 @@ class QuestXpTest < ActionDispatch::IntegrationTest
   test "a weekly quest pays its coin plus quest XP, and a reversal takes both back" do
     project = create_project(user: @user)
     devlog = create_devlog(project)
-    devlog.update!(status: :approved)
 
     completion = WeeklyQuestCompletion.find_by!(user: @user, quest_key: "weekly_devlog")
     entry = LedgerEntry.find_by!(kind: :weekly_quest, source: completion)
     assert_equal 1, entry.coins
     assert_equal 1 + Quests::Weekly::TASKS.find { it.key == "weekly_devlog" }.xp, entry.xp
 
-    devlog.update!(status: :pending)
+    devlog.update!(status: :rejected)
     reversal = LedgerEntry.find_by!(kind: :weekly_quest_reversed, source: completion)
     assert_equal [ -entry.coins, -entry.xp ], [ reversal.coins, reversal.xp ]
   end

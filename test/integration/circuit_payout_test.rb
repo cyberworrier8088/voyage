@@ -95,6 +95,30 @@ class CircuitPayoutTest < ActionDispatch::IntegrationTest
     assert_equal 1, @circuit.best_streak
   end
 
+  test "approved hours stay blue until the fraud team's check passes, then the week pays" do
+    [ @ada_project, @bex_project ].each do |project|
+      project.update_columns(integrity_status: Project.integrity_statuses[:pending])
+    end
+
+    approve(@ada_project)
+    approve(@bex_project)
+
+    assert_not member(@ada).gold?
+    assert_not member(@bex).gold?
+    assert_equal 0, LedgerEntry.circuit_completed.count
+
+    @ada_project.reload.store_integrity!(passed: true)
+    @ada_project.apply_integrity!(passed: true)
+    assert member(@ada).gold?
+    assert @week.reload.pending?
+
+    @bex_project.reload.store_integrity!(passed: true)
+    @bex_project.apply_integrity!(passed: true)
+    assert member(@bex).gold?
+    assert @week.reload.completed?
+    assert_equal [ 3, 3 ], LedgerEntry.circuit_completed.where(source: @week).pluck(:coins)
+  end
+
   test "the payout grows with the circuit's total approved hours for the week" do
     assert_equal [ 3, 3, 6, 10 ], [ 0, 49.9, 50, 100 ].map { CircuitWeek.coins_for((it * 3600).to_i) }
 
