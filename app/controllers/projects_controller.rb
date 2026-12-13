@@ -191,7 +191,15 @@ class ProjectsController < ApplicationController
 
   def ship_tags
     tags = ship_params.except("used_tutorial")
-    used_tutorial == "false" ? tags.merge("tutorial_links" => []) : tags
+    tags["tutorial_links"] = [] if used_tutorial == "false"
+
+    links = helpers.earlier_tutorial_links(@project)
+    tags["tutorial_links"] = links + Array(tags["tutorial_links"]) if links.any?
+    if (programs = helpers.earlier_elsewhere_programs(@project))
+      tags["submitted_elsewhere"] = true
+      tags["elsewhere_programs"] = [ programs, tags["elsewhere_programs"].to_s.strip ].compact_blank.uniq.join(", ")
+    end
+    tags
   end
 
   # HackatimeRefreshJob needs a live token, so a ship without one would carry stale hours.
@@ -202,6 +210,8 @@ class ProjectsController < ApplicationController
   end
 
   def tutorial_answer_problem
+    return if helpers.earlier_tutorial_links(@project).any?
+
     if used_tutorial.nil?
       "Tell us whether you used a tutorial or guide."
     elsif used_tutorial == "true" && Array(ship_params["tutorial_links"]).compact_blank.empty?

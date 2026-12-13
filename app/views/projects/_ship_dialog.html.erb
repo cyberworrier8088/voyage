@@ -34,10 +34,18 @@
         </fieldset>
       <% end %>
 
+      <% earlier_programs = earlier_elsewhere_programs(project) %>
+      <% earlier_links = earlier_tutorial_links(project) %>
       <fieldset>
         <legend class="sr-only">Submitted to another YSWS or Hack Club program?</legend>
         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <p class="text-sm font-semibold" aria-hidden="true">Submitted to another YSWS or Hack Club program?</p>
+          <% if earlier_programs %>
+            <%= f.hidden_field :submitted_elsewhere, value: "true", id: nil %>
+            <span class="flex items-center gap-1.5 text-sm font-semibold" title="Listed on an earlier ship">
+              <%= render Ui::IconComponent.new(:lock, class: "size-4 shrink-0") %> Yes
+            </span>
+          <% else %>
           <div class="flex gap-4">
             <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
               <%= render Ui::InputComponent.new(form: f, name: :submitted_elsewhere, as: :radio_button,
@@ -50,18 +58,33 @@
                     data: { ship_dialog_target: "elsewhereChoice", action: "ship-dialog#elsewhereChanged" }) %> Yes
             </label>
           </div>
+          <% end %>
         </div>
-        <div data-ship-dialog-target="elsewhere" <%= "hidden" unless project.submitted_elsewhere == true %>>
-          <%= f.label :elsewhere_programs, "Which ones", class: "caps-label mt-2 block" %>
-          <%= render Ui::InputComponent.new(form: f, name: :elsewhere_programs, value: project.elsewhere_programs,
-                maxlength: 200) %>
-        </div>
+        <% if earlier_programs %>
+          <p class="mt-2 flex items-center gap-1.5 text-sm" title="Listed on an earlier ship">
+            <%= render Ui::IconComponent.new(:lock, class: "size-4 shrink-0") %> <%= earlier_programs %>
+          </p>
+          <%= f.label :elsewhere_programs, "Any others", class: "caps-label mt-2 block" %>
+          <%= render Ui::InputComponent.new(form: f, name: :elsewhere_programs, value: "", maxlength: 200) %>
+        <% else %>
+          <div data-ship-dialog-target="elsewhere" <%= "hidden" unless project.submitted_elsewhere == true %>>
+            <%= f.label :elsewhere_programs, "Which ones", class: "caps-label mt-2 block" %>
+            <%= render Ui::InputComponent.new(form: f, name: :elsewhere_programs, value: project.elsewhere_programs,
+                  maxlength: 200) %>
+          </div>
+        <% end %>
       </fieldset>
 
       <fieldset class="space-y-2">
         <legend class="sr-only">Used a tutorial or guide?</legend>
         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <p class="text-sm font-semibold" aria-hidden="true">Used a tutorial or guide?</p>
+          <% if earlier_links.any? %>
+            <%= f.hidden_field :used_tutorial, value: "true", id: nil, data: { ship_dialog_target: "tutorialChoice" } %>
+            <span class="flex items-center gap-1.5 text-sm font-semibold" title="Listed on an earlier ship">
+              <%= render Ui::IconComponent.new(:lock, class: "size-4 shrink-0") %> Yes
+            </span>
+          <% else %>
           <div class="flex gap-4">
             <label class="flex cursor-pointer items-center gap-2 text-sm font-semibold">
               <%= render Ui::InputComponent.new(form: f, name: :used_tutorial, as: :radio_button,
@@ -74,10 +97,18 @@
                     data: { ship_dialog_target: "tutorialChoice", action: "ship-dialog#tutorialChanged" }) %> Yes
             </label>
           </div>
+          <% end %>
         </div>
         <div class="space-y-2" data-ship-dialog-target="tutorialLinks" hidden>
           <span class="caps-label block">Tutorial links</span>
-          <% (project.tutorial_links.presence || [ nil ]).each do |link| %>
+          <% earlier_links.each do |link| %>
+            <p class="flex min-w-0 items-center gap-1.5 text-sm" title="Listed on an earlier ship"
+               data-ship-dialog-target="lockedTutorialLink">
+              <%= render Ui::IconComponent.new(:lock, class: "size-4 shrink-0") %>
+              <span class="truncate"><%= link %></span>
+            </p>
+          <% end %>
+          <% (earlier_links.any? ? [] : (project.tutorial_links.presence || [ nil ])).each do |link| %>
             <div class="flex gap-2" data-ship-dialog-target="tutorialLinkRow">
               <%= render Ui::InputComponent.new(name: "project[tutorial_links][]", as: :url_field, value: link, id: nil,
                     placeholder: "https://…", aria: { label: "Tutorial link" },

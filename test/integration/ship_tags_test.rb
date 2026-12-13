@@ -110,6 +110,41 @@ class ShipElsewhereTest < ActionDispatch::IntegrationTest
     assert_match(/must be http/, flash[:alert])
   end
 
+  test "a reship keeps the tutorial links and other programmes from earlier ships" do
+    maker = connected_user(name: "Quirrel", email: "quirrel@example.com", username: "quirrel")
+    project = create_shipped_project(user: maker, tutorial_links: [ "https://example.com/old-guide" ],
+                                     submitted_elsewhere: true, elsewhere_programs: "Highway")
+    project.reject!(reviewer: create_reviewer, reason: "Not yet.")
+    sign_in_as(maker)
+
+    get project_path(project)
+    assert_select "#ship [data-ship-dialog-target='lockedTutorialLink']", text: /example.com\/old-guide/
+    assert_select "#ship input[type=hidden][name='project[used_tutorial]'][value=true]"
+    assert_select "#ship input[type=radio][name='project[used_tutorial]']", count: 0
+    assert_select "#ship input[type=radio][name='project[submitted_elsewhere]']", count: 0
+    assert_select "#ship input[name='project[elsewhere_programs]'][value='']"
+    File.write(Rails.root.join("tmp/reship_locked_answers.html"), response.body)
+
+    post ship_project_path(project), params: { project: { project_type: "software", platforms: [ "web" ],
+                                                          reship_summary: "Added sound.", used_tutorial: "false",
+                                                          tutorial_links: [ "https://example.com/new-guide" ],
+                                                          submitted_elsewhere: "false", elsewhere_programs: "Boba Drops" } }
+    project.reload
+    assert_predicate project, :submitted?, flash[:alert]
+    assert_equal %w[https://example.com/old-guide], project.tutorial_links
+    assert_equal true, project.submitted_elsewhere
+    assert_equal "Highway, Boba Drops", project.elsewhere_programs
+
+    project.reject!(reviewer: create_reviewer, reason: "Still not yet.")
+    record_check_run(project)
+    post ship_project_path(project), params: { project: { project_type: "software", platforms: [ "web" ],
+                                                          reship_summary: "Added music.", used_tutorial: "true",
+                                                          tutorial_links: [ "https://example.com/new-guide" ] } }
+    assert_predicate project.reload, :submitted?, flash[:alert]
+    assert_equal %w[https://example.com/old-guide https://example.com/new-guide], project.tutorial_links
+    assert_equal "Highway, Boba Drops", project.elsewhere_programs
+  end
+
   test "saying yes without naming the programme does not ship" do
     maker = connected_user(name: "Hornet", email: "hornet@example.com", username: "hornet")
     project = create_project(user: maker)
