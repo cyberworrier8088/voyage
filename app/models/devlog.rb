@@ -62,6 +62,7 @@ class Devlog < ApplicationRecord
   after_update_commit :settle_devlog_quest, if: :saved_change_to_status?
   after_destroy_commit -> { Quests::Weekly.unsettle!(user, at: created_at) }
   after_destroy_commit :uncount_from_unfinished_campaign_steps
+  after_update_commit :uncount_from_unfinished_campaign_steps, if: -> { saved_change_to_status? && rejected? }
   after_commit :count_toward_campaign, on: %i[create update], if: -> { media.attached? }
 
   def event
@@ -210,8 +211,14 @@ class Devlog < ApplicationRecord
 
   # The uniqueness index would refuse a repeat, but that error aborts record!'s locking transaction.
   def count_toward_campaign
+    return if rejected?
     return if CampaignStepAction.exists?(subject: self, kind: CampaignStep.kinds[:write_devlogs],
                                          campaign_enrollment: user.campaign_enrollments.active)
+
+    enrollment = user.campaign_enrollments.active.first
+    step = enrollment&.current_step
+    # Reviewing or editing a devlog from before the step opened must not count it.
+    return if step.nil? || created_at < enrollment.step_opened_at(step)
 
     Campaigns::Progress.record!(user: user, kind: :write_devlogs, subject: self)
   end
