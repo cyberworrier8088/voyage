@@ -85,7 +85,7 @@ class StaffRecoveryTest < ActionDispatch::IntegrationTest
 
     sign_in_as reviewer
     get review_project_path(project)
-    assert_select "input[name=review_kind][value=approve]"
+    assert_select "select[name=review_kind] option[value=approve]"
   end
 
   test "reopen refuses a rejection left by a reverted approval" do

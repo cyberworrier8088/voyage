@@ -88,8 +88,7 @@ export default class extends Controller {
   }
 
   get kind() {
-    const input = this.kindTargets.find((element) => element.type === "hidden" || element.checked)
-    return input ? input.value : "comment"
+    return this.hasKindTarget ? this.kindTarget.value : "comment"
   }
 
   send(event) {
@@ -124,13 +123,18 @@ export default class extends Controller {
   }
 
   applyTemplate(event) {
-    const text = event.currentTarget.dataset.template
+    const select = event.currentTarget
+    const text = select.value
+    if (!text) return
+
     const current = this.messageTarget.value.trim()
-    const templates = [ ...this.rejectionTemplatesTarget.querySelectorAll("[data-template]") ]
-    const alreadyATemplate = templates.some((button) => button.dataset.template === current)
+    const alreadyATemplate = [ ...select.options ].some((option) => option.value && option.value === current)
 
     if (current && current !== text && !alreadyATemplate) {
-      if (!window.confirm("Replace what's already written in the comment box?")) return
+      if (!window.confirm("Replace what's already written in the comment box?")) {
+        select.value = ""
+        return
+      }
     }
 
     this.messageTarget.value = text

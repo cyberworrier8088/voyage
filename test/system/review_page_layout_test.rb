@@ -48,7 +48,7 @@ class ReviewPageLayoutTest < ApplicationSystemTestCase
 
     open_review(project)
     assert_text "Iselda is reviewing this for 30 more minutes."
-    assert_no_selector "input[name=review_kind][value=approve]"
+    assert_no_selector "select[name=review_kind] option[value=approve]"
     assert_in_view find(".review-decision").find_button("Add comment")
     screenshot "review-page/edge-claimed-by-other"
   end

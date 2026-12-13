@@ -10,7 +10,7 @@ class ReviewerCommentTest < ApplicationSystemTestCase
     using_session(:reviewer) do
       sign_in_as reviewer
       visit review_project_path(project)
-      choose "Comment", allow_label_click: true
+      select "Comment", from: "review_kind"
       fill_in "Comment", with: "Which platforms did you test on?"
       uncheck "Internal"
       click_button "Add comment"
