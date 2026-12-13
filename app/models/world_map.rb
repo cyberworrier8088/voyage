@@ -39,6 +39,14 @@ module WorldMap
   # Map pages that open an islet instead of a region in map_states.json.
   ISLETS = %w[fishing tbh arcade].freeze
 
+  # Each islet SVG's viewBox, in map units. Matching it keeps the image only as big as its art, so
+  # the hover outline filter runs over that area rather than the whole map.
+  ISLET_ART = {
+    "fishing" => { x: 164, y: 924, width: 244, height: 157 },
+    "tbh" => { x: -143, y: 162, width: 289, height: 145 },
+    "arcade" => { x: 1322, y: 66, width: 196, height: 136 }
+  }.freeze
+
   # The jetty islet in public/map3/fishing-islet.svg, framed with room on its left for the reel.
   FISHING_FRAME = "-180 768 640 480"
   FISHING_BOUNDS = "140 927 374 1090"

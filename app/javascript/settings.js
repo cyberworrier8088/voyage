@@ -4,8 +4,11 @@ export const SETTINGS = {
   sound: "keep:sound",
   chest: "keep:chest",
   cursors: "keep:cursors",
-  chat: "keep:map-chat"
+  chat: "keep:map-chat",
+  reduced: "keep:reduced-animation"
 }
+
+const OFF_BY_DEFAULT = [SETTINGS.sound, SETTINGS.reduced]
 
 export const SETTINGS_CHANGED = "keep:settings-changed"
 
@@ -28,9 +31,44 @@ export function write(key, value) {
 // Reflects the stored choice alone, not reduced-motion — a box that unticks itself would lie once that changes.
 export function chosen(key) {
   const stored = read(key)
-  if (stored === null) return key !== SETTINGS.sound
+  if (stored === null) return !OFF_BY_DEFAULT.includes(key)
 
   return stored !== "off"
+}
+
+function syncReducedAnimation() {
+  document.documentElement.toggleAttribute("data-reduced-animation", chosen(SETTINGS.reduced))
+}
+
+syncReducedAnimation()
+window.addEventListener(SETTINGS_CHANGED, syncReducedAnimation)
+
+const SLOW_FRAME_MS = 40
+const SAMPLE_SIZE = 120
+// Longer gaps are tab switches or one-off stalls, not the device's frame rate.
+const MAX_GAP_MS = 250
+let frameGaps = []
+let lastFrame = null
+let slowSamples = 0
+
+// Called on every animation frame of a map loop. Two slow samples in a row switch reduced animation on.
+// A stored choice either way stops the sampling, so unticking the box keeps it off.
+export function sampleFrame(now) {
+  if (read(SETTINGS.reduced) !== null) return
+  if (document.hidden || !document.querySelector(".overview--art-ready")) {
+    lastFrame = null
+    return
+  }
+
+  if (lastFrame !== null && now - lastFrame < MAX_GAP_MS) frameGaps.push(now - lastFrame)
+  lastFrame = now
+  if (frameGaps.length < SAMPLE_SIZE) return
+
+  const sorted = frameGaps.sort((a, b) => a - b)
+  const median = sorted[Math.floor(sorted.length / 2)]
+  frameGaps = []
+  slowSamples = median > SLOW_FRAME_MS ? slowSamples + 1 : 0
+  if (slowSamples >= 2) choose(SETTINGS.reduced, true)
 }
 
 // reduced-motion always wins: a switch can take motion away, never force it on.

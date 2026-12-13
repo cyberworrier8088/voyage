@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { SETTINGS, SETTINGS_CHANGED, THEME_CHANGED, darkTheme, enabled } from "settings"
+import { SETTINGS, SETTINGS_CHANGED, THEME_CHANGED, chosen, darkTheme, enabled, sampleFrame } from "settings"
 
 const VERTEX = `
 attribute vec2 position;
@@ -107,6 +107,9 @@ void main() {
 
 // CSS pixels per water pixel; the canvas is upscaled without smoothing.
 const PIXEL_SIZE = 4
+// The waves move slowly enough that 30fps looks the same as 60; a moving map is still drawn every frame.
+const FRAME_MS = 1000 / 30
+const MOVE_MS = 1200
 
 export default class extends Controller {
   static targets = ["map"]
@@ -127,6 +130,8 @@ export default class extends Controller {
     this.element.prepend(this.canvas)
     this.element.classList.add("has-water")
     this.start = performance.now()
+    this.drawn = 0
+    this.movingUntil = 0
     this.visible = true
     this.#loadShore()
 
@@ -228,22 +233,30 @@ export default class extends Controller {
   }
 
   #animating() {
-    return this.visible && !document.hidden && enabled(SETTINGS.transitions)
+    return this.visible && !document.hidden && enabled(SETTINGS.transitions) && !chosen(SETTINGS.reduced)
   }
 
   #schedule() {
     cancelAnimationFrame(this.frame)
     if (!this.#animating()) return
 
-    this.frame = requestAnimationFrame(() => {
-      this.#draw()
+    this.frame = requestAnimationFrame((now) => {
+      sampleFrame(now)
+      // Small slack so a 60Hz frame landing a hair early still counts as two frames.
+      if (now < this.movingUntil || now - this.drawn >= FRAME_MS - 2) {
+        this.drawn = now
+        this.#draw()
+      }
       this.#schedule()
     })
   }
 
   #follow() {
-    if (this.#animating()) return
-    const until = performance.now() + 1200
+    if (this.#animating()) {
+      this.movingUntil = performance.now() + MOVE_MS
+      return
+    }
+    const until = performance.now() + MOVE_MS
     const step = () => {
       this.#draw()
       if (performance.now() < until) this.following = requestAnimationFrame(step)
@@ -255,7 +268,9 @@ export default class extends Controller {
   // The 3D island view is a rotated, tilted map; while it's open the water takes its ground projection.
   island({ detail }) {
     this.ground = detail.project ? detail.ground : null
-    if (this.gl && !this.#animating()) this.#draw()
+    if (!this.gl) return
+    if (this.#animating()) this.movingUntil = performance.now() + 100
+    else this.#draw()
   }
 
   // Map units to page pixels, x' = a x + c y + e, y' = b x + d y + f. Without the island view it's
