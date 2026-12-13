@@ -385,7 +385,14 @@ class User < ApplicationRecord
     end
   end
 
-  def last_name_incomplete? = last_name.to_s.strip.length == 1
+  # Two capitals with no dot ("AB") count as initials; "Li" and "Ng" don't.
+  def last_name_incomplete?
+    name = last_name.to_s.strip
+    letters = name.delete(". ")
+    return true if name.length == 1
+
+    letters.length.between?(1, 3) && (name.include?(".") || letters.match?(/\A\p{Lu}{2}\z/))
+  end
 
   # Aged-out members can't create projects, so whatever they own they started before and may still ship.
   def can_ship? = !suspended? && (identity_verified? || ship_override?) && !last_name_incomplete?

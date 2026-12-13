@@ -26,6 +26,25 @@ class LastNameCheckTest < ActionDispatch::IntegrationTest
     assert project.reload.draft?
   end
 
+  test "initials block shipping, short real last names don't" do
+    [ "K.", "A.B.", "K L", "AB", " J. " ].each do |initials|
+      user = create_user(first_name: "Ada", last_name: initials)
+      assert user.last_name_incomplete?, "#{initials.inspect} should count as initials"
+      sign_in_as user
+      post ship_project_path(create_project(user: user))
+      assert_match(/full last name/i, flash[:alert])
+    end
+
+    [ "Li", "Ng", "Wu", "O'Neil", "St. John", "NGO" ].each do |name|
+      assert_not create_user(first_name: "Ada", last_name: name).last_name_incomplete?, "#{name.inspect} is a real last name"
+    end
+
+    get projects_path
+    assert_select ".verify-banner", text: /initial/i
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/last_name_initials.html"), response.body)
+  end
+
   test "the next sign-in with a full name clears it" do
     sign_in_as @user, family_name: "Lovelace"
     get projects_path
