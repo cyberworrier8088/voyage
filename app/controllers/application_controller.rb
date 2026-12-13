@@ -21,11 +21,13 @@ class ApplicationController < ActionController::Base
 
   helper_method :current_user, :signed_in?, :admin?, :can_review?, :settings,
                 :submissions_locked?, :rsvp_stage?, :dock_links?, :full_bleed?, :curtain?, :promo?, :promo_in_band?,
-                :landing?, :fairgrounds?
+                :landing?, :fairgrounds?, :silver_shells?
 
   private
 
   def fairgrounds? = Flipper.enabled?(:fairgrounds, current_user)
+
+  def silver_shells? = fairgrounds? && Flipper.enabled?(:silver_shells, current_user)
 
   def landing? = false
 

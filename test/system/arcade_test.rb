@@ -48,8 +48,8 @@ class ArcadeSystemTest < ApplicationSystemTestCase
     })()
   JS
 
-  setup { Flipper.enable(:fairgrounds) }
-  teardown { Flipper.disable(:fairgrounds) }
+  setup { [ :fairgrounds, :silver_shells ].each { Flipper.enable(it) } }
+  teardown { [ :fairgrounds, :silver_shells ].each { Flipper.disable(it) } }
 
   TIDE_WIN = JSON.parse(Rails.root.join("test/fixtures/files/arcade/tide.json").read)["runs"].find { it["name"] == "win" }
 
@@ -105,10 +105,10 @@ class ArcadeSystemTest < ApplicationSystemTestCase
     detail = { moves: TIDE_WIN["moves"], score: 1, won: false }
     board.execute_script("this.dispatchEvent(new CustomEvent('arcade:finished', { bubbles: true, detail: arguments[0] }))", detail)
     assert_selector ".arcade__game[data-game=tide] [data-field=best]", text: "730"
-    assert_selector ".toast", text: "+5 silver shells"
+    assert_selector ".toast", text: "+7 silver shells"
     run = @player.arcade_runs.sole
     assert_equal [ "tide", 730, 19, true ], [ run.game, run.score, run.moves, run.won ]
-    assert_equal 5, @player.shells
+    assert_equal 7, @player.shells
 
     click_on "New game"
     assert eventually { page.evaluate_script("window.arcadeCalls.filter(([call]) => call === 'mount').length") == 3 }

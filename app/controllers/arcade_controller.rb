@@ -48,12 +48,15 @@ class ArcadeController < ApplicationController
         run_id: run["run_id"], game: result.game, variant: result.variant, score: result.score,
         moves: result.moves.size, won: result.won, duration_ms: result.duration_ms
       )
-      [ saved, ShellEntry.reward!(saved) ]
+      [ saved, silver_shells? ? ShellEntry.reward!(saved, Arcade.shells_for(result)) : nil ]
     end
     best = ArcadeRun.records_for(current_user).find { |record| record.game == saved.game && record.variant == saved.variant }
-    render json: { score: saved.score, won: saved.won, record: best&.id == saved.id,
-                   best: best && { score: best.score, moves: best.moves, won: best.won },
-                   shells: shells, shells_left_this_week: ShellEntry::WEEKLY_CAP - ShellEntry.earned_this_week(current_user) }
+    body = { score: saved.score, won: saved.won, record: best&.id == saved.id,
+             best: best && { score: best.score, moves: best.moves, won: best.won } }
+    if shells
+      body.merge!(shells: shells, shells_left_this_week: ShellEntry::WEEKLY_CAP - ShellEntry.earned_this_week(current_user))
+    end
+    render json: body
   rescue ActiveRecord::RecordNotUnique
     head :conflict
   end

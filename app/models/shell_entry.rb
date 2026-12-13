@@ -12,9 +12,8 @@ class ShellEntry < ApplicationRecord
 
   validates :amount, numericality: { only_integer: true, other_than: 0 }
 
-  # Pays the run's reward, cut down to what is left of this week's cap. Returns the shells paid.
-  def self.reward!(run)
-    amount = Arcade.shells_for(run)
+  # Pays `amount` for the run, cut down to what is left of this week's cap. Returns the shells paid.
+  def self.reward!(run, amount)
     return 0 unless amount.positive?
 
     week = Quests::Weekly.week_of(run.created_at)

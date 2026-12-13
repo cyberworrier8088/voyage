@@ -82,7 +82,7 @@ module Ui
     def shells
       return @shells if defined?(@shells)
 
-      @shells = Flipper.enabled?(:fairgrounds, current_user) ? current_user.shells : nil
+      @shells = helpers.silver_shells? ? current_user.shells : nil
     end
 
     def latest_project = @latest_project ||= current_user.projects.real.newest_first.first

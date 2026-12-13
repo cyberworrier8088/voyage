@@ -12,6 +12,7 @@ class ArcadeTest < ActionDispatch::IntegrationTest
 
   setup { Flipper.enable(:fairgrounds) }
   teardown { Flipper.disable(:fairgrounds) }
+  teardown { Flipper.disable(:silver_shells) }
 
   setup do
     @player = create_user(username: "player")
@@ -45,8 +46,7 @@ class ArcadeTest < ActionDispatch::IntegrationTest
     travel 30.seconds do
       post arcade_finish_path, params: { token: token, moves: TIDE_LOSS["moves"], score: 1, won: false }, as: :json
       assert_response :success
-      assert_equal({ "score" => 450, "won" => false, "record" => true, "best" => { "score" => 450, "moves" => 18, "won" => false },
-                     "shells" => 2, "shells_left_this_week" => ShellEntry::WEEKLY_CAP - 2 },
+      assert_equal({ "score" => 450, "won" => false, "record" => true, "best" => { "score" => 450, "moves" => 18, "won" => false } },
                    response.parsed_body)
       File.write(BODIES.join("finish.json"), response.body)
 
@@ -60,16 +60,19 @@ class ArcadeTest < ActionDispatch::IntegrationTest
   end
 
   test "a lower score is the best only on a won run" do
+    Flipper.enable(:silver_shells)
     moves = LIGHTS["moves"]
     # The fixture taps [2, 0] twice, and the two taps cancel out.
     shortest = moves.excluding([ [ 2, 0 ] ])
     lights_run(moves)
     assert response.parsed_body["record"]
+    assert_equal Arcade::LIGHTS_SHELLS["small"] - 2, response.parsed_body["shells"], "two taps over par"
 
     lights_run(shortest.first(6), status: :unprocessable_content)
     lights_run(shortest)
     assert response.parsed_body["record"]
     assert_equal 7, response.parsed_body.dig("best", "score")
+    assert_equal Arcade::LIGHTS_SHELLS["small"], response.parsed_body["shells"], "solved at par"
     File.write(BODIES.join("finish-lights-record.json"), response.body)
 
     lights_run(moves)

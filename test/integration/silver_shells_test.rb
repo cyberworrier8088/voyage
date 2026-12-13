@@ -10,8 +10,8 @@ class SilverShellsTest < ActionDispatch::IntegrationTest
   TIDE = JSON.parse(Rails.root.join("test/fixtures/files/arcade/tide.json").read)["runs"].index_by { it["name"] }
   CRATES = JSON.parse(Rails.root.join("test/fixtures/files/arcade/crates.json").read)["runs"].index_by { it["name"] }
 
-  setup { Flipper.enable(:fairgrounds) }
-  teardown { Flipper.disable(:fairgrounds) }
+  setup { [ :fairgrounds, :silver_shells ].each { Flipper.enable(it) } }
+  teardown { [ :fairgrounds, :silver_shells ].each { Flipper.disable(it) } }
 
   setup do
     @player = create_user(username: "player")
@@ -20,11 +20,11 @@ class SilverShellsTest < ActionDispatch::IntegrationTest
     travel_to Time.zone.local(2026, 12, 9, 12)
   end
 
-  test "a verified run pays its game's reward, once, as shells and not coins" do
+  test "a verified run pays shells for its score, once, as shells and not coins" do
     coins = @player.coins
     token = finish("tide", TIDE["win"])
     assert_response :success
-    assert_equal [ 5, ShellEntry::WEEKLY_CAP - 5 ], response.parsed_body.values_at("shells", "shells_left_this_week")
+    assert_equal [ 7, ShellEntry::WEEKLY_CAP - 7 ], response.parsed_body.values_at("shells", "shells_left_this_week")
     File.write(BODIES.join("shells-reward.json"), response.body)
 
     post arcade_finish_path, params: { token: token, moves: TIDE["win"]["moves"], score: 1, won: true }, as: :json
@@ -32,12 +32,14 @@ class SilverShellsTest < ActionDispatch::IntegrationTest
 
     finish("crates", CRATES["cleared"])
     assert_equal 4, response.parsed_body["shells"]
+    finish("crates", CRATES["short"])
+    assert_equal 0, response.parsed_body["shells"]
     finish("tide", TIDE["win"].merge("moves" => TIDE["win"]["moves"].first(3)))
     assert_response :unprocessable_content
 
-    assert_equal 9, @player.reload.shells
+    assert_equal 11, @player.reload.shells
     assert_equal coins, @player.coins
-    assert_equal [ 5, 4 ], @player.shell_entries.order(:id).map(&:amount)
+    assert_equal [ 7, 4 ], @player.shell_entries.order(:id).map(&:amount)
     assert_equal 0, create_user(username: "other").shells
   end
 
@@ -53,20 +55,30 @@ class SilverShellsTest < ActionDispatch::IntegrationTest
 
     travel_to Time.zone.local(2026, 12, 14, 0, 5)
     finish("tide", TIDE["win"])
-    assert_equal [ 5, ShellEntry::WEEKLY_CAP - 5 ], response.parsed_body.values_at("shells", "shells_left_this_week")
-    assert_equal [ Date.new(2026, 12, 14) ], @player.shell_entries.where(amount: 5).pluck(:week)
+    assert_equal [ 7, ShellEntry::WEEKLY_CAP - 7 ], response.parsed_body.values_at("shells", "shells_left_this_week")
+    assert_equal [ Date.new(2026, 12, 14) ], @player.shell_entries.where(amount: 7).pluck(:week)
   end
 
-  test "the balance shows in the top bar popover only while the fairgrounds are open" do
+  test "with the silver_shells flag off, runs pay nothing and the balance is hidden" do
     @player.shell_entries.create!(kind: :arcade_reward, amount: 12, week: Date.new(2026, 12, 7))
 
     get coins_path
     assert_select ".balance-popover__row", text: /Silver shells\s*12/
     File.write(BODIES.join("shells-popover.html"), css_select(".balance-popover").to_s)
 
-    Flipper.disable(:fairgrounds)
+    Flipper.disable(:silver_shells)
+    finish("tide", TIDE["win"])
+    assert_response :success
+    assert_not_includes response.parsed_body.keys, "shells"
+    assert_equal 12, @player.reload.shells
+
     get coins_path
     assert_select ".balance-popover__row", text: /Gems/
+    assert_select ".balance-popover__row", text: /Silver shells/, count: 0
+
+    Flipper.enable(:silver_shells)
+    Flipper.disable(:fairgrounds)
+    get coins_path
     assert_select ".balance-popover__row", text: /Silver shells/, count: 0
   end
 
