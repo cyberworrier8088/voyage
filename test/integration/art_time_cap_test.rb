@@ -82,6 +82,21 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
     assert_equal 10.0, @project.hour_reviews.newest_first.first.approved_hours
   end
 
+  test "an art timelapse of an Aseprite session isn't counted twice" do
+    record_ship_hours(@project, seconds: 10 * 3600, art_seconds: 3 * 3600)
+    @project.current_ship_snapshot.update!(window_start_at: 3.days.ago)
+    LapseClassification.create!(project: @project, lapse_id: "tl-art", kind: :art, duration_seconds: 2 * 3600,
+                                recorded_at: 1.day.ago)
+    stub_lapse_project_timelapses([ lapse_row("tl-art", "Drawing the tiles", duration: 2 * 3600, at: 1.day.ago) ])
+    sign_in_as @reviewer
+
+    approve
+    assert_redirected_to review_project_path(@project)
+    review = @project.hour_reviews.newest_first.first
+    assert_equal 3 * 3600, review.art_seconds
+    assert_equal 10.0, review.approved_hours
+  end
+
   test "a ship fetched before art time was tracked has to be fetched again" do
     @project.current_ship_snapshot.update!(art_seconds: nil)
     sign_in_as @reviewer

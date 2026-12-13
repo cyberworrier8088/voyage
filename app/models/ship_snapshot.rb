@@ -56,8 +56,10 @@ class ShipSnapshot < ApplicationRecord
 
   def window = window_start_at...window_end_at
 
-  # Extension art time from Hackatime, plus the art-tagged timelapses recorded in this window.
-  def window_art_seconds = art_seconds.to_i + LapseClassification.art_seconds(project, window)
+  # A timelapse can record the same Aseprite or Blender session, so the larger figure is used rather than the sum.
+  def window_art_seconds = [ art_seconds.to_i, lapse_art_seconds ].max
+
+  def lapse_art_seconds = LapseClassification.art_seconds(project, window)
 
   def tracked_hours = hours(tracked_seconds)
 

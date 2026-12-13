@@ -22,7 +22,7 @@
       <% if review.window_art_seconds.positive? %>
         <p class="text-xs leading-relaxed text-ink-500">
           Art <span class="font-semibold text-ink-900"><%= review.art_hours %>h</span>
-          (<%= hours(snapshot.art_seconds.to_i) %>h Aseprite/Blender, <%= hours([ review.window_art_seconds - snapshot.art_seconds.to_i, 0 ].max) %>h art timelapses).<% if review.art_deduction_seconds.positive? %>
+          (the larger of <%= hours(snapshot.art_seconds.to_i) %>h Aseprite/Blender and <%= hours(snapshot.lapse_art_seconds) %>h art timelapses).<% if review.art_deduction_seconds.positive? %>
             Only <span class="font-semibold text-ink-900"><%= review.kept_art_hours %>h</span> counts, because art
             can be at most <%= (HourReview::ART_SHARE * 100).to_i %>% of the approved hours.<% end %>
         </p>
