@@ -104,12 +104,11 @@
       <%= render Ui::EmptyStateComponent.new(
             title: filtered ? "Nothing #{labels[@list].downcase} matches these filters" : clear[@list]) %>
     </div>
-  <% elsif @projects.none? %>
-  <% elsif gallery %>
+  <% elsif @projects.any? && gallery %>
     <div class="p-4" data-section="queue">
       <%= render "review/projects/cards", projects: @projects, waiting: waiting, group: @group, reship_ids: @reship_ids %>
     </div>
-  <% else %>
+  <% elsif @projects.any? %>
     <div data-section="queue" <%= tag.attributes(data: { controller: "bulk-select" }) if waiting %>>
       <% if waiting %>
         <%= form_with url: review_bulk_assignment_path, id: "bulk-tag",

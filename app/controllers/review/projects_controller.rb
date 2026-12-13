@@ -23,13 +23,13 @@ module Review
       }
       @counts = lists.transform_values(&:count)
       @list = params[:list].presence_in(LISTS) || "waiting"
+      @counts["waiting"] += mine.count
       if @list == "waiting"
-        @mine = arranged(mine).to_a
+        @mine = arranged(mine).to_a if params[:page].to_i <= 1
         claimed_last = Arel.sql(claimed_by_other_sql)
       end
-      @counts["waiting"] += @mine ? @mine.size : mine.count
       @projects = paginate(arranged(lists[@list], after_group: claimed_last))
-      @reship_ids = reship_ids(@projects)
+      @reship_ids = reship_ids(@projects, @mine.to_a)
       @returns_to_me = ReviewReturn.open.newest_first
                                    .joins(:hour_review)
                                    .where(hour_reviews: { reviewer_id: current_user.id })

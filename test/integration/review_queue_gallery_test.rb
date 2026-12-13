@@ -34,6 +34,19 @@ class ReviewQueueGalleryTest < ActionDispatch::IntegrationTest
     save_artifact("review_queue_gallery")
   end
 
+  test "the Yours section shows only on the first page and carries the reship badge" do
+    tagged = queued("Tagged reship", shipped: 1.hour.ago)
+    tagged.events.create!(actor: tagged.user, kind: :reshipped, visibility: :shared)
+    tagged.retag!(actor: @other, reviewers: [ @me ])
+
+    sign_in_as @me
+    get review_root_path
+    assert_select "[data-section=mine] .review-card", text: /Reship/
+
+    get review_root_path(page: 2)
+    assert_select "[data-section=mine]", count: 0
+  end
+
   test "the filters sit in a row instead of a popover" do
     sign_in_as @me
     get review_root_path
