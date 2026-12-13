@@ -204,6 +204,45 @@ class TutorialStickersHackatimeTest < ActionDispatch::IntegrationTest
     assert_includes order.shipping_address, "1 Crossroads Way"
   end
 
+  test "stickers held from placement and released after a Hackatime ban lifts still reach the stickers email" do
+    order = order_stickers
+    order.update_columns(created_at: 40.days.ago, held_at: 40.days.ago)
+    connect_hackatime(trust_level: User::HACKATIME_BANNED_LEVEL)
+
+    @user.override_hackatime_ban!
+    assert_equal 1, @user.release_restriction_holds!(announce: true)
+
+    assert_not_nil order.reload.released_at
+    assert_includes Airtable::UserRow::AUDIENCES.fetch("voyageTutorialStickersOrdered").call([ @user ]).keys, @user.id
+  end
+
+  test "a staff release of a Hackatime hold queues the automatic approval" do
+    order = order_stickers
+    clear_enqueued_jobs
+
+    order.release!(actor: create_user(admin: true))
+
+    assert_enqueued_with(job: ShopAutoApproveJob, args: [ order.id ])
+  end
+
+  test "rejecting held stickers updates the pinned Hackatime notice" do
+    order = order_stickers
+    assert_equal "Your stickers are on hold", @user.notifications.hackatime.sole.title
+
+    order.reject!(actor: create_user(admin: true), note: "Duplicate account.")
+
+    assert_equal "Connect Hackatime", @user.notifications.hackatime.sole.title
+  end
+
+  test "held stickers are rejected when Hack Club Auth marks the member ineligible" do
+    order = order_stickers
+    @user.update!(ysws_eligible: false, verification_status: "ineligible")
+
+    @user.settle_waiting_orders!
+
+    assert order.reload.rejected?
+  end
+
   test "a linked member's stickers are placed as before" do
     @user.update!(hackatime_user_id: "42", hackatime_access_token: "ht_live")
 

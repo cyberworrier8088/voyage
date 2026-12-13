@@ -281,7 +281,9 @@ class ShopOrder < ApplicationRecord
 
       unannounced = hold_reason == NO_HACKATIME
       # Only a hold from placement delayed the stickers email; moving released_at on a later hold would resend it.
-      self.released_at ||= Time.current if hold_reason.in?([ NO_HACKATIME, NO_ADDRESS ])
+      # A ban hold that replaced the Hackatime hold keeps the placement's held_at, so it counts as from placement too.
+      placement_hold = hold_reason.in?([ NO_HACKATIME, NO_ADDRESS ]) || (held_at && held_at <= created_at + 1.minute)
+      self.released_at ||= Time.current if placement_hold
       update!(status: released_status, hold_reason: nil)
       AdminAction.record(actor: actor, target: self, action: "order.released")
     end
@@ -289,6 +291,7 @@ class ShopOrder < ApplicationRecord
     if unannounced
       user.sync_hackatime_notice!
       Notices.order_placed(self)
+      ShopAutoApproveJob.perform_later(id) if placed?
     elsif announce
       Notices.order_released(self)
     end
@@ -321,13 +324,16 @@ class ShopOrder < ApplicationRecord
 
   # `note:` is the reason the buyer sees.
   def reject!(actor:, note: nil)
+    held_for_hackatime = false
     with_lock do
       return false unless status.in?(OPEN_STATUSES)
 
+      held_for_hackatime = on_hold? && hold_reason == NO_HACKATIME
       update!(status: :rejected, rejected_by: actor, rejected_at: Time.current, external_note: note.presence)
       return_stock!
       AdminAction.record(actor: actor, target: self, action: "order.rejected")
     end
+    user.sync_hackatime_notice! if held_for_hackatime
     true
   end
 
@@ -437,9 +443,11 @@ class ShopOrder < ApplicationRecord
   # `note:` is the reason the buyer sees. `internal_reason:` is staff-only.
   # A fulfilled order's item has left the warehouse, so its stock stays taken.
   def refund!(actor:, note: nil, internal_reason: nil)
+    held_for_hackatime = false
     with_lock do
       return false unless refundable?
 
+      held_for_hackatime = on_hold? && hold_reason == NO_HACKATIME
       shipped = fulfilled?
       update!(status: :refunded, refunded_by: actor, refunded_at: Time.current, external_note: note.presence)
       return_stock! unless shipped
@@ -447,6 +455,7 @@ class ShopOrder < ApplicationRecord
                          changes: { "internal_reason" => internal_reason.presence,
                                     "reason" => (note.presence if shipped), "was_fulfilled" => (true if shipped) }.compact)
     end
+    user.sync_hackatime_notice! if held_for_hackatime
     true
   end
 
