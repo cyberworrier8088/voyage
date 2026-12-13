@@ -16,6 +16,7 @@ class DialogErrorsTest < ApplicationSystemTestCase
     project.update!(repo_url: "https://github.com/maker/renamed")
     within("#ship-form") do
       choose "No", name: "project[used_tutorial]"
+      check "I've tested it end to end and made sure there are no 404s or errors."
       click_on "Ship"
     end
 
