@@ -9,6 +9,8 @@ class Project < ApplicationRecord
   SCREENSHOT_MAX_BYTES = 10.megabytes
 
   CLAIM_LENGTH = 30.minutes
+  # A reship after a rejection waits this long for the reviewer who rejected it before anyone else can claim it.
+  RESHIP_HOLD = 24.hours
   MIN_SHIP_HOURS = 3
 
   belongs_to :user
@@ -365,9 +367,11 @@ class Project < ApplicationRecord
     HackatimeRefreshJob.perform_later(id)
     withdraw_integrity_check!(replaced_check, signed_off_by: rejected_by)
     FraudSubmissionJob.perform_later(id)
-    if rejected_by&.can_review?
+    if rejected_by&.can_review? && rejected_by.id != user_id
+      hand_back_to!(rejected_by)
       Notification.record!(user: rejected_by, actor: actor, kind: :review, subject: self,
                            title: "#{title} was shipped again after you rejected it",
+                           body: "It's yours for #{RESHIP_HOLD.inspect}. After that, any reviewer can take it.",
                            path: Rails.application.routes.url_helpers.review_project_path(self))
     end
 
@@ -498,15 +502,30 @@ class Project < ApplicationRecord
   # Relative, since claimed_until is stored in UTC and reviewers are in every time zone.
   def claim_time_left
     minutes = [ ((claimed_until - Time.current) / 60).ceil, 1 ].max
-    "#{minutes} more #{'minute'.pluralize(minutes)}"
+    return "#{minutes} more #{'minute'.pluralize(minutes)}" if minutes < 90
+
+    hours = (minutes / 60.0).round
+    "#{hours} more #{'hour'.pluralize(hours)}"
   end
 
   # Conditional update so two reviewers opening the page at once can't both take it.
   def claim!(user)
+    # Opening a reship held for this reviewer keeps the longer hold rather than cutting it to CLAIM_LENGTH.
+    return true if claimed_by_id == user.id && claimed_until && claimed_until > CLAIM_LENGTH.from_now
+
     taken = self.class.where(id: id).claimable_by(user)
                 .update_all(claimed_by_id: user.id, claimed_until: CLAIM_LENGTH.from_now) == 1
     reload if taken
     taken
+  end
+
+  # Tagged as well as claimed, so the reship tops their own list and stays tagged once the hold lapses.
+  def hand_back_to!(reviewer)
+    retag!(actor: nil, reviewers: (assigned_reviewers.to_a + [ reviewer ]).uniq)
+    # Conditional, so a reviewer who claimed it in the moment since the ship keeps it.
+    self.class.where(id: id).claimable_by(reviewer)
+        .update_all(claimed_by_id: reviewer.id, claimed_until: RESHIP_HOLD.from_now, updated_at: Time.current)
+    reload
   end
 
   # Matches on the holder the reviewer saw, so a claim that changed hands since is left alone.
