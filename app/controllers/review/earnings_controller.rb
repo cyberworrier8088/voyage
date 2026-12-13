@@ -18,6 +18,16 @@ module Review
       @paid = paid.values.sum
       @spot_checks = ReviewPayout.spot_check_pending.live.unpaid.includes(:reviewer, :project).order(:created_at, :id) if admin?
       @payouts = paginate(ReviewPayout.where(reviewer: current_user).newest_first.includes(:project))
+      @reship_payout_ids = reship_payout_ids(@payouts.to_a)
+    end
+
+    private
+
+    # A decision made after the project's first reship was a decision on a reship.
+    def reship_payout_ids(payouts)
+      first_reship = ProjectEvent.reshipped.where(project_id: payouts.map(&:project_id))
+                                 .group(:project_id).minimum(:created_at)
+      payouts.select { |payout| first_reship[payout.project_id]&.<=(payout.created_at) }.to_set(&:id)
     end
   end
 end

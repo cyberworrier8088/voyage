@@ -30,6 +30,11 @@ class ReviewerPaySystemTest < ApplicationSystemTestCase
     scroll_to find("td", text: "Solder Station"), align: :center
     assert_text "$0.40 base + "
     screenshot "reviewer-pay/earnings-breakdown"
+    click_on "Open in queue"
+    assert_selector ".stat-filter.is-current", text: /2\s+Reviewed by you/
+    assert_text "Weather Bot"
+    assert_text "Solder Station"
+    screenshot "reviewer-pay/reviewed-list"
 
     sign_in_as admin
     visit review_earnings_path
