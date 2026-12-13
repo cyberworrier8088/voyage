@@ -34,7 +34,7 @@ class LoopsSyncCheckJobTest < ActiveSupport::TestCase
     LoopsSyncCheckJob.perform_now
 
     assert_not_requested @alert
-    assert_requested(@ping) do |request|
+    assert_requested(:patch, airtable_records_url(Airtable::Schema.users_table)) do |request|
       fields = JSON.parse(request.body)["records"].first["fields"]
       fields["User ID"] == "sync-check" && fields[Airtable::Schema.loops_column("voyageSyncCheck")].present?
     end
@@ -44,7 +44,7 @@ class LoopsSyncCheckJobTest < ActiveSupport::TestCase
     channel_has
 
     LoopsSyncCheckJob.perform_now
-    assert_requested(@alert) { |request| JSON.parse(request.body)["text"] == LoopsSyncCheckJob::ALERT }
+    assert_requested(:post, slack_url("chat.postMessage")) { |request| JSON.parse(request.body)["text"] == LoopsSyncCheckJob::ALERT }
 
     channel_has({ "text" => LoopsSyncCheckJob::ALERT })
     LoopsSyncCheckJob.perform_now
