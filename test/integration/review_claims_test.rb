@@ -150,7 +150,7 @@ class ReviewClaimsTest < ActionDispatch::IntegrationTest
     assert_equal @reviewer, @project.reload.claimed_by
   end
 
-  test "skip hides the submission from that reviewer for three hours and opens the next unclaimed one" do
+  test "skip opens the next unclaimed one, wraps round to the start, and hides nothing" do
     third = create_shipped_project
     sign_in_as @other
     get review_project_path(@next)
@@ -162,13 +162,13 @@ class ReviewClaimsTest < ActionDispatch::IntegrationTest
     assert_redirected_to review_project_path(third)
     assert_nil @project.reload.claimed_by
 
-    get review_root_path
-    assert_select "a[href=?]", review_project_path(@project), count: 0
+    post review_project_skip_path(third)
+    assert_redirected_to review_project_path(@project)
 
-    travel 3.hours + 1.minute do
-      get review_root_path
-      assert_select "a[href=?]", review_project_path(@project)
-    end
+    get review_root_path
+    assert_select "a[href=?]", review_project_path(@project)
+    assert_select "a[href=?]", review_project_path(third)
+    File.write(Rails.root.join("tmp/review_queue_after_skips.html"), response.body)
   end
 
   test "deciding a submission ends the claim" do

@@ -19,10 +19,17 @@ module Review
     # The queue view a reviewer came from, carried through project links and back again.
     def review_queue_params = params.permit(*QUEUE_PARAMS).to_h.compact_blank
 
-    def next_in_queue
-      waiting = tag_filtered(Project.awaiting_review).where.not(user: current_user)
-                                                     .claimable_by(current_user).not_skipped_by(current_user)
-      arranged(waiting).first
+    def queue_ids
+      waiting = tag_filtered(Project.awaiting_review).where.not(user: current_user).claimable_by(current_user)
+      arranged(waiting).pluck(:id)
+    end
+
+    # The project after `current` in the reviewer's queue order, wrapping round to the start.
+    # Pass `ids` read before `current` left the queue, or `current`'s place is lost.
+    def next_in_queue(after:, ids: queue_ids)
+      at = ids.index(after.id)
+      ordered = at ? ids[(at + 1)..] + ids[...at] : ids
+      Project.find_by(id: (ordered - [ after.id ]).first)
     end
 
     # With no sort chosen each list keeps its own order, under the grouping if any.

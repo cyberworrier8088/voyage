@@ -11,7 +11,7 @@ module Review
 
     def index
       filtered = tag_filtered(scope)
-      waiting = filtered.awaiting_review.not_skipped_by(current_user)
+      waiting = filtered.awaiting_review
       mine_ids = waiting.where(id: Project.assigned_to(current_user).select(:id))
                         .or(waiting.where(claimed_by_id: current_user.id, claimed_until: Time.current..)).select(:id)
       # A flagged ship an admin tagged this reviewer on is theirs to decide like any other.

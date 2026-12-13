@@ -76,7 +76,6 @@ class Project < ApplicationRecord
     where("projects.claimed_by_id IS NULL OR projects.claimed_by_id = ? OR projects.claimed_until < ?",
           user.id, Time.current)
   }
-  scope :not_skipped_by, ->(user) { where.not(id: ReviewSkip.active.where(user: user).select(:project_id)) }
 
   scope :not_draft, -> { where.not(status: :draft) }
 
