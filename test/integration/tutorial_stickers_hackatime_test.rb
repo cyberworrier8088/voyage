@@ -159,6 +159,51 @@ class TutorialStickersHackatimeTest < ActionDispatch::IntegrationTest
     assert_includes ban_dm, "Your open shop orders are on hold."
   end
 
+  test "lifting a Hackatime ban on stickers ordered without an address moves them to the address hold" do
+    @user.update!(address_line_1: nil)
+    order = order_stickers
+    connect_hackatime(trust_level: User::HACKATIME_BANNED_LEVEL)
+    assert_equal User::HACKATIME_HOLD_REASON, order.reload.hold_reason
+
+    @user.override_hackatime_ban!
+    assert_equal 0, @user.release_restriction_holds!(announce: true)
+
+    order.reload
+    assert order.on_hold?
+    assert_equal ShopOrder::NO_ADDRESS, order.hold_reason
+
+    @user.update!(address_line_1: "1 Crossroads Way")
+    @user.fill_waiting_addresses!
+    assert order.reload.placed?
+    assert_includes order.shipping_address, "1 Crossroads Way"
+  end
+
+  test "staff can't release or approve held stickers that have no address" do
+    @user.update!(address_line_1: nil)
+    order = order_stickers
+    assert_equal ShopOrder::NO_HACKATIME, order.hold_reason
+    staff = create_user(admin: true)
+
+    assert_not order.approve!(actor: staff)
+    assert_not order.release!(actor: staff)
+
+    order.reload
+    assert order.on_hold?
+    assert_equal ShopOrder::NO_ADDRESS, order.hold_reason
+    assert_not_includes order.shipping_address.to_s, "Crossroads"
+  end
+
+  test "a staff release fills in an address that arrived during the Hackatime hold" do
+    @user.update!(address_line_1: nil)
+    order = order_stickers
+    @user.update!(address_line_1: "1 Crossroads Way")
+
+    assert order.release!(actor: create_user(admin: true))
+
+    assert order.reload.placed?
+    assert_includes order.shipping_address, "1 Crossroads Way"
+  end
+
   test "a linked member's stickers are placed as before" do
     @user.update!(hackatime_user_id: "42", hackatime_access_token: "ht_live")
 

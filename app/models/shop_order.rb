@@ -249,8 +249,9 @@ class ShopOrder < ApplicationRecord
     with_lock do
       return false unless placed? || on_hold?
       return false if user.restriction_reason || !user.id_verified?
+      return false if on_hold? && !take_address_on_file
 
-      update!(status: :approved, approved_by: actor, approved_at: Time.current)
+      update!(status: :approved, hold_reason: nil, approved_by: actor, approved_at: Time.current)
       AdminAction.record(actor: actor, target: self, action: "order.approved")
     end
     Notices.order_approved(self) if actor
@@ -273,6 +274,10 @@ class ShopOrder < ApplicationRecord
     unannounced = false
     with_lock do
       return false unless on_hold?
+      unless take_address_on_file
+        update!(hold_reason: NO_ADDRESS, held_by: nil) unless hold_reason == NO_ADDRESS
+        return false
+      end
 
       unannounced = hold_reason == NO_HACKATIME
       # Only a hold from placement delayed the stickers email; moving released_at on a later hold would resend it.
@@ -468,6 +473,16 @@ class ShopOrder < ApplicationRecord
   end
 
   private
+
+  # Tutorial stickers are the only order placed without an address, and a Hackatime or ban hold can replace that hold.
+  def take_address_on_file
+    return true unless shop_item.tutorial_reward? && !region_mismatch?
+    return false unless user.address_on_file?
+
+    self.shipping_name = user.shipping_name
+    self.shipping_address = user.address_lines.join("\n")
+    true
+  end
 
   def released_status
     return :awaiting_verification unless user.id_verified?
