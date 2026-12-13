@@ -76,6 +76,39 @@ class DevlogWritingSystemTest < ApplicationSystemTestCase
     assert_nil @project.reload_devlog_draft
   end
 
+  test "media added to a draft is still there after a reload and goes on the posted devlog" do
+    create_devlog(@project)
+    visit project_path(@project)
+    attach_file "devlog_media", file_fixture("screenshot.png").to_s, make_visible: true
+    assert_selector "#devlog_draft_media .composer__file-item", count: 1
+    assert eventually { @project.reload_devlog_draft&.media&.count == 1 }, "the draft media was never saved"
+
+    visit project_path(@project)
+    assert_selector "#devlog_draft_media img", count: 1
+    assert_selector "[data-devlog-composer-target=files] .composer__file-item", count: 0
+    page.execute_script("document.getElementById('devlog_draft_media').scrollIntoView({ block: 'center' })")
+    screenshot "devlog_draft_media_after_reload"
+
+    box.fill_in with: "Wired up the inventory grid so dragged items finally stay in their slots."
+    click_on "Post devlog"
+
+    assert_text "Devlog posted"
+    devlog = @project.devlogs.find_by!(body: "Wired up the inventory grid so dragged items finally stay in their slots.")
+    assert_equal [ "screenshot.png" ], devlog.media.map { |item| item.filename.to_s }
+    assert ActiveStorage::Blob.exists?(devlog.media.first.blob_id)
+    assert_nil @project.reload_devlog_draft
+  end
+
+  test "a file can be removed from a draft before posting" do
+    visit project_path(@project)
+    attach_file "devlog_media", file_fixture("screenshot.png").to_s, make_visible: true
+    assert_selector "#devlog_draft_media .composer__file-item", count: 1
+
+    click_on "Remove screenshot.png"
+    assert_no_selector "#devlog_draft_media .composer__file-item"
+    assert eventually { @project.reload_devlog_draft.nil? }, "the empty draft was kept"
+  end
+
   test "several images on one devlog are laid out in a grid" do
     devlog = create_devlog(@project)
     devlog.media.attach(Array.new(3) { |i| screenshot_upload(as: "shot-#{i}.png") })

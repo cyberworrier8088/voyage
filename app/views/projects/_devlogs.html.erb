@@ -2,7 +2,8 @@
 <%= render Ui::PanelComponent.new(title: "New devlog", class: "project-devlogs", id: "devlogs") do %>
   <%= form_with model: devlog, url: project_devlogs_path(project), class: "space-y-3",
                 data: { controller: "markdown-toolbar autosave",
-                        autosave_url_value: project_devlog_draft_path(project) } do |f| %>
+                        autosave_url_value: project_devlog_draft_path(project),
+                        autosave_media_url_value: project_devlog_draft_attachments_path(project) } do |f| %>
     <%= render "devlogs/fields", f: f, devlog: devlog, autosave: true %>
 
     <div class="flex flex-wrap items-center justify-between gap-3">

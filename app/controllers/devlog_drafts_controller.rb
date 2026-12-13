@@ -5,7 +5,7 @@ class DevlogDraftsController < ApplicationController
     project = current_user.projects.find(params[:project_id])
     attrs = params.require(:devlog).permit(:body, :link)
 
-    if attrs.values_at(:body, :link).all?(&:blank?)
+    if attrs.values_at(:body, :link).all?(&:blank?) && !project.devlog_draft&.media&.attached?
       project.devlog_draft&.destroy
       head :no_content
     elsif save(project, attrs)
