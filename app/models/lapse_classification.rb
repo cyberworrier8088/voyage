@@ -28,5 +28,16 @@ class LapseClassification < ApplicationRecord
     classification
   end
 
+  # A timelapse tagged while Lapse was still processing it has no length yet.
+  def self.refresh_durations!(project, timelapses)
+    tags = where(project: project, lapse_id: timelapses.map(&:id)).index_by(&:lapse_id)
+    timelapses.each do |timelapse|
+      tag = tags[timelapse.id]
+      next if tag.nil? || tag.duration_seconds == timelapse.duration.to_i
+
+      tag.update!(duration_seconds: timelapse.duration.to_i, recorded_at: timelapse.created_at)
+    end
+  end
+
   def set_by_staff? = classified_by_id.present? && classified_by_id != project.user_id
 end

@@ -83,7 +83,8 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
   end
 
   test "an art timelapse of an Aseprite session isn't counted twice" do
-    record_ship_hours(@project, seconds: 10 * 3600, art_seconds: 3 * 3600, lapse_seconds: 2 * 3600)
+    record_ship_hours(@project, seconds: 10 * 3600, art_seconds: 3 * 3600, lapse_seconds: 2 * 3600,
+                                art_overlap_seconds: 2 * 3600)
     @project.current_ship_snapshot.update!(window_start_at: 3.days.ago)
     LapseClassification.create!(project: @project, lapse_id: "tl-art", kind: :art, duration_seconds: 2 * 3600,
                                 recorded_at: 1.day.ago)
@@ -95,6 +96,66 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
     review = @project.hour_reviews.newest_first.first
     assert_equal 3 * 3600, review.art_seconds
     assert_equal 10.0, review.approved_hours
+  end
+
+  test "Aseprite time and a separate art timelapse add up" do
+    record_ship_hours(@project, seconds: 10 * 3600, art_seconds: 3 * 3600, lapse_seconds: 3 * 3600)
+    @project.current_ship_snapshot.update!(window_start_at: 3.days.ago)
+    LapseClassification.create!(project: @project, lapse_id: "tl-art", kind: :art, duration_seconds: 3 * 3600,
+                                recorded_at: 1.day.ago)
+    stub_lapse_project_timelapses([ lapse_row("tl-art", "Painting", duration: 3 * 3600, at: 1.day.ago) ])
+    sign_in_as @reviewer
+
+    approve
+    assert_redirected_to review_project_path(@project)
+    review = @project.hour_reviews.newest_first.first
+    assert_equal 6 * 3600, review.art_seconds
+    assert_equal 5.7, review.approved_hours
+  end
+
+  test "typing the maximum shown approves it even when it rounds the same as the tracked hours" do
+    record_ship_hours(@project, seconds: 36_000, art_seconds: 10_804)
+    @project.current_ship_snapshot.update!(window_start_at: 3.days.ago)
+    sign_in_as @reviewer
+
+    approve(approved_hours: "10.0", hours_justification: "Matches the commits.")
+    assert_redirected_to review_project_path(@project)
+    review = @project.hour_reviews.newest_first.first
+    assert_equal review.max_approvable_seconds, review.approved_seconds
+    assert_operator review.approved_seconds, :<, 36_000
+  end
+
+  test "approving uses a timelapse's length from Lapse when it was tagged before Lapse finished processing it" do
+    record_ship_hours(@project, seconds: 10 * 3600, lapse_seconds: 6 * 3600)
+    @project.current_ship_snapshot.update!(window_start_at: 3.days.ago)
+    LapseClassification.create!(project: @project, lapse_id: "tl-art", kind: :art, duration_seconds: 0,
+                                recorded_at: 1.day.ago)
+    stub_lapse_project_timelapses([ lapse_row("tl-art", "Drawing", duration: 6 * 3600, at: 1.day.ago) ])
+    sign_in_as @reviewer
+
+    approve
+    assert_redirected_to review_project_path(@project)
+    review = @project.hour_reviews.newest_first.first
+    assert_equal 6 * 3600, review.art_seconds
+    assert_equal 5.7, review.approved_hours
+  end
+
+  test "a staff correction after retagging an art timelapse as hardware can raise the hours past the old cap" do
+    record_ship_hours(@project, seconds: 10 * 3600, lapse_seconds: 6 * 3600)
+    @project.current_ship_snapshot.update!(window_start_at: 3.days.ago)
+    tag = LapseClassification.create!(project: @project, lapse_id: "tl-art", kind: :art,
+                                      duration_seconds: 6 * 3600, recorded_at: 1.day.ago)
+    stub_lapse_project_timelapses([ lapse_row("tl-art", "Wiring", duration: 6 * 3600, at: 1.day.ago) ])
+    sign_in_as @reviewer
+    approve
+    review = @project.hour_reviews.newest_first.first
+    assert_equal 5.7, review.approved_hours
+
+    tag.update!(kind: :hardware)
+    assert review.correct_hours!(seconds: 10 * 3600, by: create_user(role: :admin), reason: "Hardware, not art.",
+                                 member_reason: "Your timelapse was wiring, so all of it counts.")
+    assert_equal 0, review.reload.art_seconds
+    assert_equal 10 * 3600, review.computed_seconds
   end
 
   test "art timelapses count the time Hackatime counted for them, not their length on Lapse" do
@@ -130,7 +191,7 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
   end
 
   test "a ship fetched before art time was tracked has to be fetched again" do
-    @project.current_ship_snapshot.update!(art_seconds: nil)
+    @project.current_ship_snapshot.update!(art_overlap_seconds: nil)
     sign_in_as @reviewer
 
     approve

@@ -838,6 +838,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_020000) do
     t.datetime "window_start_at", null: false
     t.integer "art_seconds"
     t.integer "lapse_seconds"
+    t.integer "art_overlap_seconds"
     t.index ["project_id", "created_at"], name: "index_ship_snapshots_on_project_id_and_created_at"
     t.index ["verdict", "project_id"], name: "index_ship_snapshots_on_verdict_and_project_id"
   end

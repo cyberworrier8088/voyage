@@ -1121,7 +1121,7 @@ class Project < ApplicationRecord
     return if snapshot.window_start_at == start
 
     snapshot.update!(window_start_at: start, tracked_seconds: 0, ai_seconds: nil, art_seconds: nil,
-                     lapse_seconds: nil, fetched_at: nil, fetch_error: nil)
+                     lapse_seconds: nil, art_overlap_seconds: nil, fetched_at: nil, fetch_error: nil)
   end
 
   # The entries paid, possibly none for a reship; nil if a race with the verdict, webhook, or a revert released it first.

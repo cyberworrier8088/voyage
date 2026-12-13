@@ -85,7 +85,9 @@ module Hackatime
 
       body = get("/api/v1/users/#{ERB::Util.url_encode(account.to_s)}/stats", params)
       languages = body.is_a?(Hash) ? body.dig("data", "languages") : nil
-      Array(languages).each_with_object(Hash.new(0)) do |row, totals|
+      raise Error, "Hackatime answered without a language breakdown" unless languages.is_a?(Array)
+
+      languages.each_with_object(Hash.new(0)) do |row, totals|
         totals[row["name"].to_s] += row["total_seconds"].to_i if row.is_a?(Hash)
       end
     end

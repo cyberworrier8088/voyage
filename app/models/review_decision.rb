@@ -143,7 +143,11 @@ class ReviewDecision
   end
 
   def hour_review
-    @hour_review ||= project.next_hour_review(reviewer: reviewer, ai_reduced: ai_reduced?).tap do |review|
+    return @hour_review if @hour_review
+
+    # The art figure reads stored timelapse lengths, so they're brought up to date before the hours are worked out.
+    LapseClassification.refresh_durations!(project, lapse_result.timelapses) if approving? && lapse_result.ok?
+    @hour_review = project.next_hour_review(reviewer: reviewer, ai_reduced: ai_reduced?).tap do |review|
       review.approved_seconds = typed_seconds(review) || review.computed_seconds
       review.justification = hours_justification.presence
       review.alternate_tracking = alternate_tracking.presence
@@ -203,9 +207,10 @@ class ReviewDecision
     return nil if approved_hours.blank?
 
     seconds = (approved_hours.to_f * 3600).round
+    # The maximum comes before tracked: the two can share a tenth, and only the maximum can be approved.
     return review.computed_seconds if same_tenth?(seconds, review.computed_seconds)
-    return review.tracked_seconds if same_tenth?(seconds, review.tracked_seconds)
     return review.max_approvable_seconds if same_tenth?(seconds, review.max_approvable_seconds)
+    return review.tracked_seconds if same_tenth?(seconds, review.tracked_seconds)
 
     seconds
   end
@@ -245,8 +250,7 @@ class ReviewDecision
   # An unfetched snapshot reads as 0h, which must not be approved by accident.
   def hours_must_be_fetched
     return if project.blank? || linked_names.none?
-    # Snapshots fetched before art time was tracked have no art figure.
-    return if snapshot&.fetched? && !snapshot.art_seconds.nil?
+    return if snapshot&.fetched? && snapshot.art_figures_fetched?
 
     errors.add(:base, "The Hackatime hours for this ship haven't been fetched" \
                       "#{snapshot&.failed? ? " (#{snapshot.fetch_error})" : ""}. Fetch them first.")
@@ -256,7 +260,7 @@ class ReviewDecision
   def timelapses_must_be_classified
     return if project.blank? || snapshot.blank?
 
-    result = Lapse::ProjectTimelapses.call(project)
+    result = lapse_result
     unless result.ok?
       return errors.add(:base, "Couldn't reach Lapse to check the timelapse tags (#{result.error}). Try again.")
     end
@@ -268,6 +272,8 @@ class ReviewDecision
     errors.add(:base, "#{untagged} #{"timelapse".pluralize(untagged)} in this ship " \
                       "#{untagged == 1 ? "isn't" : "aren't"} tagged. Tag them in the Lapses tab.")
   end
+
+  def lapse_result = @lapse_result ||= Lapse::ProjectTimelapses.call(project)
 
   def moved_hours_must_be_justified
     return if project.blank?

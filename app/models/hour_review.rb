@@ -117,6 +117,11 @@ class HourReview < ApplicationRecord
     was = approved_seconds
     assign_attributes(approved_seconds: seconds, corrected_at: Time.current, corrected_by: by,
                       correction_reason: reason)
+    # A timelapse retagged since approval changes the cap the correction is checked against.
+    if ship_snapshot&.art_figures_fetched?
+      self.art_seconds = ship_snapshot.window_art_seconds
+      recompute
+    end
     unless valid?
       restore_attributes
       return false

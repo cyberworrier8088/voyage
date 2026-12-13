@@ -23,11 +23,7 @@ module Hackatime
       return failure("#{@user.display_name} has not connected Hackatime") unless @user.hackatime_connected?
       return failure("no Hackatime account id on file") if @user.hackatime_user_id.blank?
 
-      rows = @snapshot.link_names.map do |name|
-        { "name" => name, "seconds" => seconds_for(name), "ai_seconds" => seconds_for(name, ai: true),
-          "art_seconds" => art_seconds_for(name), "lapse_seconds" => seconds_for(name, categories: HackatimeLink::LAPSE_CATEGORIES) }
-      end
-      @snapshot.record_fetch!(rows)
+      @snapshot.record_fetch!(@snapshot.link_names.map { |name| row_for(name) })
       Result.new(ok: true, error: nil)
     rescue Client::Unauthorized => e
       @user.disconnect_hackatime!
@@ -37,6 +33,17 @@ module Hackatime
     end
 
     private
+
+    # Each filtered total counts overlapping heartbeats once, so art and timelapse time minus their combined total
+    # is the time both recorded.
+    def row_for(name)
+      lapse = seconds_for(name, categories: HackatimeLink::LAPSE_CATEGORIES)
+      design = seconds_for(name, categories: HackatimeLink::ART_CATEGORIES)
+      both = seconds_for(name, categories: HackatimeLink::ART_CATEGORIES + HackatimeLink::LAPSE_CATEGORIES)
+      { "name" => name, "seconds" => seconds_for(name), "ai_seconds" => seconds_for(name, ai: true),
+        "art_seconds" => art_seconds_for(name), "lapse_seconds" => lapse,
+        "art_overlap_seconds" => (design + lapse - both).clamp(0, [ design, lapse ].min) }
+    end
 
     def seconds_for(name, ai: false, categories: (HackatimeLink::AI_CATEGORIES if ai))
       total = client.stats_seconds(@user.hackatime_user_id, projects: [ name ],
