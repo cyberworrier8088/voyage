@@ -607,6 +607,7 @@ class Project < ApplicationRecord
     elsif passed
       release_reward! || ((submitted? || approved?) && Notices.integrity_passed(self))
     else
+      ReviewPayout.void_for!(self, reason: "The fraud check failed.")
       removed = withhold_reward!(reason: "The integrity check did not pass after the reward was paid.")
       flag_for_failed_integrity!
       # A draft or rejected project has no review left to wait for, and nothing is removed from it.
@@ -786,6 +787,7 @@ class Project < ApplicationRecord
         ship&.update!(verdict: :reverted)
 
         review&.update!(reverted_at: Time.current, reverted_by_id: actor&.id)
+        ReviewPayout.void_for!(self, reason: "The approval was reverted.", hour_review: review, ship_snapshot: ship)
         removed_record = nil unless review&.id == target&.id
 
         since = review&.created_at || events.where(kind: :approved).maximum(:created_at)
@@ -1022,8 +1024,9 @@ class Project < ApplicationRecord
 
       details = details.to_h.stringify_keys
       details["hour_review_id"] = review.id if review
-      events.create!(actor: reviewer, kind: verdict, body: body, visibility: :shared,
-                     details: details.presence)
+      decision = events.create!(actor: reviewer, kind: verdict, body: body, visibility: :shared,
+                                details: details.presence)
+      ReviewPayout.record!(decision)
       events.create!(actor: reviewer, kind: :justified, body: justification,
                      visibility: :internal) if justification.present?
     end
@@ -1122,6 +1125,7 @@ class Project < ApplicationRecord
     end
 
     unless entries.nil?
+      ReviewPayout.release_for!(self)
       export_hours!
       # The review round is the subject, so each approved reship of one project counts as its own ship.
       round = hour_reviews.live.newest_first.first

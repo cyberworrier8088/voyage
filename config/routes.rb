@@ -210,6 +210,7 @@ Rails.application.routes.draw do
       end
     end
     resources :returns, only: [ :update ]
+    resource :earnings, only: [ :show ]
     resource :bulk_assignment, only: :create
   end
 
@@ -248,6 +249,10 @@ Rails.application.routes.draw do
     get "stats" => "stats#show"
     get "audit_log" => "audit_log#index"
     resources :rsvps, only: :index
+    resources :reviewer_payouts, only: :index do
+      post :pay, on: :collection
+      post :spot_check, on: :member
+    end
     resources :campaigns do
       member do
         post :publish

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -689,6 +689,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
     t.index ["slot"], name: "index_rainbows_on_slot", unique: true
   end
 
+  create_table "review_payouts", force: :cascade do |t|
+    t.bigint "reviewer_id", null: false
+    t.bigint "project_id", null: false
+    t.bigint "project_event_id", null: false
+    t.bigint "ship_snapshot_id"
+    t.bigint "hour_review_id"
+    t.integer "verdict", null: false
+    t.integer "devlog_count", default: 0, null: false
+    t.integer "seconds", default: 0, null: false
+    t.boolean "base_only", default: false, null: false
+    t.integer "cents", null: false
+    t.datetime "released_at"
+    t.integer "spot_check", default: 0, null: false
+    t.bigint "spot_checked_by_id"
+    t.datetime "spot_checked_at"
+    t.datetime "voided_at"
+    t.string "void_reason"
+    t.datetime "paid_at"
+    t.bigint "paid_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["hour_review_id"], name: "index_review_payouts_on_hour_review_id"
+    t.index ["paid_by_id"], name: "index_review_payouts_on_paid_by_id"
+    t.index ["project_event_id"], name: "index_review_payouts_on_project_event_id", unique: true
+    t.index ["project_id"], name: "index_review_payouts_on_project_id"
+    t.index ["reviewer_id", "paid_at"], name: "index_review_payouts_on_reviewer_id_and_paid_at"
+    t.index ["reviewer_id"], name: "index_review_payouts_on_reviewer_id"
+    t.index ["ship_snapshot_id"], name: "index_review_payouts_on_ship_snapshot_id"
+    t.index ["spot_checked_by_id"], name: "index_review_payouts_on_spot_checked_by_id"
+  end
+
   create_table "review_returns", force: :cascade do |t|
     t.text "corrected_justification"
     t.datetime "created_at", null: false
@@ -1317,6 +1348,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
   add_foreign_key "project_events", "users", column: "actor_id", on_delete: :nullify
   add_foreign_key "projects", "users"
   add_foreign_key "projects", "users", column: "claimed_by_id", on_delete: :nullify
+  add_foreign_key "review_payouts", "hour_reviews", on_delete: :nullify
+  add_foreign_key "review_payouts", "project_events", on_delete: :cascade
+  add_foreign_key "review_payouts", "projects", on_delete: :cascade
+  add_foreign_key "review_payouts", "ship_snapshots", on_delete: :nullify
+  add_foreign_key "review_payouts", "users", column: "paid_by_id", on_delete: :nullify
+  add_foreign_key "review_payouts", "users", column: "reviewer_id", on_delete: :cascade
+  add_foreign_key "review_payouts", "users", column: "spot_checked_by_id", on_delete: :nullify
   add_foreign_key "review_returns", "hour_reviews"
   add_foreign_key "review_returns", "users", column: "requested_by_id"
   add_foreign_key "review_skips", "projects", on_delete: :cascade
