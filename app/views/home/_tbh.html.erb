@@ -10,7 +10,7 @@
         <ol class="fishing__help">
           <li>Click the tbh to earn tbhs. It says yippee.</li>
           <li>Spend your tbhs on upgrades in the tbh shop.</li>
-          <li>Prestige to reset your progress but give a permanent upgrade on your tbh production.</li>
+          <li>Prestige to reset your progress. Each prestige point adds <%= (TbhGame::PRESTIGE_BONUS * 100).round %>% to everything you earn on the tbh clicker.</li>
         </ol>
       <% end %>
       <div class="tbh-panel__quantity" role="group" aria-label="How many to buy">
@@ -46,13 +46,13 @@
   </section>
 
   <section class="tbh-prestige" role="tabpanel" id="tbh-panel-prestige" aria-labelledby="tbh-tab-prestige" data-tabs-target="panel" data-tab="prestige" hidden>
-    <p class="tbh-prestige__text">Prestige resets your tbhs, producers and upgrades. Each prestige point adds <%= (TbhGame::PRESTIGE_BONUS * 100).round %>% to everything you earn.</p>
+    <p class="tbh-prestige__text">Prestige resets your tbhs, producers and upgrades. Each prestige point adds <%= (TbhGame::PRESTIGE_BONUS * 100).round %>% to everything you earn on the tbh clicker.</p>
     <p class="tbh-prestige__lifetime">Lifetime tbhs: <span data-tbh-target="lifetime"><%= tbh_number(game.lifetime) %></span></p>
     <p class="tbh-prestige__lifetime">Next point in <span data-tbh-target="toNextPrestige"><%= tbh_number(game.tbhs_to_next_prestige) %></span> more tbhs.</p>
     <button type="button" class="key key--gold key--sm key--block" data-action="tbh#prestige" data-tbh-target="prestige" <%= "disabled" if game.prestige_gain.zero? %>>
       Prestige for <span data-tbh-target="prestigeGain"><%= game.prestige_gain %></span> points
     </button>
-    <span class="chip chip--gold text-sm tbh-prestige__bonus" data-tbh-target="bonus" <%= "hidden" if game.prestige.zero? %>><span>+<span data-field="bonus"><%= (game.prestige * TbhGame::PRESTIGE_BONUS * 100).round %></span>% to everything</span></span>
+    <span class="chip chip--gold text-sm tbh-prestige__bonus" data-tbh-target="bonus" <%= "hidden" if game.prestige.zero? %>><span>+<span data-field="bonus"><%= (game.prestige * TbhGame::PRESTIGE_BONUS * 100).round %></span>% to tbhs</span></span>
   </section>
 
   <section role="tabpanel" id="tbh-panel-top" aria-labelledby="tbh-tab-top" data-tabs-target="panel" data-tab="top" hidden>
