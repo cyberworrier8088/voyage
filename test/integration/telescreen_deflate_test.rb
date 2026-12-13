@@ -147,6 +147,34 @@ class TelescreenDeflateTest < ActionDispatch::IntegrationTest
     assert_not @project.reward_released?
   end
 
+  test "a reviewer an admin tags on the flagged ship approves the deduction" do
+    approve!
+    post_outcome(hours: 4)
+    reviewer = create_reviewer
+    sign_in_as(@admin)
+    patch review_project_assignment_path(@project), params: { assignment: { reviewer_ids: [ reviewer.id ] } }
+
+    sign_in_as(reviewer)
+    get review_project_path(@project)
+    assert_select "input[name='deduction[hours]'][value='6.0']"
+    approve_deduction("6.0")
+
+    assert @project.integrity_passed?
+    assert @project.reward_released?
+    assert_equal 6.0, @project.approved_hours
+  end
+
+  test "the owner can't approve a deduction on their own project, even as an admin" do
+    @project.user.update!(role: :admin)
+    approve!(by: create_user(admin: true))
+    post_outcome(hours: 4)
+
+    sign_in_as(@project.user)
+    approve_deduction("6.0")
+
+    assert @project.integrity_deduction_pending?
+  end
+
   test "zero or absent hours to deflate pass the check as before" do
     approve!
     post_outcome(hours: 0)

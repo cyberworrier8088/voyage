@@ -625,6 +625,11 @@ class Project < ApplicationRecord
 
   def deduction_approvable? = integrity_deduction_pending? && awaiting_release? && !deleted?
 
+  # An admin, or a reviewer an admin tagged after the flag; never the owner.
+  def deduction_approvable_by?(user)
+    deduction_approvable? && user.present? && user.id != user_id && (user.admin? || tagged_since_flag?(user))
+  end
+
   def proposed_deduction_seconds
     round = hour_reviews.live.newest_first.first
     [ round.approved_seconds - integrity_deflate_seconds.to_i, 0 ].max if round
@@ -636,6 +641,7 @@ class Project < ApplicationRecord
   def approve_deduction!(actor:, seconds:)
     error = with_lock do
       next "There's no deduction waiting for approval." unless deduction_approvable?
+      next "Only an admin, or a reviewer an admin tagged, can approve this deduction." unless deduction_approvable_by?(actor)
 
       round = hour_reviews.live.newest_first.first
       next "There's no approved round to correct." unless round

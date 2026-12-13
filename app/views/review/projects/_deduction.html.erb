@@ -3,11 +3,10 @@
   <p class="text-sm text-ink-700">
     Fraud review proposed removing <%= project.hours(project.integrity_deflate_seconds) %> hours.
     <% unless project.deduction_approvable? %>
-      An admin can approve it once the ship is approved.
+      It can be approved once the ship is approved.
     <% end %>
   </p>
-  <% if project.deduction_approvable? && current_user.admin? && project.user_id != current_user.id &&
-        (proposed = project.proposed_deduction_seconds) %>
+  <% if project.deduction_approvable_by?(current_user) && (proposed = project.proposed_deduction_seconds) %>
     <%= form_with url: review_project_deduction_path(project), method: :post, scope: :deduction, class: "mt-3 space-y-3",
           data: { turbo_confirm: "Approve this deduction and release the payout?" } do |form| %>
       <%= render Ui::FieldComponent.new(form: form, name: :hours, as: :number_field, required: true,
