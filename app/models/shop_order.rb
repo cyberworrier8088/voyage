@@ -99,7 +99,7 @@ class ShopOrder < ApplicationRecord
                               "Add a shipping address in #{label}, or switch back to the #{home} shop.")
       return order
     end
-    if !order.region_mismatch? && order.shipping_address.blank?
+    if !order.region_mismatch? && !user.address_on_file?
       unless item.tutorial_reward?
         order.errors.add(:base, "You have no shipping address. Add one to place this order.")
         return order
@@ -246,13 +246,18 @@ class ShopOrder < ApplicationRecord
 
   # A nil actor is the automatic review.
   def approve!(actor:)
+    held_for_hackatime = false
     with_lock do
       return false unless placed? || on_hold?
       return false if user.restriction_reason || !user.id_verified?
+      return false if on_hold? && !take_address_on_file
 
-      update!(status: :approved, approved_by: actor, approved_at: Time.current)
+      held_for_hackatime = on_hold? && hold_reason == NO_HACKATIME
+      self.released_at ||= Time.current if on_hold? && placement_hold?
+      update!(status: :approved, hold_reason: nil, approved_by: actor, approved_at: Time.current)
       AdminAction.record(actor: actor, target: self, action: "order.approved")
     end
+    user.sync_hackatime_notice! if held_for_hackatime
     Notices.order_approved(self) if actor
     true
   end
@@ -273,10 +278,14 @@ class ShopOrder < ApplicationRecord
     unannounced = false
     with_lock do
       return false unless on_hold?
+      unless take_address_on_file
+        # A Hackatime hold keeps its reason, so an address arriving later doesn't release it.
+        update!(hold_reason: NO_ADDRESS, held_by: nil) unless hold_reason.in?([ NO_ADDRESS, NO_HACKATIME ])
+        return false
+      end
 
       unannounced = hold_reason == NO_HACKATIME
-      # Only a hold from placement delayed the stickers email; moving released_at on a later hold would resend it.
-      self.released_at ||= Time.current if hold_reason.in?([ NO_HACKATIME, NO_ADDRESS ])
+      self.released_at ||= Time.current if placement_hold?
       update!(status: released_status, hold_reason: nil)
       AdminAction.record(actor: actor, target: self, action: "order.released")
     end
@@ -284,6 +293,7 @@ class ShopOrder < ApplicationRecord
     if unannounced
       user.sync_hackatime_notice!
       Notices.order_placed(self)
+      ShopAutoApproveJob.perform_later(id) if placed?
     elsif announce
       Notices.order_released(self)
     end
@@ -316,13 +326,16 @@ class ShopOrder < ApplicationRecord
 
   # `note:` is the reason the buyer sees.
   def reject!(actor:, note: nil)
+    held_for_hackatime = false
     with_lock do
       return false unless status.in?(OPEN_STATUSES)
 
+      held_for_hackatime = on_hold? && hold_reason == NO_HACKATIME
       update!(status: :rejected, rejected_by: actor, rejected_at: Time.current, external_note: note.presence)
       return_stock!
       AdminAction.record(actor: actor, target: self, action: "order.rejected")
     end
+    user.sync_hackatime_notice! if held_for_hackatime
     true
   end
 
@@ -432,9 +445,11 @@ class ShopOrder < ApplicationRecord
   # `note:` is the reason the buyer sees. `internal_reason:` is staff-only.
   # A fulfilled order's item has left the warehouse, so its stock stays taken.
   def refund!(actor:, note: nil, internal_reason: nil)
+    held_for_hackatime = false
     with_lock do
       return false unless refundable?
 
+      held_for_hackatime = on_hold? && hold_reason == NO_HACKATIME
       shipped = fulfilled?
       update!(status: :refunded, refunded_by: actor, refunded_at: Time.current, external_note: note.presence)
       return_stock! unless shipped
@@ -442,6 +457,7 @@ class ShopOrder < ApplicationRecord
                          changes: { "internal_reason" => internal_reason.presence,
                                     "reason" => (note.presence if shipped), "was_fulfilled" => (true if shipped) }.compact)
     end
+    user.sync_hackatime_notice! if held_for_hackatime
     true
   end
 
@@ -468,6 +484,23 @@ class ShopOrder < ApplicationRecord
   end
 
   private
+
+  # Tutorial stickers are the only order placed without an address, and a Hackatime or ban hold can replace that hold.
+  # Only a hold from placement delayed the stickers email; moving released_at on a later hold would resend it.
+  # A ban hold that replaced the Hackatime hold keeps the placement's held_at, so it counts as from placement too.
+  def placement_hold?
+    hold_reason.in?([ NO_HACKATIME, NO_ADDRESS ]) || (held_at.present? && held_at <= created_at + 1.minute)
+  end
+
+  def take_address_on_file
+    return true unless shop_item.tutorial_reward? && !region_mismatch?
+    return true if AdminAction.exists?(target: self, action: "order.shipping_changed")
+    return false unless user.address_on_file?
+
+    self.shipping_name = user.shipping_name
+    self.shipping_address = user.address_lines.join("\n")
+    true
+  end
 
   def released_status
     return :awaiting_verification unless user.id_verified?
