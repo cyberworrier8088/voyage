@@ -88,7 +88,7 @@ class DevlogsController < ApplicationController
       return false
     end
 
-    @classify = chosen_kinds(chosen)
+    @classify = chosen_kinds(chosen, devlog)
     if @classify.nil?
       devlog.errors.add(:base, "Choose art, hardware or other for each timelapse.")
       return false
@@ -98,11 +98,13 @@ class DevlogsController < ApplicationController
     true
   end
 
-  # Nil when a timelapse has neither a kind in the form nor one saved already.
-  def chosen_kinds(chosen)
+  # Nil when a newly added timelapse has neither a kind in the form nor one saved already. Ones attached before
+  # tagging existed are left for the reviewer.
+  def chosen_kinds(chosen, devlog)
     given = params.dig(:devlog, :lapse_kinds)
     given = given.respond_to?(:to_unsafe_h) ? given.to_unsafe_h : {}
     saved = LapseClassification.where(lapse_id: chosen.map(&:id)).pluck(:lapse_id).to_set
+    saved.merge(devlog.timelapses.map(&:lapse_id)) if devlog.persisted?
 
     chosen.filter_map do |timelapse|
       kind = given[timelapse.id]

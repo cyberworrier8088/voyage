@@ -9,7 +9,8 @@ module Review
 
       timelapse = Lapse::ProjectTimelapses.call(project).timelapses.find { |t| t.id == params[:lapse_id].to_s }
       LapseClassification.record!(project: project, timelapse: timelapse, kind: kind, by: current_user) if timelapse
-      redirect_to review_project_lapses_path(project)
+      # The whole page, since the tag changes the hours in the decision form.
+      redirect_to review_project_path(project, pane: "lapses")
     end
   end
 end

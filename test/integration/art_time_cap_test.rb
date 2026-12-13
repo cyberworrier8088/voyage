@@ -47,8 +47,10 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#review_lapses", text: /Tag 1 timelapse from this ship/
 
     post review_project_lapse_classifications_path(@project), params: { lapse_id: "tl-art", kind: "art" }
-    assert_redirected_to review_project_lapses_path(@project)
+    assert_redirected_to review_project_path(@project, pane: "lapses")
     follow_redirect!
+    assert_select "#pane-panel-lapses:not([hidden])"
+    get review_project_lapses_path(@project)
     save_artifact("review_lapses_tagged")
     assert_select "button[aria-pressed=true]", text: "Art"
     assert_select "turbo-frame#review_lapses", text: /Tagged by/
@@ -78,6 +80,15 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
     approve
     assert_redirected_to review_project_path(@project)
     assert_equal 10.0, @project.hour_reviews.newest_first.first.approved_hours
+  end
+
+  test "a ship fetched before art time was tracked has to be fetched again" do
+    @project.current_ship_snapshot.update!(art_seconds: nil)
+    sign_in_as @reviewer
+
+    approve
+    assert_response :unprocessable_entity
+    assert_select "body", text: /haven't been fetched/
   end
 
   test "Lapse being down blocks approval rather than skipping the check" do
@@ -135,5 +146,12 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
     assert_redirected_to project_path(@project)
     assert_equal "art", LapseClassification.find_by!(lapse_id: "tl-a").kind
     assert_equal "hardware", LapseClassification.find_by!(lapse_id: "tl-b").kind
+
+    devlog = @project.devlogs.newest_first.first
+    LapseClassification.where(lapse_id: "tl-a").delete_all
+    @project.update_columns(status: Project.statuses[:rejected])
+    patch project_devlog_path(@project, devlog),
+          params: { devlog: { body: "#{body} Edited.", lapse_ids: %w[tl-a tl-b] } }
+    assert_redirected_to project_path(@project, anchor: "devlog_#{devlog.id}")
   end
 end

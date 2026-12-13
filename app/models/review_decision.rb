@@ -245,7 +245,8 @@ class ReviewDecision
   # An unfetched snapshot reads as 0h, which must not be approved by accident.
   def hours_must_be_fetched
     return if project.blank? || linked_names.none?
-    return if snapshot&.fetched?
+    # Snapshots fetched before art time was tracked have no art figure.
+    return if snapshot&.fetched? && !snapshot.art_seconds.nil?
 
     errors.add(:base, "The Hackatime hours for this ship haven't been fetched" \
                       "#{snapshot&.failed? ? " (#{snapshot.fetch_error})" : ""}. Fetch them first.")

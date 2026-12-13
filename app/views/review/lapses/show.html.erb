@@ -48,7 +48,8 @@
                 <% current = classification&.kind == kind %>
                 <%= render Ui::ButtonComponent.new(current ? :sky : :ghost, size: :sm, label: kind.capitalize,
                       href: review_project_lapse_classifications_path(@project), method: :post,
-                      params: { lapse_id: timelapse.id, kind: kind }, aria: { pressed: current }) %>
+                      params: { lapse_id: timelapse.id, kind: kind }, aria: { pressed: current },
+                      form: { data: { turbo_frame: "_top" } }) %>
               <% end %>
               <span class="text-xs text-ink-500">
                 <% if classification.nil? %>
