@@ -163,7 +163,9 @@ Rails.application.routes.draw do
       post :ship
     end
     resources :devlogs, only: [ :create, :edit, :update, :destroy ]
-    resource :devlog_draft, only: :update
+    resource :devlog_draft, only: :update do
+      resources :attachments, only: [ :create, :destroy ], controller: "devlog_draft_attachments"
+    end
     resource :devlog_payout, only: :show
     resources :lapse_timelapses, only: :index
     resource :checks, only: [ :show, :create ], controller: "project_checks"

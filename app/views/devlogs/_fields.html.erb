@@ -14,13 +14,17 @@
                 action: "keydown->markdown-toolbar#submitShortcut input->devlog-composer#count", **autosave_data }) %>
 
   <ul class="composer__files" data-devlog-composer-target="files" hidden></ul>
+  <% if autosave %>
+    <%= render "devlog_drafts/media", project: devlog.project, draft: devlog.project.devlog_draft %>
+  <% end %>
 
   <div class="composer__tools">
     <%= render "projects/markdown_bar" %>
     <span class="composer__divider" aria-hidden="true"></span>
     <%= f.file_field :media, multiple: true, include_hidden: false, accept: Devlog::MEDIA_TYPES.join(","),
           class: "composer__file", aria: { invalid: (true if media_errors.any?) },
-          data: { controller: "dropzone", devlog_composer_target: "media", action: "change->devlog-composer#listFiles" } %>
+          data: { controller: "dropzone", devlog_composer_target: "media", action: "change->devlog-composer#listFiles",
+                  **(autosave ? { autosave_target: "media" } : {}) } %>
     <label for="devlog_media" class="composer__tool" title="Up to <%= Devlog::MEDIA_MAX_COUNT %> images or videos, <%= Devlog::MEDIA_MAX_BYTES / 1.megabyte %> MB each. You can also drop or paste them.">
       <%= render Ui::IconComponent.new(:plus) %> Media
     </label>
