@@ -60,8 +60,12 @@ export default class extends Controller {
     if (event.defaultPrevented || !this.#takesPaste(event.target)) return
     // Office apps put a picture of the copied text on the clipboard alongside the text itself.
     if (this.#isTextField(event.target) && event.clipboardData?.types.includes("text/plain")) return
-    // A paste aimed at a text field mustn't silently replace a file already chosen here.
-    if (this.#isTextField(event.target) && !this.element.multiple && this.element.files.length > 0) return
+    // A paste aimed at a text field mustn't silently replace a file already chosen here, or fall through to
+    // another file input in the same form.
+    if (this.#isTextField(event.target) && !this.element.multiple && this.element.files.length > 0) {
+      event.preventDefault()
+      return
+    }
 
     if (this.#assign(this.#clipboardFiles(event.clipboardData))) event.preventDefault()
   }

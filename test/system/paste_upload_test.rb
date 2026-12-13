@@ -39,9 +39,8 @@ class PasteUploadSystemTest < ApplicationSystemTestCase
     visit edit_project_path(@project)
     paste_image_on_body("cover.png")
 
-    prevented = paste_image_on("#project_description", "other.png")
+    paste_image_on("#project_description", "other.png")
 
-    assert_not prevented
     assert_equal "cover.png", page.evaluate_script("document.getElementById('project_screenshot').files[0]?.name")
   end
 
