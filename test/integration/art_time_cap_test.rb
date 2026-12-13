@@ -1,0 +1,139 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class ArtTimeCapTest < ActionDispatch::IntegrationTest
+  MINE_URL = "https://api.lapse.hackclub.com/api/timelapse/myPublishedTimelapses"
+
+  setup do
+    @maker = create_user(username: "bramric", hackatime_user_id: "4821", lapse_access_token: "lp_token",
+                         lapse_token_expires_at: 1.day.from_now)
+    @project = create_shipped_project(user: @maker, hackatime_names: %w[alpha])
+    record_ship_hours(@project, seconds: 10 * 3600)
+    @project.current_ship_snapshot.update!(window_start_at: 3.days.ago)
+    @window = @project.current_ship_snapshot.window
+    @reviewer = create_reviewer
+  end
+
+  def lapse_row(id, name, duration:, at: @window.begin + 1.hour)
+    { id: id, name: name, createdAt: at.to_f * 1000, visibility: "PUBLIC", duration: duration,
+      playbackUrl: "https://cdn.lapse.example/#{id}.mp4", thumbnailUrl: "https://cdn.lapse.example/#{id}.jpg",
+      private: { hackatimeProject: "alpha" } }
+  end
+
+  def approve(**fields)
+    post review_project_decision_path(@project), params: {
+      review_decision: { verdict: "approve", message: "Approved.", justification: "Commits check out.",
+                         technical_features: "A sprite editor." }.merge(fields)
+    }
+  end
+
+  def save_artifact(name)
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/#{name}.html"), response.body)
+  end
+
+  test "an untagged timelapse in the ship blocks approval until a reviewer tags it, then art is capped at 30%" do
+    stub_lapse_project_timelapses([ lapse_row("tl-art", "Drawing the tiles", duration: 6 * 3600),
+                                    lapse_row("tl-old", "Last month", duration: 3600, at: @window.begin - 1.day) ])
+    sign_in_as @reviewer
+
+    approve
+    assert_response :unprocessable_entity
+    assert_select "body", text: /1 timelapse in this ship isn't tagged/
+
+    get review_project_lapses_path(@project)
+    assert_select ".review-lapses__item", count: 2
+    assert_select "turbo-frame#review_lapses", text: /Tag 1 timelapse from this ship/
+
+    post review_project_lapse_classifications_path(@project), params: { lapse_id: "tl-art", kind: "art" }
+    assert_redirected_to review_project_lapses_path(@project)
+    follow_redirect!
+    save_artifact("review_lapses_tagged")
+    assert_select "button[aria-pressed=true]", text: "Art"
+    assert_select "turbo-frame#review_lapses", text: /Tagged by/
+
+    approve(approved_hours: "10")
+    assert_response :unprocessable_entity
+    assert_select "body", text: /Art time can be at most 30% of the approved hours/
+
+    approve
+    assert_redirected_to review_project_path(@project)
+    review = @project.hour_reviews.newest_first.first
+    assert_equal 6 * 3600, review.art_seconds
+    # 4h of other work allows 4 * 3/7 = 1.71h of art.
+    assert_equal 4 * 3600 + HourReview.art_allowance(4 * 3600), review.approved_seconds
+    assert_in_delta 0.3, review.kept_art_seconds.to_f / review.approved_seconds, 0.001
+    assert_match(/Art cap \(30%\): 6.0h of art time .* reduced to 1.7h. Hours after the cap: 5.7h/,
+                 Airtable::YswsRow.new(review).fields[Airtable::YswsRow::DEFLATION_FIELD])
+  end
+
+  test "hardware timelapses and art under the cap count in full" do
+    stub_lapse_project_timelapses([ lapse_row("tl-hw", "Soldering", duration: 5 * 3600),
+                                    lapse_row("tl-sketch", "Sketch", duration: 3600) ])
+    sign_in_as @reviewer
+    post review_project_lapse_classifications_path(@project), params: { lapse_id: "tl-hw", kind: "hardware" }
+    post review_project_lapse_classifications_path(@project), params: { lapse_id: "tl-sketch", kind: "art" }
+
+    approve
+    assert_redirected_to review_project_path(@project)
+    assert_equal 10.0, @project.hour_reviews.newest_first.first.approved_hours
+  end
+
+  test "Lapse being down blocks approval rather than skipping the check" do
+    stub_request(:get, %r{/api/hackatime/timelapsesForProject}).to_return(status: 502, body: "down")
+    sign_in_as @reviewer
+
+    approve
+    assert_response :unprocessable_entity
+    assert_select "body", text: /Couldn't reach Lapse/
+  end
+
+  test "Aseprite and Blender time from Hackatime counts as art" do
+    @maker.update!(hackatime_access_token: "tok", hackatime_token_expires_at: 1.hour.from_now)
+    stub_request(:get, %r{/api/v1/users/4821/stats}).with(query: hash_including("features" => "languages"))
+      .to_return(status: 200, headers: { "Content-Type" => "application/json" },
+                 body: { data: { languages: [ { name: "Aseprite", total_seconds: 3 * 3600 },
+                                              { name: "Blender", total_seconds: 3600 },
+                                              { name: "Ruby", total_seconds: 4 * 3600 } ] } }.to_json)
+    stub_request(:get, %r{/api/v1/users/4821/stats}).with(query: hash_including("total_seconds" => "true"))
+      .to_return(status: 200, headers: { "Content-Type" => "application/json" }, body: { total_seconds: 8 * 3600 }.to_json)
+    sign_in_as @reviewer
+
+    post fetch_hours_review_project_path(@project)
+    assert_equal 4 * 3600, @project.current_ship_snapshot.reload.art_seconds
+
+    get review_project_path(@project)
+    save_artifact("review_art_summary")
+    assert_select "dt", text: "Art time"
+  end
+
+  test "a member tags each timelapse they attach, and can't change a reviewer's tag" do
+    stub_request(:get, MINE_URL).with(query: hash_including({}))
+      .to_return(status: 200, headers: { "Content-Type" => "application/json" },
+                 body: { ok: true, data: { timelapses: [ lapse_row("tl-a", "Tiles", duration: 3600),
+                                                         lapse_row("tl-b", "Case", duration: 1800) ],
+                                           nextCursor: nil } }.to_json)
+    LapseClassification.create!(project: @project, lapse_id: "tl-b", kind: :hardware, classified_by: @reviewer,
+                                duration_seconds: 1800, recorded_at: @window.begin + 1.hour)
+    @project.hackatime_links.first.update!(counted_seconds: 8.hours.to_i)
+    sign_in_as @maker
+
+    get project_lapse_timelapses_path(@project, selected: %w[tl-a tl-b])
+    save_artifact("lapse_picker_kinds")
+    assert_select "input[type=radio][name='devlog[lapse_kinds][tl-a]']", count: 3
+    assert_select "[data-lapse-id='tl-b']", text: /Hardware, set by a reviewer/
+
+    body = "Drew the tile set and printed the case for the handheld."
+    post project_devlogs_path(@project), params: { devlog: { body: body, lapse_ids: %w[tl-a tl-b] } }
+    assert_select "body", text: /Choose art, hardware or other for each timelapse/
+    assert_nil LapseClassification.find_by(lapse_id: "tl-a")
+
+    post project_devlogs_path(@project), params: {
+      devlog: { body: body, lapse_ids: %w[tl-a tl-b], lapse_kinds: { "tl-a" => "art", "tl-b" => "art" } }
+    }
+    assert_redirected_to project_path(@project)
+    assert_equal "art", LapseClassification.find_by!(lapse_id: "tl-a").kind
+    assert_equal "hardware", LapseClassification.find_by!(lapse_id: "tl-b").kind
+  end
+end

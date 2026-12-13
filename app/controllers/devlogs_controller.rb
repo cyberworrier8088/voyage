@@ -19,6 +19,7 @@ class DevlogsController < ApplicationController
     @devlog.media.attach(draft.media.blobs) if draft&.media&.attached?
 
     if choose_timelapses(@devlog) && @devlog.save
+      classify_timelapses
       draft&.destroy_keeping_media!
       # The streak sweep only pulls today's time at 18:00 and 23:00 local, so a late-night devlog would show no time until evening.
       StreaksBackfillJob.perform_later(current_user.id) if current_user.hackatime_connected?
@@ -36,6 +37,7 @@ class DevlogsController < ApplicationController
   def update
     chosen = choose_timelapses(@devlog)
     if chosen && @devlog.edit!(devlog_params)
+      classify_timelapses
       redirect_to project_path(@project, anchor: "devlog_#{@devlog.id}"), notice: "Devlog on #{@project.title.truncate(60)} was updated."
     else
       @devlog.assign_attributes(devlog_params.except(:media)) unless chosen
@@ -86,8 +88,33 @@ class DevlogsController < ApplicationController
       return false
     end
 
+    @classify = chosen_kinds(chosen)
+    if @classify.nil?
+      devlog.errors.add(:base, "Choose art, hardware or other for each timelapse.")
+      return false
+    end
+
     devlog.choose_timelapses(chosen)
     true
+  end
+
+  # Nil when a timelapse has neither a kind in the form nor one saved already.
+  def chosen_kinds(chosen)
+    given = params.dig(:devlog, :lapse_kinds)
+    given = given.respond_to?(:to_unsafe_h) ? given.to_unsafe_h : {}
+    saved = LapseClassification.where(lapse_id: chosen.map(&:id)).pluck(:lapse_id).to_set
+
+    chosen.filter_map do |timelapse|
+      kind = given[timelapse.id]
+      next [ timelapse, kind ] if LapseClassification.kind_names.include?(kind)
+      return nil unless saved.include?(timelapse.id)
+    end
+  end
+
+  def classify_timelapses
+    Array(@classify).each do |timelapse, kind|
+      LapseClassification.record!(project: @project, timelapse: timelapse, kind: kind, by: current_user)
+    end
   end
 
   def set_project = @project = current_user.projects.find(params[:project_id])

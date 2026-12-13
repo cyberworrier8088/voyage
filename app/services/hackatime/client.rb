@@ -75,6 +75,21 @@ module Hackatime
       total&.to_i
     end
 
+    # Seconds per language name. Hackatime ignores `filter_by_category` on this breakdown.
+    def language_seconds(account, projects:, start_date: nil, end_date: nil)
+      raise Error, "no Hackatime account id" if account.blank?
+
+      params = { features: "languages", filter_by_project: Array(projects).join(",") }
+      params[:start_date] = bound(start_date) if start_date.present?
+      params[:end_date] = bound(end_date) if end_date.present?
+
+      body = get("/api/v1/users/#{ERB::Util.url_encode(account.to_s)}/stats", params)
+      languages = body.is_a?(Hash) ? body.dig("data", "languages") : nil
+      Array(languages).each_with_object(Hash.new(0)) do |row, totals|
+        totals[row["name"].to_s] += row["total_seconds"].to_i if row.is_a?(Hash)
+      end
+    end
+
     # `consistent` false means the project endpoint likely ignored `start_date`; show as unverified, not hidden.
     def windowed(start_date: nil)
       projects = projects(start_date: start_date)

@@ -18,7 +18,7 @@ class ShipSnapshot < ApplicationRecord
   enum :verdict, { pending: 0, approved: 1, rejected: 2, reverted: 3 }, validate: true
 
   validates :tracked_seconds, numericality: { greater_than_or_equal_to: 0, only_integer: true }
-  validates :ai_seconds, numericality: { greater_than_or_equal_to: 0, only_integer: true },
+  validates :ai_seconds, :art_seconds, numericality: { greater_than_or_equal_to: 0, only_integer: true },
             allow_nil: true
 
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
@@ -54,6 +54,11 @@ class ShipSnapshot < ApplicationRecord
 
   def window_ai_seconds = [ ai_seconds.to_i, tracked_seconds ].min
 
+  def window = window_start_at...window_end_at
+
+  # Extension art time from Hackatime, plus the art-tagged timelapses recorded in this window.
+  def window_art_seconds = art_seconds.to_i + LapseClassification.art_seconds(project, window)
+
   def tracked_hours = hours(tracked_seconds)
 
   def ai_hours = hours(window_ai_seconds)
@@ -65,7 +70,7 @@ class ShipSnapshot < ApplicationRecord
   def relink!(names)
     return if names.sort == link_names.sort
 
-    update!(links: names.map { |name| { "name" => name } }, tracked_seconds: 0, ai_seconds: nil,
+    update!(links: names.map { |name| { "name" => name } }, tracked_seconds: 0, ai_seconds: nil, art_seconds: nil,
             fetched_at: nil, fetch_error: nil)
     ShipSnapshotFetchJob.perform_later(id)
   end
@@ -74,6 +79,7 @@ class ShipSnapshot < ApplicationRecord
     update!(links: rows,
             tracked_seconds: rows.sum { |row| row["seconds"].to_i },
             ai_seconds: rows.sum { |row| row["ai_seconds"].to_i },
+            art_seconds: rows.sum { |row| row["art_seconds"].to_i },
             fetched_at: Time.current, fetch_error: nil)
   end
 end

@@ -79,6 +79,7 @@ class ReviewDecision
     message: "is needed: no Hackatime project is linked so an alternative hour justification must be listed."
   }, if: -> { approving? && project && linked_names.none? }
   validate :hours_must_be_fetched, if: :approving?
+  validate :timelapses_must_be_classified, if: :approving?
   validate :hardware_must_be_confirmed, if: :hardware_gated?
   validate :rejection_must_add_to_its_template, unless: :approving?
 
@@ -167,7 +168,8 @@ class ReviewDecision
 
   def default_seconds
     @default_seconds ||= HourReview.compute(
-      tracked_seconds: hour_review.tracked_seconds, ai_seconds: hour_review.ai_seconds
+      tracked_seconds: hour_review.tracked_seconds, ai_seconds: hour_review.ai_seconds,
+      art_seconds: hour_review.art_seconds
     )
   end
 
@@ -203,6 +205,7 @@ class ReviewDecision
     seconds = (approved_hours.to_f * 3600).round
     return review.computed_seconds if same_tenth?(seconds, review.computed_seconds)
     return review.tracked_seconds if same_tenth?(seconds, review.tracked_seconds)
+    return review.max_approvable_seconds if same_tenth?(seconds, review.max_approvable_seconds)
 
     seconds
   end
@@ -233,6 +236,9 @@ class ReviewDecision
     elsif hour_review.approved_seconds > hour_review.tracked_seconds
       errors.add(:approved_hours,
                  "is more than the #{hour_review.tracked_hours}h tracked since the last ship")
+    elsif hour_review.approved_seconds > hour_review.max_approvable_seconds
+      errors.add(:approved_hours, "can't be more than #{hour_review.max_approvable_hours}h. Art time can be at most " \
+                                  "#{(HourReview::ART_SHARE * 100).to_i}% of the approved hours.")
     end
   end
 
@@ -243,6 +249,23 @@ class ReviewDecision
 
     errors.add(:base, "The Hackatime hours for this ship haven't been fetched" \
                       "#{snapshot&.failed? ? " (#{snapshot.fetch_error})" : ""}. Fetch them first.")
+  end
+
+  # Art time is capped, so an untagged timelapse could hide art. Lapse being down blocks the approval for the same reason.
+  def timelapses_must_be_classified
+    return if project.blank? || snapshot.blank?
+
+    result = Lapse::ProjectTimelapses.call(project)
+    unless result.ok?
+      return errors.add(:base, "Couldn't reach Lapse to check the timelapse tags (#{result.error}). Try again.")
+    end
+
+    ids = result.timelapses.select { |timelapse| snapshot.window.cover?(timelapse.created_at) }.map(&:id)
+    untagged = ids.size - LapseClassification.where(lapse_id: ids).count
+    return if untagged.zero?
+
+    errors.add(:base, "#{untagged} #{"timelapse".pluralize(untagged)} in this ship " \
+                      "#{untagged == 1 ? "isn't" : "aren't"} tagged. Tag them in the Lapses tab.")
   end
 
   def moved_hours_must_be_justified

@@ -24,7 +24,8 @@ module Hackatime
       return failure("no Hackatime account id on file") if @user.hackatime_user_id.blank?
 
       rows = @snapshot.link_names.map do |name|
-        { "name" => name, "seconds" => seconds_for(name), "ai_seconds" => seconds_for(name, ai: true) }
+        { "name" => name, "seconds" => seconds_for(name), "ai_seconds" => seconds_for(name, ai: true),
+          "art_seconds" => art_seconds_for(name) }
       end
       @snapshot.record_fetch!(rows)
       Result.new(ok: true, error: nil)
@@ -45,6 +46,13 @@ module Hackatime
       raise Client::Error, "Hackatime answered without a total for #{name}" if total.nil?
 
       total
+    end
+
+    # Hackatime doesn't share editor names, but the Aseprite and Blender plugins report their own language.
+    def art_seconds_for(name)
+      client.language_seconds(@user.hackatime_user_id, projects: [ name ],
+                              start_date: @snapshot.window_start_at, end_date: @snapshot.window_end_at)
+            .sum { |language, seconds| HackatimeLink::ART_LANGUAGES.include?(language.downcase) ? seconds : 0 }
     end
 
     def client = @client ||= Client.new(@user.hackatime_access_token)

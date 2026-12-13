@@ -78,7 +78,8 @@ class DevlogTimelapsesTest < ActionDispatch::IntegrationTest
                 lapse_row("tl-two", "Case print", at: Time.zone.local(2026, 12, 4, 10)) ])
 
     assert_difference({ "Devlog.count" => 1, "DevlogTimelapse.count" => 2 }) do
-      post project_devlogs_path(@project), params: { devlog: { body: body, lapse_ids: [ "", "tl-ok", "tl-two" ] } }
+      post project_devlogs_path(@project), params: { devlog: { body: body, lapse_ids: [ "", "tl-ok", "tl-two" ],
+                                                               lapse_kinds: { "tl-ok" => "hardware", "tl-two" => "other" } } }
     end
     follow_redirect!
 

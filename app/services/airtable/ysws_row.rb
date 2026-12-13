@@ -3,6 +3,8 @@
 module Airtable
   # Written once per round, never updated: a reship is a new row pointing back at the last one.
   class YswsRow
+    include Hours
+
     HOURS_FIELD = "Optional - Override Hours Spent"
     # Left blank on purpose: when it is empty the base's own formula assembles the unified
     # justification from the per-topic fields below.
@@ -110,7 +112,16 @@ module Airtable
 
     def deflation
       [ "Tracked: #{review.tracked_hours}h this ship",
-        deflation_line, adjustment_line, "Approved: #{review.approved_hours}h" ].join("\n")
+        deflation_line, art_line, adjustment_line, "Approved: #{review.approved_hours}h" ].join("\n")
+    end
+
+    def art_line
+      share = "#{(HourReview::ART_SHARE * 100).to_i}%"
+      return "Art cap (#{share}): no art time tracked this ship" if review.window_art_seconds.zero?
+      return "Art cap (#{share}): #{review.art_hours}h of art time, all counted" if review.art_deduction_seconds.zero?
+
+      "Art cap (#{share}): #{review.art_hours}h of art time (Aseprite, Blender and art timelapses) " \
+      "reduced to #{review.kept_art_hours}h. Hours after the cap: #{review.computed_hours}h"
     end
 
     # Timelapses made inside this round's window. A Lapse outage must not stop the export, so a
@@ -227,7 +238,7 @@ module Airtable
       kept = (review.window_ai_seconds - review.ai_deduction_seconds) / 3600.0
 
       "AI deflation: #{review.ai_hours}h tracked as AI coding reduced to " \
-      "#{kept.round(1)}h, leaving #{review.computed_hours}h of the " \
+      "#{kept.round(1)}h, leaving #{hours(review.tracked_seconds - review.ai_deduction_seconds)}h of the " \
       "#{review.tracked_hours}h tracked"
     end
 

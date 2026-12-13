@@ -446,6 +446,7 @@ class Project < ApplicationRecord
       project: self, reviewer: reviewer, ship_snapshot: snapshot,
       tracked_seconds: snapshot&.tracked_seconds.to_i,
       ai_seconds: snapshot&.window_ai_seconds.to_i,
+      art_seconds: snapshot&.window_art_seconds.to_i,
       ai_reduced: ai_reduced
     )
     review.recompute
@@ -1119,7 +1120,7 @@ class Project < ApplicationRecord
     start = next_window_start_at
     return if snapshot.window_start_at == start
 
-    snapshot.update!(window_start_at: start, tracked_seconds: 0, ai_seconds: nil,
+    snapshot.update!(window_start_at: start, tracked_seconds: 0, ai_seconds: nil, art_seconds: nil,
                      fetched_at: nil, fetch_error: nil)
   end
 

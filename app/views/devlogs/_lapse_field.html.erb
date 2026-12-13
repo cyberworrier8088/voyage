@@ -1,7 +1,8 @@
-<%# locals: (devlog:, draft_lapse_ids: []) %>
+<%# locals: (devlog:, draft_lapse_ids: [], draft_lapse_kinds: {}) %>
 <% chosen = params.dig(:devlog, :lapse_ids) %>
 <% selected = chosen ? Array(chosen).compact_blank : devlog.viewable_timelapses.map(&:lapse_id).presence || draft_lapse_ids %>
-<% src = project_lapse_timelapses_path(devlog.project, devlog_id: devlog.id, selected: selected) %>
+<% kinds = chosen ? params.dig(:devlog, :lapse_kinds)&.to_unsafe_h.to_h : draft_lapse_kinds %>
+<% src = project_lapse_timelapses_path(devlog.project, devlog_id: devlog.id, selected: selected, kinds: kinds.presence) %>
 <div data-controller="connect-watch"
      data-connect-watch-status-url-value="<%= lapse_status_path %>"
      data-connect-watch-frame-url-value="<%= src %>">

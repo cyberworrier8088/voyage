@@ -21,8 +21,13 @@ class DevlogDraftsController < ApplicationController
 
   # No `lapse_ids` key means the Lapse picker never loaded, so the saved choice stays.
   def draft_params
-    attrs = params.require(:devlog).permit(:body, :link, lapse_ids: [])
+    attrs = params.require(:devlog).permit(:body, :link, lapse_ids: [], lapse_kinds: {})
     attrs[:lapse_ids] = attrs[:lapse_ids].compact_blank.uniq if attrs.key?(:lapse_ids)
+    if attrs.key?(:lapse_kinds)
+      attrs[:lapse_kinds] = attrs[:lapse_kinds].to_h.select do |id, kind|
+        attrs.fetch(:lapse_ids, []).include?(id) && LapseClassification.kind_names.include?(kind)
+      end
+    end
     attrs
   end
 
