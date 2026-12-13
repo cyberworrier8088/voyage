@@ -99,7 +99,7 @@ class ShopOrder < ApplicationRecord
                               "Add a shipping address in #{label}, or switch back to the #{home} shop.")
       return order
     end
-    if !order.region_mismatch? && order.shipping_address.blank?
+    if !order.region_mismatch? && !user.address_on_file?
       unless item.tutorial_reward?
         order.errors.add(:base, "You have no shipping address. Add one to place this order.")
         return order
