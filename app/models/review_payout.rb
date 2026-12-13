@@ -80,6 +80,16 @@ class ReviewPayout < ApplicationRecord
     approved.live.where(project: project, released_at: nil).update_all(released_at: Time.current, updated_at: Time.current)
   end
 
+  # Takes the hours an approved fraud deduction cut off the round off the reviewer's priced hours too.
+  # Priced from the decision again, so a later deduction replaces an earlier one instead of stacking.
+  def self.deduct_for!(project, hour_review:, cut_seconds:)
+    approved.unpaid.where(project: project, hour_review: hour_review, voided_at: nil).find_each do |payout|
+      seconds = [ inputs(payout.project_event)[:seconds] - cut_seconds, 0 ].max
+      payout.update!(seconds: seconds,
+                     cents: cents_for(devlogs: payout.devlog_count, seconds: seconds, base_only: payout.base_only))
+    end
+  end
+
   def self.void_for!(project, reason:, hour_review: nil, ship_snapshot: nil)
     scope = approved.unpaid.where(project: project, voided_at: nil)
     if hour_review then scope = scope.where(hour_review: hour_review)

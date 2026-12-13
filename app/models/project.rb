@@ -682,7 +682,8 @@ class Project < ApplicationRecord
       next "There's no approved round to correct." unless round
 
       was = round.approved_seconds
-      seconds = seconds.to_i.clamp(0, deduction_base_seconds(round))
+      base = deduction_base_seconds(round)
+      seconds = seconds.to_i.clamp(0, base)
       if seconds != was && !round.correct_hours!(seconds: seconds, by: actor, reason: "Fraud review deduction approved.",
                                                  member_reason: DEDUCTION_MEMBER_REASON)
         next "The hours couldn't be corrected."
@@ -696,6 +697,7 @@ class Project < ApplicationRecord
       AdminAction.record(actor: actor, target: self, action: "project.approve_deduction",
                          changes: { "deflate_seconds" => integrity_deflate_seconds,
                                     "approved_seconds" => { "from" => was, "to" => seconds } })
+      ReviewPayout.deduct_for!(self, hour_review: round, cut_seconds: base - seconds)
       nil
     end
     return error if error

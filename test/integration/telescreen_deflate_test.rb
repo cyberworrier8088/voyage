@@ -242,6 +242,30 @@ class TelescreenDeflateTest < ActionDispatch::IntegrationTest
     assert_equal ShopItem.coins_for_hours(8.0), LedgerEntry.where(user: @project.user, source: @project).sum(:coins)
   end
 
+  test "an approved deduction takes the same hours off the reviewer's pay, and a later smaller one gives them back" do
+    was_rate = ReviewPayout.spot_check_rate
+    ReviewPayout.spot_check_rate = 0
+    reviewer = create_reviewer
+    approve!(seconds: 30 * 3600, by: reviewer)
+    payout = ReviewPayout.find_by!(project: @project, reviewer: reviewer)
+    devlogs = payout.devlog_count * ReviewPayout::DEVLOG_CENTS
+    assert_equal 40 + devlogs + 100, payout.cents
+
+    post_outcome(hours: 4)
+    sign_in_as(@admin)
+    approve_deduction("26.0")
+    assert_equal 26 * 3600, payout.reload.seconds
+    assert_equal 40 + devlogs + 60, payout.cents
+    assert_equal :payable, payout.state
+
+    post_cleared(at: "2026-12-11T10:00:00Z")
+    post_outcome(hours: 2, at: "2026-12-11T11:00:00Z")
+    approve_deduction("28.0")
+    assert_equal 40 + devlogs + 80, payout.reload.cents
+  ensure
+    ReviewPayout.spot_check_rate = was_rate
+  end
+
   test "clearing an outcome that proposed a deduction lowers the deduction flag" do
     approve!
     post_outcome(hours: 4)
