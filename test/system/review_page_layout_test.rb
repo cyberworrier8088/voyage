@@ -10,7 +10,7 @@ class ReviewPageLayoutTest < ApplicationSystemTestCase
   %w[light dark].each do |theme|
     test "a reshipped hardware project keeps approve and the reship note on screen in the #{theme} theme" do
       project = create_shipped_project(project_type: :hardware, platforms: [], hackatime_names: %w[board])
-      project.reject!(reviewer: create_reviewer, reason: "Add the PCB files.")
+      project.reject!(reviewer: @reviewer, reason: "Add the PCB files.")
       assert project.reload.ship!(actor: project.user, summary: "Added the PCB files and a battery holder.")
       record_ship_hours(project.reload, seconds: 11_160)
       sign_in_as @reviewer
@@ -48,7 +48,7 @@ class ReviewPageLayoutTest < ApplicationSystemTestCase
 
     open_review(project)
     assert_text "Iselda is reviewing this for 30 more minutes."
-    assert_no_selector "input[name=review_kind][value=approve]"
+    assert_no_selector "select[name=review_kind] option[value=approve]"
     assert_in_view find(".review-decision").find_button("Add comment")
     screenshot "review-page/edge-claimed-by-other"
   end
