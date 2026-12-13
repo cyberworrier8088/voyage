@@ -4,7 +4,7 @@
 class ProfilesController < ApplicationController
   include PublicProfiles
 
-  PROJECT_PREVIEW = 6
+  PROJECT_PREVIEW = 2
 
   throttle to: 120, within: 1.minute, with: -> { head :too_many_requests }
 
@@ -25,7 +25,7 @@ class ProfilesController < ApplicationController
     profile_sidebar(user)
     @approved_count = user.projects.kept.real.approved.count
     @project_count = user.projects.kept.real.count
-    @projects = profile_projects(user).limit(PROJECT_PREVIEW)
+    @projects = profile_projects(user).limit(PROJECT_PREVIEW).to_a
     @activity = ProfileActivity.for(user)
     @circuit = user.circuit
     @circuit_members = @circuit&.members&.publicly_visible&.includes(avatar_attachment: :blob)
