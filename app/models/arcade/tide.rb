@@ -32,9 +32,7 @@ module Arcade
 
       game = new(result.seed)
       result.moves.each do |angle|
-        return if game.over?
-
-        game.shoot(angle)
+        return if game.over? || !game.shoot(angle)
       end
       return unless game.over?
 
@@ -54,8 +52,11 @@ module Arcade
 
     def over? = !@over.nil?
 
+    # Returns false, leaving the board as it was, when no cell is left for the bubble.
     def shoot(angle)
       row, column = trace(angle)
+      return false if row.nil?
+
       kind = @current
       @grid[row][column] = kind
       @shots += 1
@@ -77,6 +78,7 @@ module Arcade
         @current = kinds_on_board.include?(@following) ? @following : deal
         @following = deal
       end
+      true
     end
 
     private
@@ -118,7 +120,7 @@ module Arcade
           best = [ row, column, distance ] if best.nil? || distance < best[2]
         end
       end
-      best.first(2)
+      best&.first(2)
     end
 
     def filled
