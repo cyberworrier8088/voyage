@@ -23,7 +23,7 @@ namespace :slack do
       rescue Slack::Client::RateLimited => e
         raise if (waits += 1) > 3
 
-        sleep e.retry_after.to_i.clamp(1, 60)
+        sleep e.retry_after.to_i.clamp(1, 300)
         retry
       end
     rescue Slack::Client::Unavailable => e
