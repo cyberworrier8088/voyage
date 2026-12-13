@@ -105,7 +105,7 @@ module Fulfilment
       notice = "Approved #{approved} #{'order'.pluralize(approved)}."
       if skipped.positive?
         notice += " #{skipped} skipped: only waiting or held orders from verified, unrestricted buyers can be " \
-                  "approved, and never your own."
+                  "approved, never your own, and held stickers need an address on file."
       end
       redirect_back_or_to fulfilment_root_path, notice: notice
     end

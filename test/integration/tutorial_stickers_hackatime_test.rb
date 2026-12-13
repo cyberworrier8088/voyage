@@ -189,8 +189,29 @@ class TutorialStickersHackatimeTest < ActionDispatch::IntegrationTest
 
     order.reload
     assert order.on_hold?
-    assert_equal ShopOrder::NO_ADDRESS, order.hold_reason
+    assert_equal ShopOrder::NO_HACKATIME, order.hold_reason, "an address arriving later mustn't skip the Hackatime check"
     assert_not_includes order.shipping_address.to_s, "Crossroads"
+  end
+
+  test "a staff release keeps an address staff corrected on held stickers" do
+    order = order_stickers
+    staff = create_user(admin: true)
+    assert order.change_shipping!(name: "Cornifer", address: "9 Dirtmouth Lane\nUS", actor: staff)
+
+    assert order.release!(actor: staff)
+
+    assert_equal "9 Dirtmouth Lane\nUS", order.reload.shipping_address
+  end
+
+  test "approving held stickers sets the stickers email time and updates the Hackatime notice" do
+    order = order_stickers
+    order.update_columns(created_at: 40.days.ago, held_at: 40.days.ago)
+    @user.update!(verification_status: "verified", ysws_eligible: true)
+
+    assert order.approve!(actor: create_user(admin: true))
+
+    assert_not_nil order.reload.released_at
+    assert_equal "Connect Hackatime", @user.notifications.hackatime.sole.title
   end
 
   test "a staff release fills in an address that arrived during the Hackatime hold" do

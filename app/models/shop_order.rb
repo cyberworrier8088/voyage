@@ -246,14 +246,18 @@ class ShopOrder < ApplicationRecord
 
   # A nil actor is the automatic review.
   def approve!(actor:)
+    held_for_hackatime = false
     with_lock do
       return false unless placed? || on_hold?
       return false if user.restriction_reason || !user.id_verified?
       return false if on_hold? && !take_address_on_file
 
+      held_for_hackatime = on_hold? && hold_reason == NO_HACKATIME
+      self.released_at ||= Time.current if on_hold? && placement_hold?
       update!(status: :approved, hold_reason: nil, approved_by: actor, approved_at: Time.current)
       AdminAction.record(actor: actor, target: self, action: "order.approved")
     end
+    user.sync_hackatime_notice! if held_for_hackatime
     Notices.order_approved(self) if actor
     true
   end
@@ -275,15 +279,13 @@ class ShopOrder < ApplicationRecord
     with_lock do
       return false unless on_hold?
       unless take_address_on_file
-        update!(hold_reason: NO_ADDRESS, held_by: nil) unless hold_reason == NO_ADDRESS
+        # A Hackatime hold keeps its reason, so an address arriving later doesn't release it.
+        update!(hold_reason: NO_ADDRESS, held_by: nil) unless hold_reason.in?([ NO_ADDRESS, NO_HACKATIME ])
         return false
       end
 
       unannounced = hold_reason == NO_HACKATIME
-      # Only a hold from placement delayed the stickers email; moving released_at on a later hold would resend it.
-      # A ban hold that replaced the Hackatime hold keeps the placement's held_at, so it counts as from placement too.
-      placement_hold = hold_reason.in?([ NO_HACKATIME, NO_ADDRESS ]) || (held_at && held_at <= created_at + 1.minute)
-      self.released_at ||= Time.current if placement_hold
+      self.released_at ||= Time.current if placement_hold?
       update!(status: released_status, hold_reason: nil)
       AdminAction.record(actor: actor, target: self, action: "order.released")
     end
@@ -484,8 +486,15 @@ class ShopOrder < ApplicationRecord
   private
 
   # Tutorial stickers are the only order placed without an address, and a Hackatime or ban hold can replace that hold.
+  # Only a hold from placement delayed the stickers email; moving released_at on a later hold would resend it.
+  # A ban hold that replaced the Hackatime hold keeps the placement's held_at, so it counts as from placement too.
+  def placement_hold?
+    hold_reason.in?([ NO_HACKATIME, NO_ADDRESS ]) || (held_at.present? && held_at <= created_at + 1.minute)
+  end
+
   def take_address_on_file
     return true unless shop_item.tutorial_reward? && !region_mismatch?
+    return true if AdminAction.exists?(target: self, action: "order.shipping_changed")
     return false unless user.address_on_file?
 
     self.shipping_name = user.shipping_name
