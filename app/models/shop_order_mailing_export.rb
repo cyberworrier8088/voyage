@@ -3,7 +3,7 @@
 require "csv"
 
 # Mailing rows for the orders on the fulfilment page. Shipping addresses are stored as free text, one line each,
-# so they are split by position: the "city, state, postal" line is the last line that has a comma.
+# so they are split by position.
 class ShopOrderMailingExport
   # No rubber stamp field exists on orders yet, so every row says No.
   COLUMNS = [
@@ -35,22 +35,23 @@ class ShopOrderMailingExport
       .map { |value| safe(value.presence) }
   end
 
+  # Addresses from Hack Club Auth are written as line 1, line 2, "city, state, postal", country (User#address_lines),
+  # with blank parts left out, so they are read from both ends.
   def address_parts(address)
-    line_1, *rest = address.to_s.split("\n").map(&:strip).compact_blank
-    index = rest.rindex { |line| line.include?(",") }
-    return [ line_1, rest.join(", "), nil, nil, nil, nil ] if index.nil?
-
-    city, state, postal = locality_parts(rest[index])
-    [ line_1, rest[0...index].join(", "), city, state, postal, rest[(index + 1)..].join(", ") ]
+    lines = address.to_s.split("\n").map(&:strip).compact_blank
+    case lines.size
+    when 0, 1 then [ lines.first, nil, nil, nil, nil, nil ]
+    when 2 then [ lines.first, nil, *locality_parts(lines.last), nil ]
+    else [ lines.first, lines[1...-2].join(", "), *locality_parts(lines[-2]), lines.last ]
+    end
   end
 
-  # "City, State, Postal" or "City, Postal": a two-part line is read as city and postal, since a UK postcode
-  # sits there without a state.
+  # "City, State, Postal", "City, Postal" or "City, State": a second part with a digit in it is a postal code.
   def locality_parts(line)
     city, *rest = line.split(",").map(&:strip).compact_blank
     case rest.size
     when 0 then [ city, nil, nil ]
-    when 1 then [ city, nil, rest.first ]
+    when 1 then rest.first.match?(/\d/) ? [ city, nil, rest.first ] : [ city, rest.first, nil ]
     else [ city, rest.first, rest.drop(1).join(", ") ]
     end
   end
