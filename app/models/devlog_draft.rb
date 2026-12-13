@@ -9,6 +9,8 @@ class DevlogDraft < ApplicationRecord
 
   validates :body, length: { maximum: Devlog::BODY_MAX }
   validates :link, length: { maximum: 2_000 }
+  validates :lapse_ids, length: { maximum: 50 }
+  validate { errors.add(:lapse_ids, :invalid) if lapse_ids.any? { |id| id.length > 100 } }
   validates_attached_media :media, types: Devlog::MEDIA_TYPES, max_bytes: Devlog::MEDIA_MAX_BYTES,
                            type_message: "must be an image (PNG, JPEG, GIF, WebP, AVIF) " \
                                          "or a video (MP4, WebM, MOV)",
@@ -22,7 +24,7 @@ class DevlogDraft < ApplicationRecord
     project.reload_devlog_draft
   end
 
-  def blank_contents? = body.blank? && link.blank? && !media.attached?
+  def blank_contents? = body.blank? && link.blank? && lapse_ids.empty? && !media.attached?
 
   # The posted devlog shares these blobs, so they are detached instead of purged.
   def destroy_keeping_media!

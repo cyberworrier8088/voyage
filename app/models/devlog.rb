@@ -74,7 +74,8 @@ class Devlog < ApplicationRecord
   # The stamp is the last edit, not the last save, so a no-op save leaves it alone.
   def edit!(attrs)
     assign_attributes(attrs)
-    self.edited_at = Time.current if changed? || attachment_changes.key?("media") || timelapses_changed?
+    self.edited_at = Time.current if changes.except("body").any? || body_edited? ||
+                                     attachment_changes.key?("media") || timelapses_changed?
     save
   end
 
@@ -198,6 +199,9 @@ class Devlog < ApplicationRecord
   def media_for_display(attachment) = display_url(attachment, :display)
 
   private
+
+  # Bodies saved before CRLF was normalized differ from the submitted copy only in their line endings.
+  def body_edited? = will_save_change_to_body? && body_in_database.to_s.gsub("\r\n", "\n") != body
 
   # Review can finish weeks later, so the quest is paid or taken back in the week the devlog was posted.
   def settle_devlog_quest

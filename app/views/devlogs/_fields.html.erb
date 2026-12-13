@@ -1,7 +1,8 @@
 <%# locals: (f:, devlog:, autosave: false) %>
 <% autosave_data = autosave ? { autosave_target: "field" } : {} %>
 <% link_open = devlog.link.present? || devlog.errors[:link].any? %>
-<% lapse_open = Array(params.dig(:devlog, :lapse_ids)).compact_blank.any? || devlog.viewable_timelapses.any? %>
+<% draft_lapse_ids = autosave ? Array(devlog.project.devlog_draft&.lapse_ids) : [] %>
+<% lapse_open = Array(params.dig(:devlog, :lapse_ids)).compact_blank.any? || devlog.viewable_timelapses.any? || draft_lapse_ids.any? %>
 <% media_errors = devlog.errors.full_messages_for(:media) %>
 <%= render Ui::ErrorsComponent.new(devlog, base_only: true) %>
 
@@ -45,7 +46,7 @@
 <% end %>
 
 <div id="composer-lapse" <%= "hidden" unless lapse_open %>>
-  <%= render "devlogs/lapse_field", devlog: devlog %>
+  <%= render "devlogs/lapse_field", devlog: devlog, draft_lapse_ids: draft_lapse_ids %>
 </div>
 
 <div id="composer-link" <%= "hidden" unless link_open %>>
