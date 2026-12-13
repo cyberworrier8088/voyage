@@ -1,0 +1,24 @@
+<%# locals: (project:, draft:, error: nil) %>
+<% items = draft ? draft.media.attachments.select(&:persisted?) : [] %>
+<div id="devlog_draft_media">
+  <% if items.any? %>
+    <ul class="composer__files">
+      <% items.each do |attachment| %>
+        <li class="composer__file-item">
+          <% if attachment.video? %>
+            <video src="<%= url_for(attachment) %>" class="composer__thumb" muted preload="metadata"></video>
+          <% else %>
+            <%= image_tag url_for(attachment), alt: "", class: "composer__thumb" %>
+          <% end %>
+          <span class="composer__file-name"><%= attachment.filename %></span>
+          <button type="button" class="composer__file-remove" aria-label="Remove <%= attachment.filename %>"
+                  data-action="autosave#removeMedia"
+                  data-url="<%= project_devlog_draft_attachment_path(project, attachment) %>">×</button>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+  <% if error %>
+    <p class="px-4 text-sm font-semibold text-red-700" role="alert"><%= error %></p>
+  <% end %>
+</div>

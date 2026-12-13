@@ -81,6 +81,14 @@ class DevlogEditTest < ActionDispatch::IntegrationTest
     assert_not @devlog.reload.edited?
   end
 
+  test "saving a body stored with CRLF line breaks unchanged leaves the edit time alone" do
+    Devlog.where(id: @devlog.id).update_all([ "body = ?", "Wired the ledger up to the coins page.\r\nFixed the streak count too." ])
+    @devlog.reload
+    patch project_devlog_path(@project, @devlog), params: { devlog: { body: @devlog.body } }
+
+    assert_not @devlog.reload.edited?
+  end
+
   test "a devlog is locked while its project is in review" do
     post ship_project_path(@project), params: { project: { used_tutorial: "false" } }
     assert @project.reload.submitted?

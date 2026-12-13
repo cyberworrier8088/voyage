@@ -3,12 +3,14 @@
 class DevlogDraftsController < ApplicationController
   def update
     project = current_user.projects.find(params[:project_id])
-    attrs = params.require(:devlog).permit(:body, :link)
+    attrs = draft_params
+    draft = project.reload_devlog_draft || project.build_devlog_draft
+    draft.assign_attributes(attrs)
 
-    if attrs.values_at(:body, :link).all?(&:blank?)
-      project.devlog_draft&.destroy
+    if draft.blank_contents?
+      draft.destroy if draft.persisted?
       head :no_content
-    elsif save(project, attrs)
+    elsif save(project, draft, attrs)
       head :no_content
     else
       head :unprocessable_content
@@ -17,9 +19,16 @@ class DevlogDraftsController < ApplicationController
 
   private
 
+  # No `lapse_ids` key means the Lapse picker never loaded, so the saved choice stays.
+  def draft_params
+    attrs = params.require(:devlog).permit(:body, :link, lapse_ids: [])
+    attrs[:lapse_ids] = attrs[:lapse_ids].compact_blank.uniq if attrs.key?(:lapse_ids)
+    attrs
+  end
+
   # Two tabs can create the first draft at once; the unique index lets only one win, so the loser updates it.
-  def save(project, attrs)
-    (project.reload_devlog_draft || project.build_devlog_draft).update(attrs)
+  def save(project, draft, attrs)
+    draft.save
   rescue ActiveRecord::RecordNotUnique
     project.reload_devlog_draft&.update(attrs)
   end

@@ -24,6 +24,7 @@ export default class extends Controller {
     this.applied = true
     this.dialogTarget.close()
     this.renderPreview()
+    this.dispatch("applied")
   }
 
   cancel() {

@@ -15,9 +15,11 @@ class DevlogsController < ApplicationController
     # The cached total can be hours old, and stamping it would count earlier time as time after this devlog.
     Hackatime::Refresher.call(@project)
     @devlog = @project.devlogs.new(devlog_params)
+    draft = @project.devlog_draft
+    @devlog.media.attach(draft.media.blobs) if draft&.media&.attached?
 
     if choose_timelapses(@devlog) && @devlog.save
-      @project.devlog_draft&.destroy
+      draft&.destroy_keeping_media!
       # The streak sweep only pulls today's time at 18:00 and 23:00 local, so a late-night devlog would show no time until evening.
       StreaksBackfillJob.perform_later(current_user.id) if current_user.hackatime_connected?
       redirect_to @project, notice: "Devlog posted on #{@project.title.truncate(60)}."
