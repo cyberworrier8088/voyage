@@ -84,6 +84,10 @@ module Slack
       call(:post, "chat.postMessage", **body)["ts"]
     end
 
+    def open_dm(user)
+      call(:post, "conversations.open", users: user).dig("channel", "id")
+    end
+
     def post_ephemeral(channel:, user:, text:, blocks: nil, thread_ts: nil)
       body = { channel: channel, user: user, text: text }
       body[:blocks] = blocks if blocks.present?
