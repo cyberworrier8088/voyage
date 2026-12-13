@@ -9,8 +9,6 @@ export const ROWS_PER_SPEED = 8
 
 // Each shape sits in a square box and turns clockwise inside it.
 export const PIECES = [
-  { box: 3, cells: [[0, 1], [1, 1], [2, 1]] },
-  { box: 2, cells: [[0, 0], [0, 1], [1, 1]] },
   { box: 4, cells: [[0, 1], [1, 1], [2, 1], [3, 1]] },
   { box: 2, cells: [[0, 0], [1, 0], [0, 1], [1, 1]] },
   { box: 3, cells: [[1, 0], [0, 1], [1, 1], [2, 1]] },

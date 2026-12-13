@@ -12,9 +12,10 @@ module CratesSteps
   SEED = 12_345
   # Every crate is hard-dropped, so gravity between keys can't change where it lands.
   CLEARS_THREE_ROWS = [
-    %i[left left space], %i[right space], %i[up right right right space], %i[left left space],
-    %i[left left space], %i[up up up right space], %i[space], %i[up right right right space],
-    %i[up left left left space], %i[up up up right right space]
+    %i[left left space], %i[left left space], %i[right right space], %i[left space], %i[left left space],
+    %i[left left left space], %i[up up right right right space], %i[up right right space],
+    %i[up up up right space], %i[up up right space], %i[right space], %i[left left left space],
+    %i[left left left space], %i[up left space], %i[up up up right right right right space]
   ].freeze
 
   include ArcadeSeeds
