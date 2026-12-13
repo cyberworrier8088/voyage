@@ -224,7 +224,7 @@ module ApplicationHelper
   end
 
   def waiting_for(project)
-    project.shipped_at.present? ? time_ago_in_words(project.shipped_at) : "—"
+    project.shipped_at.present? ? time_ago_in_words(project.shipped_at).delete_prefix("about ") : "—"
   end
 
   def review_group_label(project, group, reship_ids)

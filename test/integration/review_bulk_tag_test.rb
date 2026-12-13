@@ -14,7 +14,7 @@ class ReviewBulkTagTest < ActionDispatch::IntegrationTest
     already.retag!(actor: me, reviewers: [ hornet ])
     sign_in_as me
 
-    get review_root_path(list: "waiting")
+    get review_root_path(list: "waiting", view: "list")
     assert_select "input[name='project_ids[]'][value=?]", first.id.to_s
     assert_select "[data-controller=bulk-select] input[data-bulk-select-target=all]"
     assert_select "select[name=reviewer_id] option", text: "Hornet"

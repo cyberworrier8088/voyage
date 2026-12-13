@@ -51,7 +51,7 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
 
     get review_root_path
     assert_response :success
-    assert_select "a", text: "Needle"
+    assert_select ".review-card h3", text: "Needle"
   end
 
   test "a draft is not in the panel, and its id cannot be guessed into view" do
@@ -148,11 +148,11 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     get review_root_path
 
     assert_equal [ waiting ], Project.awaiting_review.to_a
-    assert_select "[data-list=waiting] a", text: "Under suspicion", count: 0
+    assert_select "[data-list=waiting] h3", text: "Under suspicion", count: 0
     assert_select ".stat-filter", text: /1\s*Flagged/
 
     get review_root_path(list: "flagged")
-    assert_select "[data-list=flagged] a", text: "Under suspicion"
+    assert_select "[data-list=flagged] h3", text: "Under suspicion"
   end
 
   test "only an admin can decide a flagged submission" do
@@ -256,7 +256,7 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     assert_select "body", text: /Tagged for @wren/
   end
 
-  test "a tagged submission sits at the top of that reviewer's queue and out of the rest" do
+  test "a tagged submission sits in that reviewer's own section above the rest" do
     tagged = create_shipped_project(title: "Handed over")
     create_shipped_project(title: "Ordinary")
     me = create_reviewer
@@ -265,16 +265,13 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     sign_in_as me
     get review_root_path
 
-    assert_select ".stat-filter", text: /1\s*Tagged for you/
-    assert_select "[data-list=tagged]" do
-      assert_select "a", text: "Handed over"
-      assert_select "a", text: "Ordinary", count: 0
+    assert_select "[data-section=mine]" do
+      assert_select "h3", text: "Handed over"
+      assert_select "h3", text: "Ordinary", count: 0
     end
-
-    get review_root_path(list: "waiting")
-    assert_select "[data-list=waiting]" do
-      assert_select "a", text: "Handed over", count: 0
-      assert_select "a", text: "Ordinary"
+    assert_select "[data-section=queue]" do
+      assert_select "h3", text: "Handed over", count: 0
+      assert_select "h3", text: "Ordinary"
     end
   end
 
@@ -286,9 +283,9 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     sign_in_as create_reviewer
     get review_root_path
 
-    assert_select ".stat-filter", text: /Tagged for you/, count: 0
-    assert_select "[data-list=waiting]" do
-      assert_select "a", text: "Handed over"
+    assert_select "[data-section=mine]", count: 0
+    assert_select "[data-section=queue]" do
+      assert_select "h3", text: "Handed over"
       assert_select "p", text: /Tagged for @quill and @wren/
     end
   end

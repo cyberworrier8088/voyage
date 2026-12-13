@@ -1,5 +1,5 @@
 <% content_for :title, "Review · #{@project.title}" %>
-<% list_labels = { "tagged" => "Tagged for you", "waiting" => "Waiting", "flagged" => "Flagged",
+<% list_labels = { "waiting" => "Waiting", "flagged" => "Flagged",
                    "rejected" => "Rejected", "approved" => "Approved" }
    admin_back_to(list_labels.fetch(review_queue_params["list"], "Review"), review_root_path(review_queue_params)) %>
 
