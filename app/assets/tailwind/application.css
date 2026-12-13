@@ -3510,7 +3510,7 @@
   .map-cursor__face {
     width: 1.6rem;
     height: 1.6rem;
-    margin-top: 0.9rem;
+    margin-top: 1.2rem;
     border-radius: 50%;
     background: var(--cursor-ink);
     object-fit: cover;
