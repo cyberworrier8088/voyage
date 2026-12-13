@@ -19,7 +19,7 @@ module Streaks
       @user.with_lock do
         days = @user.activity_days.reload.to_a
         by_date = days.index_by(&:on)
-        qualified = days.select { |day| !day.day_frozen? && day.qualified?(@threshold) }.map(&:on).to_set
+        qualified = days.select { worked?(it) }.map(&:on).to_set
 
         available = freezes_available(days)
         current, available = walk(by_date, qualified, available)
@@ -41,12 +41,14 @@ module Streaks
 
     # Derived, not incremented, so running twice can't double-pay.
     def freezes_available(days)
-      earned = days.select { |day| !day.day_frozen? && day.qualified?(@threshold) }
-                   .map { |day| day.on.strftime("%G-%V") }.uniq.size
-      spent = days.count(&:day_frozen?)
+      earned = days.select { worked?(it) }.map { |day| day.on.strftime("%G-%V") }.uniq.size
+      spent = days.count { it.day_frozen? && !worked?(it) }
 
       (earned - spent).clamp(0, MAX_FREEZES)
     end
+
+    # A frozen day can hold some seconds, so a lower threshold later turns it back into a worked day.
+    def worked?(day) = day.seconds >= @threshold
 
     # A gap is held, not spent, until qualified, or a first week would spend freezes before signup.
     def walk(by_date, qualified, available)
