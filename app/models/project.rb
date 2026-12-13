@@ -630,8 +630,11 @@ class Project < ApplicationRecord
     deduction_approvable? && user.present? && user.id != user_id && (user.admin? || tagged_since_flag?(user))
   end
 
+  # The Telescreen project covers this ship only, so the cut applies to its round, not to earlier ones.
+  def deduction_round = hour_reviews.live.newest_first.first
+
   def proposed_deduction_seconds
-    round = hour_reviews.live.newest_first.first
+    round = deduction_round
     [ round.approved_seconds - integrity_deflate_seconds.to_i, 0 ].max if round
   end
 
@@ -643,7 +646,7 @@ class Project < ApplicationRecord
       next "There's no deduction waiting for approval." unless deduction_approvable?
       next "Only an admin, or a reviewer an admin tagged, can approve this deduction." unless deduction_approvable_by?(actor)
 
-      round = hour_reviews.live.newest_first.first
+      round = deduction_round
       next "There's no approved round to correct." unless round
 
       was = round.approved_seconds
