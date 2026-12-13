@@ -35,15 +35,16 @@ class ShopOrderMailingExport
       .map { |value| safe(value.presence) }
   end
 
-  # Addresses from Hack Club Auth are written as line 1, line 2, "city, state, postal", country (User#address_lines),
-  # with blank parts left out, so they are read from both ends.
+  # The locality is the last line with a comma. Hack Club Auth leaves blank parts out (User#address_lines),
+  # so with no comma, the line before a known country is taken as the city.
   def address_parts(address)
-    lines = address.to_s.split("\n").map(&:strip).compact_blank
-    case lines.size
-    when 0, 1 then [ lines.first, nil, nil, nil, nil, nil ]
-    when 2 then [ lines.first, nil, *locality_parts(lines.last), nil ]
-    else [ lines.first, lines[1...-2].join(", "), *locality_parts(lines[-2]), lines.last ]
-    end
+    line_1, *rest = address.to_s.split("\n").map(&:strip).compact_blank
+    country = rest.pop if rest.any? && ShopItemRegion.covers_country?(rest.last)
+    index = rest.rindex { |line| line.include?(",") } || (rest.size - 1 if country && rest.any?)
+    return [ line_1, rest.join(", ").presence, nil, nil, nil, country ] if index.nil?
+
+    [ line_1, rest[0...index].join(", ").presence, *locality_parts(rest[index]),
+      [ *rest[(index + 1)..], country ].compact.join(", ").presence ]
   end
 
   # "City, State, Postal", "City, Postal" or "City, State": a second part with a digit in it is a postal code.

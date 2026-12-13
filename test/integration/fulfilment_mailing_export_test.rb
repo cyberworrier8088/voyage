@@ -62,6 +62,16 @@ class FulfilmentMailingExportTest < ActionDispatch::IntegrationTest
     assert_equal [ "9 Mill Lane", nil, "London", nil, "SW1A 1AA", "United Kingdom" ], csv[3][2..7]
   end
 
+  test "typed addresses without a country keep the last line with a comma as the locality" do
+    order(@buyer, status: :placed, shipping_name: "Ada Lovelace",
+          shipping_address: "1 Main St\nApt 2\nSpringfield, IL, 62704")
+
+    sign_in_as @fulfiller
+    get mailing_export_fulfilment_orders_path(region: "usa")
+
+    assert_equal [ "1 Main St", "Apt 2", "Springfield", "IL", "62704", nil ], CSV.parse(response.body)[1][2..7]
+  end
+
   test "members can't download mailing rows" do
     sign_in_as create_user
     get mailing_export_fulfilment_orders_path
