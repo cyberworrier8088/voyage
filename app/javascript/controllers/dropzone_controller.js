@@ -60,6 +60,8 @@ export default class extends Controller {
     if (event.defaultPrevented || !this.#takesPaste(event.target)) return
     // Office apps put a picture of the copied text on the clipboard alongside the text itself.
     if (this.#isTextField(event.target) && event.clipboardData?.types.includes("text/plain")) return
+    // A paste aimed at a text field mustn't silently replace a file already chosen here.
+    if (this.#isTextField(event.target) && !this.element.multiple && this.element.files.length > 0) return
 
     if (this.#assign(this.#clipboardFiles(event.clipboardData))) event.preventDefault()
   }
@@ -91,7 +93,10 @@ export default class extends Controller {
     if (accepted.length === 0) return false
 
     const transfer = new DataTransfer()
-    const chosen = this.element.multiple ? [ ...this.element.files, ...accepted ] : accepted.slice(0, 1)
+    const current = Array.from(this.element.files)
+    const key = (file) => `${file.name}:${file.size}:${file.lastModified}`
+    const added = accepted.filter((file) => !current.some((existing) => key(existing) === key(file)))
+    const chosen = this.element.multiple ? [ ...current, ...added ] : accepted.slice(0, 1)
     chosen.forEach((file) => transfer.items.add(file))
     this.element.files = transfer.files
     this.element.dispatchEvent(new Event("input", { bubbles: true }))
