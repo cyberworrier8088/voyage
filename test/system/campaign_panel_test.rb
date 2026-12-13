@@ -8,7 +8,7 @@ class CampaignPanelSystemTest < ApplicationSystemTestCase
                                  badge_name: "Roadwalker", badge_glyph: "⚑", gem_reward: 2)
     low = @campaign.paths.create!(name: "The low road", description: "One devlog.", position: 1)
     @high = @campaign.paths.create!(name: "The high road", description: "Two devlogs.", position: 2)
-    @campaign.steps.create!(position: 1, kind: :ship_project, descriptor: "Ship a project", coins: 3)
+    @campaign.steps.create!(position: 1, kind: :ship_project, descriptor: "Ship a project")
     @campaign.steps.create!(position: 2, kind: :write_devlogs, descriptor: "Write a devlog", path: low)
     @campaign.steps.create!(position: 3, kind: :write_devlogs, descriptor: "Write a devlog", path: @high, gems: 1)
     @campaign.steps.create!(position: 4, kind: :write_devlogs, descriptor: "Write another", path: @high)

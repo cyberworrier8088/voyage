@@ -95,7 +95,7 @@ module Admin
     def reward_changes
       changes = AdminAction.diff(@campaign, %w[gem_reward])
       @campaign.steps.each do |step|
-        step_changes = AdminAction.diff(step, %w[coins gems])
+        step_changes = AdminAction.diff(step, %w[gems])
         changes["step #{step.position}"] = step_changes if step_changes.any?
       end
       changes
@@ -113,7 +113,7 @@ module Admin
 
     def step_fields
       fields = %i[id position kind requirement min_members min_hours descriptor lore_after path_key prize prize_item_id _destroy]
-      current_user.super_admin? ? fields + %i[coins gems] : fields
+      current_user.super_admin? ? fields + %i[gems] : fields
     end
   end
 end

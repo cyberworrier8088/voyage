@@ -9,8 +9,8 @@ class CampaignTrailSystemTest < ApplicationSystemTestCase
                                  badge_name: "Roadwalker", badge_glyph: "⚑", gem_reward: 2)
     @low = @campaign.paths.create!(name: "The low road", description: "One devlog.", position: 1)
     @high = @campaign.paths.create!(name: "The high road", description: "Two devlogs.", position: 2)
-    @first = @campaign.steps.create!(position: 1, kind: :ship_project, descriptor: "Ship a project", coins: 3)
-    @campaign.steps.create!(position: 2, kind: :write_devlogs, descriptor: "Write a devlog", path: @low, coins: 5)
+    @first = @campaign.steps.create!(position: 1, kind: :ship_project, descriptor: "Ship a project")
+    @campaign.steps.create!(position: 2, kind: :write_devlogs, descriptor: "Write a devlog", path: @low, gems: 2)
     @counted = @campaign.steps.create!(position: 3, kind: :write_devlogs, descriptor: "Write three devlogs",
                                        path: @high, gems: 1, requirement: 3)
     @campaign.steps.create!(position: 4, kind: :ship_project, descriptor: "Ship again")
@@ -38,7 +38,7 @@ class CampaignTrailSystemTest < ApplicationSystemTestCase
 
     tags = trail.all(".map-trail__fork-tag")
     assert_equal [ "The low road", "The high road" ], tags.map { |tag| tag.find(".map-trail__fork-name").text }
-    assert_includes tags.first.text, "+5 coins"
+    assert_includes tags.first.text, "+2 gems"
     tags.last.click
     assert_selector ".map-panel[data-region='1'] label.campaign-fork__reply", text: "The high road"
     screenshot "campaign-trail-fork"

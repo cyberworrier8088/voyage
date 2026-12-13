@@ -21,7 +21,7 @@ class CampaignSceneSystemTest < ApplicationSystemTestCase
                             lore_after: "Annie passes you a pair of warm socks. For the road!")
     @campaign.steps.create!(position: 4, kind: :ship_project, descriptor: "Ship for Odile", path: @weaver,
                             lore_after: "Odile weaves your work into a banner.")
-    @campaign.steps.create!(position: 5, kind: :prize, path: @weaver, coins: 5)
+    @campaign.steps.create!(position: 5, kind: :prize, path: @weaver, gems: 1)
     @campaign.steps.create!(position: 6, kind: :ship_project, descriptor: "Ship at the market")
     @campaign.update!(reward_item: campaign_item("Merino beanie"))
     assert @campaign.publish!, @campaign.errors.full_messages.to_sentence

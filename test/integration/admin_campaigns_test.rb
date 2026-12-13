@@ -80,7 +80,7 @@ class AdminCampaignsTest < ActionDispatch::IntegrationTest
         },
         steps_attributes: {
           "0" => { position: 1, kind: "ship_project", requirement: 1, descriptor: "Ship a project",
-                   coins: 3, prize: "profile_frame:brass" },
+                   gems: 1, prize: "profile_frame:brass" },
           "1" => { position: 2, kind: "ship_project", requirement: 1, descriptor: "Ship another" }
         }
       }
@@ -88,7 +88,7 @@ class AdminCampaignsTest < ActionDispatch::IntegrationTest
     campaign = Campaign.sole
     assert_redirected_to edit_admin_campaign_path(campaign)
     assert_equal [ "The low road", "The high road" ], campaign.paths.map(&:name)
-    assert_equal 3, campaign.steps.first.coins
+    assert_equal 1, campaign.steps.first.gems
     assert_equal "Brass Ring frame", campaign.steps.first.prize_entry.name
 
     low, high = campaign.paths.to_a
@@ -196,61 +196,56 @@ class AdminCampaignsTest < ActionDispatch::IntegrationTest
     assert_select "[role=alert]", text: /name/i
   end
 
-  test "step coins and gems are capped over the shared steps plus the costliest path" do
+  test "step gems are capped over the shared steps plus the costliest path, and steps never pay coins" do
     sign_in_as create_user(role: :super_admin)
     campaign = Campaign.create!(region_id: 1, title: "The Kiverian Road", description: "A road.",
                                 paths_attributes: [ { key: "low", position: 1, name: "Low" },
                                                     { key: "high", position: 2, name: "High" } ])
     low, high = campaign.paths.to_a
-    shared = campaign.steps.create!(position: 1, kind: :ship_project, descriptor: "Ship", coins: 20)
-    on_low = campaign.steps.create!(position: 2, kind: :ship_project, descriptor: "Low ship", path: low, coins: 30)
-    on_high = campaign.steps.create!(position: 3, kind: :ship_project, descriptor: "High ship", path: high,
-                                     coins: 30, gems: 5)
+    shared = campaign.steps.create!(position: 1, kind: :ship_project, descriptor: "Ship", gems: 5)
+    on_low = campaign.steps.create!(position: 2, kind: :ship_project, descriptor: "Low ship", path: low, gems: 5)
+    on_high = campaign.steps.create!(position: 3, kind: :ship_project, descriptor: "High ship", path: high, gems: 5)
+    high_extra = campaign.steps.create!(position: 4, kind: :ship_project, descriptor: "High ship again", path: high)
 
     patch admin_campaign_path(campaign), params: { campaign: { steps_attributes: {
-      "0" => { id: on_high.id, descriptor: on_high.descriptor, coins: 31 }
+      "0" => { id: high_extra.id, descriptor: high_extra.descriptor, gems: 1 }
     } } }
     assert_response :unprocessable_entity
-    assert_select "body", text: /Step coins can't exceed 50 for the shared steps plus the costliest path \(currently 51\)/
-    assert_equal 30, on_high.reload.coins
+    assert_select "body", text: /Step gems can't exceed 10 for the shared steps plus the costliest path \(currently 11\)/
+    assert_equal 0, high_extra.reload.gems
 
     patch admin_campaign_path(campaign), params: { campaign: { steps_attributes: {
-      "0" => { id: shared.id, descriptor: shared.descriptor, gems: 5 },
-      "1" => { id: on_low.id, descriptor: on_low.descriptor, gems: 5 },
-      "2" => { id: on_high.id, descriptor: on_high.descriptor, gems: 1 }
+      "0" => { id: on_high.id, descriptor: on_high.descriptor, gems: 1 },
+      "1" => { id: high_extra.id, descriptor: high_extra.descriptor, gems: 4, coins: 50 }
     } } }
     assert_redirected_to edit_admin_campaign_path(campaign)
-    assert_equal [ 5, 5, 1 ], [ shared, on_low, on_high ].map { it.reload.gems }
+    assert_equal [ [ 1, 0 ], [ 4, 0 ] ], [ on_high, high_extra ].map { [ it.reload.gems, it.coins ] }
 
-    patch admin_campaign_path(campaign), params: { campaign: { steps_attributes: {
-      "0" => { id: on_high.id, descriptor: on_high.descriptor, gems: 5 },
-      "1" => { id: on_low.id, descriptor: on_low.descriptor, gems: 0 }
-    } } }
-    assert_redirected_to edit_admin_campaign_path(campaign)
+    assert_not CampaignStep.new(campaign: campaign, position: 5, kind: :ship_project, descriptor: "Paid", coins: 1).valid?
 
-    on_low.update_columns(coins: 50)
+    on_low.update_columns(gems: 10)
     patch admin_campaign_path(campaign), params: { campaign: { title: "The Kiverian Road, again" } }
     assert_redirected_to edit_admin_campaign_path(campaign), "a campaign already over the cap still saves other edits"
   end
 
-  test "a plain admin can't set step coins or gems, and their edits keep the saved values" do
+  test "a plain admin can't set step gems, and their edits keep the saved values" do
     campaign = Campaign.create!(region_id: 1, title: "The Kiverian Road", description: "A road.")
-    step = campaign.steps.create!(position: 1, kind: :ship_project, descriptor: "Ship", coins: 5, gems: 1)
+    step = campaign.steps.create!(position: 1, kind: :ship_project, descriptor: "Ship", gems: 1)
 
     get edit_admin_campaign_path(campaign)
-    assert_select "input[name='campaign[steps_attributes][0][coins]'][disabled]"
+    assert_select "input[name='campaign[steps_attributes][0][coins]']", count: 0
     assert_select "input[name='campaign[steps_attributes][0][gems]'][disabled]"
-    assert_select "body", text: /Only super admins can change step coins and gems\./
+    assert_select "body", text: /Only super admins can change step gems\./
     FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
     File.write(Rails.root.join("tmp/screenshots/admin_campaign_step_rewards_plain_admin.html"), response.body)
 
     patch admin_campaign_path(campaign), params: { campaign: { steps_attributes: {
-      "0" => { id: step.id, descriptor: "Ship it", coins: 50, gems: 5 },
-      "1" => { position: 2, kind: "ship_project", requirement: 1, descriptor: "Ship again", coins: 50 }
+      "0" => { id: step.id, descriptor: "Ship it", gems: 5 },
+      "1" => { position: 2, kind: "ship_project", requirement: 1, descriptor: "Ship again", gems: 5 }
     } } }
     assert_redirected_to edit_admin_campaign_path(campaign)
-    assert_equal [ [ "Ship it", 5, 1 ], [ "Ship again", 0, 0 ] ],
-                 campaign.steps.reload.map { [ it.descriptor, it.coins, it.gems ] }
+    assert_equal [ [ "Ship it", 1 ], [ "Ship again", 0 ] ],
+                 campaign.steps.reload.map { [ it.descriptor, it.gems ] }
   end
 
   test "the index lists every region and new opens the region's existing campaign" do

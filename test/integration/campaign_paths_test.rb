@@ -16,7 +16,7 @@ class CampaignPathsTest < ActionDispatch::IntegrationTest
                                 badge_name: "Roadwalker", badge_glyph: "⚑", gem_reward: 2)
     short = campaign.paths.create!(name: "The low road", description: "One devlog.", position: 1)
     long = campaign.paths.create!(name: "The high road", description: "Two devlogs.", position: 2)
-    campaign.steps.create!(position: 1, kind: :ship_project, descriptor: "Ship a project", coins: 3,
+    campaign.steps.create!(position: 1, kind: :ship_project, descriptor: "Ship a project",
                            prize: "profile_frame:brass")
     campaign.steps.create!(position: 2, kind: :write_devlogs, descriptor: "Write a devlog", path: short,
                            prize: "avatar_part:headwear/9")
@@ -40,7 +40,6 @@ class CampaignPathsTest < ActionDispatch::IntegrationTest
     enrollment.reload
     assert enrollment.at_fork?
     assert_nil enrollment.current_step
-    assert_equal 3, LedgerEntry.where(user: @user, kind: :campaign_step_completed).sum(:coins)
     assert @user.unlocked?(:profile_frame, "brass")
 
     create_devlog(create_project(user: @user))
@@ -95,8 +94,7 @@ class CampaignPathsTest < ActionDispatch::IntegrationTest
     assert @user.badges.exists?(key: @campaign.badge_key)
     assert_equal 3, @user.reload.gems
 
-    assert_equal 1, LedgerEntry.where(user: @user, kind: :campaign_step_completed, coins: 3).count
-    assert_equal 2, LedgerEntry.where(user: @user, kind: :campaign_step_completed).count
+    assert_equal [ [ 0, 1 ] ], LedgerEntry.where(user: @user, kind: :campaign_step_completed).pluck(:coins, :gems)
 
     get map_region_path(@campaign.region_id)
     assert_response :success
