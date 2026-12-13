@@ -30,11 +30,16 @@ class ShipChecksTest < ApplicationSystemTestCase
 
     record_check_run(@project, results: [
       Result.failure(:readme_setup, :soft, "The README doesn't say how to install or run the project."),
+      Result.failure(:hardware_firmware, :soft, "No firmware source found."),
       Result.pass(:demo_reachable, :hard)
     ])
     visit project_path(@project)
     click_on "Ship"
-    within("#project_checks") { assert_no_selector "[role=alert]" }
+    within("#project_checks") do
+      assert_no_selector "[role=alert]"
+      assert_selector "label:has(input[value=readme_setup])", text: "tick to ship anyway"
+      assert_selector "label:has(input[value=hardware_firmware][required])", text: "doesn't apply to my project"
+    end
     assert_selector "#ship-form [type=submit]:not([disabled])"
     screenshot "ship_checks_warning_only"
   end
