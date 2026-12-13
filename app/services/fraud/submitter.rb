@@ -19,6 +19,7 @@ module Fraud
 
     def call
       return skip("Telescreen is not configured") unless Client.configured?
+      return skip("the ship was rejected before it was sent") if project.rejected?
       return hold("there is no code or demo link to send") if code_url.blank?
       if submitter.blank?
         Sentry.capture_message("Project has no Hackatime id, so it cannot be sent for its integrity check",
