@@ -15,6 +15,18 @@ class DevlogWritingTest < ActionDispatch::IntegrationTest
 
   def body = "Wired the ledger up to the coins page and fixed an off-by-one in the streak count."
 
+  # Browsers count a line break as one character for maxlength but submit it as CRLF.
+  test "a body at the limit with line breaks is not rejected for the CRLF the browser sends" do
+    log_seconds(8.hours.to_i)
+    text = Array.new(10) { "a" * 199 }.join("\r\n")
+    assert_equal Devlog::BODY_MAX - 1, text.gsub("\r\n", "\n").length
+
+    assert_difference "Devlog.count", 1 do
+      post project_devlogs_path(@project), params: { devlog: { body: text } }
+    end
+    assert_not_includes @project.devlogs.last.body, "\r"
+  end
+
   test "a devlog goes in once the hours are there" do
     log_seconds(8.hours.to_i)
     get project_path(@project)

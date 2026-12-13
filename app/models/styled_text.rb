@@ -2,6 +2,7 @@
 
 # Converts the Unicode letters that spam uses to look like a different font (𝐛𝐨𝐥𝐝, 𝓼𝓬𝓻𝓲𝓹𝓽, ｆｕｌｌｗｉｄｔｈ,
 # ⓒⓘⓡⓒⓛⓔⓓ) back to plain letters, and trims zalgo stacks of combining marks.
+# CRLF becomes LF, because a textarea's maxlength counts a line break as one character but submits two.
 module StyledText
   # Only these blocks are converted: NFKC on the whole string would also rewrite x², ™, … and CJK
   # punctuation, which people use on purpose.
@@ -12,7 +13,8 @@ module StyledText
   def self.plain(text)
     return text unless text.is_a?(String) && text.valid_encoding?
 
-    text.unicode_normalize(:nfc)
+    text.gsub("\r\n", "\n")
+        .unicode_normalize(:nfc)
         .gsub(STYLED) { |char| (folded = char.unicode_normalize(:nfkc)).match?(/\A[A-Za-z0-9]\z/) ? folded : char }
         .gsub(/(\p{Mn}{#{MAX_MARKS}})\p{Mn}+/, '\1')
   end
