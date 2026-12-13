@@ -34,6 +34,19 @@ class ReshipHandbackTest < ActionDispatch::IntegrationTest
     assert_match "#{@rejecter.display_name} is reviewing this for 24 more hours", response.body
   end
 
+  test "a reship another reviewer took over leaves the rejecter's Yours section for the queue" do
+    reship!
+    sign_in_as(@other)
+    post review_project_claim_path(@project), params: { from: @rejecter.id }
+    assert_equal @other.id, @project.reload.claimed_by_id
+
+    sign_in_as(@rejecter)
+    get review_root_path(view: "list")
+
+    assert_select "[data-section=mine] a[href^='#{review_project_path(@project)}']", count: 0
+    assert_select "[data-section=queue] a[href^='#{review_project_path(@project)}']"
+  end
+
   test "after a day the reship opens to the queue" do
     reship!
 
