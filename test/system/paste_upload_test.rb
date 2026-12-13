@@ -13,7 +13,7 @@ class PasteUploadSystemTest < ApplicationSystemTestCase
 
   test "images pasted with nothing focused are added to the devlog composer one after another" do
     visit project_path(@project)
-    find("#devlog_body")
+    assert_text "Ctrl+V to paste images"
 
     paste_image_on_body("first.png")
     paste_image_on_body("second.png")
@@ -26,7 +26,7 @@ class PasteUploadSystemTest < ApplicationSystemTestCase
 
   test "an image pasted with nothing focused fills the project screenshot field" do
     visit edit_project_path(@project)
-    find("#project_screenshot")
+    assert_text "Ctrl+V to paste a new image."
 
     paste_image_on_body("cover.png")
 
