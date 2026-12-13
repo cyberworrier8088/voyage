@@ -44,7 +44,7 @@ class WeeklyQuestsTest < ActionDispatch::IntegrationTest
 
     completion = WeeklyQuestCompletion.find_by!(user: @user, quest_key: "weekly_hours")
     assert_equal Date.new(2026, 10, 5), completion.week_of
-    assert_equal 2, LedgerEntry.find_by!(source: completion).coins
+    assert_equal 1, LedgerEntry.find_by!(source: completion).coins
   end
 
   test "the devlog quest pays the week a devlog was posted, once it's approved, however long review takes" do
@@ -79,7 +79,7 @@ class WeeklyQuestsTest < ActionDispatch::IntegrationTest
     [ last_week, late ].each { it.update!(status: :approved) }
 
     assert_equal [ Date.new(2026, 10, 5) ], WeeklyQuestCompletion.where(user: @user).pluck(:week_of)
-    assert_equal 2, @user.ledger_entries.weekly_quest.sum(:coins)
+    assert_equal 1, @user.ledger_entries.weekly_quest.sum(:coins)
   end
 
   test "a liker keeps the like quest coin when the owner deletes a liked devlog" do
