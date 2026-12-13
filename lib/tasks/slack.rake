@@ -17,7 +17,15 @@ namespace :slack do
       next unless Slack::Directory.due_a_lookup?(user)
 
       asked += 1
-      found += 1 if Slack::Directory.refresh!(user)
+      waits = 0
+      begin
+        found += 1 if Slack::Directory.refresh!(user)
+      rescue Slack::Client::RateLimited => e
+        raise if (waits += 1) > 3
+
+        sleep e.retry_after.to_i.clamp(1, 60)
+        retry
+      end
     rescue Slack::Client::Unavailable => e
       warn "skipped user #{user.id}: #{e.message}"
     end
