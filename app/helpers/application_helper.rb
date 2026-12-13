@@ -92,7 +92,6 @@ module ApplicationHelper
 
     links + [
       { group: "Review", label: "Projects", glyph: "✉", href: admin_projects_path },
-      { group: "Review", label: "Reviewer payouts", glyph: "¢", href: admin_reviewer_payouts_path },
       { group: "Review", label: "Unified DB", glyph: "⇈", href: review_unified_reviews_path },
       { group: "People", label: "Users", glyph: "☗", href: admin_users_path },
       { group: "People", label: "Stats", glyph: "↗", href: admin_stats_path },

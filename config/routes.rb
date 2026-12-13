@@ -249,7 +249,7 @@ Rails.application.routes.draw do
     get "stats" => "stats#show"
     get "audit_log" => "audit_log#index"
     resources :rsvps, only: :index
-    resources :reviewer_payouts, only: :index do
+    resources :reviewer_payouts, only: [] do
       post :pay, on: :collection
       post :spot_check, on: :member
     end

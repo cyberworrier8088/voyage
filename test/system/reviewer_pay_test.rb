@@ -29,7 +29,7 @@ class ReviewerPaySystemTest < ApplicationSystemTestCase
     screenshot "reviewer-pay/earnings"
 
     sign_in_as admin
-    visit admin_reviewer_payouts_path
+    visit review_earnings_path
     assert_text "Weather Bot"
     screenshot "reviewer-pay/admin-payouts"
     accept_confirm { click_on "Mark paid" }
