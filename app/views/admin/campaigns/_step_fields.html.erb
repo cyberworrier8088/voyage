@@ -53,14 +53,10 @@
               step.prize),
             include_blank: "None") %>
     <% end %>
-    <div class="grid grid-cols-2 gap-3">
-      <%= render Ui::FieldComponent.new(form: sf, name: :coins, as: :number_field, min: 0, label: "Coins",
-            disabled: !current_user.super_admin?) %>
-      <%= render Ui::FieldComponent.new(form: sf, name: :gems, as: :number_field, min: 0, label: "Gems",
-            disabled: !current_user.super_admin?) %>
-    </div>
+    <%= render Ui::FieldComponent.new(form: sf, name: :gems, as: :number_field, min: 0, label: "Gems",
+          disabled: !current_user.super_admin?) %>
     <% unless current_user.super_admin? %>
-      <p class="text-sm text-ink-500">Only super admins can change step coins and gems.</p>
+      <p class="text-sm text-ink-500">Only super admins can change step gems.</p>
     <% end %>
     <div class="flex items-center gap-2">
       <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Up",

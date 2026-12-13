@@ -141,7 +141,7 @@ class SharedNavTest < ApplicationSystemTestCase
   def publish_campaign
     campaign = Campaign.create!(region_id: 1, title: "The Kiverian Road", description: "A road with a fork.",
                                 badge_name: "Roadwalker", badge_glyph: "⚑", gem_reward: 2)
-    campaign.steps.create!(position: 1, kind: :ship_project, descriptor: "Ship a project", coins: 3)
+    campaign.steps.create!(position: 1, kind: :ship_project, descriptor: "Ship a project")
     campaign.steps.create!(position: 2, kind: :ship_project, descriptor: "Ship again")
     item = ShopItem.create!(name: "Road patch", status: :hidden)
     item.image.attach(screenshot_upload)

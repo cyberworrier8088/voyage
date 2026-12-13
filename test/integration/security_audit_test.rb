@@ -184,16 +184,16 @@ class SecurityAuditTest < ActionDispatch::IntegrationTest
     sign_in_as create_user(role: :super_admin)
 
     patch admin_campaign_path(campaign), params: {
-      campaign: { gem_reward: 1_000, steps_attributes: { "0" => { id: step.id, kind: step.kind, coins: 1_000_000 } } }
+      campaign: { gem_reward: 1_000, steps_attributes: { "0" => { id: step.id, kind: step.kind, gems: 1_000_000 } } }
     }
     assert_response :unprocessable_entity
-    assert_equal 0, step.reload.coins
+    assert_equal 0, step.reload.gems
 
     patch admin_campaign_path(campaign), params: {
-      campaign: { steps_attributes: { "0" => { id: step.id, kind: step.kind, coins: CampaignStep::MAX_COINS } } }
+      campaign: { steps_attributes: { "0" => { id: step.id, kind: step.kind, gems: CampaignStep::MAX_GEMS } } }
     }
     action = AdminAction.where(action: "campaign.updated").last
-    assert_equal({ "from" => "0", "to" => CampaignStep::MAX_COINS.to_s }, action.details.dig("step #{step.position}", "coins"))
+    assert_equal({ "from" => "0", "to" => CampaignStep::MAX_GEMS.to_s }, action.details.dig("step #{step.position}", "gems"))
     File.write(ARTIFACTS.join("campaign_reward_log.json"), JSON.pretty_generate(action.details))
   end
 
