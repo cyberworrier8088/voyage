@@ -143,6 +143,15 @@ class ShipElsewhereTest < ActionDispatch::IntegrationTest
     assert_predicate project.reload, :submitted?, flash[:alert]
     assert_equal %w[https://example.com/old-guide https://example.com/new-guide], project.tutorial_links
     assert_equal "Highway, Boba Drops", project.elsewhere_programs
+
+    project.reject!(reviewer: create_reviewer, reason: "One more.")
+    project.update_columns(elsewhere_programs: "x" * 498)
+    record_check_run(project)
+    get project_path(project)
+    assert_select "#ship input[name='project[elsewhere_programs]']", count: 0
+    post ship_project_path(project), params: { project: { project_type: "software", platforms: [ "web" ],
+                                                          reship_summary: "Added saves." } }
+    assert_predicate project.reload, :submitted?, flash[:alert]
   end
 
   test "saying yes without naming the programme does not ship" do

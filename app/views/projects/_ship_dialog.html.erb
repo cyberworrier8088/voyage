@@ -62,10 +62,14 @@
         </div>
         <% if earlier_programs %>
           <p class="mt-2 flex items-center gap-1.5 text-sm" title="Listed on an earlier ship">
-            <%= render Ui::IconComponent.new(:lock, class: "size-4 shrink-0") %> <%= earlier_programs %>
+            <%= render Ui::IconComponent.new(:lock, class: "size-4 shrink-0") %>
+            <span class="sr-only">Listed on an earlier ship:</span> <%= earlier_programs %>
           </p>
-          <%= f.label :elsewhere_programs, "Any others", class: "caps-label mt-2 block" %>
-          <%= render Ui::InputComponent.new(form: f, name: :elsewhere_programs, value: "", maxlength: 200) %>
+          <% room = [ elsewhere_programs_room(earlier_programs), 200 ].min %>
+          <% if room.positive? %>
+            <%= f.label :elsewhere_programs, "Any others", class: "caps-label mt-2 block" %>
+            <%= render Ui::InputComponent.new(form: f, name: :elsewhere_programs, value: "", maxlength: room) %>
+          <% end %>
         <% else %>
           <div data-ship-dialog-target="elsewhere" <%= "hidden" unless project.submitted_elsewhere == true %>>
             <%= f.label :elsewhere_programs, "Which ones", class: "caps-label mt-2 block" %>
@@ -105,6 +109,7 @@
             <p class="flex min-w-0 items-center gap-1.5 text-sm" title="Listed on an earlier ship"
                data-ship-dialog-target="lockedTutorialLink">
               <%= render Ui::IconComponent.new(:lock, class: "size-4 shrink-0") %>
+              <span class="sr-only">Listed on an earlier ship:</span>
               <span class="truncate"><%= link %></span>
             </p>
           <% end %>
