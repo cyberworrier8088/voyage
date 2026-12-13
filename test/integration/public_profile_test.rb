@@ -40,12 +40,38 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
 
     get profile_path("bramric")
 
+    assert_select ".profile__count", text: "1 approved"
+    assert_select "h3.ship-card__title", count: 2
+    assert_select "a[href=?]", profile_projects_path("bramric"), text: "See all 3"
+
+    get profile_projects_path("bramric")
+
     assert_select "h3", text: "Just Started"
     assert_select "h3", text: "Still In Review"
     assert_select "h3", text: "Got Through"
     assert_no_match(/Practice project/, response.body)
-    assert_select ".profile__count", text: "1 approved"
     assert_select "h3.ship-card__title", count: 3
+  end
+
+  test "the owner sees the next project card until two projects fill the preview" do
+    sign_in_as(@user)
+    create_project(user: @user, title: "First")
+
+    get profile_path("bramric")
+
+    assert_select "#profile-projects a[href=?]", profile_projects_path("bramric"), text: "Projects"
+    assert_select ".ship-card--next", count: 1
+
+    create_project(user: @user, title: "Second")
+    get profile_path("bramric")
+
+    assert_select "h3.ship-card__title", count: 2
+    assert_select ".ship-card--next", count: 0
+
+    get profile_projects_path("bramric")
+
+    assert_select ".ship-card--next", count: 1
+    File.write(Rails.root.join("tmp/profile_projects_owner.html"), response.body)
   end
 
   test "recent activity lists devlogs, likes and comments, newest first, five at most" do

@@ -9627,6 +9627,9 @@
     font-size: 1.125rem;
   }
   .profile__heading.pill-heading--inline { flex: none; }
+  .profile__heading-link { color: inherit; text-decoration: none; }
+  .profile__heading-link:hover,
+  .profile__heading-link:focus-visible { text-decoration: underline; }
 
   .profile__count {
     font-size: 0.875rem;
@@ -9688,6 +9691,10 @@
 
     .profile__comments {
       order: 0;
+    }
+
+    .profile__primary .collection--gallery-sm {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 10rem), 1fr));
     }
   }
 
