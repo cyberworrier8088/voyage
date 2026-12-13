@@ -47,7 +47,7 @@
 <% end %>
 
 <% labels = { "waiting" => "Waiting", "flagged" => "Flagged",
-              "rejected" => "Rejected", "approved" => "Approved" } %>
+              "rejected" => "Rejected", "approved" => "Approved", "reviewed" => "Reviewed by you" } %>
 <% if @returns_to_me.any? %>
   <%= render Ui::PanelComponent.new(title: "Returned to you", class: "mt-4", accent: :red,
         subtitle: "The approval stands. Rewrite the justification.",
@@ -99,7 +99,8 @@
 
   <% if @projects.empty? && @mine.blank? %>
     <% clear = { "waiting" => "The queue is clear", "flagged" => "Nothing is flagged",
-                 "rejected" => "Nothing is rejected", "approved" => "Nothing is approved yet" } %>
+                 "rejected" => "Nothing is rejected", "approved" => "Nothing is approved yet",
+                 "reviewed" => "You haven't reviewed anything yet" } %>
     <div class="p-4">
       <%= render Ui::EmptyStateComponent.new(
             title: filtered ? "Nothing #{labels[@list].downcase} matches these filters" : clear[@list]) %>

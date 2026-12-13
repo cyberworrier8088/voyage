@@ -102,7 +102,7 @@
 <%= render Ui::PanelComponent.new(title: "Your reviews", class: "mt-6") do |panel| %>
   <% panel.with_action do %>
     <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Open in queue",
-          href: review_root_path(list: "approved", mine: "1")) %>
+          href: review_root_path(list: "reviewed")) %>
   <% end %>
   <% if @payouts.any? %>
     <div class="overflow-x-auto" tabindex="0">
@@ -122,9 +122,12 @@
             <tr>
               <td class="table__primary">
                 <%= link_to payout.project.title, review_project_path(payout.project), class: "link" %>
-                <p class="text-xs text-ink-500"><%= l payout.created_at.to_date, format: :long %></p>
+                <p class="text-xs text-ink-500">#<%= payout.project_id %> · <%= l payout.created_at.to_date, format: :long %></p>
               </td>
-              <td class="text-sm"><%= payout.verdict.capitalize %></td>
+              <td class="text-sm">
+                <%= payout.verdict.capitalize %>
+                <p class="text-xs text-ink-500" data-ship><%= @reship_payout_ids.include?(payout.id) ? "Reship" : "First ship" %></p>
+              </td>
               <td class="text-sm tally"><%= payout.devlog_count %></td>
               <td class="text-sm tally"><%= payout.hours %></td>
               <td class="text-sm tally">

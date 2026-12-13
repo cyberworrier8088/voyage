@@ -9,6 +9,7 @@ class ReviewerPayTest < ActionDispatch::IntegrationTest
   setup do
     @was_rate = ReviewPayout.spot_check_rate
     ReviewPayout.spot_check_rate = 0
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
     @reviewer = create_reviewer
     @admin = create_user(admin: true)
     @project = create_project
@@ -50,8 +51,7 @@ class ReviewerPayTest < ActionDispatch::IntegrationTest
     assert_select "p", text: /Each decision pays \$0\.40 plus \$0\.05 per devlog plus \$0\.10 per tracked hour over 20, capped at \$2\.00\./
     assert_select "a[href='#{review_project_path(@project)}']"
     assert_select "[data-payout-breakdown]", text: "$0.40 base + $0.15 for 3 devlogs + $0.50 for 5.0 h over 20"
-    assert_select "a[href='#{review_root_path(list: 'approved', mine: '1')}']"
-    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    assert_select "p", text: "##{@project.id} · #{I18n.l(payout.created_at.to_date, format: :long)}"
     File.write(Rails.root.join("tmp/screenshots/reviewer_earnings.html"), response.body)
   end
 
@@ -88,6 +88,31 @@ class ReviewerPayTest < ActionDispatch::IntegrationTest
     reship = ReviewPayout.find_by!(reviewer: other, project: @project)
     assert_equal 40 + 5, reship.cents, "one new devlog, one new hour, nothing over 20"
     assert_equal 3600, reship.seconds
+
+    sign_in_as(other)
+    get review_earnings_path
+    assert_select "[data-ship]", text: "Reship"
+    sign_in_as(@reviewer)
+    get review_earnings_path
+    assert_select "[data-ship]", text: "First ship"
+  end
+
+  test "the reviewed list shows every project the reviewer decided and nobody else's" do
+    @project.reject!(reviewer: @reviewer, reason: "The demo link is broken.")
+    approved = create_shipped_project(title: "Solder Station")
+    approve!(approved)
+    elsewhere = create_shipped_project(title: "Weather Bot")
+    approve!(elsewhere, by: create_reviewer)
+
+    sign_in_as(@reviewer)
+    get review_earnings_path
+    assert_select "a[href='#{review_root_path(list: 'reviewed')}']"
+    get review_root_path(list: "reviewed")
+    assert_response :ok
+    assert_select "a[href^='#{review_project_path(@project)}']"
+    assert_select "a[href^='#{review_project_path(approved)}']"
+    assert_select "a[href^='#{review_project_path(elsewhere)}']", count: 0
+    File.write(Rails.root.join("tmp/screenshots/review_reviewed_list.html"), response.body)
   end
 
   test "an approval waits for the fraud check and pays nothing if it fails" do

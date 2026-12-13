@@ -7,7 +7,7 @@ module Review
     throttle to: 6, within: 1.minute, only: :fetch_hours, by: -> { current_user.id },
              with: -> { redirect_to review_project_path(params[:id]), alert: "Try again in a moment." }
 
-    LISTS = %w[waiting flagged rejected approved].freeze
+    LISTS = %w[waiting flagged rejected approved reviewed].freeze
 
     def index
       filtered = tag_filtered(scope)
@@ -25,7 +25,9 @@ module Review
         # An approved one stays here while its payout waits on an admin, such as for an hours deduction.
         "flagged" => flagged.submitted.or(flagged.awaiting_release),
         "rejected" => decided(filtered.rejected, :rejected),
-        "approved" => decided(filtered.approved, :approved)
+        "approved" => decided(filtered.approved, :approved),
+        "reviewed" => filtered.where(id: ProjectEvent.where(actor: current_user, kind: %i[approved rejected]).select(:project_id))
+                              .order(updated_at: :desc)
       }
       @counts = lists.transform_values(&:count)
       @list = params[:list].presence_in(LISTS) || "waiting"
