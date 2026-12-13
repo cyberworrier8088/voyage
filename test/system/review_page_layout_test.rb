@@ -10,7 +10,7 @@ class ReviewPageLayoutTest < ApplicationSystemTestCase
   %w[light dark].each do |theme|
     test "a reshipped hardware project keeps approve and the reship note on screen in the #{theme} theme" do
       project = create_shipped_project(project_type: :hardware, platforms: [], hackatime_names: %w[board])
-      project.reject!(reviewer: create_reviewer, reason: "Add the PCB files.")
+      project.reject!(reviewer: @reviewer, reason: "Add the PCB files.")
       assert project.reload.ship!(actor: project.user, summary: "Added the PCB files and a battery holder.")
       record_ship_hours(project.reload, seconds: 11_160)
       sign_in_as @reviewer
