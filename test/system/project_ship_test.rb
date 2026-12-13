@@ -59,6 +59,38 @@ class ProjectShipSystemTest < ApplicationSystemTestCase
     assert project.reload.draft?
   end
 
+  test "a reship shows earlier tutorial links and programmes locked and submits without re-answering" do
+    user = connected_user
+    project = create_shipped_project(user: user, title: "Solar tracker", submitted_elsewhere: true,
+                                     elsewhere_programs: "Highway", tutorial_links: [ "https://example.com/old-guide" ])
+    project.reject!(reviewer: create_reviewer, reason: "Not yet.")
+    record_check_run(project)
+    stub_hackatime_for(project)
+    sign_in_as(user)
+
+    at_each_size do |size|
+      visit project_path(project)
+      find("a.project-ship").click
+      within("#ship-form") do
+        assert_selector "[data-ship-dialog-target='lockedTutorialLink']", text: "https://example.com/old-guide"
+        assert_text "Highway"
+        assert_no_field "project[used_tutorial]", type: :radio
+      end
+      screenshot "project-ship/reship-locked-#{size}"
+    end
+
+    within("#ship-form") do
+      fill_in "What's new since your last ship?", with: "Added a second panel."
+      click_on "Add another link"
+      find_all("input[name='project[tutorial_links][]']").last.fill_in(with: "https://example.com/new-guide")
+      click_on "Reship"
+    end
+    assert_no_selector "#ship[open]"
+    assert_predicate project.reload, :submitted?
+    assert_equal %w[https://example.com/old-guide https://example.com/new-guide], project.tutorial_links
+    assert_equal "Highway", project.elsewhere_programs
+  end
+
   test "an empty devlog shows one error under the field" do
     user = connected_user
     project = create_project(user: user, hackatime_names: %w[thing])

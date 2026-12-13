@@ -3,7 +3,7 @@ import { Controller } from "@hotwired/stimulus"
 export default class extends Controller {
   static targets = ["dialog", "error", "platform", "problem", "elsewhere", "elsewhereChoice",
                     "tutorialChoice", "tutorialLinks", "tutorialLink", "tutorialLinkRow", "tutorialLinkTemplate",
-                    "tutorialProblem"]
+                    "tutorialProblem", "lockedTutorialLink"]
 
   connect() {
     this.elsewhereChanged()
@@ -65,7 +65,8 @@ export default class extends Controller {
       return
     }
 
-    if (this.tutorialYes && !this.tutorialLinkTargets.some((input) => input.value.trim())) {
+    if (this.tutorialYes && !this.hasLockedTutorialLinkTarget &&
+        !this.tutorialLinkTargets.some((input) => input.value.trim())) {
       event.preventDefault()
       this.tutorialProblemTarget.hidden = false
       this.tutorialLinkTargets[0]?.focus()
@@ -73,6 +74,6 @@ export default class extends Controller {
   }
 
   get tutorialYes() {
-    return this.tutorialChoiceTargets.some((radio) => radio.checked && radio.value === "true")
+    return this.tutorialChoiceTargets.some((input) => (input.type === "hidden" || input.checked) && input.value === "true")
   }
 }
