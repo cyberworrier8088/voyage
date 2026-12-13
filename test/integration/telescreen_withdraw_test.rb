@@ -45,6 +45,29 @@ class TelescreenWithdrawTest < ActionDispatch::IntegrationTest
     assert @project.integrity_pending?
   end
 
+  test "a Telescreen project that's already gone counts as withdrawn" do
+    stub_fraud_delete("ts-1", status: 404, body: { "message" => "Not found" })
+    with_fraud do
+      @project.reject!(reviewer: @reviewer, reason: "The demo link is broken.")
+      perform_enqueued_jobs(only: FraudWithdrawalJob)
+    end
+
+    assert_nil @project.reload.fraud_project_id
+    assert @project.integrity_unchecked?
+  end
+
+  test "a withdrawal Telescreen refuses outright isn't retried" do
+    stub_fraud_delete("ts-1", status: 400, body: { "message" => "Bad request" })
+    with_fraud do
+      @project.reject!(reviewer: @reviewer, reason: "The demo link is broken.")
+      perform_enqueued_jobs(only: FraudWithdrawalJob)
+    end
+
+    assert_requested(:delete, fraud_project_url("ts-1"), times: 1)
+    assert_no_enqueued_jobs(only: FraudWithdrawalJob)
+    assert_equal "ts-1", @project.reload.fraud_project_id
+  end
+
   test "a reship withdraws the Telescreen project the rejected ship still had" do
     @project.reject!(reviewer: @reviewer, reason: "The demo link is broken.")
     stub_fraud_delete("ts-1")

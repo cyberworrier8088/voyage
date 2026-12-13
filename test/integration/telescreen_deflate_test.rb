@@ -24,10 +24,10 @@ class TelescreenDeflateTest < ActionDispatch::IntegrationTest
     @project.reload
   end
 
-  def post_outcome(hours: nil, status: "approved")
+  def post_outcome(hours: nil, status: "approved", at: "2026-12-10T10:00:00Z")
     post fraud_webhook_path,
          params: { event: "outcome.set", projectId: "ts-1",
-                   outcome: { status: status, trustScore: 6, reason: "Some padding.", reviewedAt: "2026-12-10T10:00:00Z",
+                   outcome: { status: status, trustScore: 6, reason: "Some padding.", reviewedAt: at,
                               reviewFields: hours ? { FIELD => hours } : {} } },
          as: :json
     assert_response :ok
@@ -202,6 +202,40 @@ class TelescreenDeflateTest < ActionDispatch::IntegrationTest
 
     assert @project.integrity_passed?
     assert @project.reward_released?
+  end
+
+  def post_cleared(at:)
+    post fraud_webhook_path, params: { event: "outcome.cleared", projectId: "ts-1", clearedAt: at }, as: :json
+    assert_response :ok
+    @project.reload
+  end
+
+  test "an outcome decided again after an approved deduction proposes the cut from the hours before it" do
+    approve!
+    post_outcome(hours: 4)
+    sign_in_as(@admin)
+    approve_deduction("6.0")
+
+    post_cleared(at: "2026-12-11T10:00:00Z")
+    post_outcome(hours: 4, at: "2026-12-11T11:00:00Z")
+
+    assert @project.integrity_deduction_pending?
+    assert_equal 6 * 3600, @project.proposed_deduction_seconds
+    approve_deduction("6.0")
+    assert @project.integrity_passed?
+    assert_equal 6.0, @project.approved_hours
+    assert_equal ShopItem.coins_for_hours(6.0), LedgerEntry.where(user: @project.user, source: @project).sum(:coins)
+  end
+
+  test "clearing an outcome that proposed a deduction lowers the deduction flag" do
+    approve!
+    post_outcome(hours: 4)
+    assert @project.flagged?
+
+    post_cleared(at: "2026-12-11T10:00:00Z")
+
+    assert @project.integrity_pending?
+    assert_not @project.flagged?
   end
 
   test "approving the deduction leaves a flag raised for another reason" do

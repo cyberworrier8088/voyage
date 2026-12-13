@@ -586,10 +586,12 @@ class Project < ApplicationRecord
   # integrity_checked_at keeps the time of the revert, so an older outcome delivered late still loses to it.
   def clear_integrity!(at: nil)
     self.bypass_submission_lock = true
+    own_flag = deduction_flagged?
     transaction do
       update!(integrity_status: :pending, integrity_trust_score: nil, integrity_reason: nil,
-              integrity_deflate_seconds: nil, integrity_checked_at: at || Time.current)
-      events.create!(kind: :commented, visibility: :internal,
+              integrity_deflate_seconds: nil, integrity_checked_at: at || Time.current,
+              **(own_flag ? { flagged_at: nil } : {}))
+      events.create!(kind: own_flag ? :unflagged : :commented, visibility: :internal,
                      body: "The fraud decision was reverted on Telescreen. The integrity check is pending again.")
     end
   end
@@ -653,7 +655,14 @@ class Project < ApplicationRecord
 
   def proposed_deduction_seconds
     round = deduction_round
-    [ round.approved_seconds - integrity_deflate_seconds.to_i, 0 ].max if round
+    [ deduction_base_seconds(round) - integrity_deflate_seconds.to_i, 0 ].max if round
+  end
+
+  # A deduction already approved on this round lowered its hours, so a re-decided outcome starts from the hours before it.
+  def deduction_base_seconds(round)
+    first = AdminAction.where(target: self, action: "project.approve_deduction", created_at: round.created_at..)
+                       .order(:id).first
+    first&.details&.dig("approved_seconds", "from") || round.approved_seconds
   end
 
   # Corrects the round to `seconds` (never above what the reviewer approved), passes the check and pays out.
