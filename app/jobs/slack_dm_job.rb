@@ -40,10 +40,25 @@ class SlackDmJob < ApplicationJob
 
     text = "#{text}\n\n#{ApplicationController.helpers.slack_url(path)}" if blocks.nil? && path.present?
 
-    Slack::Client.new.post_message(channel: channel, text: text, blocks: blocks, username: username, icon_url: icon_url)
+    client = Slack::Client.new
+    # A custom username posted to a bare user ID goes to the member's Slackbot DM, not the app's.
+    channel = open_dm(client, channel) if username.present?
+    client.post_message(channel: channel, text: text, blocks: blocks, username: username, icon_url: icon_url)
   rescue Slack::Client::Refused => e
     raise unless Slack::Client::UNREACHABLE.include?(e.code)
 
     Rails.logger.info("[slack] unreachable (#{e.code}), skipped #{category} for #{user_id}")
+  end
+
+  private
+
+  # Without im:write the message still goes out, just to the Slackbot DM.
+  def open_dm(client, slack_id)
+    client.open_dm(slack_id)
+  rescue Slack::Client::Refused => e
+    raise unless e.code == "missing_scope"
+
+    Rails.logger.warn("[slack] conversations.open needs im:write, posting to #{slack_id} directly")
+    slack_id
   end
 end
