@@ -51,9 +51,15 @@ class ArcadeSystemTest < ApplicationSystemTestCase
   setup { Flipper.enable(:fairgrounds) }
   teardown { Flipper.disable(:fairgrounds) }
 
+  TIDE_WIN = JSON.parse(Rails.root.join("test/fixtures/files/arcade/tide.json").read)["runs"].find { it["name"] == "win" }
+
   setup do
     @player = sign_in_as(create_user(username: "player"))
+    @new_seed = Arcade::Rng.method(:new_seed)
+    Arcade::Rng.define_singleton_method(:new_seed) { TIDE_WIN["seed"] }
   end
+
+  teardown { Arcade::Rng.define_singleton_method(:new_seed, @new_seed) }
 
   test "the islet lists the games, runs one in the shell, and Escape steps back to the list, then the map" do
     visit "/home"
@@ -94,12 +100,15 @@ class ArcadeSystemTest < ApplicationSystemTestCase
     assert_includes calls, [ "mount", calls.find { it[0] == "mount" }[1], { "moved" => 1 } ]
     assert_equal [ "resume" ], calls.last
 
-    # Arcade::GAMES["tide"] refuses a run shorter than its min_move_ms per move.
-    sleep 1
-    board.execute_script("this.dispatchEvent(new CustomEvent('arcade:finished', { bubbles: true, detail: { moves: [[0, 1], [1, 2]], score: 1240, won: false } }))")
-    assert_selector ".arcade__game[data-game=tide] [data-field=best]", text: "1,240"
+    # Arcade::Tide refuses a run shorter than MIN_MOVE_MS per shot.
+    sleep TIDE_WIN["moves"].size * Arcade::Tide::MIN_MOVE_MS / 1000.0
+    detail = { moves: TIDE_WIN["moves"], score: 1, won: false }
+    board.execute_script("this.dispatchEvent(new CustomEvent('arcade:finished', { bubbles: true, detail: arguments[0] }))", detail)
+    assert_selector ".arcade__game[data-game=tide] [data-field=best]", text: "730"
+    assert_selector ".toast", text: "+5 silver shells"
     run = @player.arcade_runs.sole
-    assert_equal [ "tide", 1240, 2 ], [ run.game, run.score, run.moves ]
+    assert_equal [ "tide", 730, 19, true ], [ run.game, run.score, run.moves, run.won ]
+    assert_equal 5, @player.shells
 
     click_on "New game"
     assert eventually { page.evaluate_script("window.arcadeCalls.filter(([call]) => call === 'mount').length") == 3 }
@@ -118,7 +127,7 @@ class ArcadeSystemTest < ApplicationSystemTestCase
     click_on "Games"
     assert focused?(".arcade__tile[data-game=tide]"), "focus returns to the tile"
     assert page.evaluate_script("Array.isArray(window.arcadeCalls)"), "Games goes back without a page load"
-    assert_selector ".arcade__tile[data-game=tide] [data-field=best]", text: "Best 1,240"
+    assert_selector ".arcade__tile[data-game=tide] [data-field=best]", text: "Best 730"
     find(".arcade__tile[data-game=tide]").send_keys(:escape)
     assert_current_path "/home"
     assert_no_selector ".map-panel[data-region=arcade]", visible: :visible

@@ -1,7 +1,7 @@
 import { Controller } from "@hotwired/stimulus"
 import * as Crates from "arcade/crates"
 
-// Held keys repeat every REPEAT_MS, and the min_move_ms in Arcade::GAMES["crates"] must stay below it.
+// Held keys repeat every REPEAT_MS, and Arcade::Crates::MIN_MOVE_MS must stay below it.
 const REPEAT_DELAY_MS = 170
 const REPEAT_MS = 50
 const MAX_FRAME_MS = 100

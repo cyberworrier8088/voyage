@@ -43,13 +43,17 @@ class ArcadeController < ApplicationController
     )
     return head :unprocessable_content unless result
 
-    saved = current_user.arcade_runs.create!(
-      run_id: run["run_id"], game: result.game, variant: result.variant, score: result.score,
-      moves: result.moves.size, won: result.won, duration_ms: result.duration_ms
-    )
+    saved, shells = ArcadeRun.transaction do
+      saved = current_user.arcade_runs.create!(
+        run_id: run["run_id"], game: result.game, variant: result.variant, score: result.score,
+        moves: result.moves.size, won: result.won, duration_ms: result.duration_ms
+      )
+      [ saved, ShellEntry.reward!(saved) ]
+    end
     best = ArcadeRun.records_for(current_user).find { |record| record.game == saved.game && record.variant == saved.variant }
     render json: { score: saved.score, won: saved.won, record: best&.id == saved.id,
-                   best: best && { score: best.score, moves: best.moves, won: best.won } }
+                   best: best && { score: best.score, moves: best.moves, won: best.won },
+                   shells: shells, shells_left_this_week: ShellEntry::WEEKLY_CAP - ShellEntry.earned_this_week(current_user) }
   rescue ActiveRecord::RecordNotUnique
     head :conflict
   end

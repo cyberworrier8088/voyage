@@ -22,6 +22,7 @@ class UserDataExport
   PLACED_STICKER_FIELDS = %w[user_id kind x y rotation created_at].freeze
   CATCH_FIELDS = %w[species weight_grams perfect created_at].freeze
   ARCADE_RUN_FIELDS = %w[game variant score moves won duration_ms created_at].freeze
+  SHELL_FIELDS = %w[amount kind week created_at].freeze
   ENROLLMENT_FIELDS = %w[campaign_id campaign_path_id status started_at completed_at
                          reward_order_id reward_declined_at].freeze
   CIRCUIT_FIELDS = %w[circuit_id joined_at left_at].freeze
@@ -64,6 +65,7 @@ class UserDataExport
       guestbook_stickers_placed: rows(user.placed_guestbook_stickers.order(:id), PLACED_STICKER_FIELDS),
       fish_catches: rows(user.fish_catches.order(:id), CATCH_FIELDS),
       arcade_runs: rows(user.arcade_runs.order(:id), ARCADE_RUN_FIELDS),
+      shell_history: rows(user.shell_entries.order(:id), SHELL_FIELDS),
       campaign_enrollments: rows(user.campaign_enrollments.order(:id), ENROLLMENT_FIELDS),
       circuit_memberships: rows(user.circuit_memberships.order(:id), CIRCUIT_FIELDS),
       notifications: rows(user.notifications.order(:id).includes(:subject).select(&:showable?), NOTIFICATION_FIELDS),

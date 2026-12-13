@@ -73,7 +73,7 @@ class ArcadeCratesSystemTest < ApplicationSystemTestCase
     assert_selector ".crates__side [data-field=rows]", text: "3"
     screenshot "arcade/crates-1440-light"
 
-    # Arcade::GAMES["crates"] refuses runs faster than its min_move_ms per input; scripted keys are faster.
+    # Arcade::Crates refuses runs faster than MIN_MOVE_MS per input, and scripted keys are faster.
     sleep 1.5
     drop_until_full(-> { board.send_keys(:space) })
     assert_selector ".crates__end", text: "Cleared 3 rows."

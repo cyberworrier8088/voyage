@@ -1,5 +1,6 @@
 import { Rng } from "arcade/rng"
 
+// app/models/arcade/crates.rb replays runs and must deal, drop and clear the same way.
 export const WIDTH = 8
 export const HEIGHT = 16
 export const TICK_MS = 10

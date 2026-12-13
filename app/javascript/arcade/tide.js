@@ -1,7 +1,8 @@
 import { Rng } from "arcade/rng"
 
 // Lengths are in bubble radii. A move is the shot's angle in tenths of a degree, counterclockwise from the
-// right-hand wall, so a replay never depends on how the angle was aimed.
+// right-hand wall, so a replay never depends on how the angle was aimed. app/models/arcade/tide.rb replays
+// runs, so the trace's floating-point steps must stay in the same order in both.
 export const KINDS = ["quicksand-island", "mount-blair", "merino-fields", "pyrospokes", "ferris-city"]
 export const COLUMNS = 9
 export const LINE_ROW = 12

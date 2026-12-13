@@ -3,11 +3,12 @@
 require "test_helper"
 
 # Ways a record could be faked: finishing someone else's run, finishing a run twice, holding a token
-# past its expiry, starting a game or board size that doesn't exist, or reporting more moves or a
-# bigger score than the time played allows.
+# past its expiry, starting a game or board size that doesn't exist, or reporting more moves than the
+# time played allows.
 class ArcadeTest < ActionDispatch::IntegrationTest
   BODIES = Rails.root.join("tmp/screenshots/arcade")
   LIGHTS = JSON.parse(Rails.root.join("test/fixtures/files/arcade/lights.json").read)
+  TIDE_LOSS = JSON.parse(Rails.root.join("test/fixtures/files/arcade/tide.json").read)["runs"].find { it["name"] == "loss" }
 
   setup { Flipper.enable(:fairgrounds) }
   teardown { Flipper.disable(:fairgrounds) }
@@ -37,23 +38,24 @@ class ArcadeTest < ActionDispatch::IntegrationTest
   test "a run is saved once and reported as the new best" do
     post arcade_start_path, params: { game: "tide" }, as: :json
     assert_response :success
-    run = response.parsed_body
-    assert_includes 1..(Arcade::Rng::MODULUS - 1), run["seed"]
+    assert_includes 1..(Arcade::Rng::MODULUS - 1), response.parsed_body["seed"]
     File.write(BODIES.join("start.json"), response.body)
 
+    token = start_with_seed("tide", TIDE_LOSS["seed"])
     travel 30.seconds do
-      post arcade_finish_path, params: { token: run["token"], moves: Array.new(20) { [ it, 3 ] }, score: 900, won: false }, as: :json
+      post arcade_finish_path, params: { token: token, moves: TIDE_LOSS["moves"], score: 1, won: false }, as: :json
       assert_response :success
-      assert_equal({ "score" => 900, "won" => false, "record" => true, "best" => { "score" => 900, "moves" => 20, "won" => false } },
+      assert_equal({ "score" => 450, "won" => false, "record" => true, "best" => { "score" => 450, "moves" => 18, "won" => false },
+                     "shells" => 2, "shells_left_this_week" => ShellEntry::WEEKLY_CAP - 2 },
                    response.parsed_body)
       File.write(BODIES.join("finish.json"), response.body)
 
-      post arcade_finish_path, params: { token: run["token"], moves: [], score: 0, won: false }, as: :json
+      post arcade_finish_path, params: { token: token, moves: TIDE_LOSS["moves"], score: 1, won: false }, as: :json
       assert_response :conflict
     end
 
     saved = @player.arcade_runs.sole
-    assert_equal [ "tide", nil, 900, 20, false ], [ saved.game, saved.variant, saved.score, saved.moves, saved.won ]
+    assert_equal [ "tide", nil, 450, 18, false ], [ saved.game, saved.variant, saved.score, saved.moves, saved.won ]
     assert_in_delta 30_000, saved.duration_ms, 1_000
   end
 
@@ -93,16 +95,11 @@ class ArcadeTest < ActionDispatch::IntegrationTest
     assert_empty ArcadeRun.records_for(create_user(username: "newcomer"))
   end
 
-  test "a run that ends faster than its moves could be played, or outscores them, is refused" do
-    post arcade_start_path, params: { game: "tide" }, as: :json
-    token = response.parsed_body["token"]
+  test "a run that ends faster than its moves could be played is refused" do
+    token = start_with_seed("tide", TIDE_LOSS["seed"])
 
     travel 2.seconds do
-      post arcade_finish_path, params: { token: token, moves: Array.new(50, 0), score: 100, won: false }, as: :json
-      assert_response :unprocessable_content
-    end
-    travel 1.minute do
-      post arcade_finish_path, params: { token: token, moves: Array.new(5, 0), score: 50_000, won: false }, as: :json
+      post arcade_finish_path, params: { token: token, moves: TIDE_LOSS["moves"], score: 450, won: false }, as: :json
       assert_response :unprocessable_content
       File.write(BODIES.join("finish-refused.json"), response.body)
     end
@@ -140,6 +137,15 @@ class ArcadeTest < ActionDispatch::IntegrationTest
   end
 
   private
+
+  def start_with_seed(game, seed)
+    original = Arcade::Rng.method(:new_seed)
+    Arcade::Rng.define_singleton_method(:new_seed) { seed }
+    post arcade_start_path, params: { game: game }, as: :json
+    response.parsed_body["token"]
+  ensure
+    Arcade::Rng.define_singleton_method(:new_seed, original)
+  end
 
   def lights_run(moves, status: :success)
     original = Arcade::Rng.method(:new_seed)

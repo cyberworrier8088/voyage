@@ -49,6 +49,12 @@
                 <dt>Gems</dt>
                 <dd class="tally"><%= helpers.currency_icon(:gem) %> <%= number_with_delimiter(spendable_gems) %></dd>
               </div>
+              <% if shells %>
+                <div class="balance-popover__row">
+                  <dt>Silver shells</dt>
+                  <dd class="tally"><%= helpers.currency_icon(:shell) %> <%= number_with_delimiter(shells) %></dd>
+                </div>
+              <% end %>
               <div class="balance-popover__row">
                 <dt>Streak</dt>
                 <dd class="tally"><%= helpers.currency_icon(:sun) %> <%= streak_text %></dd>

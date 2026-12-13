@@ -127,6 +127,22 @@ class HeaderBalancesTest < ApplicationSystemTestCase
     screenshot "extras-hold/coins-390"
   end
 
+  test "silver shells show in the popover only while the fairgrounds are open" do
+    @buyer.shell_entries.create!(kind: :arcade_reward, amount: 42, week: Quests::Weekly.week_of(Time.current))
+    sign_in_as @buyer
+    visit shop_path
+    open_popover
+    within(".balance-popover") { assert_no_text "Silver shells" }
+
+    Flipper.enable(:fairgrounds)
+    visit shop_path
+    open_popover
+    within(".balance-popover") { assert_row "Silver shells", 42 }
+    shot "popover_shells_1440", 1440, 900
+  ensure
+    Flipper.disable(:fairgrounds)
+  end
+
   test "the balance popover closes when keyboard focus leaves it, without pulling focus back" do
     sign_in_as @buyer
     visit shop_path

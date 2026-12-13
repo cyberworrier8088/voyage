@@ -119,8 +119,10 @@ export default class extends Controller {
     }
     if (!response?.ok) return this.toast("Not saved")
 
-    const { best } = await response.json()
+    const { best, shells, shells_left_this_week: left } = await response.json()
     if (best) this.showBest(run.game, run.variant, best.score)
+    if (shells > 0) this.toast(`+${shells} silver ${shells === 1 ? "shell" : "shells"}`)
+    else if (left === 0) this.toast("Weekly shell limit reached")
   }
 
   visibility = () => {
