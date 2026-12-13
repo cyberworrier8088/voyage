@@ -39,7 +39,7 @@ class NextStep
 
   def approved_review
     note = unread_review("approved")
-    Step.new(kind: :approved_review, label: "Open chest", href: nil, subject: note) if note
+    Step.new(kind: :approved_review, label: "Open project", href: nil, subject: note) if note
   end
 
   def rejected_review
