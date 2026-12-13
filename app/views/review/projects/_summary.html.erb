@@ -91,7 +91,9 @@
                 reviewer.id == current_user.id ? "Tagged for you" : "Tagged for #{reviewer.display_name}",
                 tone: :sky) %>
         <% end %>
-        <%= render "review/projects/tag_picker", project: project %>
+        <% if project.retaggable_by?(current_user) %>
+          <%= render "review/projects/tag_picker", project: project %>
+        <% end %>
       </div>
     </div>
 

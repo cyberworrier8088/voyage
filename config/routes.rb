@@ -185,6 +185,7 @@ Rails.application.routes.draw do
       resource :checks, only: [ :show, :create ]
       resource :check_override, only: [ :create ]
       resource :flag, only: [ :create, :destroy ]
+      resource :deduction, only: [ :create ]
       # The tagged reviewers, replaced as a set; any reviewer may change it.
       resource :assignment, only: [ :update ]
       resource :decision, only: [ :create ]

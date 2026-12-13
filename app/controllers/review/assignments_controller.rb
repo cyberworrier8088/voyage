@@ -10,7 +10,9 @@ module Review
       reviewers = User.reviewers.where(id: params.fetch(:assignment, {})[:reviewer_ids])
       before = project.assigned_reviewers.to_a
 
-      project.retag!(actor: current_user, reviewers: reviewers)
+      unless project.retag!(actor: current_user, reviewers: reviewers)
+        return redirect_to review_project_path(project), alert: "Only an admin can tag reviewers on a flagged project."
+      end
       (project.assigned_reviewers.to_a - before).each do |reviewer|
         Notification.record!(user: reviewer, actor: current_user, kind: :review, subject: project,
                              title: "#{current_user.display_name} tagged you on #{project.title}",

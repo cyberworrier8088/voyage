@@ -47,17 +47,21 @@ module Webhooks
 
       passed = outcome[:status] == "approved"
       reviewed_at = parse_time(outcome[:reviewedAt])
+      deflate = passed ? deflate_seconds(outcome) : 0
 
       stored = project.with_lock do
         next false unless current_check?(project)
         next false if older_than_stored?(project, reviewed_at)
-        next false if decided?(project) && project.integrity_passed? == passed
+        # A deduction an admin already approved reads as passed, so a redelivery compares the hours too.
+        next false if decided?(project) && !project.integrity_failed? == passed &&
+                      project.integrity_deflate_seconds.to_i == deflate
 
         project.store_integrity!(
           passed: passed,
           trust_score: outcome[:trustScore].presence&.to_i,
           reason: outcome[:reason].presence,
-          at: reviewed_at
+          at: reviewed_at,
+          deflate_seconds: deflate
         )
         true
       end
@@ -81,7 +85,18 @@ module Webhooks
     # A reship clears the id, so an event for the previous check no longer matches.
     def current_check?(project) = project.fraud_project_id == params[:projectId].to_s
 
-    def decided?(project) = project.integrity_passed? || project.integrity_failed?
+    def decided?(project) = project.integrity_passed? || project.integrity_failed? || project.integrity_deduction_pending?
+
+    # Review fields are keyed by the field's key, hours fields as a number of hours; a blank field is absent.
+    def deflate_seconds(outcome)
+      key = Rails.application.config.fraud.deflate_field
+      fields = outcome[:reviewFields]
+      return 0 if key.blank? || !fields.respond_to?(:[])
+
+      value = Float(fields[key].to_s, exception: false).to_f
+      # Capped so a typo can't overflow the integer column; no ship has anywhere near 10,000 hours.
+      value.positive? && value.finite? ? (value.clamp(0, 10_000) * 3600).round : 0
+    end
 
     # Retries can deliver events out of order.
     def older_than_stored?(project, time)

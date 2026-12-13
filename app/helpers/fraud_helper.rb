@@ -32,7 +32,8 @@ module FraudHelper
     "unchecked" => [ "No report", :neutral ],
     "pending" => [ "Pending", :grape ],
     "passed" => [ "Passed", :green ],
-    "failed" => [ "Failed", :red ]
+    "failed" => [ "Failed", :red ],
+    "deduction_pending" => [ "Deduction pending", :gold ]
   }.freeze
 
   def fraud_pill(project)

@@ -12,12 +12,17 @@ module Review
     def index
       filtered = tag_filtered(scope)
       waiting = filtered.awaiting_review.not_skipped_by(current_user)
-      mine = waiting.where(id: Project.assigned_to(current_user).select(:id))
-                    .or(waiting.where(claimed_by_id: current_user.id, claimed_until: Time.current..))
+      mine_ids = waiting.where(id: Project.assigned_to(current_user).select(:id))
+                        .or(waiting.where(claimed_by_id: current_user.id, claimed_until: Time.current..)).select(:id)
+      # A flagged ship an admin tagged this reviewer on is theirs to decide like any other.
+      handed_over = Project.submitted.tagged_since_flag(current_user).select(:id)
+      mine = filtered.where(id: mine_ids).or(filtered.where(id: handed_over)).order(:shipped_at)
+      flagged = filtered.flagged
       lists = {
         "waiting" => waiting.where.not(id: mine.select(:id)),
-        # Visible to every reviewer, but only an admin can act on it.
-        "flagged" => filtered.submitted.flagged,
+        # Visible to every reviewer, but only an admin, or a reviewer an admin tags, can act on it.
+        # An approved one stays here while its payout waits on an admin, such as for an hours deduction.
+        "flagged" => flagged.submitted.or(flagged.awaiting_release),
         "rejected" => decided(filtered.rejected, :rejected),
         "approved" => decided(filtered.approved, :approved)
       }
