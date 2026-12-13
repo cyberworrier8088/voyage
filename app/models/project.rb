@@ -665,7 +665,7 @@ class Project < ApplicationRecord
     first&.details&.dig("approved_seconds", "from") || round.approved_seconds
   end
 
-  # Corrects the round to `seconds` (never above what the reviewer approved), passes the check and pays out.
+  # Corrects the round to `seconds` (never above what the reviewer approved before any deduction), passes the check and pays out.
   # The correction and the status change commit together, so a failure can't leave the hours cut with the deduction still open.
   # Returns nil when done, otherwise the reason it wasn't.
   def approve_deduction!(actor:, seconds:)
@@ -677,7 +677,7 @@ class Project < ApplicationRecord
       next "There's no approved round to correct." unless round
 
       was = round.approved_seconds
-      seconds = seconds.to_i.clamp(0, was)
+      seconds = seconds.to_i.clamp(0, deduction_base_seconds(round))
       if seconds != was && !round.correct_hours!(seconds: seconds, by: actor, reason: "Fraud review deduction approved.",
                                                  member_reason: DEDUCTION_MEMBER_REASON)
         next "The hours couldn't be corrected."

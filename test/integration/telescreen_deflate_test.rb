@@ -227,6 +227,21 @@ class TelescreenDeflateTest < ActionDispatch::IntegrationTest
     assert_equal ShopItem.coins_for_hours(6.0), LedgerEntry.where(user: @project.user, source: @project).sum(:coins)
   end
 
+  test "a smaller deduction decided later restores the hours the first one cut" do
+    approve!
+    post_outcome(hours: 4)
+    sign_in_as(@admin)
+    approve_deduction("6.0")
+
+    post_cleared(at: "2026-12-11T10:00:00Z")
+    post_outcome(hours: 2, at: "2026-12-11T11:00:00Z")
+
+    assert_equal 8 * 3600, @project.proposed_deduction_seconds
+    approve_deduction("8.0")
+    assert_equal 8.0, @project.reload.approved_hours
+    assert_equal ShopItem.coins_for_hours(8.0), LedgerEntry.where(user: @project.user, source: @project).sum(:coins)
+  end
+
   test "clearing an outcome that proposed a deduction lowers the deduction flag" do
     approve!
     post_outcome(hours: 4)
