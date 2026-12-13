@@ -53,14 +53,17 @@ class QuestXpTest < ActionDispatch::IntegrationTest
   end
 
   test "XP from a quest alone can raise a level, and the level-up shows in activity" do
+    project = create_project(user: @user)
     Quests.settle!(@user)
     to_go = Keep.rung_for(@user.reload.xp).to_go
     LedgerEntry.grant!(user: @user, kind: :granted, coins: to_go - 1, reason: "Test grant") if to_go > 1
     level_before = @user.reload.level
+    coins_before = @user.coins
 
-    LedgerEntry.grant!(user: @user, kind: :shipped, source: create_project(user: @user))
+    LedgerEntry.grant!(user: @user, kind: :shipped, source: project)
 
-    assert_operator @user.reload.level, :>, level_before
+    assert_equal coins_before, @user.reload.coins
+    assert_operator @user.level, :>, level_before
     assert LevelUp.recent(limit: 5, user: @user).any? { it.level == @user.level }
   end
 
