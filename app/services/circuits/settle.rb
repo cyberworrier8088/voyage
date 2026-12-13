@@ -56,8 +56,8 @@ module Circuits
 
     def call
       return false unless @week.pending? || @week.completed?
-      # The round is over: weeks stay as they were, whether still waiting on a review or already paid.
-      return false if Circuit.round_over?
+      # Weeks that started before the round ended keep settling, since review and the fraud team's check finish later.
+      return false if Setting.current.program_over?(@week.starts_on)
 
       threshold = Setting.current.circuit_threshold_seconds
 
