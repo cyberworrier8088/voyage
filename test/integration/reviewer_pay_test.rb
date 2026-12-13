@@ -47,7 +47,9 @@ class ReviewerPayTest < ActionDispatch::IntegrationTest
     get review_earnings_path
     assert_response :ok
     assert_select "[data-earnings-total=owed]", text: /\$1\.05/
+    assert_select "p", text: /Each decision pays \$0\.40 plus \$0\.05 per devlog plus \$0\.10 per tracked hour over 20, capped at \$2\.00\./
     assert_select "a[href='#{review_project_path(@project)}']"
+    assert_select "[data-payout-breakdown]", text: "$0.40 base + $0.15 for 3 devlogs + $0.50 for 5.0 h over 20"
     assert_select "a[href='#{review_root_path(list: 'approved', mine: '1')}']"
     FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
     File.write(Rails.root.join("tmp/screenshots/reviewer_earnings.html"), response.body)

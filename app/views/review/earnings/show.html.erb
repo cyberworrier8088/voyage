@@ -2,10 +2,14 @@
 
 <%= render Ui::PageHeaderComponent.new(title: "Earnings", dense: true) %>
 
+<details class="mb-4 text-xs text-ink-700">
+  <summary class="caps-label cursor-pointer hover:text-ink-900 focus-visible:text-ink-900">How pay works</summary>
+  <p class="mt-1 max-w-2xl"><%= pay_scheme_summary %></p>
+</details>
+
 <div class="grid grid-cols-3 gap-4">
   <%= render Ui::StatComponent.new(label: "Owed", value: money(@owed), tone: :green, data: { earnings_total: "owed" }) %>
-  <%= render Ui::StatComponent.new(label: "Held", value: money(@held), tone: :neutral, data: { earnings_total: "held" },
-        about: "Approvals wait for the fraud check. About 1 in 10 reviews also waits for an admin spot-check.") %>
+  <%= render Ui::StatComponent.new(label: "Held", value: money(@held), tone: :neutral, data: { earnings_total: "held" }) %>
   <%= render Ui::StatComponent.new(label: "Paid", value: money(@paid), tone: :sky, data: { earnings_total: "paid" }) %>
 </div>
 
@@ -123,7 +127,10 @@
               <td class="text-sm"><%= payout.verdict.capitalize %></td>
               <td class="text-sm tally"><%= payout.devlog_count %></td>
               <td class="text-sm tally"><%= payout.hours %></td>
-              <td class="text-sm tally"><%= money(payout.cents) %><%= " (base only)" if payout.base_only? %></td>
+              <td class="text-sm tally">
+                <%= money(payout.cents) %><%= " (base only)" if payout.base_only? %>
+                <p class="text-xs text-ink-500" data-payout-breakdown><%= payout_breakdown(payout) %></p>
+              </td>
               <td class="text-sm"><%= render "review/earnings/state", payout: payout %></td>
             </tr>
           <% end %>

@@ -27,6 +27,9 @@ class ReviewerPaySystemTest < ApplicationSystemTestCase
     assert_text "Solder Station"
     assert_text "Waiting on a spot-check"
     screenshot "reviewer-pay/earnings"
+    scroll_to find("td", text: "Solder Station"), align: :center
+    assert_text "$0.40 base + "
+    screenshot "reviewer-pay/earnings-breakdown"
 
     sign_in_as admin
     visit review_earnings_path
