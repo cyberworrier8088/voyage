@@ -77,6 +77,20 @@ class ReviewDecisionPanelTest < ApplicationSystemTestCase
     assert_text "4.0h · #{ShopItem.coins_for_hours(4) + devlog_coins} coins"
   end
 
+  test "the coin total counts the exact tracked seconds behind a rounded hours figure" do
+    project = create_shipped_project(hackatime_names: %w[thing])
+    record_ship_hours(project, seconds: 35_856)
+    sign_in_as create_reviewer
+    exact = ShopItem.coins_for_hours(35_856 / 3600.0) + project.reload.unpaid_devlog_coins
+    assert_not_equal ShopItem.coins_for_hours(10.0), ShopItem.coins_for_hours(35_856 / 3600.0)
+
+    visit review_project_path(project, review_kind: "approve")
+    assert_text "10.0h · #{exact} coins"
+
+    fill_in "review_decision[approved_hours]", with: "10.0"
+    assert_text "10.0h · #{exact} coins"
+  end
+
   test "tapping the coin total opens the breakdown" do
     project = create_shipped_project(hackatime_names: %w[thing])
     record_ship_hours(project, seconds: 10_080)

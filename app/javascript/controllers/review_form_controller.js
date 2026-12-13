@@ -9,7 +9,7 @@ export default class extends Controller {
     "preview", "previewVerdict", "previewHours", "previewWas", "previewMessage", "previewJustification",
     "previewApproveOnly", "previewCoins"
   ]
-  static values = { defaultHours: Number, devlogCoins: Number, coinsPerHour: Number }
+  static values = { defaultHours: Number, devlogCoins: Number, coinsPerHour: Number, exactSeconds: Array }
 
   connect() {
     this.show()
@@ -65,8 +65,10 @@ export default class extends Controller {
     this.previewTarget.showModal()
   }
 
+  // Mirrors ReviewDecision#typed_seconds: a typed tenth that matches computed or tracked hours pays their exact seconds.
   hourCoins(hours) {
-    return Math.floor(hours * this.coinsPerHourValue)
+    const exact = this.exactSecondsValue.find((seconds) => (seconds / 3600).toFixed(1) === hours.toFixed(1))
+    return Math.floor((exact === undefined ? hours : exact / 3600) * this.coinsPerHourValue)
   }
 
   coinsLabel(hours) {

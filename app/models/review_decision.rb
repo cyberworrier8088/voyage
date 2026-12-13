@@ -196,8 +196,6 @@ class ReviewDecision
     false
   end
 
-  private
-
   # The box shows hours rounded to a tenth, so typing that figure back is snapped to the real seconds value it rounds from, rather than taken literally.
   def typed_seconds(review)
     return nil if approved_hours.blank?
@@ -208,6 +206,8 @@ class ReviewDecision
 
     seconds
   end
+
+  private
 
   def same_tenth?(one, other) = hours(one) == hours(other)
 

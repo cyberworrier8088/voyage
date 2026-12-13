@@ -12,7 +12,8 @@ module Review
     def index
       filtered = tag_filtered(scope)
       waiting = filtered.awaiting_review
-      mine_ids = waiting.where(id: Project.assigned_to(current_user).select(:id))
+      # A tagged project someone else is reviewing stays in the queue, where its claim is shown.
+      mine_ids = waiting.where(id: Project.assigned_to(current_user).claimable_by(current_user).select(:id))
                         .or(waiting.where(claimed_by_id: current_user.id, claimed_until: Time.current..)).select(:id)
       # A flagged ship an admin tagged this reviewer on is theirs to decide like any other.
       handed_over = Project.submitted.tagged_since_flag(current_user).select(:id)
