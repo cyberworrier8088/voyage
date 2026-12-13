@@ -29,12 +29,15 @@ module ProjectChecks
     def info? = severity == "info"
     def suggestion? = severity == "suggestion"
     def label = LABELS.fetch(key, key.humanize)
+    def acknowledge_label = NOT_APPLICABLE_KEYS.include?(key) ? "doesn't apply to my project" : "tick to ship anyway"
     def field
       return :demo_url if key.start_with?("demo_")
 
       :repo_url if key == "repo_public"
     end
   end
+
+  NOT_APPLICABLE_KEYS = %w[hardware_pcb hardware_firmware release_present].freeze
 
   LABELS = {
     "repo_public" => "Public repository",

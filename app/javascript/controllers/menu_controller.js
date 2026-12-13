@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { SETTINGS, chosen, choose, volume, setVolume } from "settings"
+import { SETTINGS, SETTINGS_CHANGED, chosen, choose, volume, setVolume } from "settings"
 import { press } from "sound"
 
 const SHEET = window.matchMedia("(width < 40rem)")
@@ -14,12 +14,16 @@ export default class extends Controller {
     this.syncSwitches()
     document.addEventListener("keydown", this.onKeydown)
     document.addEventListener("click", this.onDocumentClick)
+    window.addEventListener(SETTINGS_CHANGED, this.onSettingsChanged)
   }
 
   disconnect() {
     document.removeEventListener("keydown", this.onKeydown)
     document.removeEventListener("click", this.onDocumentClick)
+    window.removeEventListener(SETTINGS_CHANGED, this.onSettingsChanged)
   }
+
+  onSettingsChanged = () => this.syncSwitches()
 
   toggle(event) {
     event.preventDefault()

@@ -81,6 +81,7 @@ class ProjectShipSystemTest < ApplicationSystemTestCase
 
     within("#ship-form") do
       fill_in "What's new since your last ship?", with: "Added a second panel."
+      check "I've tested it end to end and made sure there are no 404s or errors."
       click_on "Add another link"
       find_all("input[name='project[tutorial_links][]']").last.fill_in(with: "https://example.com/new-guide")
       click_on "Reship"
@@ -89,6 +90,37 @@ class ProjectShipSystemTest < ApplicationSystemTestCase
     assert_predicate project.reload, :submitted?
     assert_equal %w[https://example.com/old-guide https://example.com/new-guide], project.tutorial_links
     assert_equal "Highway", project.elsewhere_programs
+  end
+
+  test "a software ship needs the tested end to end box ticked and a hardware ship doesn't show it" do
+    user = connected_user
+    software = create_project(user: user, title: "Weather app")
+    hardware = create_project(user: user, title: "Solar tracker", project_type: :hardware, platforms: [])
+    stub_hackatime_for(software)
+    sign_in_as(user)
+    tested = "I've tested it end to end and made sure there are no 404s or errors."
+
+    visit project_path(hardware)
+    click_on "Ship"
+    within("#ship-form") { assert_no_field tested }
+
+    visit project_path(software)
+    click_on "Ship"
+    within("#ship-form") do
+      assert_selector "input[type=checkbox][required]#project_tested_end_to_end"
+      choose "No", name: "project[used_tutorial]"
+      click_on "Ship"
+    end
+    assert_selector "#ship[open]"
+    assert_predicate software.reload, :draft?
+    screenshot "project-ship/tested-end-to-end"
+
+    within("#ship-form") do
+      check tested
+      click_on "Ship"
+    end
+    assert_no_selector "#ship[open]"
+    assert_predicate software.reload, :submitted?
   end
 
   test "an empty devlog shows one error under the field" do

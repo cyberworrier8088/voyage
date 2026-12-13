@@ -139,6 +139,13 @@
         </div>
       </fieldset>
 
+      <% if project.software? %>
+        <label class="flex cursor-pointer items-start gap-2 text-sm font-semibold">
+          <%= f.check_box :tested_end_to_end, { required: true, class: "tick mt-0.5", include_hidden: false } %>
+          I've tested it end to end and made sure there are no 404s or errors.
+        </label>
+      <% end %>
+
       <div id="ship-error" data-ship-dialog-target="error"></div>
 
       <div class="gate__actions flex flex-wrap justify-end gap-3">
