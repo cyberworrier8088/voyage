@@ -6113,6 +6113,18 @@
     display: none;
   }
 
+  @media (pointer: fine) {
+    .devlog-media-pages {
+      cursor: grab;
+    }
+  }
+
+  .devlog-media-pages.is-dragging {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
+  }
+
   .devlog-media-pages > .devlog-media {
     scroll-snap-align: start;
     scroll-snap-stop: always;
