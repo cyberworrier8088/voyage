@@ -7,6 +7,7 @@ module ProjectChecks
     check :demo_reachable, :hard
     check :demo_video_public, :hard
     check :demo_login_required, :soft
+    check :demo_store_listing, :soft
 
     LOGIN_PATH = %r{/(log-?in|sign[-_]?in|auth|session)s?(/|\z)}i
     PASSWORD_FIELD = /<input\b[^>]*\btype\s*=\s*["']?password\b/i
@@ -18,6 +19,9 @@ module ProjectChecks
     UNLISTED_VIDEO = "The demo video is unlisted. Demo videos have to be public: change its visibility to " \
                      "public, then run the checks again."
 
+    TRINKET = "Trinket isn't accepted for hosting, because it only shows your code in an online editor. Ship an " \
+              "executable, a package (for example on PyPI) or a hosted site instead."
+
     LOCAL_HOSTS = %w[localhost local internal lan home.arpa localdomain test invalid].freeze
 
     DISALLOWED_HOSTS = {
@@ -26,7 +30,32 @@ module ProjectChecks
       "drive.google.com" => "Google Drive links aren't accepted for demos. Upload a video to YouTube or Vimeo, or " \
                             "link an .mp4 on GitHub.",
       "docs.google.com" => "Google Docs links aren't accepted for demos. Link the running project, a release or " \
-                           "a video instead."
+                           "a video instead.",
+      "trinket.io" => TRINKET,
+      "freetrinket.io" => TRINKET,
+      "scratch.mit.edu" => "Scratch projects aren't accepted. Ship an executable, a package or a hosted site instead."
+    }.freeze
+
+    MOD_FILES = %w[fabric.mod.json quilt.mod.json mods.toml neoforge.mods.toml mcmod.info].freeze
+    STORE_LISTINGS = {
+      minecraft_mod: [
+        %w[modrinth.com curseforge.com],
+        "This repo is a Minecraft mod, but the demo link isn't a Modrinth or CurseForge page. Link the listing. " \
+        "If it's still pending review, say so in the README. If the store rejected it, link proof in the README, " \
+        "then a GitHub release with the .jar is fine."
+      ],
+      browser_extension: [
+        %w[chromewebstore.google.com chrome.google.com addons.mozilla.org microsoftedge.microsoft.com],
+        "This repo is a browser extension, but the demo link isn't the Chrome Web Store, Firefox Add-ons or " \
+        "Microsoft Edge Add-ons. Link the store listing. If it's still pending review, say so in the README. If " \
+        "the store rejected it, link proof in the README, then a GitHub release with the zip is fine."
+      ],
+      blender_addon: [
+        %w[extensions.blender.org],
+        "This repo is a Blender add-on, but the demo link isn't on extensions.blender.org. Link the listing " \
+        "there. If it's still pending review, say so in the README. If it was rejected, link proof in the " \
+        "README, then a GitHub release with the zip is fine."
+      ]
     }.freeze
 
     def demo_host_allowed
@@ -103,7 +132,42 @@ module ProjectChecks
       nil
     end
 
+    def demo_store_listing
+      return unless ctx.github?
+
+      kind, evidence = store_project_kind
+      return if kind.nil?
+
+      hosts, message = STORE_LISTINGS.fetch(kind)
+      return pass(:demo_store_listing) if host_matches?(host_of(ctx.demo_url), hosts)
+
+      failure(:demo_store_listing, message, evidence: evidence)
+    end
+
     private
+
+    def store_project_kind
+      mod = paths.select { |path| File.basename(path).in?(MOD_FILES) }
+      return [ :minecraft_mod, mod ] if mod.any?
+
+      blender = paths.select { |path| File.basename(path) == "blender_manifest.toml" }
+      return [ :blender_addon, blender ] if blender.any?
+
+      extension = files_containing("manifest.json", /"manifest_version"\s*:/)
+      return [ :browser_extension, extension ] if extension.any?
+
+      addon = files_containing("__init__.py", /^bl_info\s*=/)
+      [ :blender_addon, addon ] if addon.any?
+    end
+
+    # ctx.files has a shared fetch budget, so only the two files nearest the repo root are read.
+    def files_containing(basename, pattern)
+      found = paths.select { |path| File.basename(path) == basename && !path.include?("node_modules/") }
+                   .min_by(2) { |path| path.count("/") }
+      return [] if found.empty?
+
+      ctx.files(found).select { |_, text| text.match?(pattern) }.keys
+    end
 
     def readme_text
       ctx.readme.to_s
