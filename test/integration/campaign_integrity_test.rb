@@ -72,6 +72,15 @@ class CampaignIntegrityTest < ActionDispatch::IntegrationTest
     assert_equal 0, @enrollment.reload.progress_on(@campaign.steps.first)
   end
 
+  test "a deleted devlog loses its credit on an unfinished step" do
+    devlog = create_devlog(@project, media: [ screenshot_upload ])
+    assert_equal 1, @enrollment.progress_on(@campaign.steps.first)
+
+    devlog.destroy!
+
+    assert_equal 0, @enrollment.reload.progress_on(@campaign.steps.first)
+  end
+
   test "a member who ages out mid-campaign stops progressing and collecting prizes" do
     @user.update!(aged_out: true)
     create_devlog(@project, media: [ screenshot_upload ])
