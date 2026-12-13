@@ -55,6 +55,23 @@ module Hackatime
                    snapshot.links
     end
 
+    test "Figma time recorded during a timelapse isn't taken off the art time" do
+      user = connected_user(hackatime_user_id: "42", hackatime_start_on: Date.new(2026, 7, 1))
+      project = create_shipped_project(user: user, hackatime_names: %w[alpha])
+      snapshot = project.current_ship_snapshot
+      bounds = { "filter_by_project" => "alpha" }
+      stats_stub(bounds, 9 * 3600)
+      stats_stub(bounds.merge("filter_by_category" => "ai coding"), 0)
+      stats_stub(bounds.merge("filter_by_category" => "timelapsing"), 3 * 3600)
+      # 3h of Aseprite plus 3h of Figma, and the Figma time all happened during the timelapse.
+      stats_stub(bounds.merge("filter_by_category" => "designing,modelling"), 6 * 3600)
+      stats_stub(bounds.merge("filter_by_category" => "designing,modelling,timelapsing"), 6 * 3600)
+      languages_stub(bounds, "Aseprite" => 3 * 3600, "Figma" => 3 * 3600)
+
+      assert SnapshotFetch.call(snapshot).ok?
+      assert_equal 0, snapshot.reload.art_overlap_seconds
+    end
+
     test "an answer without a language breakdown fails the fetch instead of reading as no art" do
       user = connected_user(hackatime_user_id: "42")
       project = create_shipped_project(user: user, hackatime_names: %w[alpha])

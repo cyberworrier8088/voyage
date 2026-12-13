@@ -28,6 +28,14 @@ class LapseClassification < ApplicationRecord
     classification
   end
 
+  # Lengths only change while Lapse processes a timelapse, so only a project with a zero-length tag is looked up.
+  def self.refresh_unprocessed!(project)
+    return unless where(project: project, duration_seconds: 0).exists?
+
+    result = Lapse::ProjectTimelapses.call(project)
+    refresh_durations!(project, result.timelapses) if result.ok?
+  end
+
   # A timelapse tagged while Lapse was still processing it has no length yet.
   def self.refresh_durations!(project, timelapses)
     tags = where(project: project, lapse_id: timelapses.map(&:id)).index_by(&:lapse_id)

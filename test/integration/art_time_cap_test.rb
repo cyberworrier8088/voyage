@@ -140,6 +140,54 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
     assert_equal 5.7, review.approved_hours
   end
 
+  test "the review page picks up a timelapse's length once Lapse has processed it, so the default hours approve" do
+    record_ship_hours(@project, seconds: 10 * 3600, lapse_seconds: 6 * 3600)
+    @project.current_ship_snapshot.update!(window_start_at: 3.days.ago)
+    LapseClassification.create!(project: @project, lapse_id: "tl-art", kind: :art, duration_seconds: 0,
+                                recorded_at: 1.day.ago)
+    stub_lapse_project_timelapses([ lapse_row("tl-art", "Drawing", duration: 6 * 3600, at: 1.day.ago) ])
+    sign_in_as @reviewer
+
+    get review_project_path(@project)
+    assert_select "input[name='review_decision[approved_hours]'][value='5.7']"
+
+    approve(approved_hours: "5.7")
+    assert_redirected_to review_project_path(@project)
+    assert_equal 5.7, @project.hour_reviews.newest_first.first.approved_hours
+  end
+
+  test "a fraud deduction lowers the hours even after a timelapse was retagged as art" do
+    record_ship_hours(@project, seconds: 10 * 3600, lapse_seconds: 6 * 3600)
+    @project.current_ship_snapshot.update!(window_start_at: 3.days.ago)
+    tag = LapseClassification.create!(project: @project, lapse_id: "tl-hw", kind: :hardware,
+                                      duration_seconds: 6 * 3600, recorded_at: 1.day.ago)
+    stub_lapse_project_timelapses([ lapse_row("tl-hw", "Wiring", duration: 6 * 3600, at: 1.day.ago) ])
+    sign_in_as @reviewer
+    approve
+    review = @project.hour_reviews.newest_first.first
+    assert_equal 10.0, review.approved_hours
+
+    tag.update!(kind: :art)
+    assert review.correct_hours!(seconds: 9 * 3600, by: create_user(role: :admin), reason: "Fraud review deduction approved.",
+                                 member_reason: "Some of the time didn't hold up.")
+    assert_equal 9.0, review.reload.approved_hours
+    assert_equal 0, review.art_seconds
+  end
+
+  test "the review page warns about timelapse time no tagged timelapse accounts for, and an expired Lapse connection" do
+    record_ship_hours(@project, seconds: 10 * 3600, lapse_seconds: 4 * 3600)
+    @project.current_ship_snapshot.update!(window_start_at: 3.days.ago)
+    LapseClassification.create!(project: @project, lapse_id: "tl-art", kind: :art, duration_seconds: 3600,
+                                recorded_at: 1.day.ago)
+    @maker.update!(lapse_token_expires_at: 1.day.ago)
+    sign_in_as @reviewer
+
+    get review_project_path(@project)
+    save_artifact("review_lapse_warnings")
+    assert_select "dd", text: /Hackatime counted 4.0h of timelapse time, but the tagged timelapses only add up to 1.0h/
+    assert_select "dd", text: /Lapse account isn't connected, or the connection expired/
+  end
+
   test "a staff correction after retagging an art timelapse as hardware can raise the hours past the old cap" do
     record_ship_hours(@project, seconds: 10 * 3600, lapse_seconds: 6 * 3600)
     @project.current_ship_snapshot.update!(window_start_at: 3.days.ago)

@@ -54,6 +54,9 @@ class ShipSnapshot < ApplicationRecord
 
   def window_ai_seconds = [ ai_seconds.to_i, tracked_seconds ].min
 
+  # Hackatime splits a recording's heartbeats differently from Lapse's own length, so small gaps aren't flagged.
+  UNACCOUNTED_LAPSE_MARGIN = 15.minutes.to_i
+
   def window = window_start_at...window_end_at
 
   # A timelapse can record the same Aseprite or Blender session, so the time both recorded counts once. Hackatime
@@ -73,6 +76,12 @@ class ShipSnapshot < ApplicationRecord
 
     [ (lapse_seconds * Rational(art, total)).floor, art ].min
   end
+
+  def tagged_lapse_seconds = tagged_lapses.sum(:duration_seconds)
+
+  # Hackatime counted timelapse time that no tagged timelapse accounts for: unlisted ones Lapse didn't return,
+  # deleted ones, or ones still to tag.
+  def lapse_seconds_unaccounted? = lapse_seconds.to_i > tagged_lapse_seconds + UNACCOUNTED_LAPSE_MARGIN
 
   # Fetches from before the art cap have none of the figures it needs.
   def art_figures_fetched? = !art_seconds.nil? && !lapse_seconds.nil? && !art_overlap_seconds.nil?

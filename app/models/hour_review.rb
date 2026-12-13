@@ -117,8 +117,8 @@ class HourReview < ApplicationRecord
     was = approved_seconds
     assign_attributes(approved_seconds: seconds, corrected_at: Time.current, corrected_by: by,
                       correction_reason: reason)
-    # A timelapse retagged since approval changes the cap the correction is checked against.
-    if ship_snapshot&.art_figures_fetched?
+    # Raising the hours is checked against the current tags; lowering them, as a fraud deduction does, never is.
+    if seconds > was && ship_snapshot&.art_figures_fetched?
       self.art_seconds = ship_snapshot.window_art_seconds
       recompute
     end
@@ -173,10 +173,12 @@ class HourReview < ApplicationRecord
 
   private
 
+  def lowered? = persisted? && approved_seconds.to_i <= approved_seconds_in_database.to_i
+
   def approved_within_the_window
     if approved_seconds.to_i > tracked_seconds
       errors.add(:approved_seconds, "is more than the #{tracked_hours}h tracked this ship")
-    elsif approved_seconds.to_i > max_approvable_seconds
+    elsif approved_seconds.to_i > max_approvable_seconds && !lowered?
       errors.add(:approved_seconds, "can't be more than #{max_approvable_hours}h. Art time can be at most " \
                                     "#{(ART_SHARE * 100).to_i}% of the approved hours.")
     end

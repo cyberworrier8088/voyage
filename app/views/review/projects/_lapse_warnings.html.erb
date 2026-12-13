@@ -1,0 +1,12 @@
+<% if snapshot&.lapse_seconds.to_i.positive? && !project.user.lapse_connected? %>
+  <p class="text-xs font-semibold text-red-700">
+    The member's Lapse account isn't connected, or the connection expired. Their unlisted timelapses can't be listed
+    or tagged, so their time isn't checked against the art cap.
+  </p>
+<% end %>
+<% if snapshot&.fetched? && snapshot.lapse_seconds_unaccounted? %>
+  <p class="text-xs font-semibold text-red-700">
+    Hackatime counted <%= hours(snapshot.lapse_seconds) %> of timelapse time, but the tagged timelapses only add up to
+    <%= hours(snapshot.tagged_lapse_seconds) %>. Check the member's Lapse for timelapses that aren't listed.
+  </p>
+<% end %>

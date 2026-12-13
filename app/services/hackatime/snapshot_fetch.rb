@@ -34,15 +34,18 @@ module Hackatime
 
     private
 
-    # Each filtered total counts overlapping heartbeats once, so art and timelapse time minus their combined total
-    # is the time both recorded.
+    # Each filtered total counts overlapping heartbeats once, so design and timelapse time minus their combined total
+    # is the time both recorded. Hackatime can't filter by language, and other design tools such as Figma also send
+    # `designing`, so their time is assumed to be in the overlap and taken off it.
     def row_for(name)
+      art = art_seconds_for(name)
       lapse = seconds_for(name, categories: HackatimeLink::LAPSE_CATEGORIES)
       design = seconds_for(name, categories: HackatimeLink::ART_CATEGORIES)
       both = seconds_for(name, categories: HackatimeLink::ART_CATEGORIES + HackatimeLink::LAPSE_CATEGORIES)
+      other_design = [ design - art, 0 ].max
       { "name" => name, "seconds" => seconds_for(name), "ai_seconds" => seconds_for(name, ai: true),
-        "art_seconds" => art_seconds_for(name), "lapse_seconds" => lapse,
-        "art_overlap_seconds" => (design + lapse - both).clamp(0, [ design, lapse ].min) }
+        "art_seconds" => art, "lapse_seconds" => lapse,
+        "art_overlap_seconds" => (design + lapse - both - other_design).clamp(0, [ art, lapse ].min) }
     end
 
     def seconds_for(name, ai: false, categories: (HackatimeLink::AI_CATEGORIES if ai))
