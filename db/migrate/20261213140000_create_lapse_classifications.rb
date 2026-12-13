@@ -11,10 +11,11 @@ class CreateLapseClassifications < ActiveRecord::Migration[8.1]
       t.datetime :recorded_at, null: false
       t.timestamps
     end
-    add_index :lapse_classifications, :lapse_id, unique: true
+    add_index :lapse_classifications, [ :project_id, :lapse_id ], unique: true
     add_index :lapse_classifications, [ :project_id, :recorded_at ]
 
     add_column :ship_snapshots, :art_seconds, :integer
+    add_column :ship_snapshots, :lapse_seconds, :integer
     add_column :hour_reviews, :art_seconds, :integer, null: false, default: 0
     add_column :devlog_drafts, :lapse_kinds, :jsonb, null: false, default: {}
   end

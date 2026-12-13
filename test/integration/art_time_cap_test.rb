@@ -9,7 +9,7 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
     @maker = create_user(username: "bramric", hackatime_user_id: "4821", lapse_access_token: "lp_token",
                          lapse_token_expires_at: 1.day.from_now)
     @project = create_shipped_project(user: @maker, hackatime_names: %w[alpha])
-    record_ship_hours(@project, seconds: 10 * 3600)
+    record_ship_hours(@project, seconds: 10 * 3600, lapse_seconds: 7 * 3600)
     @project.current_ship_snapshot.update!(window_start_at: 3.days.ago)
     @window = @project.current_ship_snapshot.window
     @reviewer = create_reviewer
@@ -83,7 +83,7 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
   end
 
   test "an art timelapse of an Aseprite session isn't counted twice" do
-    record_ship_hours(@project, seconds: 10 * 3600, art_seconds: 3 * 3600)
+    record_ship_hours(@project, seconds: 10 * 3600, art_seconds: 3 * 3600, lapse_seconds: 2 * 3600)
     @project.current_ship_snapshot.update!(window_start_at: 3.days.ago)
     LapseClassification.create!(project: @project, lapse_id: "tl-art", kind: :art, duration_seconds: 2 * 3600,
                                 recorded_at: 1.day.ago)
@@ -95,6 +95,38 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
     review = @project.hour_reviews.newest_first.first
     assert_equal 3 * 3600, review.art_seconds
     assert_equal 10.0, review.approved_hours
+  end
+
+  test "art timelapses count the time Hackatime counted for them, not their length on Lapse" do
+    record_ship_hours(@project, seconds: 10 * 3600, lapse_seconds: 3 * 3600)
+    @project.current_ship_snapshot.update!(window_start_at: 3.days.ago)
+    [ [ "tl-art", :art, 4 ], [ "tl-hw", :hardware, 2 ] ].each do |id, kind, hours|
+      LapseClassification.create!(project: @project, lapse_id: id, kind: kind, duration_seconds: hours * 3600,
+                                  recorded_at: 1.day.ago)
+    end
+
+    # Hackatime counted 3h for 6h of recordings, so the 4h art recording is 2h.
+    assert_equal 2 * 3600, @project.current_ship_snapshot.window_art_seconds
+  end
+
+  test "a tag belongs to one project and doesn't count as tagged on another" do
+    other = create_shipped_project(user: @maker, hackatime_names: %w[beta])
+    record_ship_hours(other, seconds: 3600, lapse_seconds: 3600)
+    other.current_ship_snapshot.update!(window_start_at: 3.days.ago)
+    stub_lapse_project_timelapses([ lapse_row("tl-shared", "Shared", duration: 3600, at: 1.day.ago) ])
+    sign_in_as @reviewer
+
+    post review_project_lapse_classifications_path(@project), params: { lapse_id: "tl-shared", kind: "art" }
+    post review_project_lapse_classifications_path(other), params: { lapse_id: "tl-shared", kind: "hardware" }
+
+    assert_equal %w[art hardware], [ @project, other ].map { LapseClassification.find_by!(project: it, lapse_id: "tl-shared").kind }
+    assert_equal 0, other.current_ship_snapshot.window_art_seconds
+
+    LapseClassification.where(project: other).delete_all
+    @project = other
+    approve
+    assert_response :unprocessable_entity
+    assert_select "body", text: /1 timelapse in this ship isn't tagged/
   end
 
   test "a ship fetched before art time was tracked has to be fetched again" do

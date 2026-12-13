@@ -103,7 +103,7 @@ class DevlogsController < ApplicationController
   def chosen_kinds(chosen, devlog)
     given = params.dig(:devlog, :lapse_kinds)
     given = given.respond_to?(:to_unsafe_h) ? given.to_unsafe_h : {}
-    saved = LapseClassification.where(lapse_id: chosen.map(&:id)).pluck(:lapse_id).to_set
+    saved = LapseClassification.where(project: @project, lapse_id: chosen.map(&:id)).pluck(:lapse_id).to_set
     saved.merge(devlog.timelapses.map(&:lapse_id)) if devlog.persisted?
 
     chosen.filter_map do |timelapse|

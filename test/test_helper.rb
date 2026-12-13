@@ -120,12 +120,12 @@ module ActiveSupport
     def create_released_project(user: nil, **attrs) = release_project(create_shipped_project(user: user, **attrs))
 
     # Fills the current ship's snapshot as a fetch would, one row per linked name.
-    def record_ship_hours(project, seconds:, ai_seconds: 0, art_seconds: 0, names: nil)
+    def record_ship_hours(project, seconds:, ai_seconds: 0, art_seconds: 0, lapse_seconds: 0, names: nil)
       snapshot = project.current_ship_snapshot
       names ||= snapshot.link_names.presence || [ "thing" ]
       rows = names.each_with_index.map do |name, i|
         { "name" => name, "seconds" => i.zero? ? seconds : 0, "ai_seconds" => i.zero? ? ai_seconds : 0,
-          "art_seconds" => i.zero? ? art_seconds : 0 }
+          "art_seconds" => i.zero? ? art_seconds : 0, "lapse_seconds" => i.zero? ? lapse_seconds : 0 }
       end
       snapshot.record_fetch!(rows)
       project.reload

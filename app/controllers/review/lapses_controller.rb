@@ -7,7 +7,7 @@ module Review
       @result = Lapse::ProjectTimelapses.call(@project)
       ids = @result.timelapses.map(&:id)
       @attached = DevlogTimelapse.where(lapse_id: ids).includes(:devlog).index_by(&:lapse_id)
-      @classifications = LapseClassification.includes(:project, :classified_by).where(lapse_id: ids).index_by(&:lapse_id)
+      @classifications = LapseClassification.includes(:project, :classified_by).where(project: @project, lapse_id: ids).index_by(&:lapse_id)
       @window = @project.current_ship_snapshot&.window
       refresh_durations
       render layout: false

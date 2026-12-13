@@ -262,7 +262,7 @@ class ReviewDecision
     end
 
     ids = result.timelapses.select { |timelapse| snapshot.window.cover?(timelapse.created_at) }.map(&:id)
-    untagged = ids.size - LapseClassification.where(lapse_id: ids).count
+    untagged = ids.size - LapseClassification.where(project: project, lapse_id: ids).count
     return if untagged.zero?
 
     errors.add(:base, "#{untagged} #{"timelapse".pluralize(untagged)} in this ship " \

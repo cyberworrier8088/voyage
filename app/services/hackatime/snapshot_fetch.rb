@@ -25,7 +25,7 @@ module Hackatime
 
       rows = @snapshot.link_names.map do |name|
         { "name" => name, "seconds" => seconds_for(name), "ai_seconds" => seconds_for(name, ai: true),
-          "art_seconds" => art_seconds_for(name) }
+          "art_seconds" => art_seconds_for(name), "lapse_seconds" => seconds_for(name, categories: HackatimeLink::LAPSE_CATEGORIES) }
       end
       @snapshot.record_fetch!(rows)
       Result.new(ok: true, error: nil)
@@ -38,9 +38,9 @@ module Hackatime
 
     private
 
-    def seconds_for(name, ai: false)
+    def seconds_for(name, ai: false, categories: (HackatimeLink::AI_CATEGORIES if ai))
       total = client.stats_seconds(@user.hackatime_user_id, projects: [ name ],
-                                   categories: ai ? HackatimeLink::AI_CATEGORIES : nil,
+                                   categories: categories,
                                    start_date: @snapshot.window_start_at,
                                    end_date: @snapshot.window_end_at)
       raise Client::Error, "Hackatime answered without a total for #{name}" if total.nil?

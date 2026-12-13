@@ -68,7 +68,7 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
     post fetch_hours_review_project_path(@project)
 
     assert_redirected_to review_project_path(@project)
-    assert_requested stub, times: 3
+    assert_requested stub, times: 4
     assert_equal 1800, snapshot.reload.tracked_seconds
     assert_equal 1800, snapshot.ai_seconds
   end

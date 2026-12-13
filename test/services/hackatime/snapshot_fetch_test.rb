@@ -22,6 +22,8 @@ module Hackatime
       stats_stub(bounds.merge("filter_by_project" => "alpha", "filter_by_category" => "ai coding"), 1800)
       stats_stub(bounds.merge("filter_by_project" => "beta"), 600)
       stats_stub(bounds.merge("filter_by_project" => "beta", "filter_by_category" => "ai coding"), 0)
+      stats_stub(bounds.merge("filter_by_project" => "alpha", "filter_by_category" => "timelapsing"), 1200)
+      stats_stub(bounds.merge("filter_by_project" => "beta", "filter_by_category" => "timelapsing"), 0)
       stub_request(:get, %r{/api/v1/users/42/stats})
         .with(query: hash_including(bounds.merge("filter_by_project" => "alpha", "features" => "languages")))
         .to_return(status: 200, headers: { "Content-Type" => "application/json" },
@@ -35,8 +37,10 @@ module Hackatime
       assert_equal 7800, snapshot.tracked_seconds
       assert_equal 1800, snapshot.ai_seconds
       assert_equal 900, snapshot.art_seconds
-      assert_equal [ { "name" => "alpha", "seconds" => 7200, "ai_seconds" => 1800, "art_seconds" => 900 },
-                     { "name" => "beta", "seconds" => 600, "ai_seconds" => 0, "art_seconds" => 0 } ], snapshot.links
+      assert_equal 1200, snapshot.lapse_seconds
+      assert_equal [ { "name" => "alpha", "seconds" => 7200, "ai_seconds" => 1800, "art_seconds" => 900, "lapse_seconds" => 1200 },
+                     { "name" => "beta", "seconds" => 600, "ai_seconds" => 0, "art_seconds" => 0, "lapse_seconds" => 0 } ],
+                   snapshot.links
     end
 
     test "a failed call leaves the snapshot unfetched with the error on it" do

@@ -26,6 +26,7 @@ class HackatimeLink < ApplicationRecord
   AI_CATEGORIES = [ "ai coding" ].freeze
   # Lowercased language names that the art-tool plugins send.
   ART_LANGUAGES = %w[aseprite blender].freeze
+  LAPSE_CATEGORIES = [ "timelapsing" ].freeze
 
   def counted_hours = hours(counted_seconds)
 

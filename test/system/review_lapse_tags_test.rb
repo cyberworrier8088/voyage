@@ -6,7 +6,7 @@ class ReviewLapseTagsSystemTest < ApplicationSystemTestCase
   setup do
     maker = create_user(hackatime_user_id: "4821")
     @project = create_shipped_project(user: maker, hackatime_names: %w[alpha])
-    record_ship_hours(@project, seconds: 10 * 3600)
+    record_ship_hours(@project, seconds: 10 * 3600, lapse_seconds: 7 * 3600)
     @project.current_ship_snapshot.update!(window_start_at: 3.days.ago)
     stub_lapse_project_timelapses([ [ "tl-art", "Drawing the tiles", 6 * 3600 ], [ "tl-hw", "Soldering", 3600 ] ]
       .map do |id, name, duration|

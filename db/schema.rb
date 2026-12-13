@@ -504,7 +504,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_020000) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["classified_by_id"], name: "index_lapse_classifications_on_classified_by_id"
-    t.index ["lapse_id"], name: "index_lapse_classifications_on_lapse_id", unique: true
+    t.index ["project_id", "lapse_id"], name: "index_lapse_classifications_on_project_id_and_lapse_id", unique: true
     t.index ["project_id", "recorded_at"], name: "index_lapse_classifications_on_project_id_and_recorded_at"
   end
 
@@ -837,6 +837,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_020000) do
     t.datetime "window_end_at", null: false
     t.datetime "window_start_at", null: false
     t.integer "art_seconds"
+    t.integer "lapse_seconds"
     t.index ["project_id", "created_at"], name: "index_ship_snapshots_on_project_id_and_created_at"
     t.index ["verdict", "project_id"], name: "index_ship_snapshots_on_verdict_and_project_id"
   end
