@@ -1,12 +1,13 @@
 import { Controller } from "@hotwired/stimulus"
 import * as Crates from "arcade/crates"
 
-// Held keys repeat every REPEAT_MS, and the min_move_ms in Arcade::GAMES["crates"] must stay below it.
+// Held keys repeat every REPEAT_MS, and Arcade::Crates::MIN_MOVE_MS must stay below it.
 const REPEAT_DELAY_MS = 170
 const REPEAT_MS = 50
 const MAX_FRAME_MS = 100
-// ArcadeController#finish refuses more moves than this.
+// ArcadePlay refuses more moves than this.
 const MAX_MOVES = 10_000
+const MAX_HELD = 64
 const FLASH_MS = 160
 const SIDE_REM = 4.5
 const KEYMAP = { ArrowLeft: "left", ArrowRight: "right", ArrowDown: "down", ArrowUp: "turn", " ": "drop" }
@@ -49,23 +50,23 @@ export default class extends Controller {
     this.element.replaceChildren()
   }
 
-  mount({ seed, state, reducedMotion }) {
+  mount({ record, step, reducedMotion }) {
     this.pause()
     this.reducedMotion = reducedMotion
     this.flash = null
     this.finished = false
-    if (state) {
-      this.game = state.game
-      this.moves = state.moves
-      this.clock = state.clock
-    } else {
-      this.game = Crates.start(seed)
-      this.moves = []
-      this.clock = 0
-    }
+    this.step = step
+    this.run = Symbol("run")
+    this.game = Crates.replay(record)
+    this.moves = record.moves.slice()
+    this.clock = this.game.tick * Crates.TICK_MS
+    this.sent = { moves: this.moves.length, placed: this.game.placed }
+    this.sending = false
+    this.held = []
     this.end.hidden = true
     this.update()
-    this.resume()
+    if (this.game.over) this.finish()
+    else this.resume()
   }
 
   pause() {
@@ -83,7 +84,8 @@ export default class extends Controller {
 
   frame = (now) => {
     if (!this.running) return
-    this.clock += Math.min(now - this.last, MAX_FRAME_MS)
+    // A frame's timestamp can be earlier than the performance.now() that resume() read.
+    if (!this.game.waiting) this.clock += Math.min(Math.max(now - this.last, 0), MAX_FRAME_MS)
     this.last = now
     const before = this.game
     this.game = Crates.advance(before, this.tick())
@@ -91,34 +93,64 @@ export default class extends Controller {
     if (this.running) this.frameId = requestAnimationFrame(this.frame)
   }
 
+  // Keys pressed while the next crate is on its way are played once it arrives, at the tick it was dealt.
   input(key) {
     if (!this.running || this.game.over) return
-    const move = [this.tick(), key]
+    if (this.game.waiting) return this.queueKey(key)
     const before = this.game
-    this.game = Crates.apply(before, move)
+    const advanced = Crates.advance(before, this.tick())
+    if (advanced.waiting || advanced.over) {
+      this.game = advanced
+      if (advanced.waiting) this.queueKey(key)
+      return this.settle(before)
+    }
+    const move = [this.tick(), key]
+    this.game = Crates.apply(advanced, move)
     this.moves.push(move)
     if (this.moves.length >= MAX_MOVES) this.game = { ...this.game, over: true }
-    this.settle(before, true)
+    this.settle(before)
   }
 
-  settle(before, moved = false) {
+  queueKey(key) {
+    if (this.held.length < MAX_HELD) this.held.push(key)
+  }
+
+  settle(before) {
     const game = this.game
+    if (game.waiting) this.clock = game.tick * Crates.TICK_MS
     if (game.rows > before.rows && !this.reducedMotion) this.flash = { rows: game.cleared, at: performance.now() }
+    this.sendStep()
     if (game.over) return this.finish()
     if (game !== before) this.update()
-    if (moved || game.placed !== before.placed) {
-      this.dispatch("change", { prefix: "arcade", detail: { state: { game, moves: this.moves, clock: this.clock } } })
-    }
   }
 
+  // Each lock deals a piece, so the moves up to it go to the server, which sends back the draws it made.
+  async sendStep() {
+    if (this.sending || this.game.placed === this.sent.placed) return
+    const run = this.run
+    const moves = this.moves.slice(this.sent.moves)
+    this.sent = { moves: this.moves.length, placed: this.game.placed }
+    this.sending = true
+    const draws = await this.step(moves, this.game.tick)
+    if (run !== this.run) return
+    this.sending = false
+    if (!draws) return this.pause()
+    const before = this.game
+    this.game = Crates.supply(before, draws)
+    this.settle(before)
+    while (this.held.length && !this.game.waiting && !this.game.over) this.input(this.held.shift())
+  }
+
+  // The run is reported once the server has the last lock's moves. Until then sendStep calls back here.
   finish() {
     if (this.finished) return
-    this.finished = true
     this.pause()
     this.update()
     const rows = this.game.rows
     this.end.querySelector("[data-field=rows]").textContent = `Cleared ${rows} ${rows === 1 ? "row" : "rows"}.`
     this.end.hidden = false
+    if (this.sending) return
+    this.finished = true
     this.dispatch("finished", { prefix: "arcade", detail: { moves: this.moves, score: rows, won: false } })
   }
 
@@ -311,7 +343,7 @@ export default class extends Controller {
     const ctx = this.preview.getContext("2d")
     const size = this.previewCell
     ctx.clearRect(0, 0, size * 4, size * 2)
-    if (!game) return
+    if (!game || game.next === null) return
     const cells = Crates.shape(game.next, 0)
     const xs = cells.map(([x]) => x), ys = cells.map(([, y]) => y)
     const left = (4 - (Math.max(...xs) - Math.min(...xs) + 1)) / 2 - Math.min(...xs)

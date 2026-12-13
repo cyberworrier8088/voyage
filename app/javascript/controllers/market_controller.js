@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { start, apply, neighbours, target, SIZE, CELLS } from "arcade/market"
+import { replay, supply, accepts, apply, neighbours, target, SIZE, CELLS } from "arcade/market"
 
 const KINDS = ["Quicksand Island", "Mount Blair", "Merino Fields", "Pyrospokes", "Ferris City"]
 const CLEAR_MS = 160
@@ -27,12 +27,14 @@ export default class extends Controller {
     this.state = null
   }
 
-  mount({ seed, state, reducedMotion }) {
+  mount({ record, step, reducedMotion }) {
     this.stop()
     this.build()
     this.reducedMotion = reducedMotion
     this.paused = false
-    this.state = state ?? start(seed)
+    this.step = step
+    this.run = Symbol("run")
+    this.state = replay(record)
     this.cursor = Math.floor(CELLS / 2)
     this.selected = null
     this.drag = null
@@ -196,23 +198,28 @@ export default class extends Controller {
     this.mark()
   }
 
-  swap(from, to) {
+  // The swap shows at once. The refills come from the server's draws, so the clears wait for its reply.
+  async swap(from, to) {
     if (this.paused || this.busy || this.state.over) return
     const before = this.state
-    const next = apply(before, [from, to])
-    if (!next) return this.nudge(from, to)
+    if (!accepts(before, [from, to])) return this.nudge(from, to)
 
-    this.state = next
-    this.dispatch("change", { prefix: "arcade", detail: { state: { ...next, steps: [] } } })
-    if (next.over) this.dispatch("finished", { prefix: "arcade", detail: { moves: next.moves, score: next.score, won: next.stall > 0 } })
+    const run = this.run
+    this.busy = true
     this.line.textContent = ""
     this.mark()
-    if (this.reducedMotion) return this.settle()
-
-    this.busy = true
     const swapped = before.board.slice()
     ;[swapped[from], swapped[to]] = [swapped[to], swapped[from]]
     this.draw(swapped)
+    const draws = await this.step([[from, to]])
+    if (run !== this.run) return
+    if (!draws) return this.settle()
+
+    const next = apply(supply(before, draws), [from, to])
+    this.state = next
+    if (next.over) this.dispatch("finished", { prefix: "arcade", detail: { moves: next.moves, score: next.score, won: next.stall > 0 } })
+    if (this.reducedMotion || this.paused) return this.settle()
+
     let score = before.score
     const frames = next.steps.flatMap((step) => [
       [0, () => step.cleared.forEach((cell) => this.tiles[cell].classList.add("is-clearing"))],

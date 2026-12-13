@@ -30,7 +30,8 @@
                 cursors_name_value: current_user.display_name, cursors_portrait_value: current_user.portrait_url,
                 cursors_tone_value: MapParty.tone_for(current_user),
                 region_unlock_user_value: current_user.id, region_unlock_regions_value: @progress_unlocked_region_ids.to_json } %>
-  <% player.merge!(arcade_start_url_value: arcade_start_path, arcade_finish_url_value: arcade_finish_path) if fairgrounds? %>
+  <% player.merge!(arcade_start_url_value: arcade_start_path, arcade_run_url_value: arcade_run_path,
+                                     arcade_step_url_value: arcade_step_path, arcade_finish_url_value: arcade_finish_path) if fairgrounds? %>
 <% end %>
 <div class="overview overview--explored <%= "overview--region" if @focus_region %>"
      data-controller="<%= signed_in? ? "explore cursors fishing tbh #{"arcade" if fairgrounds?} region-unlock".squish : "explore" %>"

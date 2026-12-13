@@ -79,6 +79,12 @@ module Ui
 
     def spendable_gems = @spendable_gems ||= current_user.spendable_gems
 
+    def shells
+      return @shells if defined?(@shells)
+
+      @shells = helpers.silver_shells? ? current_user.shells : nil
+    end
+
     def latest_project = @latest_project ||= current_user.projects.real.newest_first.first
 
     def dev? = Rails.env.development?

@@ -32,6 +32,8 @@ class User < ApplicationRecord
   has_many :campaign_enrollments, dependent: :destroy
   has_many :fish_catches, dependent: :destroy
   has_many :arcade_runs, dependent: :delete_all
+  has_many :arcade_plays, dependent: :delete_all
+  has_many :shell_entries, dependent: :delete_all
   has_many :map_chat_messages, dependent: :delete_all
   has_one :tbh_game, dependent: :destroy
   acts_as_follower
@@ -655,6 +657,8 @@ class User < ApplicationRecord
   def spent_gems = shop_orders.counted.sum(:total_gems)
 
   def spendable_gems = gems - spent_gems
+
+  def shells = shell_entries.sum(:amount)
 
   def level = Keep.level_for(coins)
 

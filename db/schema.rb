@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_090000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_13_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -78,6 +78,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_090000) do
     t.datetime "updated_at", null: false
     t.index ["created_by_id"], name: "index_announcements_on_created_by_id"
     t.index ["published_at"], name: "index_announcements_on_published_at"
+  end
+
+  create_table "arcade_plays", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.uuid "run_id", null: false
+    t.string "game", null: false
+    t.string "variant"
+    t.integer "draws", default: [], null: false, array: true
+    t.jsonb "moves", default: [], null: false
+    t.jsonb "steps", default: [], null: false
+    t.boolean "paid", default: false, null: false
+    t.date "day", null: false
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_arcade_plays_on_created_at"
+    t.index ["run_id"], name: "index_arcade_plays_on_run_id", unique: true
+    t.index ["user_id", "game", "day"], name: "index_arcade_plays_on_user_id_and_game_and_day", where: "paid"
   end
 
   create_table "arcade_runs", force: :cascade do |t|
@@ -732,6 +750,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_090000) do
     t.index ["singleton"], name: "index_settings_on_singleton", unique: true
   end
 
+  create_table "shell_entries", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.integer "amount", null: false
+    t.integer "kind", null: false
+    t.string "source_type"
+    t.bigint "source_id"
+    t.date "week", null: false
+    t.datetime "created_at", null: false
+    t.index ["source_type", "source_id"], name: "index_shell_entries_on_reward_source", unique: true, where: "(kind = 0)"
+    t.index ["user_id", "week"], name: "index_shell_entries_on_user_id_and_week"
+  end
+
   create_table "ship_snapshots", force: :cascade do |t|
     t.integer "ai_seconds"
     t.date "counting_start_on"
@@ -1229,6 +1259,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_090000) do
   add_foreign_key "activity_days", "users"
   add_foreign_key "admin_actions", "users", column: "actor_id"
   add_foreign_key "announcements", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "arcade_plays", "users"
   add_foreign_key "arcade_runs", "users"
   add_foreign_key "badges", "users"
   add_foreign_key "campaign_enrollments", "campaign_paths"
@@ -1292,6 +1323,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_090000) do
   add_foreign_key "review_skips", "users", on_delete: :cascade
   add_foreign_key "saved_shop_items", "shop_items"
   add_foreign_key "saved_shop_items", "users"
+  add_foreign_key "shell_entries", "users"
   add_foreign_key "shop_item_options", "shop_items"
   add_foreign_key "shop_item_regions", "shop_items"
   add_foreign_key "shop_item_sources", "shop_items"

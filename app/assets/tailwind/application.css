@@ -11292,14 +11292,14 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.375rem;
     padding: 0.375rem;
-    border-radius: 1rem;
+    border-radius: var(--radius-plate-sm);
     background-color: var(--color-soft-fill);
   }
   .arcade__tile {
     display: grid;
     gap: 0.125rem;
     padding: 0.375rem 0.375rem 0.5rem;
-    border-radius: 0.75rem;
+    border-radius: calc(var(--radius-plate-sm) - 0.375rem);
     background-color: var(--color-paper-50);
     text-align: left;
     cursor: var(--cursor-pointer);
@@ -11319,7 +11319,7 @@
     place-items: center;
     aspect-ratio: 2 / 1;
     margin-bottom: 0.25rem;
-    border-radius: 0.5rem;
+    border-radius: calc(var(--radius-plate-sm) - 0.75rem);
     color: var(--color-cream);
   }
   .arcade__art--lights { background-color: var(--color-shade); color: var(--color-gold-500); }
@@ -11553,26 +11553,14 @@
       font-size: var(--text-lg);
     }
     & .tide__meter {
-      display: inline-flex;
-      gap: 0.125rem;
-    }
-    & .tide__meter i {
-      width: 0.5rem;
-      height: 0.75rem;
-      border-radius: 0.125rem;
-      background-color: var(--color-wood-500);
-      opacity: 0.35;
-    }
-    & .tide__meter i.is-filled {
-      background-color: var(--color-gold-500);
-      opacity: 1;
+      width: 4.5rem;
     }
     & .tide__bubble {
       display: inline-grid;
       place-items: center;
       width: 1.5rem;
       height: 1.5rem;
-      border-radius: 999px;
+      border-radius: 50%;
       color: var(--color-cream);
     }
     & .tide__bubble .sigil {
@@ -11626,6 +11614,8 @@
       left: 50%;
       translate: -50% -50%;
       width: max-content;
+      max-width: calc(100% - 0.5rem);
+      text-wrap: balance;
       display: grid;
       gap: 0.125rem;
       padding: 0.75rem;
@@ -11730,7 +11720,7 @@
       display: grid;
       place-items: center;
       aspect-ratio: 1;
-      border-radius: 0.5rem;
+      border-radius: calc(var(--radius-plate-sm) / 2);
       background-color: var(--market-fill);
       color: var(--color-cream);
       cursor: var(--cursor-pointer);

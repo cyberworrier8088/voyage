@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "application_system_test_case"
+require_relative "../support/arcade_seeds"
 
 # The shell is tested with a stub game registered from the test, since each real game ships in its own phase.
 # Ways it could fail: the islet is covered or opens the wrong frame, the board lands under the panel, a tile
@@ -13,13 +14,24 @@ module ArcadeSteps
     import(imports["@hotwired/stimulus"]).then(({ Controller }) => {
       window.arcadeCalls = []
       window.Stimulus.register("arcade-stub", class extends Controller {
-        mount({ seed, state }) { window.arcadeCalls.push(["mount", seed, state]); this.element.textContent = `Seed ${seed}` }
+        mount({ record, state, step }) {
+          window.arcadeStep = step
+          window.arcadeCalls.push(["mount", record.draws.length, state])
+          this.element.textContent = `${record.draws.length} draws`
+        }
         pause() { window.arcadeCalls.push(["pause"]) }
         resume() { window.arcadeCalls.push(["resume"]) }
       })
       document.querySelectorAll(".arcade-board").forEach((board) => { board.dataset.gameController = "arcade-stub" })
       done(true)
     }, (error) => done(String(error)))
+  JS
+
+  # Sends each move as its own step, as Tide Pop does, and returns how many draws came back.
+  STEP_ALL = <<~JS
+    const [moves, done] = arguments
+    moves.reduce((chain, move) => chain.then((made) => window.arcadeStep([move]).then((draws) => made + draws.length)), Promise.resolve(0))
+      .then(done, (error) => done(String(error)))
   JS
 
   def stub_games
@@ -38,6 +50,7 @@ end
 
 class ArcadeSystemTest < ApplicationSystemTestCase
   include ArcadeSteps
+  include ArcadeSeeds
 
   HIT_POINT = <<~JS
     (() => {
@@ -48,12 +61,17 @@ class ArcadeSystemTest < ApplicationSystemTestCase
     })()
   JS
 
-  setup { Flipper.enable(:fairgrounds) }
-  teardown { Flipper.disable(:fairgrounds) }
+  setup { [ :fairgrounds, :silver_shells ].each { Flipper.enable(it) } }
+  teardown { [ :fairgrounds, :silver_shells ].each { Flipper.disable(it) } }
+
+  TIDE_WIN = JSON.parse(Rails.root.join("test/fixtures/files/arcade/tide.json").read)["runs"].find { it["name"] == "win" }
 
   setup do
     @player = sign_in_as(create_user(username: "player"))
+    seed_arcade(TIDE_WIN["seed"])
   end
+
+  teardown { unseed_arcade }
 
   test "the islet lists the games, runs one in the shell, and Escape steps back to the list, then the map" do
     visit "/home"
@@ -73,7 +91,7 @@ class ArcadeSystemTest < ApplicationSystemTestCase
     click_on "Tide Pop"
     assert_selector ".arcade__game[data-game=tide] .pill-heading", text: "Tide Pop"
     assert_button "New game", class: "key--primary"
-    assert eventually { page.evaluate_script("window.arcadeCalls.some(([call, seed]) => call === 'mount' && seed > 0)") }
+    assert eventually { page.evaluate_script("window.arcadeCalls.some(([call, draws]) => call === 'mount' && draws === 45)") }
     assert focused?(".arcade-board[data-game=tide]")
     assert_board_clears_panel
     screenshot "arcade/islet-1440-game"
@@ -94,12 +112,17 @@ class ArcadeSystemTest < ApplicationSystemTestCase
     assert_includes calls, [ "mount", calls.find { it[0] == "mount" }[1], { "moved" => 1 } ]
     assert_equal [ "resume" ], calls.last
 
-    # Arcade::GAMES["tide"] refuses a run shorter than its min_move_ms per move.
-    sleep 1
-    board.execute_script("this.dispatchEvent(new CustomEvent('arcade:finished', { bubbles: true, detail: { moves: [[0, 1], [1, 2]], score: 1240, won: false } }))")
-    assert_selector ".arcade__game[data-game=tide] [data-field=best]", text: "1,240"
+    # ArcadePlay refuses shots faster than Arcade::Tide::MIN_MOVE_MS each.
+    sleep TIDE_WIN["moves"].size * Arcade::Tide::MIN_MOVE_MS / 1000.0
+    assert_operator page.evaluate_async_script(STEP_ALL, TIDE_WIN["moves"]), :>, 0
+    detail = { moves: TIDE_WIN["moves"], score: 1, won: false }
+    board.execute_script("this.dispatchEvent(new CustomEvent('arcade:finished', { bubbles: true, detail: arguments[0] }))", detail)
+    assert_selector ".arcade__game[data-game=tide] [data-field=best]", text: "730"
+    assert_selector ".toast.toast--success", text: "+7 silver shells"
+    screenshot "arcade/islet-1440-shells-toast"
     run = @player.arcade_runs.sole
-    assert_equal [ "tide", 1240, 2 ], [ run.game, run.score, run.moves ]
+    assert_equal [ "tide", 730, 19, true ], [ run.game, run.score, run.moves, run.won ]
+    assert_equal 7, @player.shells
 
     click_on "New game"
     assert eventually { page.evaluate_script("window.arcadeCalls.filter(([call]) => call === 'mount').length") == 3 }
@@ -118,7 +141,7 @@ class ArcadeSystemTest < ApplicationSystemTestCase
     click_on "Games"
     assert focused?(".arcade__tile[data-game=tide]"), "focus returns to the tile"
     assert page.evaluate_script("Array.isArray(window.arcadeCalls)"), "Games goes back without a page load"
-    assert_selector ".arcade__tile[data-game=tide] [data-field=best]", text: "Best 1,240"
+    assert_selector ".arcade__tile[data-game=tide] [data-field=best]", text: "Best 730"
     find(".arcade__tile[data-game=tide]").send_keys(:escape)
     assert_current_path "/home"
     assert_no_selector ".map-panel[data-region=arcade]", visible: :visible
