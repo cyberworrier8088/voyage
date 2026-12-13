@@ -103,12 +103,12 @@ class ArcadeCratesMobileSystemTest < ApplicationSystemTestCase
                                             pixelRatio: 2, touch: true, mobile: true })
   end
 
-  test "on a phone the touch keys play the game above the panel and the dock" do
+  test "on a phone the touch keys play the game above the dock" do
     @player = sign_in_as(create_user(username: "player"))
     open_crates
-    page.execute_script("window.scrollTo(0, 0)")
+    page.execute_script("document.querySelector('.arcade-stage').scrollIntoView({ block: 'nearest' })")
     keys = rect(".crates__keys")
-    assert_operator keys["bottom"], :<=, rect(".map-panel[data-region=arcade] .map-panel__card")["top"]
+    assert_operator keys["bottom"], :<=, rect(".arcade-stage")["bottom"]
     assert_operator keys["bottom"], :<=, rect(".dock")["top"]
     assert_operator keys["width"], :<=, rect(".arcade-crates")["width"]
 
@@ -123,7 +123,6 @@ class ArcadeCratesMobileSystemTest < ApplicationSystemTestCase
     assert_equal 0, @player.arcade_runs.sole.score
 
     dark_theme
-    page.execute_script("window.scrollTo(0, 0)")
     screenshot "arcade/crates-390-dark"
   end
 end

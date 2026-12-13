@@ -39,6 +39,15 @@
     </section>
   <% end %>
 
+  <div class="arcade-stage" data-arcade-target="stage" hidden
+       data-action="keydown.esc@window->arcade#escape:capture arcade:change->arcade#change arcade:finished->arcade#finished arcade:restart->arcade#restart">
+    <% Arcade::GAMES.each do |key, game| %>
+      <div class="arcade-board arcade-<%= key %>" data-arcade-target="board" data-game="<%= key %>"
+           data-game-controller="<%= key %>" data-variant="<%= game[:variants].first %>"
+           role="group" aria-label="<%= arcade_tile(key)[:name] %>" tabindex="0" hidden></div>
+    <% end %>
+  </div>
+
   <% %i[alert success info].each do |tone| %>
     <template data-arcade-target="toast" data-tone="<%= tone %>"><%= render Ui::ToastComponent.new("", tone: tone) %></template>
   <% end %>

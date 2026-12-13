@@ -131,16 +131,16 @@ class ArcadeLightsMobileSystemTest < ApplicationSystemTestCase
                                             pixelRatio: 2, touch: true, mobile: true })
   end
 
-  test "on a phone every lantern fits the board above the panel" do
+  test "on a phone every lantern fits the board" do
     sign_in_as(create_user(username: "player"))
     open_lights
-    page.execute_script("window.scrollTo(0, 0)")
+    page.execute_script("document.querySelector('.arcade-stage').scrollIntoView({ block: 'nearest' })")
     assert_fits
     lantern(1, 4).click
     screenshot "arcade/lights-390-light"
 
     go_dark
-    page.execute_script("window.scrollTo(0, 0)")
+    page.execute_script("document.querySelector('.arcade-stage').scrollIntoView({ block: 'nearest' })")
     assert_fits
     screenshot "arcade/lights-390-dark"
   end

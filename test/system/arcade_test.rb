@@ -93,7 +93,7 @@ class ArcadeSystemTest < ApplicationSystemTestCase
     assert_button "New game", class: "key--primary"
     assert eventually { page.evaluate_script("window.arcadeCalls.some(([call, draws]) => call === 'mount' && draws === 45)") }
     assert focused?(".arcade-board[data-game=tide]")
-    assert_board_clears_panel
+    assert_board_in_panel
     screenshot "arcade/islet-1440-game"
 
     board = find(".arcade-tide")
@@ -147,7 +147,7 @@ class ArcadeSystemTest < ApplicationSystemTestCase
     assert_no_selector ".map-panel[data-region=arcade]", visible: :visible
   end
 
-  test "the board stays clear of the panel at 1280x720 and 1024x768" do
+  test "the board fits inside the panel at 1280x720 and 1024x768" do
     visit "/home"
     [ [ 1280, 720 ], [ 1024, 768 ] ].each do |width, height|
       resize_viewport(width, height)
@@ -157,7 +157,7 @@ class ArcadeSystemTest < ApplicationSystemTestCase
       stub_games
       click_on "Tide Pop"
       assert_selector ".arcade__game[data-game=tide]", visible: :visible
-      assert_board_clears_panel
+      assert_board_in_panel
       screenshot "arcade/islet-#{width}-game"
     end
 
@@ -174,11 +174,13 @@ class ArcadeSystemTest < ApplicationSystemTestCase
     page.current_window.resize_to(width + chrome[0], height + chrome[1])
   end
 
-  def assert_board_clears_panel
+  def assert_board_in_panel
     card = rect(".map-panel[data-region=arcade] .map-panel__card")
-    board = rect(".arcade-spot__stage")
-    assert_operator board["width"], :>, 250
-    assert_operator board["left"], :>=, card["right"], "the board overlaps the panel"
+    board = rect(".arcade-stage")
+    assert_operator board["width"], :>, 400
+    assert_operator board["height"], :>, 300
+    assert board["left"] >= card["left"] && board["right"] <= card["right"], "the board stays inside the panel"
+    assert board["top"] >= card["top"] && board["bottom"] <= card["bottom"], "the board stays inside the panel"
   end
 
   def focused?(selector)
@@ -198,7 +200,7 @@ class ArcadeMobileSystemTest < ApplicationSystemTestCase
                                             pixelRatio: 2, touch: true, mobile: true })
   end
 
-  test "on a phone the board fills the map above the panel" do
+  test "on a phone the board opens in the panel, scrolled into view above the dock" do
     sign_in_as(create_user(username: "player"))
     visit "/map/arcade"
     assert_framed WorldMap::ARCADE_NARROW
@@ -209,11 +211,12 @@ class ArcadeMobileSystemTest < ApplicationSystemTestCase
     stub_games
     click_on "Crate Hold"
     assert_selector ".arcade__game[data-game=crates]", visible: :visible
-    page.execute_script("window.scrollTo(0, 0)")
-    board = rect(".arcade-spot__stage")
-    stage = rect(".overview__stage")
-    assert_operator board["bottom"], :<=, rect(".map-panel[data-region=arcade] .map-panel__card")["top"], "the board sits above the panel"
-    assert_in_delta stage["width"] - 16, board["width"], 1, "the board fills the map"
+    board = rect(".arcade-stage")
+    card = rect(".map-panel[data-region=arcade] .map-panel__card")
+    assert eventually { rect(".arcade-stage")["bottom"] <= rect(".dock")["top"] }, "the board is scrolled above the dock"
+    assert_operator rect(".arcade-stage")["top"], :>=, 0
+    assert board["left"] >= card["left"] && board["right"] <= card["right"], "the board stays inside the panel"
+    assert_operator board["height"], :>, 300
     assert_equal MobileViewport::WIDTH, page.evaluate_script("document.documentElement.scrollWidth"), "no sideways scroll"
     screenshot "arcade/islet-390-game"
   end
