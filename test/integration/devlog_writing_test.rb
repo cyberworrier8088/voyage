@@ -18,7 +18,7 @@ class DevlogWritingTest < ActionDispatch::IntegrationTest
   # Browsers count a line break as one character for maxlength but submit it as CRLF.
   test "a body at the limit with line breaks is not rejected for the CRLF the browser sends" do
     log_seconds(8.hours.to_i)
-    text = Array.new(10) { "a" * 199 }.join("\r\n")
+    text = Array.new(10) { "a" * ((Devlog::BODY_MAX - 10) / 10) }.join("\r\n")
     assert_equal Devlog::BODY_MAX - 1, text.gsub("\r\n", "\n").length
 
     assert_difference "Devlog.count", 1 do
