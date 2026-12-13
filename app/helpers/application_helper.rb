@@ -8,6 +8,10 @@ module ApplicationHelper
   SOUNDS = { press: "press.mp3", blip: "blip.ogg", talk: "talk.ogg", train: "train.mp3",
              waves: "waves.mp3", lightwaves: "lightwaves.mp3", yippee: "yippee.mp3" }.freeze
 
+  def paste_shortcut
+    request.user_agent.to_s.include?("Mac") ? "⌘V" : "Ctrl+V"
+  end
+
   # A sound whose file is not in the load path is left out rather than raising on every page.
   def sound_meta_tags
     tags = SOUNDS.filter_map do |name, file|

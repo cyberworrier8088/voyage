@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
   connect() {
-    this.scope = this.element.form || document
+    this.area = this.element.form || document
     this.depth = 0
     this.onDragEnter = (event) => this.#dragEnter(event)
     this.onDragOver = (event) => this.#dragOver(event)
@@ -10,19 +10,19 @@ export default class extends Controller {
     this.onDrop = (event) => this.#drop(event)
     this.onPaste = (event) => this.#paste(event)
 
-    this.scope.addEventListener("dragenter", this.onDragEnter)
-    this.scope.addEventListener("dragover", this.onDragOver)
-    this.scope.addEventListener("dragleave", this.onDragLeave)
-    this.scope.addEventListener("drop", this.onDrop)
-    this.scope.addEventListener("paste", this.onPaste)
+    this.area.addEventListener("dragenter", this.onDragEnter)
+    this.area.addEventListener("dragover", this.onDragOver)
+    this.area.addEventListener("dragleave", this.onDragLeave)
+    this.area.addEventListener("drop", this.onDrop)
+    document.addEventListener("paste", this.onPaste)
   }
 
   disconnect() {
-    this.scope.removeEventListener("dragenter", this.onDragEnter)
-    this.scope.removeEventListener("dragover", this.onDragOver)
-    this.scope.removeEventListener("dragleave", this.onDragLeave)
-    this.scope.removeEventListener("drop", this.onDrop)
-    this.scope.removeEventListener("paste", this.onPaste)
+    this.area.removeEventListener("dragenter", this.onDragEnter)
+    this.area.removeEventListener("dragover", this.onDragOver)
+    this.area.removeEventListener("dragleave", this.onDragLeave)
+    this.area.removeEventListener("drop", this.onDrop)
+    document.removeEventListener("paste", this.onPaste)
   }
 
   #dragEnter(event) {
@@ -57,8 +57,33 @@ export default class extends Controller {
   }
 
   #paste(event) {
-    const files = Array.from(event.clipboardData?.files || [])
-    if (this.#assign(files)) event.preventDefault()
+    if (event.defaultPrevented || !this.#takesPaste(event.target)) return
+    // Office apps put a picture of the copied text on the clipboard alongside the text itself.
+    if (this.#isTextField(event.target) && event.clipboardData?.types.includes("text/plain")) return
+
+    if (this.#assign(this.#clipboardFiles(event.clipboardData))) event.preventDefault()
+  }
+
+  #takesPaste(target) {
+    if (this.element.matches(":disabled")) return false
+    if (this.area.contains(target)) return true
+    if (target.closest?.("form")) return false
+
+    return document.querySelectorAll("input[type=file][data-controller~=dropzone]:enabled").length === 1
+  }
+
+  #isTextField(target) {
+    return target.isContentEditable || target.matches?.("textarea, input:not([type=file])")
+  }
+
+  #clipboardFiles(data) {
+    if (!data) return []
+    if (data.files.length > 0) return Array.from(data.files)
+
+    return Array.from(data.items || [])
+      .filter((item) => item.kind === "file")
+      .map((item) => item.getAsFile())
+      .filter(Boolean)
   }
 
   #assign(files) {
@@ -66,7 +91,7 @@ export default class extends Controller {
     if (accepted.length === 0) return false
 
     const transfer = new DataTransfer()
-    const chosen = this.element.multiple ? accepted : accepted.slice(0, 1)
+    const chosen = this.element.multiple ? [ ...this.element.files, ...accepted ] : accepted.slice(0, 1)
     chosen.forEach((file) => transfer.items.add(file))
     this.element.files = transfer.files
     this.element.dispatchEvent(new Event("input", { bubbles: true }))
