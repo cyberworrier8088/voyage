@@ -121,8 +121,8 @@ export default class extends Controller {
 
     const { best, shells, shells_left_this_week: left } = await response.json()
     if (best) this.showBest(run.game, run.variant, best.score)
-    if (shells > 0) this.toast(`+${shells} silver ${shells === 1 ? "shell" : "shells"}`)
-    else if (left === 0) this.toast("Weekly shell limit reached")
+    if (shells > 0) this.toast(`+${shells} silver ${shells === 1 ? "shell" : "shells"}`, "success")
+    else if (left === 0) this.toast("Weekly shell limit reached", "info")
   }
 
   visibility = () => {
@@ -240,8 +240,9 @@ export default class extends Controller {
     }
   }
 
-  toast(message) {
-    const toast = this.toastTarget.content.firstElementChild.cloneNode(true)
+  toast(message, tone = "alert") {
+    const template = this.toastTargets.find((target) => target.dataset.tone === tone)
+    const toast = template.content.firstElementChild.cloneNode(true)
     toast.querySelector(".toast__text").textContent = message
     let stack = document.querySelector(".toast-stack")
     if (!stack) {

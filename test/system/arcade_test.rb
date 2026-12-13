@@ -105,7 +105,8 @@ class ArcadeSystemTest < ApplicationSystemTestCase
     detail = { moves: TIDE_WIN["moves"], score: 1, won: false }
     board.execute_script("this.dispatchEvent(new CustomEvent('arcade:finished', { bubbles: true, detail: arguments[0] }))", detail)
     assert_selector ".arcade__game[data-game=tide] [data-field=best]", text: "730"
-    assert_selector ".toast", text: "+7 silver shells"
+    assert_selector ".toast.toast--success", text: "+7 silver shells"
+    screenshot "arcade/islet-1440-shells-toast"
     run = @player.arcade_runs.sole
     assert_equal [ "tide", 730, 19, true ], [ run.game, run.score, run.moves, run.won ]
     assert_equal 7, @player.shells

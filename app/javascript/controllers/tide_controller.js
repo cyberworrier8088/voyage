@@ -20,7 +20,7 @@ export default class extends Controller {
         <p class="tide__result" role="status" hidden></p>
         <div class="tide__hud">
           <span class="tide__stat">Score <b class="tally" data-field="score">0</b></span>
-          <span class="tide__stat">Drop <span class="tide__meter" data-field="meter">${"<i></i>".repeat(SHOTS_PER_DROP)}</span></span>
+          <span class="tide__stat">Drop <span class="meter meter--gold tide__meter" role="meter" aria-label="Shots since the ceiling dropped" aria-valuemin="0" aria-valuemax="${SHOTS_PER_DROP}" aria-valuenow="0" data-field="meter" style="--meter-step: ${100 / SHOTS_PER_DROP}%"><span class="meter__fill"></span></span></span>
           <span class="tide__stat">Next <span class="tide__bubble" role="img" data-field="next"><span class="sigil"></span></span></span>
         </div>
         <span class="tide__probe" hidden></span>
@@ -202,8 +202,8 @@ export default class extends Controller {
     this.root.querySelector("[data-field=score]").textContent = score.toLocaleString("en-US")
     const meter = this.root.querySelector("[data-field=meter]")
     const filledNotches = shots % SHOTS_PER_DROP
-    meter.querySelectorAll("i").forEach((notch, index) => notch.classList.toggle("is-filled", index < filledNotches))
-    meter.setAttribute("aria-label", `${filledNotches} of ${SHOTS_PER_DROP}`)
+    meter.style.setProperty("--meter-fill", filledNotches / SHOTS_PER_DROP)
+    meter.setAttribute("aria-valuenow", filledNotches)
     const bubble = this.root.querySelector("[data-field=next]")
     bubble.closest(".tide__stat").hidden = next === null
     bubble.dataset.kind = next ?? ""

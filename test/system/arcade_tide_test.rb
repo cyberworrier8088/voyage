@@ -42,7 +42,7 @@ module ArcadeTideSteps
       board.send_keys(*([ turns.positive? ? :left : :right ] * turns.abs), :space)
       @aim = angle
       @shots += 1
-      assert_selector ".arcade-tide [data-field=meter] i.is-filled", count: @shots % 6, wait: 3
+      assert_selector ".arcade-tide [data-field=meter][aria-valuenow='#{@shots % 6}']", wait: 3
       sleep 0.47
     end
   end
@@ -122,7 +122,7 @@ class ArcadeTideMobileSystemTest < ApplicationSystemTestCase
       finger = Selenium::WebDriver::Interactions.pointer(:touch, name: "finger")
       page.driver.browser.action(devices: [ finger ])
           .move_to_location(x, y).pointer_down(:left).move_to_location(x - 40, y - 60).pointer_up(:left).perform
-      assert_selector ".arcade-tide [data-field=meter] i.is-filled", count: 5, wait: 3
+      assert_selector ".arcade-tide [data-field=meter][aria-valuenow='5']", wait: 3
       hud = page.evaluate_script("document.querySelector('.arcade-tide .tide__hud').getBoundingClientRect().toJSON()")
       board = page.evaluate_script("document.querySelector('.arcade-tide').getBoundingClientRect().toJSON()")
       assert_operator hud["bottom"], :<=, board["bottom"], "the score row fits inside the board"
