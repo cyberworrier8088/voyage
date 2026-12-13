@@ -9,6 +9,7 @@ export default class extends Controller {
     this.saved = this.snapshot()
     this.element.addEventListener("input", this.schedule)
     this.element.addEventListener("change", this.upload)
+    this.element.addEventListener("lapse-picker:applied", this.lapseApplied)
     this.element.addEventListener("submit", this.holdSubmit)
     this.element.addEventListener("turbo:submit-end", this.resumeAfterFailure)
     document.addEventListener("visibilitychange", this.flushWhenHidden)
@@ -19,6 +20,7 @@ export default class extends Controller {
     clearTimeout(this.timer)
     this.element.removeEventListener("input", this.schedule)
     this.element.removeEventListener("change", this.upload)
+    this.element.removeEventListener("lapse-picker:applied", this.lapseApplied)
     this.element.removeEventListener("submit", this.holdSubmit)
     this.element.removeEventListener("turbo:submit-end", this.resumeAfterFailure)
     document.removeEventListener("visibilitychange", this.flushWhenHidden)
@@ -46,6 +48,10 @@ export default class extends Controller {
     this.saved = values
     const body = new FormData()
     this.fieldTargets.forEach((field) => body.append(field.name, field.value))
+    if (this.lapseIds) {
+      body.append("devlog[lapse_ids][]", "")
+      this.lapseIds.forEach((id) => body.append("devlog[lapse_ids][]", id))
+    }
     this.inFlight = fetch(this.urlValue, {
       method: "PATCH",
       body,
@@ -53,6 +59,13 @@ export default class extends Controller {
       headers: { "X-CSRF-Token": this.#csrfToken() }
     }).then((response) => { if (!response.ok) this.saved = null })
       .catch(() => { this.saved = null })
+  }
+
+  // Ticked boxes count only once the picker applies them, since closing it without applying restores them.
+  lapseApplied = (event) => {
+    const boxes = event.target.querySelectorAll("input[type=checkbox][name='devlog[lapse_ids][]']:checked")
+    this.lapseIds = Array.from(boxes, (box) => box.value)
+    this.flush()
   }
 
   // Files that fail to upload stay in the input, so the post still sends them.
@@ -101,7 +114,7 @@ export default class extends Controller {
   }
 
   snapshot() {
-    return JSON.stringify(this.fieldTargets.map((field) => field.value))
+    return JSON.stringify([this.fieldTargets.map((field) => field.value), this.lapseIds ?? null])
   }
 
   #streamRequest(url, options) {

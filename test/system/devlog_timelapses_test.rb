@@ -51,6 +51,28 @@ class DevlogTimelapsesSystemTest < ApplicationSystemTestCase
     assert_equal %w[tl-case tl-ok], Devlog.last.timelapses.map(&:lapse_id).sort
   end
 
+  test "attached timelapses are saved in the draft and are still chosen after a reload" do
+    visit project_path(@project)
+    click_button "Lapse", exact: true
+    click_on "Choose"
+    check "Encoder wiring", allow_label_click: true
+    click_on "Next"
+    click_on "Attach"
+    assert_selector ".lapse-chip", count: 1
+    assert eventually { @project.reload_devlog_draft&.lapse_ids == %w[tl-ok] }, "the draft never saved the timelapse"
+
+    visit project_path(@project)
+    assert_selector ".lapse-chip", text: "Encoder wiring"
+    scroll_to find(".lapse-chip"), align: :center
+    screenshot "lapse_draft_after_reload"
+
+    find("#devlog_body").fill_in with: "Soldered the rotary encoder and got the firmware reading it cleanly."
+    click_on "Post devlog"
+    assert_selector ".devlog-media .lapse-card__media", count: 1
+    assert_equal %w[tl-ok], Devlog.last.timelapses.map(&:lapse_id)
+    assert_nil @project.reload_devlog_draft
+  end
+
   test "closing the picker without attaching keeps the earlier choice" do
     visit project_path(@project)
     click_button "Lapse", exact: true
