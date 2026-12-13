@@ -58,6 +58,8 @@ export default class extends Controller {
 
   #paste(event) {
     if (event.defaultPrevented || !this.#takesPaste(event.target)) return
+    // Office apps put a picture of the copied text on the clipboard alongside the text itself.
+    if (this.#isTextField(event.target) && event.clipboardData?.types.includes("text/plain")) return
 
     if (this.#assign(this.#clipboardFiles(event.clipboardData))) event.preventDefault()
   }
@@ -68,6 +70,10 @@ export default class extends Controller {
     if (target.closest?.("form")) return false
 
     return document.querySelectorAll("input[type=file][data-controller~=dropzone]:enabled").length === 1
+  }
+
+  #isTextField(target) {
+    return target.isContentEditable || target.matches?.("textarea, input:not([type=file])")
   }
 
   #clipboardFiles(data) {

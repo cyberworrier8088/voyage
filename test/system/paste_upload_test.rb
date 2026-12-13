@@ -35,18 +35,34 @@ class PasteUploadSystemTest < ApplicationSystemTestCase
     screenshot "paste_upload_screenshot"
   end
 
+  test "text copied from an office app pastes as text, not as the picture that comes with it" do
+    visit project_path(@project)
+
+    prevented = paste_image_on("#devlog_body", "cells.png", text: "a1 b1")
+
+    assert_not prevented
+    assert_equal 0, page.evaluate_script("document.getElementById('devlog_media').files.length")
+  end
+
   private
 
+  def paste_image_on_body(name) = paste_image_on("body", name)
+
   # Firefox empties the files of a DataTransfer passed to the ClipboardEvent constructor.
-  def paste_image_on_body(name)
-    page.execute_script(<<~JS, PNG, name)
-      document.activeElement?.blur()
-      const bytes = Uint8Array.from(atob(arguments[0]), (c) => c.charCodeAt(0))
-      const transfer = new DataTransfer()
-      transfer.items.add(new File([bytes], arguments[1], { type: "image/png" }))
-      const paste = new Event("paste", { bubbles: true, cancelable: true })
-      Object.defineProperty(paste, "clipboardData", { value: transfer })
-      document.body.dispatchEvent(paste)
+  def paste_image_on(selector, name, text: nil)
+    page.evaluate_script(<<~JS, PNG, name, selector, text)
+      (() => {
+        const [png, name, selector, text] = arguments
+        document.activeElement?.blur()
+        const bytes = Uint8Array.from(atob(png), (c) => c.charCodeAt(0))
+        const transfer = new DataTransfer()
+        if (text) transfer.setData("text/plain", text)
+        transfer.items.add(new File([bytes], name, { type: "image/png" }))
+        const paste = new Event("paste", { bubbles: true, cancelable: true })
+        Object.defineProperty(paste, "clipboardData", { value: transfer })
+        document.querySelector(selector).dispatchEvent(paste)
+        return paste.defaultPrevented
+      })()
     JS
   end
 end
