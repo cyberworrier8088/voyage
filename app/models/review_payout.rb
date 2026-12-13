@@ -27,12 +27,16 @@ class ReviewPayout < ApplicationRecord
   scope :payable, -> { live.unpaid.where.not(released_at: nil).where.not(spot_check: :pending) }
   scope :held, -> { live.unpaid.where(released_at: nil).or(live.unpaid.spot_check_pending) }
 
-  def self.cents_for(devlogs:, seconds:, base_only: false)
-    return BASE_CENTS if base_only
+  def self.parts_for(devlogs:, seconds:, base_only: false)
+    return { base: BASE_CENTS, devlogs: 0, hours: 0 } if base_only
 
     over = [ seconds / 3600.0 - FREE_HOURS, 0 ].max
-    [ BASE_CENTS + devlogs * DEVLOG_CENTS + (over * HOUR_CENTS).floor, CAP_CENTS ].min
+    { base: BASE_CENTS, devlogs: devlogs * DEVLOG_CENTS, hours: (over * HOUR_CENTS).floor }
   end
+
+  def self.cents_for(...) = [ parts_for(...).values.sum, CAP_CENTS ].min
+
+  def parts = self.class.parts_for(devlogs: devlog_count, seconds: seconds, base_only: base_only)
 
   def self.owed_cents(reviewer) = payable.where(reviewer: reviewer).sum(:cents)
 
