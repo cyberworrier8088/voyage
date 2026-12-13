@@ -111,6 +111,19 @@ class StreakTest < ActiveSupport::TestCase
     assert_equal 3, @user.activity_days.day_frozen.count
   end
 
+  test "lowering the threshold turns a frozen day with some seconds back into a worked day" do
+    (0..6).each { |n| worked(n, seconds: n == 3 ? 10.minutes.to_i : 2.hours.to_i) }
+    recount
+    assert ActivityDay.find_by(user: @user, on: @user.today - 3).day_frozen?
+
+    Setting.current.update!(streak_threshold_seconds: 5.minutes.to_i)
+
+    assert_equal 7, recount
+    weeks = (0..6).map { (@user.today - it).strftime("%G-%V") }.uniq.size
+    assert_equal weeks.clamp(0, Streaks::Recount::MAX_FREEZES), @user.reload.streak_freezes,
+                 "the freeze on that day is no longer spent"
+  end
+
   test "real work found later replaces a spent freeze" do
     (0..13).each { |n| worked(n) unless n == 3 }
     recount
