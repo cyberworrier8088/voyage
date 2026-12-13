@@ -30,6 +30,28 @@ class ReviewNextInQueueTest < ActionDispatch::IntegrationTest
     post review_project_skip_path(middle, sort: "most_hours")
 
     assert_redirected_to review_project_path(oldest_small, sort: "most_hours")
+
+    post review_project_skip_path(oldest_small, sort: "most_hours")
+
+    assert_redirected_to review_project_path(biggest, sort: "most_hours")
+  end
+
+  test "rejecting with open next goes to the one after it, not back to a skipped one" do
+    first = queued("First", hours: 1, shipped: 3.days.ago)
+    second = queued("Second", hours: 1, shipped: 2.days.ago)
+    third = queued("Third", hours: 1, shipped: 1.day.ago)
+    sign_in_as create_reviewer
+
+    post review_project_skip_path(first)
+    assert_redirected_to review_project_path(second)
+
+    post review_project_decision_path(second), params: { open_next: "1",
+                                                         review_decision: { verdict: "reject", message: "The demo is down." } }
+    assert_predicate second.reload, :rejected?
+    assert_redirected_to review_project_path(third)
+
+    post review_project_skip_path(third)
+    assert_redirected_to review_project_path(first)
   end
 
   test "with nothing left under the filters, the reviewer goes back to the filtered queue" do

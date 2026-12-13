@@ -150,7 +150,7 @@ class ReviewClaimsTest < ActionDispatch::IntegrationTest
     assert_equal @reviewer, @project.reload.claimed_by
   end
 
-  test "skip opens the next unclaimed one, and going back to the queue brings skipped submissions back" do
+  test "skip opens the next unclaimed one, wraps round to the start, and hides nothing" do
     third = create_shipped_project
     sign_in_as @other
     get review_project_path(@next)
@@ -163,16 +163,12 @@ class ReviewClaimsTest < ActionDispatch::IntegrationTest
     assert_nil @project.reload.claimed_by
 
     post review_project_skip_path(third)
-    assert_redirected_to review_root_path
-    assert_equal "Nothing else is waiting.", flash[:notice]
+    assert_redirected_to review_project_path(@project)
 
     get review_root_path
     assert_select "a[href=?]", review_project_path(@project)
     assert_select "a[href=?]", review_project_path(third)
     File.write(Rails.root.join("tmp/review_queue_after_skips.html"), response.body)
-
-    post review_project_skip_path(@project)
-    assert_redirected_to review_project_path(third)
   end
 
   test "deciding a submission ends the claim" do

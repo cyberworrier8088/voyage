@@ -8,9 +8,10 @@ module Review
         project: project, reviewer: current_user, **decision_params
       )
 
+      ids = queue_ids if params[:open_next] == "1"
       if @decision.save
         project.release_claim!
-        redirect_after(project, notice_for(@decision))
+        redirect_after(project, notice_for(@decision), ids)
       else
         flash.now[:alert] = @decision.errors.full_messages.to_sentence
         @project = project
@@ -32,10 +33,10 @@ module Review
             .to_h.symbolize_keys
     end
 
-    def redirect_after(project, notice)
-      return redirect_to review_project_path(project, review_queue_params), notice: notice unless params[:open_next] == "1"
+    def redirect_after(project, notice, ids)
+      return redirect_to review_project_path(project, review_queue_params), notice: notice unless ids
 
-      upcoming = next_in_queue
+      upcoming = next_in_queue(after: project, ids: ids)
       if upcoming
         redirect_to review_project_path(upcoming, review_queue_params), notice: notice
       else

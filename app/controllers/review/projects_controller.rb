@@ -10,8 +10,6 @@ module Review
     LISTS = %w[waiting flagged rejected approved].freeze
 
     def index
-      # A skip only lasts until the reviewer comes back to the queue.
-      ReviewSkip.where(user: current_user).delete_all
       filtered = tag_filtered(scope)
       waiting = filtered.awaiting_review
       mine_ids = waiting.where(id: Project.assigned_to(current_user).select(:id))
