@@ -64,6 +64,13 @@ class FeedCardsSystemTest < ApplicationSystemTestCase
 
       track.execute_script("this.scrollTo({ left: 0 })")
       assert_selector ".devlog-media-dot[aria-label='Page 1 of 2'][aria-current=true]"
+
+      page.driver.browser.action.move_to(track.native).click_and_hold.move_by(-200, 0).release.perform
+      assert_selector ".devlog-media-dot[aria-label='Page 2 of 2'][aria-current=true]"
+      page.document.synchronize do
+        raise Capybara::ExpectationNotMet unless track.evaluate_script("this.scrollLeft + this.clientWidth >= this.scrollWidth - 1")
+      end
+      shoot("media-pages-dragged")
     end
   end
 
