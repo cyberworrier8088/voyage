@@ -82,7 +82,7 @@
         <%= @project.claimed_by.display_name %> is reviewing this for <%= @project.claim_time_left %>.
         You can still comment on it.
       </p>
-      <% if @project.decidable_by?(current_user) %>
+      <% if @project.can_take_over_claim?(current_user) %>
         <div class="mb-3" data-controller="dialog">
           <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Take over", type: :button,
                 aria: { haspopup: "dialog" }, data: { action: "dialog#open" }) %>
