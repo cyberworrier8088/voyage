@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { SETTINGS, SETTINGS_CHANGED, enabled } from "settings"
+import { SETTINGS, SETTINGS_CHANGED, chosen, enabled } from "settings"
 
 const VERTEX = `
 attribute vec2 position;
@@ -149,7 +149,7 @@ export default class extends Controller {
   }
 
   #animating() {
-    return this.visible && !document.hidden && enabled(SETTINGS.transitions)
+    return this.visible && !document.hidden && enabled(SETTINGS.transitions) && !chosen(SETTINGS.reduced)
   }
 
   #schedule() {

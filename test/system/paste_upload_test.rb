@@ -35,6 +35,23 @@ class PasteUploadSystemTest < ApplicationSystemTestCase
     screenshot "paste_upload_screenshot"
   end
 
+  test "an image pasted into the description keeps the project screenshot already chosen" do
+    visit edit_project_path(@project)
+    paste_image_on_body("cover.png")
+
+    paste_image_on("#project_description", "other.png")
+
+    assert_equal "cover.png", page.evaluate_script("document.getElementById('project_screenshot').files[0]?.name")
+  end
+
+  test "the same file dropped twice on the devlog composer is attached once" do
+    visit project_path(@project)
+
+    2.times { paste_image_on_body("same.png", last_modified: 1) }
+
+    assert_equal 1, page.evaluate_script("document.getElementById('devlog_media').files.length")
+  end
+
   test "text copied from an office app pastes as text, not as the picture that comes with it" do
     visit project_path(@project)
 
@@ -46,18 +63,18 @@ class PasteUploadSystemTest < ApplicationSystemTestCase
 
   private
 
-  def paste_image_on_body(name) = paste_image_on("body", name)
+  def paste_image_on_body(name, last_modified: nil) = paste_image_on("body", name, last_modified: last_modified)
 
   # Firefox empties the files of a DataTransfer passed to the ClipboardEvent constructor.
-  def paste_image_on(selector, name, text: nil)
-    page.evaluate_script(<<~JS, PNG, name, selector, text)
+  def paste_image_on(selector, name, text: nil, last_modified: nil)
+    page.evaluate_script(<<~JS, PNG, name, selector, text, last_modified)
       (() => {
-        const [png, name, selector, text] = arguments
+        const [png, name, selector, text, lastModified] = arguments
         document.activeElement?.blur()
         const bytes = Uint8Array.from(atob(png), (c) => c.charCodeAt(0))
         const transfer = new DataTransfer()
         if (text) transfer.setData("text/plain", text)
-        transfer.items.add(new File([bytes], name, { type: "image/png" }))
+        transfer.items.add(new File([bytes], name, { type: "image/png", ...(lastModified ? { lastModified } : {}) }))
         const paste = new Event("paste", { bubbles: true, cancelable: true })
         Object.defineProperty(paste, "clipboardData", { value: transfer })
         document.querySelector(selector).dispatchEvent(paste)
