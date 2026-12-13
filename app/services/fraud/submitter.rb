@@ -3,12 +3,13 @@
 module Fraud
   class Submitter
     # The first ship keeps the id every earlier submission used; each reship is its own Telescreen project with its own outcome.
+    # A ship sent again after its Telescreen project was deleted gets a new id, since the docs don't say a deleted one is reusable.
     def self.external_id(project)
       snapshot = project.current_ship_snapshot
       first = project.ship_snapshots.minimum(:id)
-      return "voyage-#{project.id}" if snapshot.nil? || snapshot.id == first
-
-      "voyage-#{project.id}-#{snapshot.id}"
+      id = snapshot.nil? || snapshot.id == first ? "voyage-#{project.id}" : "voyage-#{project.id}-#{snapshot.id}"
+      withdrawn = snapshot ? project.withdrawals_since(snapshot.created_at) : 0
+      withdrawn.positive? ? "#{id}-w#{withdrawn}" : id
     end
 
     def self.call(project) = new(project).call

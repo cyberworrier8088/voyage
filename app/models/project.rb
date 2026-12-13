@@ -333,7 +333,7 @@ class Project < ApplicationRecord
         lock!
         next unless shippable?
 
-        replaced_check = open_integrity_check
+        replaced_check = open_integrity_check if rejected?
         kind = shipped_before? ? :reshipped : :shipped
         assign_attributes(tags.to_h.with_indifferent_access
                               .slice(:platforms, :submitted_elsewhere, :elsewhere_programs,
@@ -356,7 +356,7 @@ class Project < ApplicationRecord
 
     ShipSnapshotFetchJob.perform_later(snapshot.id)
     HackatimeRefreshJob.perform_later(id)
-    withdraw_integrity_check!(replaced_check, signed_off_by: actor)
+    withdraw_integrity_check!(replaced_check, signed_off_by: rejected_by)
     FraudSubmissionJob.perform_later(id)
     if rejected_by&.can_review?
       Notification.record!(user: rejected_by, actor: actor, kind: :review, subject: self,
@@ -456,10 +456,18 @@ class Project < ApplicationRecord
   # A reship has already moved on to its own check, so only the check still on the project is cleared.
   # A rejection reopened before the withdrawal ran needs a check of its own again.
   def integrity_check_withdrawn!(fraud_id)
+    events.create!(kind: :commented, visibility: :internal, body: "Withdrawn from Telescreen before a fraud review.",
+                   details: { WITHDRAWN_DETAIL => fraud_id })
     return unless fraud_project_id == fraud_id
 
     update_columns(fraud_project_id: nil, integrity_status: :unchecked, updated_at: Time.current)
     FraudSubmissionJob.perform_later(id) if submitted?
+  end
+
+  WITHDRAWN_DETAIL = "withdrawn_fraud_project_id"
+
+  def withdrawals_since(time)
+    events.where("details->>? IS NOT NULL", WITHDRAWN_DETAIL).where(created_at: time..).count
   end
 
   # Unchecked blocks too once Telescreen is configured: a ship that never reached it is flagged for an admin to release by hand.

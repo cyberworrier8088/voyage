@@ -11,6 +11,7 @@ class TelescreenWithdrawTest < ActionDispatch::IntegrationTest
     @project = create_shipped_project(repo_url: "https://example.com/repo")
     @project.update_columns(fraud_project_id: "ts-1", integrity_status: Project.integrity_statuses[:pending])
     @reviewer = create_reviewer
+    clear_enqueued_jobs
   end
 
   test "rejecting a ship withdraws its unclaimed Telescreen project" do
@@ -54,19 +55,39 @@ class TelescreenWithdrawTest < ActionDispatch::IntegrationTest
     end
 
     assert_requested(:delete, fraud_project_url("ts-1")) do |request|
-      JSON.parse(request.body)["signedOffBy"] == @project.user.display_name
+      JSON.parse(request.body)["signedOffBy"] == @reviewer.display_name
     end
   end
 
-  test "reopening a withdrawn rejection sends the ship to Telescreen again" do
+  test "a reship after a hand release leaves the earlier check on Telescreen" do
+    record_ship_hours(@project, seconds: 3600)
+    @project.approve!(reviewer: @reviewer, message: "Good.", justification: nil,
+                      hours: @project.next_hour_review(reviewer: @reviewer))
+    with_fraud do
+      assert @project.reload.release_by!(actor: create_user(admin: true), reason: "Checked by hand.")
+      assert @project.reload.ship!(actor: @project.user)
+    end
+
+    assert_no_enqueued_jobs(only: FraudWithdrawalJob)
+  end
+
+  test "reopening a withdrawn rejection sends the ship to Telescreen under a new id" do
+    @project.user.update!(hackatime_user_id: "42")
+    @project.hackatime_links.first.update!(hackatime_project_name: "thing")
     stub_fraud_delete("ts-1")
+    stub_fraud_create({ "id" => "ts-2", "created" => true })
     with_fraud do
       @project.reject!(reviewer: @reviewer, reason: "The demo link is broken.")
       perform_enqueued_jobs(only: FraudWithdrawalJob)
 
       assert @project.reload.reopen_rejection!(actor: create_user(admin: true), reason: "The demo works now.")
-      assert_enqueued_with(job: FraudSubmissionJob, args: [ @project.id ])
+      perform_enqueued_jobs(only: FraudSubmissionJob)
     end
+
+    assert_requested(:post, fraud_projects_url) do |request|
+      JSON.parse(request.body)["externalId"] == "voyage-#{@project.id}-w1"
+    end
+    assert_equal "ts-2", @project.reload.fraud_project_id
   end
 
   test "a ship whose check already has an outcome is not withdrawn" do
