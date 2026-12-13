@@ -23,7 +23,7 @@ class ActivityDay < ApplicationRecord
     day_frozen? || seconds >= threshold
   end
 
-  # Idempotent: source only ever upgrades (frozen < tracked < act); row lock makes read-compute-write atomic against a concurrent refresh.
+  # Idempotent; row lock makes read-compute-write atomic against a concurrent refresh.
   def self.record!(user:, on:, seconds: 0, source: :tracked)
     transaction do
       day = user.activity_days.where(on: on).lock!.first
@@ -38,13 +38,20 @@ class ActivityDay < ApplicationRecord
       end
 
       day.seconds = [ day.seconds.to_i, seconds.to_i ].max
-      day.source = source if rank(source) > rank(day.source)
+      day.source = source if replaces?(day, source.to_s)
       day.save!
       day
     end
   end
 
-  # Freeze is weakest: real work discovered later should replace a spent freeze.
-  def self.rank(source) = { "frozen" => 0, "tracked" => 1, "act" => 2 }.fetch(source.to_s)
-  private_class_method :rank
+  # A freeze covers a tracked day under the threshold, and is replaced only once that day reaches the threshold.
+  def self.replaces?(day, source)
+    worked = day.seconds >= Setting.current.streak_threshold_seconds
+    case source
+    when "act" then true
+    when "frozen" then day.day_tracked? && !worked
+    else day.day_frozen? && worked
+    end
+  end
+  private_class_method :replaces?
 end

@@ -92,6 +92,34 @@ class StreakTest < ActiveSupport::TestCase
     assert_equal 14, @user.reload.streak_days
   end
 
+  test "a freeze is recorded on a missed day that Hackatime already reported as zero" do
+    (0..13).each { |n| worked(n, seconds: n == 3 ? 0 : 2.hours.to_i) }
+
+    3.times { recount }
+
+    assert ActivityDay.find_by(user: @user, on: @user.today - 3).day_frozen?
+    assert_equal 1, @user.activity_days.day_frozen.count
+  end
+
+  test "a long run keeps going across missed days in different weeks once each freeze is recorded" do
+    misses = [ 10, 24, 31 ]
+    (0..40).each { |n| worked(n, seconds: misses.include?(n) ? 0 : 2.hours.to_i) }
+
+    recount
+
+    assert_equal 41, recount, "the first recount records two freezes, leaving room for the third"
+    assert_equal 3, @user.activity_days.day_frozen.count
+  end
+
+  test "real work found later replaces a spent freeze" do
+    (0..13).each { |n| worked(n) unless n == 3 }
+    recount
+
+    worked(3)
+
+    assert ActivityDay.find_by(user: @user, on: @user.today - 3).day_tracked?
+  end
+
   test "a freeze is never spent on a gap with nothing behind it" do
     (0..13).each { |n| worked(n) }
     recount
