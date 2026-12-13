@@ -50,7 +50,7 @@ module Review
       @queue_total = Project.awaiting_review.count if @queue_position
       @active_kind = params[:review_kind].presence_in(%w[comment approve reject flag unflag]) ||
                      (@project.decidable_by?(current_user) ? "approve" : "comment")
-      @project.claim!(current_user) if @project.decidable_by?(current_user)
+      @project.claim!(current_user) if @project.can_claim?(current_user)
     end
 
     def fetch_hours

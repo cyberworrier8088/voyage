@@ -84,6 +84,27 @@ class ReviewClaimsTest < ActionDispatch::IntegrationTest
     assert_equal @reviewer, @project.reload.claimed_by
   end
 
+  test "a reviewer can't take over the claim on their own submission" do
+    own = create_shipped_project(user: @other)
+    get review_project_path(own)
+
+    sign_in_as @other
+    get review_project_path(own)
+    assert_select "dialog#take-over-claim", count: 0
+
+    post review_project_claim_path(own), params: { from: @reviewer.id }
+
+    assert_equal @reviewer, own.reload.claimed_by
+  end
+
+  test "a reviewer opening their own submission doesn't claim it" do
+    own = create_shipped_project(user: @other)
+    sign_in_as @other
+    get review_project_path(own)
+
+    assert_nil own.reload.claimed_by
+  end
+
   test "a second reviewer can't decide a submission someone else holds" do
     get review_project_path(@project)
 
