@@ -45,6 +45,42 @@ class CampaignIntegrityTest < ActionDispatch::IntegrationTest
     assert_equal 1, @enrollment.reload.progress_on(@campaign.steps.first)
   end
 
+  test "devlogs posted before the step opened don't count when they're reviewed or edited later" do
+    devlog = create_devlog(@project, media: [ screenshot_upload ])
+    other = create_devlog(@project, media: [ screenshot_upload ])
+    CampaignStepAction.where(subject: [ devlog, other ]).delete_all
+    @enrollment.step_completions.delete_all
+    devlog.update_columns(created_at: 1.day.ago)
+    other.update_columns(created_at: 1.day.ago)
+    @enrollment.update_columns(started_at: 1.hour.ago)
+    @project.ship!(actor: @user)
+
+    assert devlog.approve!(reviewer: create_reviewer)
+    other.edit!(body: "#{other.body} Fixed a typo.")
+
+    assert_equal 0, @enrollment.reload.progress_on(@campaign.steps.first)
+  end
+
+  test "a rejected devlog loses its credit on an unfinished step and doesn't count again" do
+    devlog = create_devlog(@project, media: [ screenshot_upload ])
+    assert_equal 1, @enrollment.progress_on(@campaign.steps.first)
+
+    @project.ship!(actor: @user)
+    assert devlog.reject!(reviewer: create_reviewer, note: "Screenshot is unrelated.")
+    devlog.edit!(body: "#{devlog.body} Added context.")
+
+    assert_equal 0, @enrollment.reload.progress_on(@campaign.steps.first)
+  end
+
+  test "a deleted devlog loses its credit on an unfinished step" do
+    devlog = create_devlog(@project, media: [ screenshot_upload ])
+    assert_equal 1, @enrollment.progress_on(@campaign.steps.first)
+
+    devlog.destroy!
+
+    assert_equal 0, @enrollment.reload.progress_on(@campaign.steps.first)
+  end
+
   test "a member who ages out mid-campaign stops progressing and collecting prizes" do
     @user.update!(aged_out: true)
     create_devlog(@project, media: [ screenshot_upload ])
