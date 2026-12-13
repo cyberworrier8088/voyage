@@ -386,7 +386,7 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
 
   test "online code editors and Scratch aren't accepted as demos" do
     stub_github_repo(REPO, readme: GOOD_README, paths: SOURCE)
-    %w[https://trinket.io/python/57a2d57181fb https://freetrinket.io/python/57a2d57181fb
+    %w[https://a-thing.onrender.com/ https://trinket.io/python/57a2d57181fb https://freetrinket.io/python/57a2d57181fb
        https://scratch.mit.edu/projects/1386397993/].each do |demo|
       stub_page(demo)
       result = check_results(create_project(user: create_user, checks_passed: false, demo_url: demo))["demo_host_allowed"]

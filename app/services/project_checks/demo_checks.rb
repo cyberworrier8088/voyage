@@ -25,8 +25,9 @@ module ProjectChecks
     LOCAL_HOSTS = %w[localhost local internal lan home.arpa localdomain test invalid].freeze
 
     DISALLOWED_HOSTS = {
-      "streamlit.app" => "Streamlit isn't accepted for hosting. Use Vercel, Render, Railway or Nest instead.",
-      "streamlit.io" => "Streamlit isn't accepted for hosting. Use Vercel, Render, Railway or Nest instead.",
+      "streamlit.app" => "Streamlit isn't accepted for hosting. Use Vercel, Railway or Nest instead.",
+      "streamlit.io" => "Streamlit isn't accepted for hosting. Use Vercel, Railway or Nest instead.",
+      "onrender.com" => "Render isn't accepted for hosting. Use Vercel, Railway or Nest instead.",
       "drive.google.com" => "Google Drive links aren't accepted for demos. Upload a video to YouTube or Vimeo, or " \
                             "link an .mp4 on GitHub.",
       "docs.google.com" => "Google Docs links aren't accepted for demos. Link the running project, a release or " \
