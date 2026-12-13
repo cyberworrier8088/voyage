@@ -243,10 +243,8 @@ export default class extends Controller {
     const names = [...fields.querySelectorAll("select")]
       .filter((select) => select.value)
       .map((select) => select.selectedOptions[0].text)
-    for (const name of ["coins", "gems"]) {
-      const amount = Number(fields.querySelector(`input[name$='[${name}]']`).value)
-      if (amount > 0) names.push(`${amount} ${name}`)
-    }
+    const gems = Number(fields.querySelector("input[name$='[gems]']").value)
+    if (gems > 0) names.push(`${gems} gems`)
     step.querySelector("[data-trail-editor-title]").textContent =
       new Intl.ListFormat("en", { type: "conjunction" }).format(names) || "Empty prize"
     step.querySelector("[data-trail-editor-kind]").textContent = "Prize"
