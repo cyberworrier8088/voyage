@@ -95,7 +95,7 @@ Rails.application.config.fraud.base_url =
   ENV.fetch("FRAUD_API_URL", "https://telescreen.hackclub.com").chomp("/")
 Rails.application.config.fraud.event_slug = ENV.fetch("FRAUD_EVENT_ID", "voyage")
 Rails.application.config.fraud.api_key =
-  unless Rails.env.test?
+  unless Rails.env.local?
     Rails.application.credentials.dig(:fraud, :api_key).presence || ENV["FRAUD_API_KEY"].presence
   end
 # webhook_token guards the one inbound route; unset means the route is open (see the production guard below).
