@@ -631,6 +631,8 @@ class User < ApplicationRecord
 
   def gems = balances.gems
 
+  def xp = balances.xp
+
   # Balances are held on the instance for the request; a grant or reversal through LedgerEntry drops them.
   def forget_balances
     @balances = nil
@@ -667,7 +669,7 @@ class User < ApplicationRecord
 
   def shells = shell_entries.sum(:amount)
 
-  def level = Keep.level_for(coins)
+  def level = Keep.level_for(xp)
 
   def time_zone_or_default = (time_zone if time_zone.present? && ActiveSupport::TimeZone[time_zone]) || "UTC"
 

@@ -3,7 +3,9 @@
 module Quests
   # Weeks run Monday to Sunday in the member's own time zone.
   module Weekly
-    Task = Data.define(:key, :name, :glyph, :coins, :target, :count)
+    Task = Data.define(:key, :name, :glyph, :coins, :xp, :target, :count) do
+      def initialize(xp: 3, **) = super
+    end
 
     TASKS = [
       Task.new(
@@ -39,7 +41,7 @@ module Quests
 
       TASKS.map do |task|
         Standing.new(Quests::Task.new(key: task.key, name: task.name, glyph: task.glyph,
-                                      coins: task.coins, target: task.target,
+                                      coins: task.coins, xp: task.xp, target: task.target,
                                       done: ->(u) { task.count.call(u, times, days) }), user)
       end
     end
@@ -54,7 +56,7 @@ module Quests
       board(user, on: on).select(&:complete?).each do |standing|
         completion = WeeklyQuestCompletion.create_or_find_by!(user: user, quest_key: standing.key, week_of: monday)
         LedgerEntry.grant!(user: user, kind: :weekly_quest, source: completion, coins: standing.coins,
-                           reason: standing.name)
+                           xp: standing.coins + standing.xp, reason: standing.name)
       end
     end
 

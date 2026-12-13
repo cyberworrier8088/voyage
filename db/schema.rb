@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_010100) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -503,6 +503,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
     t.string "source_type"
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.integer "xp", default: 0, null: false
     t.index ["actor_id"], name: "index_ledger_entries_on_actor_id"
     t.index ["created_at", "id"], name: "index_ledger_entries_on_created_at_and_id"
     t.index ["source_type", "source_id"], name: "index_awards_on_source"
@@ -680,6 +681,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
     t.index ["title"], name: "index_projects_on_title_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["user_id", "created_at"], name: "index_projects_on_user_id_and_created_at"
     t.index ["user_id"], name: "index_projects_on_user_id"
+  end
+
+  create_table "quest_completions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "quest_key", null: false
+    t.datetime "created_at", null: false
+    t.index ["user_id", "quest_key"], name: "index_quest_completions_on_user_id_and_quest_key", unique: true
   end
 
   create_table "rainbows", force: :cascade do |t|
@@ -1348,6 +1356,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
   add_foreign_key "project_events", "users", column: "actor_id", on_delete: :nullify
   add_foreign_key "projects", "users"
   add_foreign_key "projects", "users", column: "claimed_by_id", on_delete: :nullify
+  add_foreign_key "quest_completions", "users"
   add_foreign_key "review_payouts", "hour_reviews", on_delete: :nullify
   add_foreign_key "review_payouts", "project_events", on_delete: :cascade
   add_foreign_key "review_payouts", "projects", on_delete: :cascade
