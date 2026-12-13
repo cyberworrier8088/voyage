@@ -298,6 +298,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_100000) do
     t.string "link"
     t.bigint "project_id", null: false
     t.datetime "updated_at", null: false
+    t.string "lapse_ids", default: [], null: false, array: true
     t.index ["project_id"], name: "index_devlog_drafts_on_project_id", unique: true
   end
 

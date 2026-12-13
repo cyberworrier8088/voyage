@@ -366,7 +366,11 @@ class User < ApplicationRecord
   # Orders held for an ID move on once Hack Club Auth has an answer, and only then.
   def settle_waiting_orders!
     if verification_ineligible?
-      shop_orders.awaiting_verification.find_each do |order|
+      # Orders still on their placement hold would move to awaiting verification once released, so they go too.
+      waiting = shop_orders.awaiting_verification
+                           .or(shop_orders.on_hold.where(hold_reason: [ ShopOrder::NO_HACKATIME, ShopOrder::NO_ADDRESS ],
+                                                         held_by_id: nil))
+      waiting.find_each do |order|
         if order.reject!(actor: nil, note: "Hack Club Auth couldn't verify you as eligible.")
           Notices.order_rejected(order)
           ShopTransactionJob.perform_later(order.id)

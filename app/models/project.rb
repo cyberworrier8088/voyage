@@ -530,12 +530,16 @@ class Project < ApplicationRecord
 
   # Matches on the holder the reviewer saw, so a claim that changed hands since is left alone.
   def take_over_claim!(user, from:)
-    return false if from.blank? || !decidable_by?(user)
+    return false if from.blank? || !can_claim?(user)
 
     taken = self.class.where(id: id, claimed_by_id: from).where.not(claimed_by_id: user.id)
                 .update_all(claimed_by_id: user.id, claimed_until: CLAIM_LENGTH.from_now) == 1
     reload if taken
     taken
+  end
+
+  def can_claim?(user)
+    decidable_by?(user) && (user_id != user.id || user.can_review_own_work?)
   end
 
   def release_claim!(user = nil)
@@ -586,10 +590,12 @@ class Project < ApplicationRecord
   # integrity_checked_at keeps the time of the revert, so an older outcome delivered late still loses to it.
   def clear_integrity!(at: nil)
     self.bypass_submission_lock = true
+    own_flag = deduction_flagged?
     transaction do
       update!(integrity_status: :pending, integrity_trust_score: nil, integrity_reason: nil,
-              integrity_deflate_seconds: nil, integrity_checked_at: at || Time.current)
-      events.create!(kind: :commented, visibility: :internal,
+              integrity_deflate_seconds: nil, integrity_checked_at: at || Time.current,
+              **(own_flag ? { flagged_at: nil } : {}))
+      events.create!(kind: own_flag ? :unflagged : :commented, visibility: :internal,
                      body: "The fraud decision was reverted on Telescreen. The integrity check is pending again.")
     end
   end
@@ -653,10 +659,17 @@ class Project < ApplicationRecord
 
   def proposed_deduction_seconds
     round = deduction_round
-    [ round.approved_seconds - integrity_deflate_seconds.to_i, 0 ].max if round
+    [ deduction_base_seconds(round) - integrity_deflate_seconds.to_i, 0 ].max if round
   end
 
-  # Corrects the round to `seconds` (never above what the reviewer approved), passes the check and pays out.
+  # A deduction already approved on this round lowered its hours, so a re-decided outcome starts from the hours before it.
+  def deduction_base_seconds(round)
+    first = AdminAction.where(target: self, action: "project.approve_deduction", created_at: round.created_at..)
+                       .order(:id).first
+    first&.details&.dig("approved_seconds", "from") || round.approved_seconds
+  end
+
+  # Corrects the round to `seconds` (never above what the reviewer approved before any deduction), passes the check and pays out.
   # The correction and the status change commit together, so a failure can't leave the hours cut with the deduction still open.
   # Returns nil when done, otherwise the reason it wasn't.
   def approve_deduction!(actor:, seconds:)
@@ -668,7 +681,7 @@ class Project < ApplicationRecord
       next "There's no approved round to correct." unless round
 
       was = round.approved_seconds
-      seconds = seconds.to_i.clamp(0, was)
+      seconds = seconds.to_i.clamp(0, deduction_base_seconds(round))
       if seconds != was && !round.correct_hours!(seconds: seconds, by: actor, reason: "Fraud review deduction approved.",
                                                  member_reason: DEDUCTION_MEMBER_REASON)
         next "The hours couldn't be corrected."

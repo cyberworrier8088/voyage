@@ -71,6 +71,19 @@ class CampaignStepPrizesTest < ActionDispatch::IntegrationTest
     assert_select "form[action=?]", claim_campaign_step_prize_path(completion), count: 0
   end
 
+  test "a prize node left empty when steps stopped paying coins is passed without a prize message" do
+    @prize.update_columns(prize_item_id: nil, prize: nil, descriptor: "Brass frame and 5 coins")
+    user = create_user(username: "bramric")
+    enrollment = CampaignEnrollment.start!(user: user, campaign: @campaign)
+    enrollment.step_completions.create!(campaign_step: @first)
+
+    lines = Campaigns::Progress.collect_prizes!(enrollment.reload)
+
+    assert enrollment.done?(@prize)
+    assert_equal @second, enrollment.current_step
+    assert_empty lines
+  end
+
   test "a prize node at the end is collected before the campaign completes" do
     @prize.update!(position: 4)
     user = create_user(username: "bramric")

@@ -238,6 +238,10 @@
   }
   html[data-theme="light"] { color-scheme: light; }
   html[data-theme="dark"] { color-scheme: dark; }
+  /* Dialogs opened from a fixed-light surface, such as the profile card, follow the page theme. */
+  html dialog { color-scheme: light dark; }
+  html[data-theme="light"] dialog { color-scheme: light; }
+  html[data-theme="dark"] dialog { color-scheme: dark; }
 
   /* Non-colour values can't use light-dark(), so night-only rules hang off this variable. */
   :root { --map-night: brightness(1); --day-only: inline; --night-only: none; --fish-unseen: brightness(0) opacity(0.3); }
@@ -13481,7 +13485,7 @@
   }
 
   :root[data-reduced-animation] :is(.map-alert, .map-trail__node--current, .fish-sprite, .notice-dot,
-    .avatar-maker__star, .shop-stage__bubble) {
+    .avatar-maker__star, .shop-stage__bubble, .scene__caret) {
     animation: none;
   }
 }
@@ -14047,7 +14051,7 @@
       align-items: center;
       gap: 0.5rem 1rem;
       padding: 0.5rem 0;
-      background-color: var(--color-well-200);
+      background-color: var(--color-paper-100);
     }
   }
 

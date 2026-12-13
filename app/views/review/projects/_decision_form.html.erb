@@ -170,7 +170,8 @@
     <% end %>
     <div class="flex flex-wrap items-center justify-end gap-3">
       <% hours = (decision.approved_hours.presence || decision.hour_review.computed_hours).to_f
-         hour_coins = ShopItem.coins_for_hours(hours)
+         hour_coins = ShopItem.coins_for_hours((decision.typed_seconds(decision.hour_review) ||
+                                                decision.hour_review.computed_seconds) / 3600.0)
          devlog_coins = project.unpaid_devlog_coins %>
       <span class="hint hint--inline coin-total mr-auto" tabindex="0" aria-describedby="coin-breakdown"
             data-review-form-target="total" <%= "hidden" unless verdict == "approve" %>>

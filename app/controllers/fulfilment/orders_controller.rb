@@ -88,7 +88,8 @@ module Fulfilment
 
     def approve
       transition(@order.approve!(actor: current_user), "Approved.",
-                 "Only a waiting or held order from a verified, unrestricted buyer can be approved.")
+                 "Only a waiting or held order with a shipping address, from a verified, unrestricted buyer, " \
+                 "can be approved.")
     end
 
     def bulk_approve
@@ -104,7 +105,7 @@ module Fulfilment
       notice = "Approved #{approved} #{'order'.pluralize(approved)}."
       if skipped.positive?
         notice += " #{skipped} skipped: only waiting or held orders from verified, unrestricted buyers can be " \
-                  "approved, and never your own."
+                  "approved, never your own, and held stickers need an address on file."
       end
       redirect_back_or_to fulfilment_root_path, notice: notice
     end
@@ -134,7 +135,8 @@ module Fulfilment
     end
 
     def release
-      transition(@order.release!(actor: current_user), "Released from hold.", "Only a held order can be released.")
+      transition(@order.release!(actor: current_user), "Released from hold.",
+                 "Only a held order with a shipping address can be released.")
     end
 
     def reject

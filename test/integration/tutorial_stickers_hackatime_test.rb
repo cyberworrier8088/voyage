@@ -159,6 +159,111 @@ class TutorialStickersHackatimeTest < ActionDispatch::IntegrationTest
     assert_includes ban_dm, "Your open shop orders are on hold."
   end
 
+  test "lifting a Hackatime ban on stickers ordered without an address moves them to the address hold" do
+    @user.update!(address_line_1: nil)
+    order = order_stickers
+    connect_hackatime(trust_level: User::HACKATIME_BANNED_LEVEL)
+    assert_equal User::HACKATIME_HOLD_REASON, order.reload.hold_reason
+
+    @user.override_hackatime_ban!
+    assert_equal 0, @user.release_restriction_holds!(announce: true)
+
+    order.reload
+    assert order.on_hold?
+    assert_equal ShopOrder::NO_ADDRESS, order.hold_reason
+
+    @user.update!(address_line_1: "1 Crossroads Way")
+    @user.fill_waiting_addresses!
+    assert order.reload.placed?
+    assert_includes order.shipping_address, "1 Crossroads Way"
+  end
+
+  test "staff can't release or approve held stickers that have no address" do
+    @user.update!(address_line_1: nil)
+    order = order_stickers
+    assert_equal ShopOrder::NO_HACKATIME, order.hold_reason
+    staff = create_user(admin: true)
+
+    assert_not order.approve!(actor: staff)
+    assert_not order.release!(actor: staff)
+
+    order.reload
+    assert order.on_hold?
+    assert_equal ShopOrder::NO_HACKATIME, order.hold_reason, "an address arriving later mustn't skip the Hackatime check"
+    assert_not_includes order.shipping_address.to_s, "Crossroads"
+  end
+
+  test "a staff release keeps an address staff corrected on held stickers" do
+    order = order_stickers
+    staff = create_user(admin: true)
+    assert order.change_shipping!(name: "Cornifer", address: "9 Dirtmouth Lane\nUS", actor: staff)
+
+    assert order.release!(actor: staff)
+
+    assert_equal "9 Dirtmouth Lane\nUS", order.reload.shipping_address
+  end
+
+  test "approving held stickers sets the stickers email time and updates the Hackatime notice" do
+    order = order_stickers
+    order.update_columns(created_at: 40.days.ago, held_at: 40.days.ago)
+    @user.update!(verification_status: "verified", ysws_eligible: true)
+
+    assert order.approve!(actor: create_user(admin: true))
+
+    assert_not_nil order.reload.released_at
+    assert_equal "Connect Hackatime", @user.notifications.hackatime.sole.title
+  end
+
+  test "a staff release fills in an address that arrived during the Hackatime hold" do
+    @user.update!(address_line_1: nil)
+    order = order_stickers
+    @user.update!(address_line_1: "1 Crossroads Way")
+
+    assert order.release!(actor: create_user(admin: true))
+
+    assert order.reload.placed?
+    assert_includes order.shipping_address, "1 Crossroads Way"
+  end
+
+  test "stickers held from placement and released after a Hackatime ban lifts still reach the stickers email" do
+    order = order_stickers
+    order.update_columns(created_at: 40.days.ago, held_at: 40.days.ago)
+    connect_hackatime(trust_level: User::HACKATIME_BANNED_LEVEL)
+
+    @user.override_hackatime_ban!
+    assert_equal 1, @user.release_restriction_holds!(announce: true)
+
+    assert_not_nil order.reload.released_at
+    assert_includes Airtable::UserRow::AUDIENCES.fetch("voyageTutorialStickersOrdered").call([ @user ]).keys, @user.id
+  end
+
+  test "a staff release of a Hackatime hold queues the automatic approval" do
+    order = order_stickers
+    clear_enqueued_jobs
+
+    order.release!(actor: create_user(admin: true))
+
+    assert_enqueued_with(job: ShopAutoApproveJob, args: [ order.id ])
+  end
+
+  test "rejecting held stickers updates the pinned Hackatime notice" do
+    order = order_stickers
+    assert_equal "Your stickers are on hold", @user.notifications.hackatime.sole.title
+
+    order.reject!(actor: create_user(admin: true), note: "Duplicate account.")
+
+    assert_equal "Connect Hackatime", @user.notifications.hackatime.sole.title
+  end
+
+  test "held stickers are rejected when Hack Club Auth marks the member ineligible" do
+    order = order_stickers
+    @user.update!(ysws_eligible: false, verification_status: "ineligible")
+
+    @user.settle_waiting_orders!
+
+    assert order.reload.rejected?
+  end
+
   test "a linked member's stickers are placed as before" do
     @user.update!(hackatime_user_id: "42", hackatime_access_token: "ht_live")
 

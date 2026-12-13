@@ -42,6 +42,15 @@ class CheckoutAddressTest < ActionDispatch::IntegrationTest
     assert_match(/no shipping address/, flash[:alert])
   end
 
+  test "a home-region order with only a country on file is refused" do
+    buyer = sign_in_as create_veteran(name: "Cornifer", address_line_1: nil, country: "US")
+
+    post shop_orders_path, params: { item_id: @item.id, region: "usa", quantity: 1 }
+
+    assert_empty buyer.shop_orders
+    assert_match(/no shipping address/, flash[:alert])
+  end
+
   test "an order outside the home region ships to the address typed at checkout, not the one on file" do
     @item.shop_item_regions.create!(region: :south_asia, hours: 1)
     buyer = create_veteran(name: "Cornifer", address_line_1: "1 Crossroads Way", country: "US")

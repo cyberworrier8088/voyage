@@ -15,7 +15,7 @@ class Devlog < ApplicationRecord
   has_many :timelapses, -> { in_order }, class_name: "DevlogTimelapse", dependent: :destroy,
            autosave: true, inverse_of: :devlog
 
-  BODY_MAX = 2_000
+  BODY_MAX = 3_000
   BODY_MIN = 40
   NOTE_MAX = 500
 
@@ -61,7 +61,9 @@ class Devlog < ApplicationRecord
   after_create_commit -> { Quests::Weekly.settle!(user) }
   after_update_commit :settle_devlog_quest, if: :saved_change_to_status?
   after_destroy_commit -> { Quests::Weekly.unsettle!(user, at: created_at) }
-  after_destroy_commit :uncount_from_unfinished_campaign_steps
+  # One callback: Rails keeps only the last of two after_commit callbacks naming the same method.
+  after_commit :uncount_from_unfinished_campaign_steps, on: %i[update destroy],
+               if: -> { destroyed? || (saved_change_to_status? && rejected?) }
   after_commit :count_toward_campaign, on: %i[create update], if: -> { media.attached? }
 
   def event
@@ -74,7 +76,8 @@ class Devlog < ApplicationRecord
   # The stamp is the last edit, not the last save, so a no-op save leaves it alone.
   def edit!(attrs)
     assign_attributes(attrs)
-    self.edited_at = Time.current if changed? || attachment_changes.key?("media") || timelapses_changed?
+    self.edited_at = Time.current if changes.except("body").any? || body_edited? ||
+                                     attachment_changes.key?("media") || timelapses_changed?
     save
   end
 
@@ -199,6 +202,9 @@ class Devlog < ApplicationRecord
 
   private
 
+  # Bodies saved before CRLF was normalized differ from the submitted copy only in their line endings.
+  def body_edited? = will_save_change_to_body? && body_in_database.to_s.gsub("\r\n", "\n") != body
+
   # Review can finish weeks later, so the quest is paid or taken back in the week the devlog was posted.
   def settle_devlog_quest
     if approved?
@@ -210,8 +216,14 @@ class Devlog < ApplicationRecord
 
   # The uniqueness index would refuse a repeat, but that error aborts record!'s locking transaction.
   def count_toward_campaign
+    return if rejected?
     return if CampaignStepAction.exists?(subject: self, kind: CampaignStep.kinds[:write_devlogs],
                                          campaign_enrollment: user.campaign_enrollments.active)
+
+    enrollment = user.campaign_enrollments.active.first
+    step = enrollment&.current_step
+    # Reviewing or editing a devlog from before the step opened must not count it.
+    return if step.nil? || created_at < enrollment.step_opened_at(step)
 
     Campaigns::Progress.record!(user: user, kind: :write_devlogs, subject: self)
   end
