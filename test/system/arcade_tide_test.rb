@@ -1,10 +1,11 @@
 # frozen_string_literal: true
 
 require "application_system_test_case"
+require_relative "../support/arcade_seeds"
 
 # Ways it could fail: the board never draws, a key doesn't aim or fire, a shot snaps or pops differently in the
 # browser than the engine, the ceiling never drops so the run can't be lost, the run ends without a result line,
-# the shots go too fast for the verifier so the run isn't saved, or the best doesn't update in the panel.
+# the shots go too fast for the server so the run isn't saved, or the best doesn't update in the panel.
 module ArcadeTideSteps
   SEED = 4242
   # Found with the engine for SEED. Angles are tenths of a degree; the aim starts at 900 and a key turns it 10.
@@ -12,13 +13,9 @@ module ArcadeTideSteps
                     120, 100, 100, 120, 110, 560, 100, 100 ].freeze
   LOSING_SHOTS = [ 900 ] * 8
 
-  def with_seed(seed)
-    original = Arcade::Rng.method(:new_seed)
-    Arcade::Rng.define_singleton_method(:new_seed) { seed }
-    yield
-  ensure
-    Arcade::Rng.define_singleton_method(:new_seed, original)
-  end
+  include ArcadeSeeds
+
+  def with_seed(seed, &) = seeding_arcade(seed, &)
 
   def open_tide
     visit "/map/arcade"

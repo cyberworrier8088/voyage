@@ -1,8 +1,8 @@
-import { Rng } from "arcade/rng"
+import { Draws } from "arcade/draws"
 
 // Lengths are in bubble radii. A move is the shot's angle in tenths of a degree, counterclockwise from the
 // right-hand wall, so a replay never depends on how the angle was aimed. app/models/arcade/tide.rb replays
-// runs, so the trace's floating-point steps must stay in the same order in both.
+// runs, so draws must be taken, and the trace's floating-point steps made, in the same order in both.
 export const KINDS = ["quicksand-island", "mount-blair", "merino-fields", "pyrospokes", "ferris-city"]
 export const COLUMNS = 9
 export const LINE_ROW = 12
@@ -33,14 +33,25 @@ export function ceilingY(state) {
   return state.drops * ROW_HEIGHT
 }
 
-export function start(seed) {
-  const rng = new Rng(seed)
+// The draws are the run's draws so far. Those the opening doesn't use stay queued for the shots.
+export function start(draws) {
+  const queue = draws.slice()
+  const source = new Draws(queue)
   const grid = Array.from({ length: LINE_ROW + 1 }, (_, row) =>
-    Array.from({ length: rowLength(row) }, () => (row < START_ROWS ? rng.below(KINDS.length) : null)))
-  const state = { seed, rng: rng.state, grid, drops: 0, shots: 0, score: 0, removed: 0, moves: [], current: null, next: null, over: null }
+    Array.from({ length: rowLength(row) }, () => (row < START_ROWS ? source.below(KINDS.length) : null)))
+  const state = { draws: queue, grid, drops: 0, shots: 0, score: 0, removed: 0, moves: [], current: null, next: null, over: null }
   state.current = deal(state)
   state.next = deal(state)
   return state
+}
+
+export function replay({ draws, moves }) {
+  return moves.reduce(apply, start(draws))
+}
+
+// Queues the draws the server made for the next shot.
+export function supply(state, draws) {
+  return { ...state, draws: [...state.draws, ...draws] }
 }
 
 export function clampAngle(angle) {
@@ -121,10 +132,7 @@ export function filled(state) {
 function deal(state) {
   const kinds = kindsOnBoard(state)
   if (!kinds.length) return null
-  const rng = new Rng(state.rng)
-  const kind = kinds[rng.below(kinds.length)]
-  state.rng = rng.state
-  return kind
+  return kinds[new Draws(state.draws).below(kinds.length)]
 }
 
 function nearestEmpty(state, x, y) {

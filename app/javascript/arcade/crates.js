@@ -1,6 +1,7 @@
-import { Rng } from "arcade/rng"
+import { Draws } from "arcade/draws"
 
-// app/models/arcade/crates.rb replays runs and must deal, drop and clear the same way.
+// app/models/arcade/crates.rb replays runs and must deal, drop and clear the same way, taking draws in the
+// same order.
 export const WIDTH = 8
 export const HEIGHT = 16
 export const TICK_MS = 10
@@ -37,30 +38,47 @@ export function interval(rows) {
   return Math.max(5, Math.round(80 * 0.8 ** (speed(rows) - 1)))
 }
 
-export function start(seed) {
-  const rng = new Rng(seed)
-  const state = { rng: rng.state, cells: Array(WIDTH * HEIGHT).fill(0), recent: [], piece: null, next: null,
-                  rows: 0, placed: 0, tick: 0, due: 0, over: false, cleared: [] }
+// The server sends a piece's draw only after the lock that deals it, so `next` is null until it arrives.
+// A lock that needs a piece nobody has dealt yet leaves the game `waiting`, with its clock stopped.
+export function start(draws) {
+  const state = { draws: draws.slice(), cells: Array(WIDTH * HEIGHT).fill(0), recent: [], piece: null, next: null,
+                  rows: 0, placed: 0, tick: 0, due: 0, over: false, waiting: false, cleared: [] }
   state.next = deal(state)
   spawn(state)
   return state
 }
 
-export function advance(previous, tick) {
-  if (previous.over || tick <= previous.tick) return previous
+export function replay({ draws, moves, tick }) {
+  const played = moves.reduce(apply, start(draws))
+  return tick === null ? played : advance(played, tick)
+}
+
+export function supply(previous, draws) {
   const state = copy(previous)
-  while (!state.over && state.due <= tick) {
+  state.draws.push(...draws)
+  if (state.next === null && !state.over) state.next = deal(state)
+  if (state.waiting && state.next !== null) {
+    state.waiting = false
+    spawn(state)
+  }
+  return state
+}
+
+export function advance(previous, tick) {
+  if (previous.over || previous.waiting || tick <= previous.tick) return previous
+  const state = copy(previous)
+  while (!state.over && !state.waiting && state.due <= tick) {
     state.tick = state.due
     if (!shift(state, 0, 1)) lock(state)
     else state.due = state.tick + interval(state.rows)
   }
-  state.tick = Math.max(state.tick, tick)
+  if (!state.waiting) state.tick = Math.max(state.tick, tick)
   return state
 }
 
 export function apply(previous, [tick, key]) {
   const state = copy(advance(previous, tick))
-  if (state.over) return state
+  if (state.over || state.waiting) return state
   state.cleared = []
   if (key === "left") shift(state, -1, 0)
   else if (key === "right") shift(state, 1, 0)
@@ -88,7 +106,8 @@ export function cellsOf({ kind, turn, x, y }) {
 }
 
 function copy(state) {
-  return { ...state, cells: state.cells.slice(), recent: state.recent.slice(), piece: state.piece && { ...state.piece } }
+  return { ...state, draws: state.draws.slice(), cells: state.cells.slice(), recent: state.recent.slice(),
+           piece: state.piece && { ...state.piece } }
 }
 
 function fits(cells, kind, turn, x, y) {
@@ -136,6 +155,11 @@ function lock(state) {
 }
 
 function spawn(state) {
+  if (state.next === null) {
+    state.piece = null
+    state.waiting = true
+    return
+  }
   const kind = state.next
   const { box, cells } = PIECES[kind]
   state.next = deal(state)
@@ -146,16 +170,16 @@ function spawn(state) {
 
 // The same piece is never dealt three times in a row.
 function deal(state) {
-  const rng = new Rng(state.rng)
+  if (!state.draws.length) return null
+  const draws = new Draws(state.draws)
   const [a, b] = state.recent
   let kind
   if (state.recent.length === 2 && a === b) {
-    kind = rng.below(PIECES.length - 1)
+    kind = draws.below(PIECES.length - 1)
     if (kind >= a) kind++
   } else {
-    kind = rng.below(PIECES.length)
+    kind = draws.below(PIECES.length)
   }
-  state.rng = rng.state
   state.recent = [...state.recent, kind].slice(-2)
   return kind
 }

@@ -1,29 +1,34 @@
 # frozen_string_literal: true
 
-# The Fairgrounds games. Each verifier responds to `verify(result)` and returns the result to save,
-# possibly with a corrected score or won flag, or nil to refuse the run. `shells` turns a verified
-# result's score into silver shells, before ShellEntry::WEEKLY_CAP.
+# The Fairgrounds games. Each engine responds to:
+#   opening(draws, variant)          the game as it starts, taking its draws from an Arcade::Draws
+#   play(game, moves, tick: nil)     the game after the moves, or nil when a move is refused
+#   finish(game, moves)              [score, won] once the game is over, or nil
+# `steps` games send each move to the server as it's played (ArcadePlay#step!), so the browser only gets
+# draws already made. `shells` turns a finished run's score into silver shells, before the caps in ShellEntry.
 module Arcade
-  Result = Data.define(:game, :variant, :seed, :moves, :score, :won, :duration_ms)
-
   LIGHTS_SHELLS = { "small" => 4, "large" => 8 }.freeze
 
   GAMES = {
     # Every saved Harbor Lights run is solved. Each tap over the board's par costs a shell, down to 1.
-    "lights" => { better: :lower, variants: %w[small large], verifier: Lights.new,
-                  shells: ->(result) {
-                    most = LIGHTS_SHELLS.fetch(result.variant)
-                    over_par = result.score - Lights.start(result.seed, result.variant).par
-                    (most - over_par).clamp(1, most)
+    "lights" => { better: :lower, variants: %w[small large], engine: Lights, steps: false, min_move_ms: 0,
+                  shells: ->(score, board, variant) {
+                    most = LIGHTS_SHELLS.fetch(variant)
+                    (most - (score - board.par)).clamp(1, most)
                   } },
-    "tide" => { better: :higher, variants: [], verifier: Tide, shells: ->(result) { result.score / 100 } },
-    "crates" => { better: :higher, variants: [], verifier: Crates, shells: ->(result) { result.score / 2 } },
-    "market" => { better: :higher, variants: [], verifier: Market, shells: ->(result) { result.score / 250 } }
+    "tide" => { better: :higher, variants: [], engine: Tide, steps: true, min_move_ms: Tide::MIN_MOVE_MS,
+                shells: ->(score, *) { score / 100 } },
+    "crates" => { better: :higher, variants: [], engine: Crates, steps: true, min_move_ms: Crates::MIN_MOVE_MS,
+                  tick_ms: Crates::TICK_MS, shells: ->(score, *) { score / 2 } },
+    "market" => { better: :higher, variants: [], engine: Market, steps: true, min_move_ms: Market::MIN_MOVE_MS,
+                  shells: ->(score, *) { score / 250 } }
   }.freeze
 
   def self.game(key) = GAMES[key.to_s]
 
-  def self.shells_for(result) = GAMES.fetch(result.game)[:shells].call(result)
+  # Where a run's draws come from once its `recorded` draws are used up. Tests swap in a seeded
+  # generator, so fixed moves replay the same way.
+  def self.fresh_draws(_recorded) = Draws::Secure
 
   def self.variant?(key, variant)
     variants = GAMES.fetch(key)[:variants]

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "application_system_test_case"
+require_relative "../support/arcade_seeds"
 
 # Ways the game could fail in the browser: arcade/market.js drifts from Arcade::Market (the fixture catches
 # that), a swap by keyboard, drag or two clicks doesn't reach the engine, a refused swap spends a move,
@@ -23,9 +24,9 @@ module MarketSteps
   JS
 
   REPLAY = <<~JS
-    ((runs) => runs.map(({ seed, moves }) => {
+    ((runs) => runs.map(({ draws, moves }) => {
       const { start, apply } = window.marketEngine
-      let state = start(seed)
+      let state = start(draws)
       const shuffles = []
       for (const move of moves) {
         state = apply(state, move)
@@ -40,12 +41,26 @@ module MarketSteps
     assert_equal true, page.evaluate_async_script(LOAD_ENGINE)
   end
 
+  include ArcadeSeeds
+
+  def self.included(base)
+    base.teardown { unseed_arcade }
+  end
+
+  # The seed stays on after the block, since each swap's draws are made when the swap reaches the server.
   def with_seed(seed)
-    original = Arcade::Rng.method(:new_seed)
-    Arcade::Rng.define_singleton_method(:new_seed) { seed }
+    seed_arcade(seed)
     yield
-  ensure
-    Arcade::Rng.define_singleton_method(:new_seed, original)
+  end
+
+  # Every draw the fixture run makes, in order, as the server would send them.
+  def draws_for(run)
+    seeding_arcade(run["seed"]) do
+      draws = Arcade::Draws.new
+      game = Arcade::Market.new(draws)
+      run["moves"].each { |move| game.swap(*move) }
+      draws.values
+    end
   end
 
   def open_market(seed)
@@ -84,7 +99,7 @@ class ArcadeMarketSystemTest < ApplicationSystemTestCase
 
   test "the browser engine plays the fixture to the same score and board as the server" do
     engine
-    results = page.evaluate_script(REPLAY, RUNS.values.map { it.slice("seed", "moves") })
+    results = page.evaluate_script(REPLAY, RUNS.values.map { { "draws" => draws_for(it), "moves" => it["moves"] } })
     RUNS.values.zip(results).each do |run, result|
       assert_equal({ "score" => run["score"], "won" => run["won"], "over" => true, "board" => run["board"].flatten },
                    result.except("shuffles"), run["name"])

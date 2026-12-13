@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { THEME_CHANGED } from "settings"
-import { HEIGHT, KINDS, LINE_Y, SHOOTER, SHOTS_PER_DROP, WIDTH, cellCenter, ceilingY, clampAngle, filled, shoot, start, trace } from "arcade/tide"
+import { HEIGHT, KINDS, LINE_Y, SHOOTER, SHOTS_PER_DROP, WIDTH, cellCenter, ceilingY, clampAngle, filled, replay, shoot, supply, trace } from "arcade/tide"
 
 // Arcade::GAMES["tide"] refuses a run whose shots average under 400ms, so a shot and the finish wait this long.
 const SHOT_MS = 450
@@ -57,13 +57,16 @@ export default class extends Controller {
     this.element.replaceChildren()
   }
 
-  mount({ seed, state, reducedMotion }) {
+  mount({ record, step, reducedMotion }) {
     this.timers.forEach(clearTimeout)
     this.timers.clear()
     cancelAnimationFrame(this.frame)
     this.animation = null
     this.reducedMotion = reducedMotion
-    this.state = state ?? start(seed)
+    this.step = step
+    this.run = Symbol("run")
+    this.sending = false
+    this.state = replay(record)
     this.aim = 900
     this.paused = false
     this.readyAt = performance.now() + SHOT_MS
@@ -139,14 +142,22 @@ export default class extends Controller {
     this.draw()
   }
 
-  fire() {
+  // The shot waits for the server's reply, which carries the draws for the bubbles it deals.
+  async fire() {
+    if (this.paused || this.sending || !this.state || this.state.over || performance.now() < this.readyAt) return
+    const run = this.run
+    const angle = clampAngle(this.aim)
+    this.sending = true
+    const draws = await this.step([angle])
+    if (run !== this.run) return
+    this.sending = false
+    if (!draws) return
+
     const now = performance.now()
-    if (this.paused || !this.state || this.state.over || now < this.readyAt) return
     const before = this.state
-    const shot = shoot(before, this.aim)
+    const shot = shoot(supply(before, draws), angle)
     this.state = shot.state
     this.guide = null
-    this.dispatch("change", { prefix: "arcade", detail: { state: this.state } })
 
     const travel = this.reducedMotion ? 0 : pathLength(shot.path) / TRAVEL_PER_MS
     const settle = this.reducedMotion || !(shot.popped.length + shot.fallen.length) ? 0 : Math.max(POP_MS, FALL_MS)

@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 require "application_system_test_case"
+require_relative "../support/arcade_seeds"
 
-# Ways it could fail: the browser engine deals a different board from Ruby's for the fixture's seed, the
+# Ways it could fail: the browser shows a different board from the one the server dealt, the
 # lanterns don't fit the board at 1440 or 390, arrow keys skip or trap focus, Enter doesn't flip, the win
 # isn't reported or its best never shows, the size options don't start a new board, or dark mode turns the
 # dark lanterns pale. test/integration/arcade_lights_test.rb runs the same fixture through Arcade::Lights.
@@ -16,7 +17,7 @@ module ArcadeLightsSteps
     script.nonce = document.querySelector("script[nonce]").nonce
     script.textContent = `
       import { start, apply } from "arcade/lights"
-      const first = start(#{FIXTURE["seed"]}, { variant: #{FIXTURE["variant"].to_json} })
+      const first = start(#{{ lit: FIXTURE["start"], par: FIXTURE["par"] }.to_json}, #{FIXTURE["variant"].to_json})
       const last = #{FIXTURE["moves"].to_json}.reduce(apply, first)
       window.lightsEngine = { start: first.lit, par: first.par, lit: last.lit }
     `
@@ -28,12 +29,11 @@ module ArcadeLightsSteps
     eventually { evaluate_script("window.lightsEngine") }
   end
 
+  include ArcadeSeeds
+
   def self.included(base)
-    base.setup do
-      @new_seed = Arcade::Rng.method(:new_seed)
-      Arcade::Rng.define_singleton_method(:new_seed) { FIXTURE["seed"] }
-    end
-    base.teardown { Arcade::Rng.define_singleton_method(:new_seed, @new_seed) }
+    base.setup { seed_arcade(FIXTURE["seed"]) }
+    base.teardown { unseed_arcade }
   end
 
   def open_lights

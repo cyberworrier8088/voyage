@@ -1,9 +1,7 @@
 // Harbor Lights engine. app/models/arcade/lights.rb replays the same rules on the server.
-import { Rng } from "arcade/rng"
-
 export const SIZES = {
-  small: { rows: [4, 5, 6, 5, 4], taps: 7 },
-  large: { rows: [5, 6, 7, 8, 7, 6, 5], taps: 11 }
+  small: { rows: [4, 5, 6, 5, 4] },
+  large: { rows: [5, 6, 7, 8, 7, 6, 5] }
 }
 
 export function neighbours(rows, row, col) {
@@ -31,20 +29,9 @@ function validMove(rows, move) {
     move[0] >= 0 && move[0] < rows.length && move[1] >= 0 && move[1] < rows[move[0]]
 }
 
-// Some tap sets cancel out, so taps keep coming until the board has a dark lantern.
-export function start(seed, { variant = "small" } = {}) {
-  const { rows, taps } = SIZES[variant]
-  const rng = new Rng(seed)
-  let lit = rows.map((n) => Array(n).fill(true))
-  const odd = new Set()
-  for (let i = 0; i < taps || allLit(lit); i++) {
-    const row = rng.below(rows.length)
-    const col = rng.below(rows[row])
-    lit = flip(rows, lit, row, col)
-    const key = `${row},${col}`
-    odd.has(key) ? odd.delete(key) : odd.add(key)
-  }
-  return { variant, lit, par: odd.size, moves: [] }
+// The server scrambles the board (app/models/arcade/lights.rb) and sends it without the taps it used.
+export function start({ lit, par }, variant) {
+  return { variant, lit, par, moves: [] }
 }
 
 export function apply(state, move) {

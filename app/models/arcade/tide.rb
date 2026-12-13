@@ -1,8 +1,9 @@
 # frozen_string_literal: true
 
 module Arcade
-  # Replays a Tide Pop run from its seed. app/javascript/arcade/tide.js must trace, pop and deal the same
-  # way, with the floating-point steps in the same order, so each shot stops in the same cell.
+  # Replays a Tide Pop run from its draws. app/javascript/arcade/tide.js must trace, pop and deal the same
+  # way, taking draws in the same order, with the floating-point steps in the same order, so each shot
+  # stops in the same cell.
   # A move is the shot's angle in tenths of a degree.
   class Tide
     KINDS = 5
@@ -26,24 +27,21 @@ module Arcade
 
     def self.row_length(row) = row.odd? ? COLUMNS - 1 : COLUMNS
 
-    def self.verify(result)
-      return unless result.moves.all? { |move| move.is_a?(Integer) && move.between?(MIN_ANGLE, MAX_ANGLE) }
-      return if result.duration_ms < result.moves.size * MIN_MOVE_MS
+    def self.opening(draws, _variant) = new(draws)
 
-      game = new(result.seed)
-      result.moves.each do |angle|
-        return if game.over? || !game.shoot(angle)
-      end
-      return unless game.over?
+    def self.play(game, moves, tick: nil)
+      return unless tick.nil?
 
-      result.with(score: game.score, won: game.over == :won)
+      game if moves.all? { |angle| angle.is_a?(Integer) && angle.between?(MIN_ANGLE, MAX_ANGLE) && !game.over? && game.shoot(angle) }
     end
+
+    def self.finish(game, _moves) = game.over? ? [ game.score, game.over == :won ] : nil
 
     attr_reader :grid, :score, :removed, :shots, :drops, :over, :current, :following
 
-    def initialize(seed)
-      @rng = Rng.new(seed)
-      @grid = (0..LINE_ROW).map { |row| Array.new(self.class.row_length(row)) { row < START_ROWS ? @rng.below(KINDS) : nil } }
+    def initialize(draws)
+      @draws = draws
+      @grid = (0..LINE_ROW).map { |row| Array.new(self.class.row_length(row)) { row < START_ROWS ? @draws.below(KINDS) : nil } }
       @drops = @shots = @score = @removed = 0
       @over = nil
       @current = deal
@@ -131,7 +129,7 @@ module Arcade
 
     def deal
       kinds = kinds_on_board
-      kinds.empty? ? nil : kinds[@rng.below(kinds.size)]
+      kinds.empty? ? nil : kinds[@draws.below(kinds.size)]
     end
 
     def neighbours(row, column)

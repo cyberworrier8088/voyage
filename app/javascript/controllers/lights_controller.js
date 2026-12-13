@@ -15,9 +15,9 @@ export default class extends Controller {
     this.element.replaceChildren()
   }
 
-  mount({ seed, variant, state }) {
+  mount({ record, variant, state }) {
     this.paused = false
-    this.state = state && SIZES[state.variant] ? state : start(seed, { variant: SIZES[variant] ? variant : "small" })
+    this.state = state && SIZES[state.variant] ? state : start(record.board, SIZES[variant] ? variant : "small")
     this.current = [0, 0]
     this.render()
   }

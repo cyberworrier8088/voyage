@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module Arcade
-  # Replays a Crate Hold run from its seed. app/javascript/arcade/crates.js must deal, drop and clear
-  # the same way, drawing from the generator in the same order. A move is [tick, key], one tick per TICK_MS.
+  # Replays a Crate Hold run from its draws. app/javascript/arcade/crates.js must deal, drop and clear
+  # the same way, taking draws in the same order. A move is [tick, key], one tick per TICK_MS.
   class Crates
     WIDTH = 8
     HEIGHT = 16
@@ -34,25 +34,35 @@ module Arcade
 
     def self.interval(rows) = [ 5, (80 * 0.8**(rows / ROWS_PER_SPEED)).round ].max
 
-    # The browser reports a run only once it's over, and its last frames have no input, so the replay
-    # lets the pieces fall after the last move until the stack reaches the top.
-    def self.verify(result)
-      moves = result.moves
-      return unless moves.all? { |move| move.is_a?(Array) && move.size == 2 && move[0].is_a?(Integer) && KEYS.include?(move[1]) }
-      return unless moves.each_cons(2).all? { |a, b| a[0] <= b[0] } && moves.all? { |tick, _| tick >= 0 }
-      return if moves.any? && moves.last[0] * TICK_MS > result.duration_ms
-      return if result.duration_ms < moves.size * MIN_MOVE_MS
+    def self.opening(draws, _variant) = new(draws)
 
-      game = new(result.seed)
-      moves.each { |tick, key| game.apply(tick, key) }
+    # Moves are applied at their ticks, then the pieces fall until `tick`.
+    def self.play(game, moves, tick: nil)
+      last = game.tick
+      valid = moves.all? do |move|
+        next false unless move.is_a?(Array) && move.size == 2 && move[0].is_a?(Integer) && KEYS.include?(move[1])
+        next false if move[0] < last
+
+        last = move[0]
+        true
+      end
+      return unless valid && (tick.nil? || (tick.is_a?(Integer) && tick >= last))
+
+      moves.each { |at, key| game.apply(at, key) }
+      game.advance(tick) if tick
+      game
+    end
+
+    # The pieces keep falling after the last move until the stack reaches the top.
+    def self.finish(game, _moves)
       game.play_out
-      result.with(score: game.rows, won: false)
+      [ game.rows, false ]
     end
 
     attr_reader :cells, :rows, :placed, :tick, :piece, :next_kind
 
-    def initialize(seed)
-      @rng = Rng.new(seed)
+    def initialize(draws)
+      @draws = draws
       @cells = Array.new(WIDTH * HEIGHT, 0)
       @recent = []
       @rows = @placed = @tick = @due = 0
@@ -159,10 +169,10 @@ module Arcade
     # The same piece is never dealt three times in a row.
     def deal
       if @recent.size == 2 && @recent[0] == @recent[1]
-        kind = @rng.below(PIECES.size - 1)
+        kind = @draws.below(PIECES.size - 1)
         kind += 1 if kind >= @recent[0]
       else
-        kind = @rng.below(PIECES.size)
+        kind = @draws.below(PIECES.size)
       end
       @recent = (@recent + [ kind ]).last(2)
       kind

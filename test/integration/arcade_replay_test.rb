@@ -1,13 +1,16 @@
 # frozen_string_literal: true
 
 require "test_helper"
+require_relative "../support/arcade_seeds"
 
 # The fixtures in test/fixtures/files/arcade/{crates,tide}.json were played through arcade/crates.js and
 # arcade/tide.js. Ways a run could be misjudged: the Ruby engine deals, drops, traces or pops differently from
-# the browser, the client's score or won flag is trusted, a Crate Hold run's ticks run backwards or ahead
+# the browser, the client's score or won flag is trusted, a Crate Hold step's ticks run backwards or ahead
 # of the time played, a Tide Pop shot is aimed outside the shooter's range, a shot after the run ended or a
 # run not played out is accepted, or a malformed move is accepted.
 class ArcadeReplayTest < ActionDispatch::IntegrationTest
+  include ArcadeSeeds
+
   BODIES = Rails.root.join("tmp/screenshots/arcade")
   FIXTURES = %w[crates tide].index_with do |game|
     JSON.parse(Rails.root.join("test/fixtures/files/arcade/#{game}.json").read)["runs"].index_by { it["name"] }
@@ -25,7 +28,9 @@ class ArcadeReplayTest < ActionDispatch::IntegrationTest
   test "the server replays each fixture run and saves its own score" do
     FIXTURES.each do |game, runs|
       runs.each_value do |run|
-        finish(game, run, moves: run["moves"], score: 99_999, won: !run["won"])
+        run_id = play_arcade(game, run["moves"], seed: run["seed"])
+        assert_response :success, "#{game} #{run["name"]}"
+        finish_arcade(run_id, run["moves"], score: 99_999, won: !run["won"])
         assert_response :success, "#{game} #{run["name"]}"
         assert_equal [ run["score"], run["won"] || false ], response.parsed_body.values_at("score", "won"), "#{game} #{run["name"]}"
         File.write(BODIES.join("#{game}-#{run["name"]}.json"), response.body)
@@ -38,57 +43,48 @@ class ArcadeReplayTest < ActionDispatch::IntegrationTest
 
   test "a Crate Hold run places the fixture's pieces" do
     FIXTURES["crates"].each_value do |run|
-      game = Arcade::Crates.new(run["seed"])
-      run["moves"].each { |tick, key| game.apply(tick, key) }
+      game = Arcade::Crates.play(Arcade::Crates.new(ArcadeSeeds::Rng.new(run["seed"])), run["moves"])
       game.play_out
       assert_equal [ run["score"], run["placed"] ], [ game.rows, game.placed ], run["name"]
     end
   end
 
-  test "a Crate Hold run with ticks out of order, ahead of the clock, or a malformed move is not saved" do
+  test "a Crate Hold step with ticks out of order, ahead of the clock, or a malformed move is refused" do
     run = FIXTURES["crates"].fetch("cleared")
     moves = run["moves"]
     {
-      "ticks out of order" => [ moves[1], moves[0], *moves.drop(2) ],
-      "negative tick" => [ [ -1, "left" ], *moves ],
-      "ahead of the clock" => [ *moves, [ 1_000_000, "drop" ] ],
-      "unknown key" => [ [ 0, "hold" ], *moves ],
-      "malformed" => [ 3, *moves ]
-    }.each do |label, bad|
-      finish("crates", run, moves: bad, score: 1, won: false)
+      "ticks out of order" => [ [ moves[1], moves[0], *moves.drop(2) ], moves.last[0] ],
+      "negative tick" => [ [ [ -1, "left" ], *moves ], moves.last[0] ],
+      "ahead of the clock" => [ moves, 1_000_000 ],
+      "before the last move" => [ moves, moves.last[0] - 1 ],
+      "no tick" => [ moves, nil ],
+      "unknown key" => [ [ [ 0, "hold" ], *moves ], moves.last[0] ],
+      "malformed" => [ [ 3, *moves ], moves.last[0] ]
+    }.each do |label, (bad, tick)|
+      run_id = play_arcade("crates", [], seed: run["seed"], played: 0.seconds)
+      travel 10.minutes
+      step_arcade(run_id, 1, bad, tick)
       assert_response :unprocessable_content, label
+      assert_empty ArcadePlay.find_by(run_id: run_id).moves, label
     end
-    assert_empty @player.arcade_runs
   end
 
-  test "a Tide Pop run with an out-of-range angle, a shot after the end, or one not played out is not saved" do
+  test "a Tide Pop shot out of range, after the end, or a run not played out is refused" do
     run = FIXTURES["tide"].fetch("loss")
     moves = run["moves"]
-    {
-      "too low" => [ Arcade::Tide::MIN_ANGLE - 1, *moves ],
-      "too high" => [ Arcade::Tide::MAX_ANGLE + 1, *moves ],
-      "fractional" => [ 900.5, *moves ],
-      "after the end" => [ *moves, 900 ],
-      "not over" => moves[0...-1]
-    }.each do |label, bad|
-      finish("tide", run, moves: bad, score: 1, won: false)
-      assert_response :unprocessable_content, label
+    [ Arcade::Tide::MIN_ANGLE - 1, Arcade::Tide::MAX_ANGLE + 1, 900.5, "900", [ 900 ] ].each do |angle|
+      run_id = play_arcade("tide", [], seed: run["seed"])
+      step_arcade(run_id, 1, [ angle ])
+      assert_response :unprocessable_content, angle.inspect
     end
+
+    run_id = play_arcade("tide", moves, seed: run["seed"])
+    step_arcade(run_id, moves.size + 1, [ 900 ])
+    assert_response :unprocessable_content, "after the end"
+
+    run_id = play_arcade("tide", moves[0...-1], seed: run["seed"])
+    finish_arcade(run_id, moves[0...-1])
+    assert_response :unprocessable_content, "not over"
     assert_empty @player.arcade_runs
-  end
-
-  private
-
-  def finish(game, run, moves:, score:, won:)
-    original = Arcade::Rng.method(:new_seed)
-    begin
-      Arcade::Rng.define_singleton_method(:new_seed) { run["seed"] }
-      post arcade_start_path, params: { game: game }, as: :json
-    ensure
-      Arcade::Rng.define_singleton_method(:new_seed, original)
-    end
-    travel(1.minute) do
-      post arcade_finish_path, params: { token: response.parsed_body["token"], moves: moves, score: score, won: won }, as: :json
-    end
   end
 end
