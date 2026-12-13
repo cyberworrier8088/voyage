@@ -15,7 +15,7 @@ class Devlog < ApplicationRecord
   has_many :timelapses, -> { in_order }, class_name: "DevlogTimelapse", dependent: :destroy,
            autosave: true, inverse_of: :devlog
 
-  BODY_MAX = 2_000
+  BODY_MAX = 3_000
   BODY_MIN = 40
   NOTE_MAX = 500
 
