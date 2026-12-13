@@ -44,10 +44,17 @@ module Fraud
       call(:post, PROJECTS_PATH, body).body["id"]
     end
 
+    # Telescreen refuses with 409 once a fraud reviewer has claimed or scored the project.
+    def delete_project(id, signed_off_by:)
+      call(:delete, "#{PROJECTS_PATH}/#{ERB::Util.url_encode(id)}", { signedOffBy: signed_off_by })
+      true
+    end
+
     private
 
     def call(verb, path, body = nil)
-      response = connection.public_send(verb, path, body)
+      # Faraday's #delete sends its second argument as query params, so the body goes through run_request.
+      response = connection.run_request(verb, path, body, nil)
       parsed = response.body.is_a?(Hash) ? response.body : {}
 
       raise Refused.new(response.status, parsed["message"], path) unless response.success?
