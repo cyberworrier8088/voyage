@@ -50,6 +50,8 @@ export default class extends Controller {
 
     this.swallowClick = true
     this.trackTarget.classList.remove("is-dragging")
+    if (event.type === "pointercancel") return this.#show(this.#current())
+
     const dx = event.clientX - x
     const flick = Math.abs(dx) > this.trackTarget.clientWidth * PAGE_FRACTION ? -Math.sign(dx) : 0
     this.#show(Math.max(0, Math.min(this.#pages().length - 1, index + flick)))
