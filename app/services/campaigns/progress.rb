@@ -67,7 +67,8 @@ module Campaigns
         reached.select { it.prize? && done_ids.exclude?(it.id) }
                .each { enrollment.step_completions.create!(campaign_step: it) }
       end
-      steps.flat_map { [ prize_line(it), *reward_step!(enrollment, it) ] }
+      # A prize step that only paid coins holds nothing since steps stopped paying them.
+      steps.select(&:rewarding?).flat_map { [ prize_line(it), *reward_step!(enrollment, it) ] }
     end
 
     def self.prize_line(step)
