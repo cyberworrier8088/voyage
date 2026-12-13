@@ -78,7 +78,7 @@
       <%= render "projects/integrity", project: @project %>
     <% end %>
 
-    <% if @project.awaiting_release? && !@project.deleted? %>
+    <% if @project.awaiting_release? && !@project.deleted? && !@project.integrity_deduction_pending? %>
       <%= render Ui::PanelComponent.new(title: "Payout held", accent: :gold) do %>
         <%= form_with url: release_admin_project_path(@project), method: :post, namespace: "release", class: "space-y-3",
               data: { turbo_confirm: "Release the payout without a passed integrity check?" } do |form| %>

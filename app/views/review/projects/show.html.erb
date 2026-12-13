@@ -72,6 +72,10 @@
     <% end %>
   </div>
 
+  <% if @project.integrity_deduction_pending? %>
+    <%= render "review/projects/deduction", project: @project %>
+  <% end %>
+
   <%= render Ui::PanelComponent.new(title: "Decision", class: "review-decision", data: { controller: "above-dock" }) do %>
     <% if @project.claimed_by_other?(current_user) %>
       <p class="mb-3 text-sm font-semibold text-grape-700">

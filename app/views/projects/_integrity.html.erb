@@ -7,6 +7,8 @@
         <%= render Ui::BadgeComponent.new("Passed", tone: :green) %>
       <% when :failed %>
         <%= render Ui::BadgeComponent.new("Not passed", tone: :red) %>
+      <% when :deduction_pending %>
+        <%= render Ui::BadgeComponent.new("Deduction pending", tone: :gold) %>
       <% when :pending %>
         <%= render Ui::BadgeComponent.new("Pending", tone: :grape) %>
       <% else %>
@@ -14,6 +16,9 @@
       <% end %>
     <% end %>
     <% list.with_row(label: "Trust score", value: project.integrity_trust_score&.then { |s| "#{s} / 10" }) %>
+    <% if project.integrity_deflate_seconds %>
+      <% list.with_row(label: "Hours to deflate", value: project.hours(project.integrity_deflate_seconds)) %>
+    <% end %>
   <% end %>
   <% if project.integrity_checked_at && !project.integrity_pending? %>
     <% list.with_row(label: "Checked", value: short_date(project.integrity_checked_at)) %>

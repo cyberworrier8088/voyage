@@ -107,6 +107,8 @@ Rails.application.config.fraud.webhook_secret = inbound["FRAUD_WEBHOOK_SECRET"].
 Rails.application.config.fraud.webhook_disabled = inbound["FRAUD_WEBHOOK_DISABLED"].present?
 Rails.application.config.fraud.telescreen_url =
   ENV.fetch("TELESCREEN_URL", "https://telescreen.hackclub.com").chomp("/")
+# The key of the "hours to deflate" review field on the Telescreen event; unset, no outcome holds a payout for a deduction.
+Rails.application.config.fraud.deflate_field = ENV["FRAUD_DEFLATE_FIELD"].presence
 
 # A missing Slack token would otherwise fail silently, since a failed DM send is never surfaced to participants.
 if Rails.env.production? && Rails.application.config.slack.token.blank? &&

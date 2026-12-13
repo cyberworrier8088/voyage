@@ -1,0 +1,208 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class TelescreenDeflateTest < ActionDispatch::IntegrationTest
+  include ActiveJob::TestHelper
+
+  FIELD = "hoursToDeflateTest"
+
+  setup do
+    @project = create_shipped_project(repo_url: "https://example.com/repo")
+    @project.update_columns(fraud_project_id: "ts-1", integrity_status: Project.integrity_statuses[:pending])
+    @admin = create_user(admin: true)
+    @was_field = Rails.application.config.fraud.deflate_field
+    Rails.application.config.fraud.deflate_field = FIELD
+  end
+
+  teardown { Rails.application.config.fraud.deflate_field = @was_field }
+
+  def approve!(seconds: 10 * 3600, by: @admin)
+    record_ship_hours(@project, seconds: seconds)
+    @project.approve!(reviewer: by, message: "Good.", justification: nil,
+                      hours: @project.next_hour_review(reviewer: by))
+    @project.reload
+  end
+
+  def post_outcome(hours: nil, status: "approved")
+    post fraud_webhook_path,
+         params: { event: "outcome.set", projectId: "ts-1",
+                   outcome: { status: status, trustScore: 6, reason: "Some padding.", reviewedAt: "2026-12-10T10:00:00Z",
+                              reviewFields: hours ? { FIELD => hours } : {} } },
+         as: :json
+    assert_response :ok
+    @project.reload
+  end
+
+  def approve_deduction(hours)
+    post review_project_deduction_path(@project), params: { deduction: { hours: hours } }
+    @project.reload
+  end
+
+  def assert_linked_to_project
+    path = review_project_path(@project)
+    assert_select "a[href='#{path}'], a[href^='#{path}?']"
+  end
+
+  def paid_coins = LedgerEntry.where(user: @project.user, kind: :approved, source: @project).sum(:coins)
+
+  test "hours to deflate hold an approved payout until an admin approves the deduction on the review page" do
+    approve!
+    post_outcome(hours: 4)
+
+    assert @project.integrity_deduction_pending?
+    assert_equal 4 * 3600, @project.integrity_deflate_seconds
+    assert @project.flagged?
+    assert_equal 0, paid_coins
+
+    sign_in_as(@admin)
+    get review_project_path(@project)
+    assert_select "input[name='deduction[hours]'][value='6.0']"
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/telescreen_deduction_review.html"), response.body)
+
+    approve_deduction("6.0")
+
+    assert @project.integrity_passed?
+    assert @project.reward_released?
+    assert_not @project.flagged?
+    assert_equal 6.0, @project.approved_hours
+    assert_equal ShopItem.coins_for_hours(6.0), paid_coins
+  end
+
+  test "the hold doesn't depend on Telescreen being configured" do
+    approve!
+    post_outcome(hours: 4)
+
+    assert_not Fraud::Client.configured?
+    assert @project.integrity_blocking?
+    assert_not @project.release_reward!
+  end
+
+  test "an outcome with hours to deflate moves a queued ship to the flagged list" do
+    post_outcome(hours: 2.5)
+
+    assert @project.flagged?
+    reviewer = create_reviewer
+    sign_in_as(reviewer)
+    get review_root_path(list: "flagged")
+    assert_linked_to_project
+    assert_not @project.decidable_by?(reviewer)
+  end
+
+  test "an approved ship waiting on a deduction stays in the flagged list" do
+    approve!
+    post_outcome(hours: 4)
+
+    sign_in_as(create_reviewer)
+    get review_root_path(list: "flagged")
+    assert_linked_to_project
+  end
+
+  test "an admin tagging a reviewer on a flagged ship hands it to that reviewer" do
+    post_outcome(hours: 2)
+    reviewer = create_reviewer
+
+    sign_in_as(@admin)
+    patch review_project_assignment_path(@project), params: { assignment: { reviewer_ids: [ reviewer.id ] } }
+
+    assert @project.reload.decidable_by?(reviewer)
+    sign_in_as(reviewer)
+    get review_root_path
+    assert_linked_to_project
+  end
+
+  test "a reviewer can't tag anyone on a flagged ship" do
+    post_outcome(hours: 2)
+    reviewer = create_reviewer
+
+    sign_in_as(reviewer)
+    patch review_project_assignment_path(@project), params: { assignment: { reviewer_ids: [ reviewer.id ] } }
+
+    assert_empty @project.reload.assigned_reviewers
+    assert_not @project.decidable_by?(reviewer)
+  end
+
+  test "a tag from before the flag doesn't hand the ship over" do
+    reviewer = create_reviewer
+    @project.retag!(actor: reviewer, reviewers: [ reviewer ])
+    travel 1.second
+    post_outcome(hours: 2)
+
+    assert_not @project.decidable_by?(reviewer)
+  end
+
+  test "a reviewer sees the proposed deduction but can't approve it" do
+    approve!
+    post_outcome(hours: 4)
+    reviewer = create_reviewer
+
+    sign_in_as(reviewer)
+    get review_project_path(@project)
+    assert_select "h2, h3", text: "Hours deduction"
+    assert_select "input[name='deduction[hours]']", count: 0
+
+    approve_deduction("6.0")
+    assert @project.integrity_deduction_pending?
+    assert_not @project.reward_released?
+  end
+
+  test "zero or absent hours to deflate pass the check as before" do
+    approve!
+    post_outcome(hours: 0)
+
+    assert @project.integrity_passed?
+    assert @project.reward_released?
+  end
+
+  test "no field key configured means no hold" do
+    Rails.application.config.fraud.deflate_field = nil
+    approve!
+    post_outcome(hours: 4)
+
+    assert @project.integrity_passed?
+    assert @project.reward_released?
+  end
+
+  test "the same outcome delivered again after the admin approved changes nothing" do
+    approve!
+    post_outcome(hours: 4)
+    sign_in_as(@admin)
+    approve_deduction("6.0")
+
+    post_outcome(hours: 4)
+
+    assert @project.integrity_passed?
+    assert @project.reward_released?
+  end
+
+  test "approving the deduction leaves a flag raised for another reason" do
+    approve!
+    @project.flag!(actor: create_reviewer, body: "The demo is someone else's.")
+    post_outcome(hours: 4)
+
+    sign_in_as(@admin)
+    approve_deduction("6.0")
+
+    assert @project.integrity_passed?
+    assert @project.flagged?
+  end
+
+  test "a hand release can't skip a pending deduction" do
+    approve!
+    post_outcome(hours: 4)
+
+    assert_not @project.release_by!(actor: @admin, reason: "Looks fine.")
+    assert_not @project.reload.reward_released?
+  end
+
+  test "a reship drops the proposed deduction" do
+    approve!
+    post_outcome(hours: 4)
+    sign_in_as(@admin)
+    approve_deduction("6.0")
+    @project.ship!(actor: @project.user)
+
+    assert_nil @project.reload.integrity_deflate_seconds
+  end
+end
