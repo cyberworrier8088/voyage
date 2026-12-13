@@ -339,6 +339,61 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
     assert_equal [ "project.godot" ], missing.evidence
   end
 
+  test "mods, browser extensions and Blender add-ons need a store page as the demo" do
+    releases = "https://github.com/maker/a-thing/releases"
+    [ releases, "https://modrinth.com/mod/a-thing", "https://chromewebstore.google.com/detail/a-thing/abc",
+      "https://extensions.blender.org/add-ons/a-thing/" ].each { |url| stub_page(url) }
+
+    stub_github_repo(REPO, readme: GOOD_README, paths: SOURCE + %w[src/main/resources/fabric.mod.json build.gradle])
+    mod = check_results(create_project(user: create_user, checks_passed: false, demo_url: releases))["demo_store_listing"]
+    assert mod.failed? && mod.soft?
+    assert_match(/Modrinth/, mod.message)
+    assert_equal [ "src/main/resources/fabric.mod.json" ], mod.evidence
+    listed = check_results(create_project(user: create_user, checks_passed: false,
+                                          demo_url: "https://modrinth.com/mod/a-thing"))["demo_store_listing"]
+    assert listed.passed?
+
+    extension = { "extension/manifest.json" => "{\"manifest_version\": 3, \"name\": \"A Thing\"}" }
+    stub_github_repo(REPO, readme: GOOD_README, paths: SOURCE, files: extension)
+    failed = check_results(create_project(user: create_user, checks_passed: false, demo_url: releases))["demo_store_listing"]
+    assert failed.failed?
+    assert_match(/Chrome Web Store/, failed.message)
+    listed = check_results(create_project(user: create_user, checks_passed: false,
+                                          demo_url: "https://chromewebstore.google.com/detail/a-thing/abc"))
+    assert listed["demo_store_listing"].passed?
+
+    web_app = { "public/manifest.json" => "{\"name\": \"A Thing\", \"start_url\": \"/\"}" }
+    stub_github_repo(REPO, readme: GOOD_README, paths: SOURCE, files: web_app)
+    assert_nil check_results(create_project(user: create_user, checks_passed: false))["demo_store_listing"]
+
+    addon = { "a_thing/__init__.py" => "bl_info = {\n    \"name\": \"A Thing\",\n    \"blender\": (4, 2, 0),\n}\n" }
+    stub_github_repo(REPO, readme: GOOD_README, paths: SOURCE, files: addon)
+    failed = check_results(create_project(user: create_user, checks_passed: false, demo_url: releases))["demo_store_listing"]
+    assert failed.failed?
+    assert_match(/extensions\.blender\.org/, failed.message)
+    stub_github_repo(REPO, readme: GOOD_README, paths: SOURCE + %w[blender_manifest.toml])
+    listed = check_results(create_project(user: create_user, checks_passed: false,
+                                          demo_url: "https://extensions.blender.org/add-ons/a-thing/"))
+    assert listed["demo_store_listing"].passed?
+
+    stub_github_repo(REPO, readme: GOOD_README, paths: SOURCE + %w[src/main/resources/META-INF/neoforge.mods.toml])
+    project = create_project(user: @owner, checks_passed: false, demo_url: releases)
+    sign_in_as(@owner)
+    run_checks(project)
+    assert_select "input[value=demo_store_listing]"
+    save_artifact("project_checks_store_listing.html")
+  end
+
+  test "online code editors and Scratch aren't accepted as demos" do
+    stub_github_repo(REPO, readme: GOOD_README, paths: SOURCE)
+    %w[https://a-thing.onrender.com/ https://trinket.io/python/57a2d57181fb https://freetrinket.io/python/57a2d57181fb
+       https://scratch.mit.edu/projects/1386397993/].each do |demo|
+      stub_page(demo)
+      result = check_results(create_project(user: create_user, checks_passed: false, demo_url: demo))["demo_host_allowed"]
+      assert result.failed? && result.hard?, "#{demo} should fail demo_host_allowed"
+    end
+  end
+
   test "commits made only in GitHub's web editor are a warning, and doc edits don't count" do
     web = [ [ "Add files via upload", "web-flow" ], [ "Update main.py", "web-flow" ],
             [ "Rename a.py to game.py", "web-flow" ], [ "Update README.md", "web-flow" ], [ "Initial commit", "web-flow" ] ]
