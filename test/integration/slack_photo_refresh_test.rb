@@ -33,8 +33,9 @@ class SlackPhotoRefreshTest < ActionDispatch::IntegrationTest
     assert_equal PNG.binread, user.avatar.download
     assert_in_delta Time.current, user.slack_checked_at, 1.minute
 
-    File.write(Rails.root.join("tmp/screenshots/slack_photo_refresh.json"),
-               { avatar_url: user.avatar_url, checksum: user.avatar.blob.checksum }.to_json)
+    artifact = Rails.root.join("tmp/screenshots/slack_photo_refresh.json")
+    FileUtils.mkdir_p(artifact.dirname)
+    File.write(artifact, { avatar_url: user.avatar_url, checksum: user.avatar.blob.checksum }.to_json)
   end
 
   test "signing in again within a day asks Slack nothing" do
