@@ -118,15 +118,15 @@ class MapZoomTest < ApplicationSystemTestCase
       titles = all(".campaign-route__stop").map { |stop| stop["title"] }
       assert_equal [ "Ship first", "Pick a path", "Write it up", campaign.reward_item.name ], titles
       assert_selector ".campaign-scene__task", text: "Ship first"
-      assert_link "Open projects"
+      assert_link "New project"
       screenshot "campaign-panel-fork"
 
       find(".campaign-route__stop[title='Write it up']").click
       assert_selector ".campaign-scene__view", text: "Write it up"
-      assert_no_link "Open projects"
+      assert_no_link "New project"
 
       send_keys :escape
-      assert_link "Open projects"
+      assert_link "New project"
     end
     assert_selector ".map-panel[data-region='2']", visible: :visible
 
