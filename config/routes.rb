@@ -102,6 +102,13 @@ Rails.application.routes.draw do
   resource :settings, only: [ :show, :update ] do
     get :export
   end
+  resource :api_key, only: %i[create destroy]
+
+  namespace :api do
+    namespace :v1 do
+      resources :shop_items, only: %i[index show], constraints: { id: /\d+/ }
+    end
+  end
 
   resource :shop, only: :show, controller: "shop" do
     post :skip_tutorial_stickers
