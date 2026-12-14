@@ -32,11 +32,5 @@ class DevlogCardComponent < Ui::BaseComponent
 
   def devlog_anchor = helpers.devlog_link_path(devlog)
 
-  def media_entries = @media_entries ||= devlog.viewable_media + devlog.viewable_timelapses
-
-  def media_count = media_entries.size
-
-  def media_pages = @media_pages ||= media_entries.each_slice(4).to_a
-
-  def media_paged? = media_pages.many?
+  def media_entries = devlog.viewable_media + devlog.viewable_timelapses
 end

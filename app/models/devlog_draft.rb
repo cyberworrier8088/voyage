@@ -5,7 +5,9 @@ class DevlogDraft < ApplicationRecord
 
   belongs_to :project
 
-  has_many_attached :media
+  has_many_attached :media do |attachable|
+    attachable.variant :display, **Devlog::DISPLAY_VARIANT, preprocessed: :media_resizable?
+  end
 
   validates :body, length: { maximum: Devlog::BODY_MAX }
   validates :link, length: { maximum: 2_000 }
@@ -23,6 +25,8 @@ class DevlogDraft < ApplicationRecord
   rescue ActiveRecord::RecordNotUnique
     project.reload_devlog_draft
   end
+
+  def media_resizable? = media.attachments.any? { |item| item.blob&.content_type.in?(RESIZABLE_TYPES) }
 
   def blank_contents? = body.blank? && link.blank? && lapse_ids.empty? && !media.attached?
 

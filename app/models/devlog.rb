@@ -28,8 +28,11 @@ class Devlog < ApplicationRecord
 
   enum :status, { pending: 0, approved: 1, rejected: 2 }, validate: true, default: :pending
 
+  # DevlogDraft declares the same variant, so a draft's resized images are reused once it is posted.
+  DISPLAY_VARIANT = { resize_to_limit: [ 1200, 1200 ], format: :webp }.freeze
+
   has_many_attached :media do |attachable|
-    attachable.variant :display, resize_to_limit: [ 1200, 1200 ], format: :webp, preprocessed: :media_resizable?
+    attachable.variant :display, **DISPLAY_VARIANT, preprocessed: :media_resizable?
   end
 
   normalizes :body, with: ->(body) { StyledText.plain(body) }
