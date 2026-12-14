@@ -210,8 +210,7 @@ module Circuits
         Notification.record!(
           user: member.user, kind: :circuit, subject: @week.circuit,
           title: "You're gold for the #{@week.label_in_sentence}!",
-          body: "Your hours for the week are approved and passed the fraud team's check! You're gold. " \
-                "The coins come once the rest of the circuit is gold too.",
+          body: "The fraud check passed. Coins come once everyone else is gold.",
           path: Notification.routes.circuit_path
         )
         Notices.circuit_gold(member)

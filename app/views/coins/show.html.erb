@@ -15,7 +15,7 @@
 
 <% if (held = current_user.held_coins).positive? %>
   <p class="mb-3 text-sm text-ink-700">
-    <%= held %> <%= held == 1 ? "coin is" : "coins are" %> held because drops, rainbows, weekly quests and circuits can only add up to <%= LedgerEntry::EXTRAS_PERCENT %>% of the coins you've been paid for projects and devlogs. You can spend them once more of your work passes the fraud team's check.
+    <%= held %> <%= held == 1 ? "coin is" : "coins are" %> held because drops, rainbows, weekly quests and circuits can only add up to <%= LedgerEntry::EXTRAS_PERCENT %>% of what projects and devlogs have paid you. You can spend them once more work passes the fraud check.
   </p>
 <% end %>
 
