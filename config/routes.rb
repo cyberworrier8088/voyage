@@ -235,10 +235,10 @@ Rails.application.routes.draw do
     end
   end
 
-  # Mounted apps skip Admin::BaseController, so the admin check lives here.
+  # Mounted apps skip Admin::BaseController, so the role check lives here.
   constraints ->(request) {
     request.session[Impersonation::IMPERSONATOR_KEY].blank? &&
-      User.from_session(request.session).then { it&.admin? && !it.suspended? }
+      User.from_session(request.session).then { it&.super_admin? && !it.suspended? }
   } do
     mount Flipper::UI.app(Flipper), at: "/admin/flipper"
   end
