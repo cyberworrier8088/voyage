@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
 module Quests
-  Task = Data.define(:key, :name, :line, :glyph, :coins, :target, :done, :at,
+  Task = Data.define(:key, :name, :line, :glyph, :coins, :xp, :target, :done, :at,
                      :route, :internal, :airtable_field) do
-    def initialize(line: nil, route: nil, internal: false, airtable_field: nil, at: nil, **) = super
+    def initialize(line: nil, coins: 0, xp: 0, route: nil, internal: false, airtable_field: nil, at: nil, **) = super
 
     def link? = route.present?
 
@@ -25,7 +25,7 @@ module Quests
     Task.new(
       key: "ship_one", name: "Ship something",
       line: "Create a project and ship it!",
-      glyph: "⚑", coins: LedgerEntry::COIN_VALUES.fetch("shipped"), target: 1,
+      glyph: "⚑", xp: 5, target: 1,
       airtable_field: "voyageShippedFirstProject",
       done: ->(user) { LedgerEntry.where(user: user, kind: :shipped).count },
       at: first_entry_at(:shipped)
@@ -33,7 +33,7 @@ module Quests
     Task.new(
       key: "devlog_one", name: "Write a devlog",
       line: "Write one devlog for a project, ship your project and have it approved.",
-      glyph: "✎", coins: Devlog::MAX_COINS, target: 1,
+      glyph: "✎", xp: 3, target: 1,
       airtable_field: "voyageWroteDevlog",
       done: ->(user) { LedgerEntry.where(user: user, kind: :devlogged).count },
       at: first_entry_at(:devlogged)
@@ -41,18 +41,18 @@ module Quests
     Task.new(
       key: "draft_two", name: "Start a second project",
       line: "Have two projects created at once.",
-      glyph: "☰", coins: 0, target: 2,
+      glyph: "☰", xp: 3, target: 2,
       done: ->(user) { user.projects.real.count }
     ),
     Task.new(
       key: "ship_three", name: "Ship three projects",
-      glyph: "⚔", coins: LedgerEntry::COIN_VALUES.fetch("shipped") * 3, target: 3,
+      glyph: "⚔", xp: 12, target: 3,
       done: ->(user) { LedgerEntry.where(user: user, kind: :shipped).count }
     ),
     Task.new(
       key: "revise_one", name: "Reship a rejected project",
       line: "Fix a rejected project and ship it again.",
-      glyph: "⟲", coins: LedgerEntry::COIN_VALUES.fetch("reshipped"), target: 1,
+      glyph: "⟲", xp: 5, target: 1,
       airtable_field: "voyageReshipped",
       done: ->(user) { LedgerEntry.where(user: user, kind: :reshipped).count },
       at: first_entry_at(:reshipped)
@@ -80,7 +80,7 @@ module Quests
   CONNECT_HACKATIME = Task.new(
     key: "connect_hackatime", name: "Connect Hackatime",
     line: "Link your account so your coding hours get counted.",
-    glyph: "⌛", coins: 0, target: 1,
+    glyph: "⌛", xp: 3, target: 1,
     done: ->(user) { user.hackatime_connected? ? 1 : 0 },
     route: :profile_settings_path
   )
@@ -102,6 +102,24 @@ module Quests
                     .merge(FIRST_PROJECT.key => FIRST_PROJECT,
                            COMPLETE_TUTORIAL.key => COMPLETE_TUTORIAL,
                            CONNECT_HACKATIME.key => CONNECT_HACKATIME).freeze
+
+  # Paid whether or not the quest is on the member's board when it's finished.
+  XP_TASKS = [ *CATALOGUE, CONNECT_HACKATIME ].freeze
+
+  # Safe to call repeatedly: one completion row per quest, and the ledger dedups on that row.
+  def self.settle!(user)
+    return unless user.can_earn?
+    return if Setting.current.program_over?(user.today)
+
+    paid = QuestCompletion.where(user: user).pluck(:quest_key).to_set
+    XP_TASKS.each do |task|
+      next if paid.include?(task.key) || !Standing.new(task, user).complete?
+
+      completion = QuestCompletion.create_or_find_by!(user: user, quest_key: task.key)
+      LedgerEntry.grant!(user: user, kind: :quest_completed, source: completion, coins: 0, xp: task.xp,
+                         reason: task.name)
+    end
+  end
 
   ON_THE_BOARD = 3
 
@@ -152,6 +170,7 @@ module Quests
     def line = task.line
     def glyph = task.glyph
     def coins = task.coins
+    def xp = task.xp
     def target = task.target
     def route = task.route
     def link? = task.link?

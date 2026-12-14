@@ -39,7 +39,12 @@ class OutcomeTest < ActiveSupport::TestCase
 
     assert_predicate Outcome.for(project), :leveled_up?
 
-    later = approve_with_hours(create_shipped_project(user: project.user), hours: 1)
+    user = project.user
+    later = create_shipped_project(user: user)
+    Quests.settle!(user)
+    to_go = Keep.rung_for(user.reload.xp).to_go
+    LedgerEntry.grant!(user: user, kind: :granted, coins: to_go, reason: "Test grant") if to_go.positive?
+    later = approve_with_hours(later, hours: 1)
 
     assert_not_predicate Outcome.for(later), :leveled_up?
   end

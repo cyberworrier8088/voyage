@@ -45,12 +45,12 @@ module Ui
 
     def account_name = named? ? current_user.username : current_user.display_name
 
-    def rung = @rung ||= Keep.rung_for(coins)
+    def rung = @rung ||= Keep.rung_for(current_user.xp)
 
     def level_label
       return "Level #{current_user.level}, top level" unless rung.next_level
 
-      "Level #{current_user.level}, #{helpers.pluralize(rung.to_go, 'coin')} to level #{rung.next_level.last}"
+      "Level #{current_user.level}, #{rung.to_go} XP to level #{rung.next_level.last}"
     end
 
     def streak = @streak ||= current_user.streak_days

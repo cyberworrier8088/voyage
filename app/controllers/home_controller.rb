@@ -27,6 +27,8 @@ class HomeController < ApplicationController
     return unless signed_in?
 
     StreakTodaySyncJob.enqueue_for(current_user) unless impersonating?
+    # Some quests finish without a ledger entry (a second project, connecting Hackatime), so they're paid here.
+    Quests.settle!(current_user) unless impersonating?
     load_current_circuit
     @fish_records = FishCatch.records_for(current_user)
     @fish_counts = FishCatch.counts_for(current_user)

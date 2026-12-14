@@ -48,7 +48,7 @@ class QuestsTest < ActionDispatch::IntegrationTest
     assert_equal expected, @user.reload.coins
   end
 
-  test "the second-project quest promises no coins because a second project pays none" do
+  test "the second-project quest promises XP and no coins because a second project pays none" do
     create_project(user: @user)
     was = @user.reload.coins
     create_project(user: @user)
@@ -63,8 +63,11 @@ class QuestsTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_select "li", text: /Start a second project/ do
-      assert_select ".quests__reward", count: 0
+      assert_select ".quests__reward", count: 1
+      assert_select ".quests__reward--xp", text: "+#{Quests.find('draft_two').xp} XP"
     end
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/quest_board_xp.html"), response.body)
   end
 
   test "work that was rejected outranks everything else on offer" do

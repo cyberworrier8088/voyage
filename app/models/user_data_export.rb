@@ -12,7 +12,7 @@ class UserDataExport
   PROJECT_FIELDS = %w[id title description repo_url demo_url project_type platforms status
                       shipped_at released_at deleted_at created_at updated_at].freeze
   DEVLOG_FIELDS = %w[id project_id body link status covered_seconds created_at edited_at].freeze
-  LEDGER_FIELDS = %w[id kind reason coins gems source_type source_id created_at].freeze
+  LEDGER_FIELDS = %w[id kind reason coins gems xp source_type source_id created_at].freeze
   ORDER_FIELDS = %w[id item_name quantity option_values status unit_coins total_coins unit_gems total_gems
                     region shipping_name shipping_address user_note external_note
                     approved_at fulfilled_at rejected_at refunded_at created_at].freeze
@@ -77,6 +77,7 @@ class UserDataExport
       visit_days: rows(user.visit_days.order(:on), VISIT_DAY_FIELDS),
       unlocks: rows(user.unlocks.order(:id), UNLOCK_FIELDS),
       weekly_quest_completions: rows(WeeklyQuestCompletion.where(user: user).order(:id), QUEST_FIELDS),
+      quest_completions: rows(QuestCompletion.where(user: user).order(:id), %w[quest_key created_at]),
       circuit_invitations: rows(CircuitInvitation.where(inviter: user).or(CircuitInvitation.where(invitee: user)).order(:id),
                                 INVITATION_FIELDS),
       files: files

@@ -27,7 +27,8 @@ class LedgerEntry < ApplicationRecord
     weekly_quest_reversed: 19,
     campaign_step_completed: 20,
     circuit_streak_bonus: 21,
-    circuit_streak_bonus_reversed: 22
+    circuit_streak_bonus_reversed: 22,
+    quest_completed: 23
   }, validate: true
 
   REVERSALS = {
@@ -60,7 +61,8 @@ class LedgerEntry < ApplicationRecord
     "weekly_quest_reversed" => 0,
     "campaign_step_completed" => 0,
     "circuit_streak_bonus" => 0,
-    "circuit_streak_bonus_reversed" => 0
+    "circuit_streak_bonus_reversed" => 0,
+    "quest_completed" => 0
   }.freeze
 
   GEM_VALUES = {
@@ -74,10 +76,10 @@ class LedgerEntry < ApplicationRecord
 
   INTERNAL_KINDS = [].freeze
 
-  validates :coins, :gems, numericality: { only_integer: true }
-  validates :coins, :gems, numericality: { greater_than_or_equal_to: 0 },
+  validates :coins, :gems, :xp, numericality: { only_integer: true }
+  validates :coins, :gems, :xp, numericality: { greater_than_or_equal_to: 0 },
             unless: -> { reversal? || granted? }
-  validates :coins, :gems, numericality: { less_than_or_equal_to: 0 }, if: :reversal?
+  validates :coins, :gems, :xp, numericality: { less_than_or_equal_to: 0 }, if: :reversal?
   validates :coins, numericality: { other_than: 0 }, if: :granted?
   validates :coins, numericality: { in: -MAX_ADJUSTMENT..MAX_ADJUSTMENT,
                                     message: "must be between -#{MAX_ADJUSTMENT} and #{MAX_ADJUSTMENT}" },
@@ -95,7 +97,8 @@ class LedgerEntry < ApplicationRecord
   def reversal? = REVERSALS.value?(kind.to_s)
 
   # Returns nil if already paid; a reversed grant pays again at the next generation, and the dedup race is settled by the unique index.
-  def self.grant!(user:, kind:, source: nil, actor: nil, reason: nil, coins: nil, gems: nil,
+  # Every coin earned also counts as XP unless `xp` says otherwise.
+  def self.grant!(user:, kind:, source: nil, actor: nil, reason: nil, coins: nil, gems: nil, xp: nil,
                   once: nil)
     coins_for = COIN_VALUES.fetch(kind.to_s)
     gems_for = GEM_VALUES.fetch(kind.to_s, 0)
@@ -113,6 +116,7 @@ class LedgerEntry < ApplicationRecord
           user: user, kind: kind, source: source, actor: actor, reason: reason,
           coins: coins || coins_for,
           gems: gems || gems_for,
+          xp: xp || coins || coins_for,
           generation: (generations.max&.succ || 0)
         )
       end
@@ -122,6 +126,7 @@ class LedgerEntry < ApplicationRecord
 
     user.forget_balances
     Badges.refresh!(user)
+    Quests.settle!(user) unless entry.quest_completed?
 
     Notices.grant(entry) if entry.granted?
 
@@ -134,7 +139,7 @@ class LedgerEntry < ApplicationRecord
     transaction(requires_new: true) do
       User.lock.find(entry.user_id)
       create!(user: entry.user, kind: REVERSALS.fetch(entry.kind), source: entry.source,
-              generation: entry.generation, coins: -entry.coins, gems: -entry.gems,
+              generation: entry.generation, coins: -entry.coins, gems: -entry.gems, xp: -entry.xp,
               actor: actor, reason: reason&.truncate(500))
     end.tap { entry.user.forget_balances }
   rescue ActiveRecord::RecordNotUnique
@@ -184,13 +189,13 @@ class LedgerEntry < ApplicationRecord
     "COALESCE(SUM(ledger_entries.coins) FILTER (WHERE ledger_entries.kind IN (#{values})), 0)"
   end
 
-  Balances = Data.define(:coins, :gems, :extras, :shipping)
+  Balances = Data.define(:coins, :gems, :xp, :extras, :shipping)
 
   def self.balances_for(user)
-    coins, gems, extras, shipping = where(user: user).pick(
-      Arel.sql("COALESCE(SUM(coins), 0), COALESCE(SUM(gems), 0), " \
+    coins, gems, xp, extras, shipping = where(user: user).pick(
+      Arel.sql("COALESCE(SUM(coins), 0), COALESCE(SUM(gems), 0), COALESCE(SUM(xp), 0), " \
                "#{sum_of_kinds_sql(EXTRA_KINDS)}, #{sum_of_kinds_sql(SHIPPING_KINDS)}")
     )
-    Balances.new(coins: coins, gems: gems, extras: extras, shipping: shipping)
+    Balances.new(coins: coins, gems: gems, xp: xp, extras: extras, shipping: shipping)
   end
 end

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Level-ups are not stored: a user's level is a function of their lifetime coins, so each one is
+# Level-ups are not stored: a user's level is a function of their lifetime XP, so each one is
 # the ledger entry whose running balance first crossed a threshold.
 class LevelUp
   Row = Data.define(:id, :user, :level, :at)
@@ -26,15 +26,15 @@ class LevelUp
   private
 
   def running
-    scope = LedgerEntry.where.not(coins: 0)
+    scope = LedgerEntry.where.not(xp: 0)
     scope = scope.where(user: @user) if @user
-    scope.select("id, user_id, created_at, coins, SUM(coins) OVER (PARTITION BY user_id ORDER BY created_at, id) AS balance")
+    scope.select("id, user_id, created_at, xp, SUM(xp) OVER (PARTITION BY user_id ORDER BY created_at, id) AS balance")
   end
 
   def crossings
     LedgerEntry.from(running, :running)
                .joins("INNER JOIN users ON users.id = running.user_id").merge(@users)
-               .where("#{level_sql('running.balance')} > #{level_sql('running.balance - running.coins')}")
+               .where("#{level_sql('running.balance')} > #{level_sql('running.balance - running.xp')}")
                .order("running.created_at DESC, running.id DESC")
   end
 

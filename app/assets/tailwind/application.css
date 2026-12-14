@@ -3866,6 +3866,18 @@
     white-space: nowrap;
   }
 
+  .quests__reward--xp {
+    font-size: 0.75rem;
+    color: var(--color-grape-700);
+  }
+
+  .quests__rewards {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 0.25rem;
+  }
+
   .home-rows > * {
     margin-top: var(--rule);
   }
