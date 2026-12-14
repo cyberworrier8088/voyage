@@ -96,7 +96,7 @@ class ReviewOutcomeMessagesTest < ActionDispatch::IntegrationTest
 
     assert_includes sent[:text], "10.0"
     assert_no_match(/coins? (earned|awarded)/i, sent[:text])
-    assert_match(/integrity check/, sent[:text])
+    assert_match(/fraud check/, sent[:text])
   end
 
   test "an approval after a failed check says staff are reviewing it again, without naming the check" do
