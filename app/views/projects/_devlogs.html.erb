@@ -3,16 +3,26 @@
   <%= form_with model: devlog, url: project_devlogs_path(project), class: "space-y-3",
                 data: { controller: "markdown-toolbar autosave",
                         autosave_url_value: project_devlog_draft_path(project),
-                        autosave_media_url_value: project_devlog_draft_attachments_path(project) } do |f| %>
+                        autosave_media_url_value: project_devlog_draft_attachments_path(project),
+                        autosave_preview_url_value: project_devlog_draft_preview_path(project) } do |f| %>
     <%= render "devlogs/fields", f: f, devlog: devlog, autosave: true %>
 
     <div class="flex flex-wrap items-center justify-between gap-3">
       <%= turbo_frame_tag "devlog_payout", src: project_devlog_payout_path(project), class: "contents" do %>
         <%= render "devlogs/payout", project: project %>
       <% end %>
-      <%= render Ui::ButtonComponent.new(:gold, type: :submit, label: "Post devlog", icon: :pencil, burst: 1,
-            class: "devlog-post") %>
+      <div class="flex gap-3">
+        <%= render Ui::ButtonComponent.new(:secondary, label: "Preview", aria: { haspopup: "dialog" },
+              data: { action: "autosave#preview" }) %>
+        <%= render Ui::ButtonComponent.new(:gold, type: :submit, label: "Post devlog", icon: :pencil, burst: 1,
+              class: "devlog-post") %>
+      </div>
     </div>
+
+    <%= render Ui::DialogComponent.new(id: "devlog_draft_preview_dialog", title: "Preview", close: true, wide: true,
+          scrolls: true, panel_class: "space-y-3 text-left", data: { autosave_target: "previewDialog" }) do %>
+      <%= turbo_frame_tag "devlog_draft_preview", target: "_top", data: { autosave_target: "previewFrame" } %>
+    <% end %>
   <% end %>
 <% end %>
 <%= render "devlogs/lapse_connect_form" %>

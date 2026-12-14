@@ -109,6 +109,28 @@ class DevlogWritingSystemTest < ApplicationSystemTestCase
     assert eventually { @project.reload_devlog_draft.nil? }, "the empty draft was kept"
   end
 
+  test "a draft is previewed as the public devlog card before it is posted" do
+    visit project_path(@project)
+    box.fill_in with: "Got the **inventory grid** saving between runs, drag and drop included."
+    attach_file "devlog_media", file_fixture("screenshot.png").to_s, make_visible: true
+    assert_selector "#devlog_draft_media .composer__file-item", count: 1
+
+    click_on "Preview"
+
+    within "dialog#devlog_draft_preview_dialog" do
+      assert_selector ".devlog-card .devlog-body strong", text: "inventory grid"
+      assert_selector ".devlog-card__media img", count: 1
+      assert_no_selector ".devlog-card__deck"
+      screenshot "devlog_draft_preview"
+      click_on "Close"
+    end
+
+    box.send_keys " Sorting comes next."
+    click_on "Preview"
+    assert_selector "dialog#devlog_draft_preview_dialog .devlog-body", text: "Sorting comes next."
+    assert_equal 0, @project.devlogs.count
+  end
+
   test "several images on one devlog are laid out in a grid" do
     devlog = create_devlog(@project)
     devlog.media.attach(Array.new(3) { |i| screenshot_upload(as: "shot-#{i}.png") })

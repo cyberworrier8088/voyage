@@ -167,6 +167,7 @@ Rails.application.routes.draw do
     resources :devlogs, only: [ :create, :edit, :update, :destroy ]
     resource :devlog_draft, only: :update do
       resources :attachments, only: [ :create, :destroy ], controller: "devlog_draft_attachments"
+      resource :preview, only: :show, controller: "devlog_draft_previews"
     end
     resource :devlog_payout, only: :show
     resources :lapse_timelapses, only: :index

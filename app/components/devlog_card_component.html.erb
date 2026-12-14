@@ -6,41 +6,10 @@
     </p>
   <% end %>
 
-  <div class="devlog-card__content">
-    <div class="devlog-body"><%= body_html %></div>
-
-    <% if devlog.link.present? %>
-      <p class="mt-2 text-sm">
-        <%= link_to devlog.link, devlog.link, class: "link break-all",
-              rel: "nofollow noopener", target: "_blank" %>
-      </p>
-    <% end %>
-  </div>
-
-  <% if clipped? %>
-    <%= link_to "See more", devlog_anchor, class: "link devlog-card__more" %>
-  <% end %>
-
-  <% if media_pages.any? %>
-    <%= tag.div class: "devlog-card__media", data: { controller: ("media-pages" if media_paged?) } do %>
-      <%= tag.div(**helpers.devlog_media_track_attributes(media_paged?)) do %>
-        <% media_pages.each do |page| %>
-          <div class="devlog-media <%= 'devlog-media--grid' if media_count > 1 %>">
-            <% page.each do |item| %>
-              <% if item.is_a?(DevlogTimelapse) %>
-                <div><%= render "devlogs/timelapse", item: item %></div>
-              <% elsif Devlog.video?(item) %>
-                <video src="<%= url_for(devlog.media_for_display(item)) %>" controls preload="metadata"></video>
-              <% else %>
-                <% box = item.blob.metadata.values_at("width", "height") %>
-                <%= image_tag devlog.media_for_display(item), alt: "Attached to this devlog", loading: "lazy",
-                      width: box.first, height: box.last %>
-              <% end %>
-            <% end %>
-          </div>
-        <% end %>
-      <% end %>
-      <%= render "devlogs/media_dots", count: media_pages.size if media_paged? %>
+  <%= render DevlogContentComponent.new(body_html: body_html, link: devlog.link, media: media_entries,
+        media_url: ->(item) { devlog.media_for_display(item) }) do %>
+    <% if clipped? %>
+      <%= link_to "See more", devlog_anchor, class: "link devlog-card__more" %>
     <% end %>
   <% end %>
 

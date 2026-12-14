@@ -2,8 +2,8 @@ import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 
 export default class extends Controller {
-  static targets = ["field", "media"]
-  static values = { url: String, mediaUrl: String, delay: { type: Number, default: 800 } }
+  static targets = ["field", "media", "previewDialog", "previewFrame"]
+  static values = { url: String, mediaUrl: String, previewUrl: String, delay: { type: Number, default: 800 } }
 
   connect() {
     this.saved = this.snapshot()
@@ -87,6 +87,21 @@ export default class extends Controller {
 
   removeMedia(event) {
     this.#streamRequest(event.currentTarget.dataset.url, { method: "DELETE" })
+  }
+
+  // The preview is rendered from the saved draft, so it waits for the save and any upload to finish.
+  preview() {
+    this.flush()
+    const frame = this.previewFrameTarget
+    const loading = document.createElement("p")
+    loading.className = "text-sm text-ink-500"
+    loading.textContent = "Loading…"
+    frame.replaceChildren(loading)
+    this.previewDialogTarget.showModal()
+    Promise.allSettled([this.inFlight, this.uploading].filter(Boolean)).then(() => {
+      if (frame.getAttribute("src")) frame.reload()
+      else frame.src = this.previewUrlValue
+    })
   }
 
   // A save or upload still in flight could recreate the draft after the post deletes it, so the post waits for it.
