@@ -21,7 +21,7 @@ module Streaks
         by_date = days.index_by(&:on)
         qualified = days.select { worked?(it) }.map(&:on).to_set
 
-        available = freezes_available(days)
+        available = freezes_available(days, by_date)
         current, available = walk(by_date, qualified, available)
 
         @user.update_columns(
@@ -40,11 +40,20 @@ module Streaks
     private
 
     # Derived, not incremented, so running twice can't double-pay.
-    def freezes_available(days)
+    def freezes_available(days, by_date)
       earned = days.select { worked?(it) }.map { |day| day.on.strftime("%G-%V") }.uniq.size
-      spent = days.count { it.day_frozen? && !worked?(it) }
+      spent = days.count { it.day_frozen? && !worked?(it) && follows_worked_day?(it, by_date) }
 
       (earned - spent).clamp(0, MAX_FREEZES)
+    end
+
+    # Site activity once counted as a streak day, so some frozen rows have no worked day behind them.
+    # `act` rows are stepped over because `record!` never turns one into a frozen row.
+    def follows_worked_day?(day, by_date)
+      date = day.on - 1
+      date -= 1 while by_date[date] && !worked?(by_date[date]) && !by_date[date].day_tracked?
+
+      by_date[date].present? && worked?(by_date[date])
     end
 
     # A frozen day can hold some seconds, so a lower threshold later turns it back into a worked day.
