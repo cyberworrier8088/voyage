@@ -28,5 +28,6 @@ class IslandTourSystemTest < ApplicationSystemTestCase
 
     assert_no_selector ".tour__card"
     assert_not_nil @maker.reload.tour_seen_at
+    Timeout.timeout(5) { sleep 0.1 until @maker.reload.island_tour_seen_at }
   end
 end
