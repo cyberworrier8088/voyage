@@ -64,7 +64,7 @@ module Ui
 
     def freeze_hint
       freezes = current_user.streak_freezes
-      return "You're out of streak freezes." if freezes.zero?
+      return "Each week with a counted day earns you one streak freeze." if freezes.zero?
 
       "You have #{helpers.pluralize(freezes, 'streak freeze')} left."
     end

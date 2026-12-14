@@ -47,7 +47,7 @@ class HeaderBalancesTest < ApplicationSystemTestCase
       assert_row "Earned all-time", earned
       assert_row "Gems", 0
       assert_row "Streak", "0 days"
-      assert_text "You're out of streak freezes."
+      assert_text "Each week with a counted day earns you one streak freeze."
     end
     shot "popover_1440", 1440, 900
 
