@@ -42,8 +42,10 @@ module Campaigns
 
         enrollment.update!(status: :completed, completed_at: Time.current)
       end
-      if campaign_done
+      if campaign_done && enrollment.ships_cleared?
         reward!(enrollment, extra: extra)
+      elsif campaign_done
+        Notices.campaign_complete(enrollment, extra: extra, held: true)
       else
         Notices.campaign_step(enrollment, step_done, next_step: enrollment.current_step,
                                                      fork: enrollment.at_fork?, extra: extra)
@@ -102,18 +104,31 @@ module Campaigns
       campaign = enrollment.campaign
       user = enrollment.user
 
+      paid = false
       extra += Notices.standing_change(user) do
         entry = LedgerEntry.grant!(user: user, kind: :campaign_completed,
                                    source: campaign, coins: 0, gems: campaign.gem_reward)
         next if entry.nil?
 
+        paid = true
         user.badges.find_or_create_by!(key: campaign.badge_key)
         if Stickers.find(campaign.reward_sticker)
           user.sticker_grants.create_or_find_by!(key: campaign.reward_sticker) { it.source = campaign }
         end
       end
 
-      Notices.campaign_complete(enrollment, extra: extra)
+      Notices.campaign_complete(enrollment, extra: extra) if paid
+    end
+
+    # Called when a project's fraud check passes; a parked or later campaign may be the one waiting.
+    def self.release_held_rewards!(user)
+      return unless user.can_earn?
+
+      user.campaign_enrollments.completed.includes(:campaign).each do |enrollment|
+        reward!(enrollment) if enrollment.reward_held? && enrollment.ships_cleared?
+      end
+    rescue StandardError => error
+      Rails.error.report(error, handled: true)
     end
   end
 end

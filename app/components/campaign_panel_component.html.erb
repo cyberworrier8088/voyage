@@ -153,6 +153,7 @@
             <% if bonus_summary.present? %><p class="campaign-scene__hint">plus <%= bonus_summary %></p><% end %>
             <% if item.description.present? %><p class="campaign-scene__about"><%= item.description %></p><% end %>
             <% if finish_state == :claimed %><p class="campaign-scene__hint">Order <%= enrollment.reward_order.status %></p><% end %>
+            <% if finish_state == :held %><p class="campaign-scene__hint"><%= HELD_HINT %></p><% end %>
           </div>
         <% end %>
         <% if finish_state == :pending %>
@@ -165,7 +166,7 @@
     <% elsif bonus_summary.present? || finishers.any? %>
       <article class="campaign-scene__card campaign-scene__reward" data-step-view-target="reward">
         <% if bonus_summary.present? %>
-          <p class="campaign-scene__hint"><%= completed? ? "Earned" : "Finish to earn" %> <%= bonus_summary %></p>
+          <p class="campaign-scene__hint"><%= { ahead: "Finish to earn", held: "Awaiting fraud check:" }.fetch(finish_state, "Earned") %> <%= bonus_summary %></p>
         <% end %>
         <% finisher_crowd.() %>
       </article>

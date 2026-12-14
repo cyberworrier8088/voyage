@@ -25,7 +25,9 @@ class CampaignPanelComponent < Ui::BaseComponent
     "catch_fish" => [ "Open map", :overview_path ]
   }.freeze
 
-  FINISH_STATUS = { ahead: "Finish to earn", claimed: "Earned", declined: "Declined" }.freeze
+  FINISH_STATUS = { ahead: "Finish to earn", held: "Awaiting fraud check", claimed: "Earned",
+                    declined: "Declined" }.freeze
+  HELD_HINT = "You'll get this once the fraud check passes on your ships."
 
   SWITCH_CONFIRMATION = "Switch to %{path}? You can't switch paths again once you finish any step on one."
 
@@ -306,6 +308,7 @@ class CampaignPanelComponent < Ui::BaseComponent
   def address_missing? = !helpers.current_user&.address_on_file?
 
   def finish_state
+    return :held if enrollment&.reward_held?
     return :pending if enrollment&.reward_pending?
     return :claimed if enrollment&.reward_order
     return :declined if enrollment&.completed?

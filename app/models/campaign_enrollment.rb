@@ -140,5 +140,29 @@ class CampaignEnrollment < ApplicationRecord
     step_completions.where(campaign_step_id: earlier).maximum(:created_at) || started_at || created_at
   end
 
-  def reward_offered? = completed?
+  def reward_offered? = completed? && reward_paid?
+
+  def reward_paid? = LedgerEntry.campaign_completed.exists?(user_id: user_id, source: campaign)
+
+  def reward_held? = completed? && !reward_paid?
+
+  # Ship steps count at approval, but the final reward waits until enough counted ships pass the fraud check.
+  def ships_cleared?
+    route.select(&:ship_project?).all? do |step|
+      live_ship_actions(step).includes(:subject).count { ship_cleared?(it.subject, step) } >= step.requirement
+    end
+  end
+
+  private
+
+  def ship_cleared?(subject, step)
+    case subject
+    when HourReview
+      project = subject.project
+      held = project.awaiting_release? && project.hour_reviews.live.newest_first.first == subject
+      !held && step.counts_ship?(subject.approved_seconds)
+    when Project then !subject.awaiting_release?
+    else false
+    end
+  end
 end

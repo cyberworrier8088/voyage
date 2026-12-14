@@ -13,7 +13,9 @@
 
             <span class="min-w-0">
               <span class="quests__name"><%= task.name %></span>
-              <% if task.line && !task.complete? %>
+              <% if task.awaiting_check? %>
+                <span class="quests__progress block">Awaiting fraud check</span>
+              <% elsif task.line && !task.complete? %>
                 <span class="quests__line block"><%= task.line %></span>
               <% end %>
 
