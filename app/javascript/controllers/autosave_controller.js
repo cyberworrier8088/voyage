@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
 
 export default class extends Controller {
-  static targets = ["field", "media", "previewDialog", "previewFrame"]
+  static targets = ["field", "media", "previewDialog", "previewFrame", "previewNotice"]
   static values = { url: String, mediaUrl: String, previewUrl: String, delay: { type: Number, default: 800 } }
 
   connect() {
@@ -72,17 +72,7 @@ export default class extends Controller {
   upload = (event) => {
     if (!this.hasMediaUrlValue || !this.hasMediaTarget || event.target !== this.mediaTarget) return
 
-    const sent = this.mediaTarget.files
-    if (sent.length === 0) return
-
-    const body = new FormData()
-    Array.from(sent).forEach((file) => body.append("media[]", file))
-    this.uploading = this.#streamRequest(this.mediaUrlValue, { method: "POST", body }).then((ok) => {
-      if (!ok || this.mediaTarget.files !== sent) return
-
-      this.mediaTarget.value = ""
-      this.mediaTarget.dispatchEvent(new Event("change", { bubbles: true }))
-    })
+    this.#uploadMedia()
   }
 
   removeMedia(event) {
@@ -92,16 +82,28 @@ export default class extends Controller {
   // The preview is rendered from the saved draft, so it waits for the save and any upload to finish.
   preview() {
     this.flush()
+    // Files the server refused would be refused again, so only an upload that got no response is retried.
+    if (this.uploadUnanswered && !this.uploading) this.#uploadMedia()
+
     const frame = this.previewFrameTarget
     const loading = document.createElement("p")
     loading.className = "text-sm text-ink-500"
     loading.textContent = "Loading…"
     frame.replaceChildren(loading)
+    this.previewNoticeTarget.hidden = true
     this.previewDialogTarget.showModal()
     Promise.allSettled([this.inFlight, this.uploading].filter(Boolean)).then(() => {
-      if (frame.getAttribute("src")) frame.reload()
-      else frame.src = this.previewUrlValue
+      if (!this.previewDialogTarget.open) return
+
+      this.previewNoticeTarget.hidden = !this.hasMediaTarget || this.mediaTarget.files.length === 0
+      frame.src = this.previewUrlValue
     })
+  }
+
+  // Without a src the frame fetches again on the next open, and a playing video stops.
+  clearPreview() {
+    this.previewFrameTarget.removeAttribute("src")
+    this.previewFrameTarget.replaceChildren()
   }
 
   // A save or upload still in flight could recreate the draft after the post deletes it, so the post waits for it.
@@ -132,6 +134,24 @@ export default class extends Controller {
     return JSON.stringify([this.fieldTargets.map((field) => field.value), this.lapseIds ?? null])
   }
 
+  #uploadMedia() {
+    const sent = this.mediaTarget.files
+    if (sent.length === 0) return
+
+    const body = new FormData()
+    Array.from(sent).forEach((file) => body.append("media[]", file))
+    const request = this.#streamRequest(this.mediaUrlValue, { method: "POST", body }).then((ok) => {
+      this.uploadUnanswered = ok === null
+      if (!ok || this.mediaTarget.files !== sent) return
+
+      this.mediaTarget.value = ""
+      this.mediaTarget.dispatchEvent(new Event("change", { bubbles: true }))
+    }).finally(() => {
+      if (this.uploading === request) this.uploading = null
+    })
+    this.uploading = request
+  }
+
   #streamRequest(url, options) {
     return fetch(url, {
       ...options,
@@ -141,7 +161,7 @@ export default class extends Controller {
         Turbo.renderStreamMessage(await response.text())
       }
       return response.ok
-    }).catch(() => false)
+    }).catch(() => null)
   }
 
   #csrfToken() {

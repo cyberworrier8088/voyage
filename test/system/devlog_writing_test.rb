@@ -131,6 +131,22 @@ class DevlogWritingSystemTest < ApplicationSystemTestCase
     assert_equal 0, @project.devlogs.count
   end
 
+  test "the preview says so when a file didn't upload" do
+    visit project_path(@project)
+    box.fill_in with: "Got the inventory grid saving between runs, drag and drop included."
+    attach_file "devlog_media", file_fixture("not_an_image.txt").to_s, make_visible: true
+    assert_selector "#devlog_draft_media [role=alert]"
+
+    click_on "Preview"
+
+    within "dialog#devlog_draft_preview_dialog" do
+      assert_selector ".devlog-card .devlog-body", text: "inventory grid"
+      assert_no_selector ".devlog-card__media"
+      assert_text "Some files didn't upload, so they aren't shown here."
+      screenshot "devlog_draft_preview_failed_upload"
+    end
+  end
+
   test "several images on one devlog are laid out in a grid" do
     devlog = create_devlog(@project)
     devlog.media.attach(Array.new(3) { |i| screenshot_upload(as: "shot-#{i}.png") })

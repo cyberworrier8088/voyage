@@ -18,15 +18,22 @@ class DevlogDraftPreviewsController < ApplicationController
 
   def timelapses
     return [] if @draft.lapse_ids.empty?
+    return without_timelapses("Connect Lapse again to attach timelapses.") unless current_user.lapse_connected?
 
-    result = Lapse::AttachableTimelapses.call(@project) if current_user.lapse_connected?
-    unless result&.ok?
-      @lapse_failed = true
-      return []
+    result = Lapse::AttachableTimelapses.call(@project)
+    return without_timelapses("Couldn't reach Lapse. Your timelapses aren't shown here.") unless result.ok?
+
+    chosen = result.selectable.index_by(&:id).values_at(*@draft.lapse_ids)
+    if chosen.include?(nil)
+      @lapse_notice = "One of those timelapses can't go on this devlog. Reload the page and choose again."
     end
 
-    result.selectable.index_by(&:id).values_at(*@draft.lapse_ids).compact
-          .map { |timelapse| DevlogTimelapse.new(DevlogTimelapse.attributes_from(timelapse)) }
+    chosen.compact.map { |timelapse| DevlogTimelapse.new(DevlogTimelapse.attributes_from(timelapse)) }
           .sort_by(&:recorded_at)
+  end
+
+  def without_timelapses(notice)
+    @lapse_notice = notice
+    []
   end
 end

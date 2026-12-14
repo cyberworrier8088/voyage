@@ -10,10 +10,10 @@
 
       <%= render DevlogContentComponent.new(
             body_html: MarkdownText.render(Mentions.link(@devlog.body, @mentioned)),
-            link: @devlog.link, media: @media, media_url: ->(item) { @draft.display_url(item) }) %>
+            link: @devlog.link, media: @media, media_url: ->(item) { @draft.display_url(item, :display) }) %>
     </article>
-    <% if @lapse_failed %>
-      <p class="mt-2 text-sm font-semibold text-red-700">Couldn't reach Lapse. Your timelapses aren't shown here.</p>
+    <% if @lapse_notice %>
+      <p class="mt-2 text-sm font-semibold text-red-700"><%= @lapse_notice %></p>
     <% end %>
   <% end %>
 <% end %>

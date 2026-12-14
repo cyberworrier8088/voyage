@@ -34,7 +34,7 @@ class DevlogDraftPreviewTest < ActionDispatch::IntegrationTest
     assert_select "turbo-frame#devlog_draft_preview .devlog-card" do
       assert_select ".devlog-body strong", text: "inventory grid"
       assert_select ".devlog-card__hours", text: "3h"
-      assert_select ".devlog-card__media img", count: 1
+      assert_select ".devlog-card__media img[src*='/representations/']", count: 1
       assert_select "a[href='https://example.com/releases/1']"
       assert_select ".devlog-card__deck", count: 0
     end
@@ -69,8 +69,7 @@ class DevlogDraftPreviewTest < ActionDispatch::IntegrationTest
     assert_select ".devlog-card", count: 0
   end
 
-  test "chosen timelapses show in the preview" do
-    draft(lapse_ids: %w[tl-ok])
+  def stub_one_timelapse
     stub_request(:get, MINE_URL).with(query: hash_including({}))
       .to_return(status: 200, headers: { "Content-Type" => "application/json" },
                  body: { ok: true, data: { timelapses: [ {
@@ -78,11 +77,37 @@ class DevlogDraftPreviewTest < ActionDispatch::IntegrationTest
                    duration: 754, playbackUrl: "https://cdn.lapse.example/tl-ok.mp4",
                    thumbnailUrl: "https://cdn.lapse.example/tl-ok.jpg", private: { hackatimeProject: "thing" }
                  } ], nextCursor: nil } }.to_json)
+  end
+
+  test "chosen timelapses show in the preview" do
+    draft(lapse_ids: %w[tl-ok])
+    stub_one_timelapse
 
     get project_devlog_draft_preview_path(@project)
 
     assert_select ".devlog-card__media video[src='https://cdn.lapse.example/tl-ok.mp4']"
+    assert_select "p.text-red-700", count: 0
     assert_equal 0, DevlogTimelapse.count
+  end
+
+  test "a chosen timelapse that can no longer be attached is called out" do
+    draft(lapse_ids: %w[tl-ok tl-gone])
+    stub_one_timelapse
+
+    get project_devlog_draft_preview_path(@project)
+
+    assert_select ".devlog-card__media video", count: 1
+    assert_select "p", text: "One of those timelapses can't go on this devlog. Reload the page and choose again."
+  end
+
+  test "a member whose Lapse connection lapsed is told to reconnect" do
+    draft(lapse_ids: %w[tl-ok])
+    @user.update!(lapse_access_token: nil)
+
+    get project_devlog_draft_preview_path(@project)
+
+    assert_response :success
+    assert_select "p", text: "Connect Lapse again to attach timelapses."
   end
 
   test "the rest of the preview still renders when Lapse can't be reached" do

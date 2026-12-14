@@ -20,8 +20,10 @@
     </div>
 
     <%= render Ui::DialogComponent.new(id: "devlog_draft_preview_dialog", title: "Preview", close: true, wide: true,
-          scrolls: true, panel_class: "space-y-3 text-left", data: { autosave_target: "previewDialog" }) do %>
+          scrolls: true, panel_class: "space-y-3 text-left",
+          data: { autosave_target: "previewDialog", action: "close->autosave#clearPreview" }) do %>
       <%= turbo_frame_tag "devlog_draft_preview", target: "_top", data: { autosave_target: "previewFrame" } %>
+      <p class="text-sm font-semibold text-red-700" data-autosave-target="previewNotice" hidden>Some files didn't upload, so they aren't shown here.</p>
     <% end %>
   <% end %>
 <% end %>
