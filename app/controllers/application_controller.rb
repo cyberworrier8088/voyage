@@ -23,6 +23,12 @@ class ApplicationController < ActionController::Base
                 :submissions_locked?, :rsvp_stage?, :dock_links?, :full_bleed?, :curtain?, :promo?, :promo_in_band?,
                 :landing?, :fairgrounds?, :silver_shells?
 
+  # For pages a signed-out visitor can read: generous, so a shared address isn't refused, but a scraper is.
+  def self.throttle_reads(**options)
+    throttle to: 300, within: 1.minute, name: "reads", by: -> { current_user&.id || request.remote_ip },
+             with: -> { head :too_many_requests }, **options
+  end
+
   private
 
   def fairgrounds? = Flipper.enabled?(:fairgrounds, current_user)

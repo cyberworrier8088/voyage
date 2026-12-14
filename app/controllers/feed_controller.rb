@@ -2,6 +2,7 @@
 
 class FeedController < ApplicationController
   skip_before_action :require_authentication!, except: :for_you
+  throttle_reads
 
   PROJECTS_PER = 24
   DEVLOG_PRELOAD = [

@@ -3,6 +3,7 @@
 # Visibility is decided entirely by Doc.visible_to, so a doc outside a reader's audience is not there at all.
 class DocsController < ApplicationController
   skip_before_action :require_authentication!
+  throttle_reads
 
   before_action :load_docs
 
