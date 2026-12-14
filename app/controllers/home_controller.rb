@@ -6,6 +6,7 @@ class HomeController < ApplicationController
   include ReferralLinks
 
   skip_before_action :require_authentication!, only: %i[show overview]
+  throttle_reads only: %i[show overview]
 
   def show
     return head(:not_acceptable) unless request.format.html?

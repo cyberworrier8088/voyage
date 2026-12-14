@@ -4,6 +4,7 @@ class ShopItemsController < ApplicationController
   include ShopRegionSelection
 
   skip_before_action :require_authentication!
+  throttle_reads
 
   def show
     @item = viewable_items.includes(shop_item_options: :shop_option_values).find(params[:id])

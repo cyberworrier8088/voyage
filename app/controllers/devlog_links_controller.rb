@@ -2,6 +2,7 @@
 
 class DevlogLinksController < ApplicationController
   skip_before_action :require_authentication!
+  throttle_reads
 
   def show
     devlog = Devlog.includes(project: :user).find_by(id: params[:id])
