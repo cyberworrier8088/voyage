@@ -32,7 +32,6 @@ module Api
           name: item.name,
           description: item.description,
           kind: item.kind,
-          tier: item.tier,
           featured: item.featured?,
           available: item.active?,
           in_stock: item.in_stock?,

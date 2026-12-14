@@ -53,7 +53,7 @@ class ApiShopItemsTest < ActionDispatch::IntegrationTest
 
     lantern = items.first
     assert_equal "fun", lantern["kind"]
-    assert_equal "micro", lantern["tier"]
+    refute lantern.key?("tier")
     assert lantern["in_stock"]
     assert_match %r{\Ahttp://www\.example\.com/}, lantern["image_url"]
     assert_equal "http://www.example.com/shop/items/#{@lantern.id}", lantern["url"]
