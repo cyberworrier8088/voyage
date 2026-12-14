@@ -44,6 +44,7 @@ class SessionsController < ApplicationController
     end
     sign_in(user)
     Rsvp.claim!(user)
+    SlackProfileRefreshJob.perform_later(user_id: user.id) if Slack::Directory.due_a_refresh?(user)
     session[Onboarding::Applicant::KEY] = applicant if applicant.present?
     lost_username = Onboarding::Applicant.apply(session, user)
 
