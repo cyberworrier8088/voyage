@@ -4,7 +4,7 @@ module Review
   class UnifiedReviewsController < BaseController
     before_action :require_admin!
     before_action :set_review, except: :index
-    before_action :refuse_own_project, only: %i[submit revert correct_hours message reexport]
+    before_action :refuse_own_project, only: %i[submit revert return_review correct_hours message reexport]
 
     TABS = %w[awaiting submitted returned reverted not_exported].freeze
 
