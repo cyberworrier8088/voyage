@@ -7970,9 +7970,6 @@
   .tour--typing .tour__bubble {
     cursor: var(--cursor-pointer);
   }
-  .tour--typing [data-tour-target="next"] {
-    visibility: hidden;
-  }
   .tour__bubble::after {
     content: "";
     position: absolute;
