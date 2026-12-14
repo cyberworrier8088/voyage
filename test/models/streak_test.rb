@@ -173,6 +173,49 @@ class StreakTest < ActiveSupport::TestCase
     assert_equal 0, recount
   end
 
+  test "a freeze day with no worked day before it does not use up a freeze earned later" do
+    ActivityDay.record!(user: @user, on: @user.today - 5, source: :act)
+    ActivityDay.record!(user: @user, on: @user.today - 4, source: :frozen)
+    worked(0)
+
+    assert_equal 1, recount
+    assert_equal 1, @user.reload.streak_freezes
+  end
+
+  test "a freeze day after a site-activity day stays unspent when older work exists" do
+    worked(9)
+    ActivityDay.record!(user: @user, on: @user.today - 5, source: :act)
+    ActivityDay.record!(user: @user, on: @user.today - 4, source: :frozen)
+    worked(0)
+    recount
+
+    weeks = [ 0, 9 ].map { (@user.today - it).strftime("%G-%V") }.uniq.size
+    assert_equal weeks, @user.reload.streak_freezes
+  end
+
+  test "a freeze day stays spent when a site-activity day separates it from a worked day" do
+    travel_to Time.utc(2026, 12, 15, 12) do
+      worked(3)
+      ActivityDay.record!(user: @user, on: @user.today - 2, source: :act)
+      ActivityDay.record!(user: @user, on: @user.today - 1, source: :frozen)
+      worked(0)
+
+      assert_equal 4, recount
+      assert_equal 0, @user.reload.streak_freezes
+    end
+  end
+
+  test "two missed days in a row after a worked day both stay spent" do
+    (0..13).each { |n| worked(n) unless [ 3, 4 ].include?(n) }
+
+    2.times { recount }
+
+    weeks = ((0..13).to_a - [ 3, 4 ]).map { (@user.today - it).strftime("%G-%V") }.uniq.size
+    assert_equal 14, @user.reload.streak_days
+    assert_equal 2, @user.activity_days.day_frozen.count
+    assert_equal (weeks - 2).clamp(0, Streaks::Recount::MAX_FREEZES), @user.streak_freezes
+  end
+
   test "a week of days under the threshold earns no freeze" do
     (0..6).each { |n| worked(n, seconds: 0) }
     recount
