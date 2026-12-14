@@ -72,7 +72,11 @@ export default class extends Controller {
     const step = this.steps[this.index]
     if (!this.open || !step?.node?.isConnected) return
 
-    if (!target || this.element.contains(target) || step.node.contains(target) || target.closest("dialog[open]")) return
+    if (step.node.contains(target)) {
+      if (step.finish_on_click && event.type === "click") this.finish()
+      return
+    }
+    if (!target || this.element.contains(target) || target.closest("dialog[open]")) return
 
     event.preventDefault()
     event.stopPropagation()
@@ -468,6 +472,8 @@ export default class extends Controller {
 
   // POST, not GET, so a link prefetch can't mark the tour seen.
   markSeen() {
+    if (!this.seenUrlValue) return Promise.resolve()
+
     return fetch(this.seenUrlValue, {
       method: "POST",
       headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content },

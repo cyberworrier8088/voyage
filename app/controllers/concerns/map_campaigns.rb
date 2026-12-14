@@ -40,6 +40,7 @@ module MapCampaigns
       elsif !touring && unlocked.first && cookies[:first_unlock] == current_user.id.to_s
         # The walk ended on another page, so the first region's unlock plays here, once.
         @progress_unlocked_region_ids << unlocked.first.region_id
+        @island_tour_region_id = unlocked.first.region_id if @next_campaign_region_id == unlocked.first.region_id
         cookies.delete(:first_unlock)
       end
     end

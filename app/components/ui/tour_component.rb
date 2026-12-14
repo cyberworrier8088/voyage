@@ -103,6 +103,12 @@ module Ui
 
     def self.devlog_steps = DEVLOG_STEPS
 
+    def self.island_steps(region_path)
+      [ { target: "a.map-region[href='#{region_path}']", title: "Your first island", place: "bottom", pose: "cheer",
+          open: true, finish_on_click: true,
+          body: "This island just unlocked! Click it to see its campaign, then join solo or with a team." } ]
+    end
+
     # Only the practice project is part of the walk; other projects never show it.
     def self.show_steps(project, user)
       return [] unless project.tutorial?
@@ -120,7 +126,9 @@ module Ui
 
     # `skip_to` makes Skip a link to that page, where the walk carries on; `skip_method: :post` makes it a POST.
     # `skippable: false` hides Skip and Escape, for a walk with nothing after it to skip to.
-    def initialize(user:, steps: nil, force: false, key: :walkthrough, skip_to: nil, skip_method: nil, skippable: true)
+    # `tracked: false` always renders and records nothing; the caller decides when to show it.
+    def initialize(user:, steps: nil, force: false, key: :walkthrough, skip_to: nil, skip_method: nil, skippable: true,
+                   tracked: true)
       @user = user
       @key = SEEN_COLUMNS.key?(key) ? key : :walkthrough
       @steps = steps || self.class.home_steps(user)
@@ -128,10 +136,11 @@ module Ui
       @skip_to = skip_to
       @skip_method = skip_method
       @skippable = skippable
+      @tracked = tracked
     end
 
     # `force` does not clear the timestamp, which would re-pin the starter quests.
-    def render? = @force || @user.public_send(SEEN_COLUMNS.fetch(@key)).nil?
+    def render? = !@tracked || @force || @user.public_send(SEEN_COLUMNS.fetch(@key)).nil?
 
     private
 
@@ -141,7 +150,7 @@ module Ui
 
     def sprites = POSES.index_with { |pose| helpers.image_path("tour/cecil-#{pose}.webp") }.to_json
 
-    def seen_url = helpers.tour_path(key: @key)
+    def seen_url = @tracked ? helpers.tour_path(key: @key) : ""
 
     def mark_on_open? = MARK_ON_OPEN.include?(@key)
 

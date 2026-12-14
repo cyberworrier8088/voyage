@@ -216,3 +216,5 @@
 </div>
 
 <%= render Ui::TourComponent.new(user: current_user, force: params[:tour].present?, skip_to: projects_path) if signed_in? %>
+<%= render Ui::TourComponent.new(user: current_user, tracked: false,
+      steps: Ui::TourComponent.island_steps(map_region_path(@island_tour_region_id))) if @island_tour_region_id %>
