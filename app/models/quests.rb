@@ -32,7 +32,7 @@ module Quests
     ),
     Task.new(
       key: "devlog_one", name: "Write a devlog",
-      line: "Write one devlog for a project, ship your project and have it approved.",
+      line: "Write a devlog, ship it, get it paid out.",
       glyph: "✎", xp: 3, target: 1,
       airtable_field: "voyageWroteDevlog",
       done: ->(user) { LedgerEntry.where(user: user, kind: :devlogged).count },

@@ -628,6 +628,7 @@ class Project < ApplicationRecord
 
     Notices.released(self, coins: released.sum(&:coins), gems: gems_released, extra: extra)
     Notification.reward_released!(self)
+    Circuits::Settle.for_project(self)
     true
   end
 

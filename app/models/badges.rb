@@ -25,14 +25,14 @@ module Badges
     ),
     Entry.new(
       key: "first_devlog", name: "Keeping Notes",
-      condition: "Get one devlog approved.",
+      condition: "Get one devlog paid out.",
       rarity: :common, glyph: "✎",
       earned: ->(user) { LedgerEntry.exists?(user: user, kind: :devlogged) },
       progress: ->(user) { [ LedgerEntry.where(user: user, kind: :devlogged).count, 1 ] }
     ),
     Entry.new(
       key: "approved", name: "Signed Off",
-      condition: "Have a project approved.",
+      condition: "Have a project paid out.",
       rarity: :rare, glyph: "✔",
       earned: ->(user) { LedgerEntry.exists?(user: user, kind: :approved) },
       progress: ->(user) { [ LedgerEntry.where(user: user, kind: :approved).count, 1 ] }

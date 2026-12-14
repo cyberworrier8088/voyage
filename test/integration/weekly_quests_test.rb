@@ -47,29 +47,26 @@ class WeeklyQuestsTest < ActionDispatch::IntegrationTest
     assert_equal 1, LedgerEntry.find_by!(source: completion).coins
   end
 
-  test "the devlog quest pays the week a devlog was posted, once it's approved, however long review takes" do
-    project = create_project(user: @user)
-    devlogs = Array.new(2) { create_devlog(project) }
-    assert_equal 0, weekly_paid("weekly_devlog")
-
-    rejected = create_devlog(create_project(user: @user))
-    rejected.update!(status: :rejected)
-    assert_equal 0, weekly_paid("weekly_devlog")
+  test "the devlog quest pays when a devlog is posted, and a rejection in a later week takes it back" do
+    devlog = create_devlog(create_project(user: @user))
+    assert_equal 1, weekly_paid("weekly_devlog")
+    completion = WeeklyQuestCompletion.find_by!(quest_key: "weekly_devlog")
+    assert_equal Date.new(2026, 10, 5), completion.week_of
 
     travel 3.weeks do
-      devlogs.each { it.update!(status: :approved) }
+      devlog.update!(status: :approved)
     end
     assert_equal 1, weekly_paid("weekly_devlog")
-    assert_equal Date.new(2026, 10, 5), WeeklyQuestCompletion.find_by!(quest_key: "weekly_devlog").week_of
 
-    devlogs.each { it.update!(status: :pending) }
-    assert_nil LedgerEntry.live_grant(user: @user, kind: :weekly_quest,
-                                      source: WeeklyQuestCompletion.find_by!(quest_key: "weekly_devlog"))
+    travel 3.weeks do
+      devlog.update!(status: :rejected)
+    end
+    assert_nil LedgerEntry.live_grant(user: @user, kind: :weekly_quest, source: completion)
     File.write(Rails.root.join("tmp/screenshots/weekly_devlog_quest_ledger.json"),
                @user.ledger_entries.oldest_first.pluck(:kind, :coins).to_json)
   end
 
-  test "weeks after the program ends pay nothing, while the last week still pays once its devlog is approved" do
+  test "weeks after the program ends pay nothing, while the last week keeps its devlog coin" do
     Setting.current.update!(program_ends_on: Date.new(2026, 10, 9))
     last_week = create_devlog(create_project(user: @user))
 
