@@ -45,7 +45,7 @@ real environment variables. Anything marked *credential* is read from
 | `AIRTABLE_PAT`, `AIRTABLE_BASE_ID` | *credential (PAT).* One token and base for the participant/shop-transactions export. |
 | `AIRTABLE_YSWS_BASE_ID` | The programme's separate YSWS submission base. |
 | `AIRTABLE_USERS_TABLE` / `_TRANSACTIONS_TABLE` / `_YSWS_TABLE` / `_FIELD_PREFIX` | Table/column naming overrides. |
-| `FRAUD_API_KEY`, `FRAUD_EVENT_ID` | *credential (key).* Telescreen Primary Reviews (the integrity check) event API key, also the default webhook token; and the event's slug, for the link to a project's fraud review page. |
+| `FRAUD_API_KEY`, `FRAUD_EVENT_ID` | *credential (key).* Telescreen Primary Reviews (the integrity check) event API key; and the event's slug, for the link to a project's fraud review page. |
 | `FRAUD_WEBHOOK_SECRET`, `FRAUD_WEBHOOK_TOKEN`, `FRAUD_WEBHOOK_DISABLED` | The secret that inbound webhook signatures are checked against; a token in the webhook URL, read only when no secret is set; or closes that route instead of leaving it open. |
 | `ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY` / `_DETERMINISTIC_KEY` / `_KEY_DERIVATION_SALT` | *credential (`active_record_encryption`).* Keys for the Hackatime tokens stored encrypted. Development and test derive stand-ins when neither source has them; every other environment refuses to boot without all three. |
 | `APP_HOSTS`, `CANONICAL_HOST_REDIRECT` | Extra hostnames this deployment answers on; redirect mismatched origins (proxy-only). |

@@ -101,8 +101,7 @@ Rails.application.config.fraud.api_key =
 # webhook_token guards the one inbound route; unset means the route is open (see the production guard below).
 # Not read in test, like the API key: a developer's .env would change how the suite's webhook requests are checked.
 inbound = Rails.env.test? ? {} : ENV
-Rails.application.config.fraud.webhook_token =
-  inbound["FRAUD_WEBHOOK_TOKEN"].presence || Rails.application.config.fraud.api_key
+Rails.application.config.fraud.webhook_token = inbound["FRAUD_WEBHOOK_TOKEN"].presence
 Rails.application.config.fraud.webhook_secret = inbound["FRAUD_WEBHOOK_SECRET"].presence
 Rails.application.config.fraud.webhook_disabled = inbound["FRAUD_WEBHOOK_DISABLED"].present?
 Rails.application.config.fraud.telescreen_url =
@@ -132,8 +131,8 @@ if Rails.env.production? && Rails.application.config.fraud.webhook_secret.blank?
     No fraud webhook signing secret or token.
 
     Set FRAUD_WEBHOOK_SECRET to the signing secret Telescreen shows for the
-    outcome webhook. Without it the route falls back to a token in the URL:
-    FRAUD_WEBHOOK_TOKEN, or the fraud API key when that is unset.
+    outcome webhook. Without it the route falls back to a token in the URL,
+    FRAUD_WEBHOOK_TOKEN.
 
     To run without the webhook on purpose, set FRAUD_WEBHOOK_DISABLED=1. The
     route will refuse every request, and integrity outcomes will only ever
