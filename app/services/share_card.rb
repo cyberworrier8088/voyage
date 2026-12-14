@@ -337,9 +337,10 @@ class ShareCard
 
   def host = URI(Rails.application.config.app_url).host
 
+  # ImageMagick reads text that starts with `@` as a file to load; `\@` draws the character.
   def text(font, size, colour, x, y, body, kerning: 0, gravity: "NorthWest")
     [ "-gravity", gravity, "-font", font, "-pointsize", size.to_s, "-fill", colour,
-      "-stroke", "none", "-kerning", kerning.to_s, "-annotate", "+#{x}+#{y}", body ]
+      "-stroke", "none", "-kerning", kerning.to_s, "-annotate", "+#{x}+#{y}", body.sub(/\A@/, "\\@") ]
   end
 
   def stroke(colour, width) = [ "-fill", "none", "-stroke", colour, "-strokewidth", width.to_s ]
