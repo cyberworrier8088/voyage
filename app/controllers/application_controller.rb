@@ -54,8 +54,6 @@ class ApplicationController < ActionController::Base
     return @current_user if defined?(@current_user)
 
     @current_user = session[:user_id] && User.from_session(session)
-    @current_user&.stamp_session(session) if session[:session_version].nil?
-    @current_user
   end
 
   def signed_in? = current_user.present?

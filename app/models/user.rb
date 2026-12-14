@@ -403,15 +403,12 @@ class User < ApplicationRecord
 
   SESSION_LIFETIME = 30.days
 
-  # A session from before session versions existed carries neither key; it is accepted and stamped on its next request.
   def self.from_session(session)
     user = find_by(id: session[:user_id])
     return nil if user.nil?
 
-    version = session[:session_version]
     signed_in_at = session[:signed_in_at]
-    return user if version.nil?
-    return nil if version != user.session_version
+    return nil if session[:session_version] != user.session_version
     return nil if signed_in_at.nil? || Time.zone.at(signed_in_at) < SESSION_LIFETIME.ago
 
     user
