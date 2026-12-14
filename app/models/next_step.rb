@@ -9,9 +9,9 @@ class NextStep
 
   RULES = %i[
     approved_review rejected_review streak_at_risk devlog_due
-    tutorial tutorial_stickers first_project connect_hackatime
+    tutorial tutorial_stickers campaign first_project connect_hackatime
     rejected draft aged_out in_review
-    campaign fishing new_project
+    fishing new_project
   ].freeze
 
   def initialize(user)
@@ -140,7 +140,7 @@ class NextStep
   end
 
   def campaign
-    return if user.campaign_enrollments.active.exists?
+    return if !user.can_earn? || user.campaign_enrollments.active.exists?
 
     started = user.campaign_enrollments.pluck(:campaign_id)
     campaign = Campaign.unlocked_for(user).find { |open| started.exclude?(open.id) }
