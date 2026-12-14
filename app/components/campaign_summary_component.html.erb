@@ -4,6 +4,13 @@
       <%= link_to "Claim your reward", map_region_path(campaign.region_id), class: "home-row__link" %>
     </p>
     <p class="home-row__sub">You finished <%= campaign.title %>!</p>
+  <% elsif enrollment&.completed? %>
+    <p class="home-row__title">
+      <%= link_to campaign.title, map_region_path(campaign.region_id), class: "home-row__link" %>
+    </p>
+    <p class="home-row__sub">
+      <%= enrollment.reward_in_review? ? "Finished. Your reward is on hold for admin review." : "Finished. Your reward is awaiting a fraud check." %>
+    </p>
   <% elsif enrollment %>
     <p class="home-row__title">
       <%= link_to campaign.title, map_region_path(campaign.region_id), class: "home-row__link" %>

@@ -33,5 +33,22 @@ class AwaitingFraudCheckTest < ApplicationSystemTestCase
     visit project_path(user.projects.last)
     assert_text "awaiting fraud check"
     screenshot "awaiting-fraud-check/project"
+
+    user.projects.each do |project|
+      project.reload.store_integrity!(passed: true)
+      project.apply_integrity!(passed: true)
+    end
+    failed = user.projects.first.reload
+    failed.store_integrity!(passed: false, reason: "Hours look padded.")
+    failed.apply_integrity!(passed: false)
+
+    visit "/map/1"
+    assert_selector ".campaign-scene__status", text: "Reward on hold"
+    screenshot "awaiting-fraud-check/campaign-review"
+
+    sign_in_as create_user(admin: true)
+    visit admin_campaign_path(campaign)
+    assert_text "Rewards on hold for review"
+    screenshot "awaiting-fraud-check/admin-review"
   end
 end

@@ -756,7 +756,10 @@ class Project < ApplicationRecord
                        body: "Reward withheld: #{reason} #{-reversals.sum(&:coins)} coins removed.")
       end
     end
-    Circuits::Settle.for_project(self) if reversals.any?
+    if reversals.any?
+      Circuits::Settle.for_project(self)
+      Campaigns::Progress.hold_rewards_for!(self, round: revertible_review)
+    end
     { coins: -reversals.sum(&:coins), gems: -reversals.sum(&:gems), extra: extra }
   end
 
@@ -826,6 +829,7 @@ class Project < ApplicationRecord
     Notices.reverted(self, reason: reason, coins: -reversals.sum(&:coins),
                      gems: -reversals.sum(&:gems), extra: extra)
     Circuits::Settle.for_project(self)
+    Campaigns::Progress.hold_rewards_for!(self, round: review)
     snapshot = current_ship_snapshot
     ShipSnapshotFetchJob.perform_later(snapshot.id) if submitted? && snapshot && !snapshot.fetched?
     if review&.exported?
@@ -1042,8 +1046,11 @@ class Project < ApplicationRecord
 
     return unless verdict == :approved
 
-    record_campaign_ship!
-    grant_release!.tap { Circuits::Settle.for_project(self) }
+    # After the release, so a ship whose check already passed finishes a campaign with its reward paid.
+    grant_release!.tap do
+      record_campaign_ship!
+      Circuits::Settle.for_project(self)
+    end
   end
 
   # The name is copied in so a renamed or deleted account still reads as it
@@ -1136,7 +1143,7 @@ class Project < ApplicationRecord
       ReviewPayout.release_for!(self)
       export_hours!
       # A round approved before ship steps counted at approval is counted here instead.
-      record_campaign_ship!(unless_counted: true)
+      record_campaign_ship!
       Campaigns::Progress.release_held_rewards!(user)
     end
     entries
@@ -1146,13 +1153,14 @@ class Project < ApplicationRecord
   def round_coins = ShopItem.coins_for_hours(hour_reviews.live.newest_first.first&.approved_seconds.to_i / 3600.0)
 
   # The review round is the subject, so each approved reship of one project counts as its own ship.
-  def record_campaign_ship!(unless_counted: false)
+  # Checked across enrollments, so a ship counted on one campaign isn't counted again after a switch.
+  def record_campaign_ship!
     round = hour_reviews.live.newest_first.first
     subject = round || self
-    return if unless_counted && CampaignStepAction.exists?(subject: subject, kind: CampaignStep.kinds[:ship_project])
+    return if CampaignStepAction.exists?(subject: subject, kind: CampaignStep.kinds[:ship_project])
 
     Campaigns::Progress.record!(user: user, kind: :ship_project, subject: subject,
-                                approved_seconds: round&.approved_seconds)
+                                approved_seconds: round&.approved_seconds, approved_at: round&.created_at)
   end
 
   def export_hours!

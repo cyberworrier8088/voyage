@@ -38,7 +38,7 @@ module Quests
       airtable_field: "voyageWroteDevlog",
       done: ->(user) { LedgerEntry.where(user: user, kind: :devlogged).count },
       at: first_entry_at(:devlogged),
-      awaiting_check: ->(user) { user.devlogs.approved.where(project_id: user.projects.awaiting_release.select(:id)).exists? }
+      awaiting_check: ->(user) { user.devlogs.approved.where(project_id: user.projects.real.awaiting_release.select(:id)).exists? }
     ),
     Task.new(
       key: "draft_two", name: "Start a second project",

@@ -142,9 +142,12 @@ class CampaignEnrollment < ApplicationRecord
 
   def reward_offered? = completed? && reward_paid?
 
-  def reward_paid? = LedgerEntry.campaign_completed.exists?(user_id: user_id, source: campaign)
+  def reward_paid? = LedgerEntry.paid?(user: user, kind: :campaign_completed, source: campaign)
 
   def reward_held? = completed? && !reward_paid?
+
+  # Set when a counted ship loses its payout after the reward was paid; only an admin pays it again.
+  def reward_in_review? = reward_review_at.present?
 
   # Ship steps count at approval, but the final reward waits until enough counted ships pass the fraud check.
   def ships_cleared?

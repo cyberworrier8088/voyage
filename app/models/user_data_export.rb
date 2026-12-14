@@ -24,7 +24,7 @@ class UserDataExport
   ARCADE_RUN_FIELDS = %w[game variant score moves won duration_ms created_at].freeze
   SHELL_FIELDS = %w[amount kind week created_at].freeze
   ENROLLMENT_FIELDS = %w[campaign_id campaign_path_id status started_at completed_at
-                         reward_order_id reward_declined_at].freeze
+                         reward_order_id reward_declined_at reward_review_at].freeze
   CIRCUIT_FIELDS = %w[circuit_id joined_at left_at].freeze
   NOTIFICATION_FIELDS = %w[kind title body path read_at created_at].freeze
   TBH_FIELDS = %w[bank lifetime manual_clicks prestige producers upgrades created_at updated_at].freeze

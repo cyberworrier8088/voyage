@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_010100) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_020000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -133,6 +133,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_010100) do
     t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.datetime "reward_review_at"
     t.index ["campaign_id", "status"], name: "index_campaign_enrollments_on_campaign_id_and_status"
     t.index ["campaign_id", "user_id"], name: "index_campaign_enrollments_on_campaign_id_and_user_id", unique: true
     t.index ["campaign_id"], name: "index_campaign_enrollments_on_campaign_id"

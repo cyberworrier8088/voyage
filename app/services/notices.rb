@@ -251,6 +251,15 @@ module Notices
                      held: held)
     end
 
+    def campaign_reward_held(enrollment)
+      campaign = enrollment.campaign
+
+      bell(enrollment.user, :campaign, campaign, "Your #{campaign.title} reward is on hold while an admin reviews it.",
+           nil, routes.map_region_path(campaign.region_id))
+      Notice.deliver(user: enrollment.user, category: :campaign, template: :campaign_reward_held,
+                     path: routes.map_region_path(campaign.region_id), campaign: campaign)
+    end
+
     def streak_at_risk(user)
       Notice.deliver(user: user, category: :streak, template: :streak_at_risk, path: routes.overview_path)
     end

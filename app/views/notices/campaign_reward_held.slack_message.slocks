@@ -1,0 +1,4 @@
+header "⏳ Reward on hold"
+
+section "Your reward for *#{slack_escape(campaign.title)}* is back on hold. An admin needs to review it. " \
+        "I'll message you once that's done.", markdown: true

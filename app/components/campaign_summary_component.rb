@@ -19,7 +19,8 @@ class CampaignSummaryComponent < Ui::BaseComponent
 
     enrollments = user.campaign_enrollments.includes(:path, campaign: [ :steps, :paths ])
     @enrollment = enrollments.completed.detect(&:reward_pending?) ||
-                  enrollments.active.detect { |e| e.campaign.published? }
+                  enrollments.active.detect { |e| e.campaign.published? } ||
+                  enrollments.completed.detect(&:reward_held?)
   end
 
   def campaign = enrollment.campaign

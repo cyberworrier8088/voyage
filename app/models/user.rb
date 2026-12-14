@@ -633,15 +633,17 @@ class User < ApplicationRecord
 
   def xp = balances.xp
 
-  def coins_awaiting_check = projects.awaiting_release.sum(&:coins_awaiting_check)
+  def coins_awaiting_check = @coins_awaiting_check ||= projects.real.awaiting_release.sum(&:coins_awaiting_check)
 
   # Balances are held on the instance for the request; a grant or reversal through LedgerEntry drops them.
   def forget_balances
     @balances = nil
+    @coins_awaiting_check = nil
   end
 
   def reload(...)
     @balances = nil
+    @coins_awaiting_check = nil
     remove_instance_variable(:@tutorial_project) if defined?(@tutorial_project)
     super
   end
