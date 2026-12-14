@@ -60,6 +60,7 @@ export default class extends Controller {
     const marker = overlay.parentElement?.querySelector(".map-alert")
     overlay.remove()
     marker?.classList.add("map-alert--arriving")
+    this.dispatch("opened", { target: window })
   }
 
   get reducedMotion() {

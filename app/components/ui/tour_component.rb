@@ -127,8 +127,9 @@ module Ui
     # `skip_to` makes Skip a link to that page, where the walk carries on; `skip_method: :post` makes it a POST.
     # `skippable: false` hides Skip and Escape, for a walk with nothing after it to skip to.
     # `tracked: false` always renders and records nothing; the caller decides when to show it.
+    # `start_on` waits for that window event before showing the first step.
     def initialize(user:, steps: nil, force: false, key: :walkthrough, skip_to: nil, skip_method: nil, skippable: true,
-                   tracked: true)
+                   tracked: true, start_on: nil)
       @user = user
       @key = SEEN_COLUMNS.key?(key) ? key : :walkthrough
       @steps = steps || self.class.home_steps(user)
@@ -137,6 +138,7 @@ module Ui
       @skip_method = skip_method
       @skippable = skippable
       @tracked = tracked
+      @start_on = start_on
     end
 
     # `force` does not clear the timestamp, which would re-pin the starter quests.
@@ -155,6 +157,8 @@ module Ui
     def mark_on_open? = MARK_ON_OPEN.include?(@key)
 
     def skip_to = @skip_to
+
+    def start_on = @start_on
 
     def skip_method = @skip_method
 

@@ -9,7 +9,7 @@ export default class extends Controller {
   static targets = ["ring", "card", "title", "body", "typed", "untyped", "count", "back", "next", "skip", "hint",
                     "sprite"]
   static values = { steps: Array, seenUrl: String, boardUrl: String, seenOnOpen: Boolean, guide: String,
-                    sprites: Object }
+                    sprites: Object, startOn: String }
 
   static PAD = 8
   static GAP = 32
@@ -19,6 +19,11 @@ export default class extends Controller {
   static GUARDED = ["pointerdown", "mousedown", "click", "auxclick"]
 
   connect() {
+    if (this.startOnValue) addEventListener(this.startOnValue, this.start, { once: true })
+    else this.start()
+  }
+
+  start = () => {
     this.steps = this.resolve()
 
     if (this.steps.length === 0) return this.finish()
@@ -49,6 +54,7 @@ export default class extends Controller {
   }
 
   disconnect() {
+    if (this.startOnValue) removeEventListener(this.startOnValue, this.start)
     cancelAnimationFrame(this.frame)
     cancelAnimationFrame(this.typingFrame)
     document.documentElement.classList.remove("tour-locked", "tour-docked")
