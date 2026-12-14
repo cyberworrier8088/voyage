@@ -41,18 +41,12 @@ module Api
           url: shop_item_url(item),
           sale: sale && { coins: sale.coins, label: sale.label, starts_at: sale.starts_at, ends_at: sale.ends_at },
           regions: item.shop_item_regions.sort_by { |row| ShopItemRegion.regions.fetch(row.region) }
-                       .map { |row| region_json(item, row) },
+                       .map { |row| { region: row.region, available: row.available?, coins: item.price_in(row.region) } },
           options: item.shop_item_options.map do |option|
             { name: option.name,
               values: option.shop_option_values.map { |value| { label: value.label, available: value.available? } } }
           end
         }
-      end
-
-      def region_json(item, row)
-        hours = item.hour_range(row.region)
-        { region: row.region, available: row.available?, coins: item.price_in(row.region),
-          hours_min: hours&.min, hours_max: hours&.max }
       end
 
       def image_url(item)

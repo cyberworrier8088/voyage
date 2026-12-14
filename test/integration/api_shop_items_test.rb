@@ -62,10 +62,9 @@ class ApiShopItemsTest < ActionDispatch::IntegrationTest
                  lantern["options"]
 
     usa = lantern["regions"].find { it["region"] == "usa" }
-    assert_equal({ "region" => "usa", "available" => true, "coins" => 26, "hours_min" => @lantern.hour_range("usa").min,
-                   "hours_max" => @lantern.hour_range("usa").max }, usa)
+    assert_equal({ "region" => "usa", "available" => true, "coins" => 26 }, usa)
     uk = lantern["regions"].find { it["region"] == "uk" }
-    assert_equal({ "region" => "uk", "available" => false, "coins" => nil, "hours_min" => nil, "hours_max" => nil }, uk)
+    assert_equal({ "region" => "uk", "available" => false, "coins" => nil }, uk)
 
     refute items.last["in_stock"]
     assert_equal 1, items.last["gem_cost"]
