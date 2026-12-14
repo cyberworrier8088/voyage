@@ -86,6 +86,11 @@ class ShipSnapshot < ApplicationRecord
   # Fetches from before the art cap have none of the figures it needs.
   def art_figures_fetched? = !art_seconds.nil? && !lapse_seconds.nil? && !art_overlap_seconds.nil?
 
+  # A failed fetch is left for the reviewer to retry, so a Hackatime outage doesn't slow every page view.
+  def fetch_missing_art_figures!
+    fetch! if pending? && fetched? && !failed? && !art_figures_fetched?
+  end
+
   def tracked_hours = hours(tracked_seconds)
 
   def ai_hours = hours(window_ai_seconds)

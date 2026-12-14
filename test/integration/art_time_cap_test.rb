@@ -247,6 +247,44 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
     assert_select "body", text: /haven't been fetched/
   end
 
+  test "opening the review page fetches a ship that was fetched before art time was tracked" do
+    @project.current_ship_snapshot.update!(art_seconds: nil, lapse_seconds: nil, art_overlap_seconds: nil)
+    @maker.update!(hackatime_access_token: "tok", hackatime_token_expires_at: 1.hour.from_now)
+    stub_request(:get, %r{/api/v1/users/4821/stats}).with(query: hash_including("features" => "languages"))
+      .to_return(status: 200, headers: { "Content-Type" => "application/json" },
+                 body: { data: { languages: [ { name: "Aseprite", total_seconds: 3600 } ] } }.to_json)
+    stats = stub_request(:get, %r{/api/v1/users/4821/stats}).with(query: hash_including("total_seconds" => "true"))
+      .to_return(status: 200, headers: { "Content-Type" => "application/json" }, body: { total_seconds: 8 * 3600 }.to_json)
+    sign_in_as @reviewer
+
+    get review_project_path(@project)
+    assert_response :success
+    save_artifact("review_art_refetch")
+    assert_select "dt", text: "Art time"
+    assert_equal 3600, @project.current_ship_snapshot.reload.art_seconds
+    assert @project.current_ship_snapshot.art_figures_fetched?
+
+    WebMock.reset_executed_requests!
+    get review_project_path(@project)
+    assert_not_requested stats
+  end
+
+  test "a failed fetch for a ship from before art time was tracked isn't retried on every page view" do
+    @project.current_ship_snapshot.update!(art_seconds: nil, lapse_seconds: nil, art_overlap_seconds: nil)
+    @maker.update!(hackatime_access_token: "tok", hackatime_token_expires_at: 1.hour.from_now)
+    stats = stub_request(:get, %r{/api/v1/users/4821/stats}).to_return(status: 502, body: "down")
+    sign_in_as @reviewer
+
+    get review_project_path(@project)
+    assert_response :success
+    assert_requested stats, at_least_times: 1
+
+    WebMock.reset_executed_requests!
+    get review_project_path(@project)
+    assert_response :success
+    assert_not_requested stats
+  end
+
   test "Lapse being down blocks approval rather than skipping the check" do
     stub_request(:get, %r{/api/hackatime/timelapsesForProject}).to_return(status: 502, body: "down")
     sign_in_as @reviewer
