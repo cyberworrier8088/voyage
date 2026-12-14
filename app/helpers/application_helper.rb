@@ -206,7 +206,7 @@ module ApplicationHelper
     label =
       case project.reward_state
       when :submitted then position ? "#{label}, #{position.ordinalize} in queue" : label
-      when :awaiting_release then "#{label}, payout on hold"
+      when :awaiting_release then "#{label}, awaiting fraud check"
       when :released then coins.positive? ? "#{label}, #{number_with_delimiter(coins)} coins paid" : label
       else label
       end

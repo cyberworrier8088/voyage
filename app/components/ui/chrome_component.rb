@@ -77,6 +77,8 @@ module Ui
 
     def held_coins = @held_coins ||= current_user.held_coins
 
+    def coins_awaiting_check = @coins_awaiting_check ||= current_user.coins_awaiting_check
+
     def spendable_gems = @spendable_gems ||= current_user.spendable_gems
 
     def shells

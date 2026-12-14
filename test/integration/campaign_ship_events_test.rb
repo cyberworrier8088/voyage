@@ -84,7 +84,7 @@ class CampaignShipEventsTest < ActionDispatch::IntegrationTest
 
     assert_select ".campaign-scene__hint", text: /5h\+ each/
     assert_select ".campaign-scene__hint",
-                  text: "Each approved ship of at least 5 hours counts, including reships of the same project."
+                  text: "Each ship of at least 5 hours counts once it passes ship certification, reships included."
     File.write(Rails.root.join("tmp/screenshots/campaign_ship_step_minimum.html"), response.body)
   end
 

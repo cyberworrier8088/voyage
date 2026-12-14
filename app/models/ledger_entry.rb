@@ -28,7 +28,8 @@ class LedgerEntry < ApplicationRecord
     campaign_step_completed: 20,
     circuit_streak_bonus: 21,
     circuit_streak_bonus_reversed: 22,
-    quest_completed: 23
+    quest_completed: 23,
+    campaign_reversed: 24
   }, validate: true
 
   REVERSALS = {
@@ -37,7 +38,8 @@ class LedgerEntry < ApplicationRecord
     "devlogged" => "devlog_reversed",
     "circuit_completed" => "circuit_reversed",
     "weekly_quest" => "weekly_quest_reversed",
-    "circuit_streak_bonus" => "circuit_streak_bonus_reversed"
+    "circuit_streak_bonus" => "circuit_streak_bonus_reversed",
+    "campaign_completed" => "campaign_reversed"
   }.freeze
 
   COIN_VALUES = {
@@ -62,7 +64,8 @@ class LedgerEntry < ApplicationRecord
     "campaign_step_completed" => 0,
     "circuit_streak_bonus" => 0,
     "circuit_streak_bonus_reversed" => 0,
-    "quest_completed" => 0
+    "quest_completed" => 0,
+    "campaign_reversed" => 0
   }.freeze
 
   GEM_VALUES = {

@@ -10,6 +10,7 @@ module CoinsHelper
     "devlogged" => "Devlog paid",
     "high_quality" => "High-quality bonus",
     "campaign_completed" => "Campaign completed",
+    "campaign_reversed" => "Campaign reward reversed",
     "campaign_step_completed" => "Campaign step completed",
     "approval_reversed" => "Approval reversed",
     "quality_reversed" => "High-quality bonus reversed",

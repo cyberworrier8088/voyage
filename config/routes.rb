@@ -257,6 +257,7 @@ Rails.application.routes.draw do
       member do
         post :publish
         post :unpublish
+        post :release_reward
       end
     end
     resource :settings, only: [ :update ] do

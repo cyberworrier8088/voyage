@@ -4,6 +4,7 @@
       back_label: "Inventory",
       description: [ "#{number_with_delimiter(current_user.spendable_coins)} spendable",
                      ("#{number_with_delimiter(current_user.held_coins)} held" if current_user.held_coins.positive?),
+                     ("#{number_with_delimiter(current_user.coins_awaiting_check)} awaiting fraud check" if current_user.coins_awaiting_check.positive?),
                      "#{number_with_delimiter(current_user.spent_coins)} spent in the shop" ].compact.join(" · ")) do |header| %>
   <% if current_user.spent_coins.positive? %>
     <% header.with_action do %>

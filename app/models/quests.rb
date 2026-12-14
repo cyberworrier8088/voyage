@@ -2,8 +2,9 @@
 
 module Quests
   Task = Data.define(:key, :name, :line, :glyph, :coins, :xp, :target, :done, :at,
-                     :route, :internal, :airtable_field) do
-    def initialize(line: nil, coins: 0, xp: 0, route: nil, internal: false, airtable_field: nil, at: nil, **) = super
+                     :route, :internal, :airtable_field, :awaiting_check) do
+    def initialize(line: nil, coins: 0, xp: 0, route: nil, internal: false, airtable_field: nil, at: nil,
+                   awaiting_check: nil, **) = super
 
     def link? = route.present?
 
@@ -36,7 +37,8 @@ module Quests
       glyph: "✎", xp: 3, target: 1,
       airtable_field: "voyageWroteDevlog",
       done: ->(user) { LedgerEntry.where(user: user, kind: :devlogged).count },
-      at: first_entry_at(:devlogged)
+      at: first_entry_at(:devlogged),
+      awaiting_check: ->(user) { user.devlogs.approved.where(project_id: user.projects.real.awaiting_release.select(:id)).exists? }
     ),
     Task.new(
       key: "draft_two", name: "Start a second project",
@@ -162,8 +164,11 @@ module Quests
 
     def initialize(task, user)
       @task = task
+      @user = user
       @done = task.done.call(user).to_i
     end
+
+    def awaiting_check? = !complete? && task.awaiting_check.present? && task.awaiting_check.call(@user)
 
     def key = task.key
     def name = task.name

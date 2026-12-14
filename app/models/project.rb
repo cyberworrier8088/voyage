@@ -166,6 +166,12 @@ class Project < ApplicationRecord
   # Approved by a reviewer but the integrity check hasn't released the reward yet; a reship now would drop that round.
   def awaiting_release? = approved? && !reward_released?
 
+  def coins_awaiting_check
+    return 0 unless awaiting_release?
+
+    round_coins + devlogs.approved.reject(&:paid?).sum(&:coins)
+  end
+
   # Deletion and flags are separate from this.
   def reward_state
     return status.to_sym unless approved?
@@ -750,7 +756,10 @@ class Project < ApplicationRecord
                        body: "Reward withheld: #{reason} #{-reversals.sum(&:coins)} coins removed.")
       end
     end
-    Circuits::Settle.for_project(self) if reversals.any?
+    if reversals.any?
+      Circuits::Settle.for_project(self)
+      Campaigns::Progress.hold_rewards_for!(self, round: revertible_review)
+    end
     { coins: -reversals.sum(&:coins), gems: -reversals.sum(&:gems), extra: extra }
   end
 
@@ -820,6 +829,7 @@ class Project < ApplicationRecord
     Notices.reverted(self, reason: reason, coins: -reversals.sum(&:coins),
                      gems: -reversals.sum(&:gems), extra: extra)
     Circuits::Settle.for_project(self)
+    Campaigns::Progress.hold_rewards_for!(self, round: review)
     snapshot = current_ship_snapshot
     ShipSnapshotFetchJob.perform_later(snapshot.id) if submitted? && snapshot && !snapshot.fetched?
     if review&.exported?
@@ -1036,7 +1046,11 @@ class Project < ApplicationRecord
 
     return unless verdict == :approved
 
-    grant_release!.tap { Circuits::Settle.for_project(self) }
+    # After the release, so a ship whose check already passed finishes a campaign with its reward paid.
+    grant_release!.tap do
+      record_campaign_ship!
+      Circuits::Settle.for_project(self)
+    end
   end
 
   # The name is copied in so a renamed or deleted account still reads as it
@@ -1119,9 +1133,7 @@ class Project < ApplicationRecord
       self.bypass_submission_lock = true
       update!(released_at: Time.current)
       paid = devlogs.approved.filter_map(&:pay!)
-      # Pays this round's hours only; earlier rounds were paid at their own release.
-      coins = ShopItem.coins_for_hours(hour_reviews.live.newest_first.first&.approved_seconds.to_i / 3600.0)
-      paid << LedgerEntry.grant!(user: user, kind: :approved, source: self, coins: coins, once: false)
+      paid << LedgerEntry.grant!(user: user, kind: :approved, source: self, coins: round_coins, once: false)
       paid << LedgerEntry.grant!(user: user, kind: :high_quality, source: self) if high_quality?
       yield if block_given?
       paid.compact
@@ -1130,12 +1142,25 @@ class Project < ApplicationRecord
     unless entries.nil?
       ReviewPayout.release_for!(self)
       export_hours!
-      # The review round is the subject, so each approved reship of one project counts as its own ship.
-      round = hour_reviews.live.newest_first.first
-      Campaigns::Progress.record!(user: user, kind: :ship_project, subject: round || self,
-                                  approved_seconds: round&.approved_seconds)
+      # A round approved before ship steps counted at approval is counted here instead.
+      record_campaign_ship!
+      Campaigns::Progress.release_held_rewards!(user)
     end
     entries
+  end
+
+  # Pays this round's hours only; earlier rounds were paid at their own release.
+  def round_coins = ShopItem.coins_for_hours(hour_reviews.live.newest_first.first&.approved_seconds.to_i / 3600.0)
+
+  # The review round is the subject, so each approved reship of one project counts as its own ship.
+  # Checked across enrollments, so a ship counted on one campaign isn't counted again after a switch.
+  def record_campaign_ship!
+    round = hour_reviews.live.newest_first.first
+    subject = round || self
+    return if CampaignStepAction.exists?(subject: subject, kind: CampaignStep.kinds[:ship_project])
+
+    Campaigns::Progress.record!(user: user, kind: :ship_project, subject: subject,
+                                approved_seconds: round&.approved_seconds, approved_at: round&.created_at)
   end
 
   def export_hours!
