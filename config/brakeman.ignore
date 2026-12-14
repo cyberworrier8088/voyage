@@ -83,13 +83,13 @@
     {
       "warning_type": "SQL Injection",
       "warning_code": 0,
-      "fingerprint": "9fb5ec420703babcdac4d9b9d7ba3db400e11b579f74148240912b384521dc33",
+      "fingerprint": "6778aa799a224140b59f28e16063c0ef4a856d8873b03f323bab146e00758efb",
       "check_name": "SQL",
       "message": "Possible SQL injection",
       "file": "app/models/level_up.rb",
       "line": 37,
       "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
-      "code": "LedgerEntry.from(running, :running).joins(\"INNER JOIN users ON users.id = running.user_id\").merge(@users).where(\"#{level_sql(\"running.balance\")} > #{level_sql(\"running.balance - running.coins\")}\")",
+      "code": "LedgerEntry.from(running, :running).joins(\"INNER JOIN users ON users.id = running.user_id\").merge(@users).where(\"#{level_sql(\"running.balance\")} > #{level_sql(\"running.balance - running.xp\")}\")",
       "render_path": null,
       "location": {
         "type": "method",
@@ -125,6 +125,98 @@
         89
       ],
       "note": "engagement_sql and score_sql bind as_of through sanitize_sql_array; the rest is constant SQL."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "b61c40dd287fb5908ade1197e261a0a2d9a154486b41a3276ecfccab8961622d",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/models/user.rb",
+      "line": 114,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Arel.sql(\"#{available} - LEAST(#{over}, GREATEST(#{available}, 0))\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "User",
+        "method": "User.spendable_coins_sql"
+      },
+      "user_input": "LedgerEntry.sum_of_kinds_sql(LedgerEntry::EXTRA_KINDS)",
+      "confidence": "High",
+      "cwe_id": [
+        89
+      ],
+      "note": "available binds its values through sanitize_sql_array; sum_of_kinds_sql interpolates enum integers looked up from constant kind lists."
+    },
+    {
+      "warning_type": "Dangerous Send",
+      "warning_code": 23,
+      "fingerprint": "cc26d8d53f7e44f3579443ea2ba9271140cc6cf1bab66033cc761885ad0977a9",
+      "check_name": "Send",
+      "message": "User controlled method execution",
+      "file": "app/controllers/follower_lists_controller.rb",
+      "line": 11,
+      "link": "https://brakemanscanner.org/docs/warning_types/dangerous_send/",
+      "code": "PeopleList.public_send(params[:list], current_user)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "FollowerListsController",
+        "method": "show"
+      },
+      "user_input": "params[:list]",
+      "confidence": "High",
+      "cwe_id": [
+        77
+      ],
+      "note": "The action raises unless LISTS (followers, following) includes params[:list] before the send."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "cdf9bbb160b33008211e10b6c7bb5198842da38655a50bd09ee903dfb686ea9a",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/models/people_list.rb",
+      "line": 23,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "User.publicly_visible.joins(\"INNER JOIN follows ON follows.#{column} = users.id\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "PeopleList",
+        "method": "through_follows"
+      },
+      "user_input": "column",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "column is a fixed column name passed by the followers and following methods in the same module."
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "fea211b3122fdd08792914bc596f86f3c6df9f2eadd5bdad268fa00696a07dd7",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "app/models/ledger_entry.rb",
+      "line": 200,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "Arel.sql(\"COALESCE(SUM(coins), 0), COALESCE(SUM(gems), 0), COALESCE(SUM(xp), 0), #{sum_of_kinds_sql(EXTRA_KINDS)}, #{sum_of_kinds_sql(SHIPPING_KINDS)}\")",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "LedgerEntry",
+        "method": "LedgerEntry.balances_for"
+      },
+      "user_input": "sum_of_kinds_sql(EXTRA_KINDS)",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": "sum_of_kinds_sql interpolates enum integers looked up from constant kind lists."
     }
   ],
   "brakeman_version": "8.1.1"
