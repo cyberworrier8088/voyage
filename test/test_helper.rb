@@ -60,7 +60,8 @@ module ActiveSupport
         onboarding_step: :done,
         ysws_eligible: true,
         tour_seen_at: Time.current,
-        devlog_tour_seen_at: Time.current
+        devlog_tour_seen_at: Time.current,
+        island_tour_seen_at: Time.current
       }.merge(attrs))
     end
 
