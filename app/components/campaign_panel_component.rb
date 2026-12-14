@@ -303,7 +303,8 @@ class CampaignPanelComponent < Ui::BaseComponent
   def profile_action
     return @profile_action if defined?(@profile_action)
 
-    username = User.publicly_visible.where.not(id: helpers.current_user&.id)
+    counted = step_actions.select(&:comment_on_profile?).map(&:subject_id)
+    username = User.publicly_visible.where.not(id: [ helpers.current_user&.id, *counted ])
                    .order(Arel.sql("RANDOM()")).pick(:username)
     @profile_action = ([ "Open member profile", helpers.profile_path(username) ] if username)
   end

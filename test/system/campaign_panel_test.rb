@@ -79,22 +79,31 @@ class CampaignPanelSystemTest < ApplicationSystemTestCase
 
   test "the profile comment step links to another member's profile, and a comment there finishes it" do
     step = @campaign.steps.find_by!(position: 3)
-    step.update!(kind: :comment_on_profile, descriptor: "Say hello")
-    create_user(username: "wren")
+    step.update!(kind: :comment_on_profile, descriptor: "Say hello", requirement: 2)
+    profiles = %w[wren tiso].map { |username| profile_path(create_user(username: username).username) }
     sign_in_as @user
     visit "/map/1"
 
-    within(".map-panel__card .campaign-scene__card", text: "Say hello") do
+    first = within(".map-panel__card .campaign-scene__card", text: "Say hello") do
       assert_no_link "Open feed"
-      assert_link "Open member profile", href: "/u/wren"
+      URI(find_link("Open member profile")[:href]).path
     end
+    assert_includes profiles, first
     screenshot "campaign_panel_profile_comment_step"
 
     click_on "Open member profile"
-    assert_current_path "/u/wren"
+    assert_current_path first
     fill_in "note_body", with: "Nice projects!"
     click_button "Comment"
     assert_selector ".comment-list", text: "Nice projects!"
+
+    visit "/map/1"
+    assert_link "Open member profile", href: (profiles - [ first ]).sole
+
+    click_on "Open member profile"
+    fill_in "note_body", with: "Good luck!"
+    click_button "Comment"
+    assert_selector ".comment-list", text: "Good luck!"
     assert @user.campaign_enrollments.sole.step_completions.exists?(campaign_step: step)
   end
 
