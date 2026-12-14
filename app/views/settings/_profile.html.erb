@@ -171,6 +171,34 @@
           <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Download",
                 href: export_settings_path, data: { turbo: false }) %>
         </li>
+        <li class="settings-row">
+          <span>
+            <span class="block">API key</span>
+            <% if current_user.api_key? %>
+              <span class="block text-xs text-ink-500">Created <%= current_user.api_key_created_at.strftime("%-d %b %Y") %></span>
+            <% end %>
+          </span>
+          <span class="flex gap-2">
+            <% if current_user.api_key? %>
+              <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: api_key_path, method: :post,
+                    label: "Regenerate", aria: { label: "Regenerate API key" },
+                    form: { data: { turbo_confirm: "Regenerate this key? The current key stops working immediately." } }) %>
+              <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: api_key_path, method: :delete,
+                    label: "Revoke", aria: { label: "Revoke API key" },
+                    form: { data: { turbo_confirm: "Revoke this key? Apps using it will stop working." } }) %>
+            <% else %>
+              <%= render Ui::ButtonComponent.new(:secondary, size: :sm, href: api_key_path, method: :post,
+                    label: "Create", aria: { label: "Create API key" }) %>
+            <% end %>
+          </span>
+        </li>
+        <% if flash[:api_key] %>
+          <li>
+            <label for="api-key-value" class="block text-xs text-ink-500">Copy this key now. It won't be shown again.</label>
+            <%= render Ui::InputComponent.new(name: nil, value: flash[:api_key], id: "api-key-value", readonly: true,
+                  class: "mt-1 w-full font-mono", data: { testid: "api-key-value" }) %>
+          </li>
+        <% end %>
       </ul>
     <% end %>
   </div>

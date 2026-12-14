@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_020000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_14_070500) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1257,7 +1257,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_020000) do
     t.string "fishing_rod"
     t.string "fishing_bait"
     t.datetime "username_changed_at"
+    t.string "api_key_digest"
+    t.datetime "api_key_created_at"
     t.index "lower((username)::text) text_pattern_ops", name: "index_users_on_lower_username_pattern"
+    t.index ["api_key_digest"], name: "index_users_on_api_key_digest", unique: true, where: "(api_key_digest IS NOT NULL)"
     t.index ["email"], name: "index_users_on_email"
     t.index ["hackatime_user_id"], name: "index_users_on_hackatime_user_id", unique: true, where: "(hackatime_user_id IS NOT NULL)"
     t.index ["hca_id"], name: "index_users_on_hca_id", unique: true

@@ -399,6 +399,25 @@ class User < ApplicationRecord
 
   def suspended? = suspended_at.present?
 
+  API_KEY_PREFIX = "voy_"
+
+  def self.api_key_digest(key) = OpenSSL::Digest::SHA256.hexdigest(key)
+
+  def self.find_by_api_key(key)
+    find_by(api_key_digest: api_key_digest(key)) if key.to_s.start_with?(API_KEY_PREFIX)
+  end
+
+  # Only the digest is stored, so the returned key can't be read back later.
+  def regenerate_api_key!
+    key = API_KEY_PREFIX + SecureRandom.base58(32)
+    update_columns(api_key_digest: self.class.api_key_digest(key), api_key_created_at: Time.current)
+    key
+  end
+
+  def revoke_api_key! = update_columns(api_key_digest: nil, api_key_created_at: nil)
+
+  def api_key? = api_key_digest.present?
+
   def can_be_viewed_as? = !can_review? && !can_fulfil? && !suspended?
 
   SESSION_LIFETIME = 30.days
