@@ -293,8 +293,19 @@ class CampaignPanelComponent < Ui::BaseComponent
   end
 
   def action_for(step)
+    return profile_action if step.comment_on_profile? && profile_action
+
     label, route = ACTIONS[step.kind]
     [ label, helpers.public_send(route) ] if label
+  end
+
+  # The step only counts a comment on someone else's profile, and the feed has no profile comments.
+  def profile_action
+    return @profile_action if defined?(@profile_action)
+
+    username = User.publicly_visible.where.not(id: helpers.current_user&.id)
+                   .order(Arel.sql("RANDOM()")).pick(:username)
+    @profile_action = ([ "Open member profile", helpers.profile_path(username) ] if username)
   end
 
   def prize_status(step)
