@@ -25,10 +25,18 @@ module ProjectChecks
     end
 
     def repo!
-      raise Skip, "Only GitHub repositories are checked automatically; a reviewer will look at this one." unless github?
-      raise Skip, "Skipped because the repository couldn't be read." if repo_info.nil? || repo_info["size"].to_i.zero?
+      raise Skip, "Skipped because the repository couldn't be read." if found_repo!.nil? || repo_empty?
 
       repo_info
+    end
+
+    # false when the tree request fails, so a rate limit or network error is never reported as an empty repository.
+    def repo_empty?
+      return @repo_empty if defined?(@repo_empty)
+
+      @repo_empty = found_repo!.present? && load_tree.empty
+    rescue Github::Client::Error
+      @repo_empty = false
     end
 
     def readme
@@ -42,9 +50,7 @@ module ProjectChecks
       readme.presence || raise(Skip, "Skipped because there's no README.")
     end
 
-    def tree
-      @tree ||= @github.tree(github_repo, repo!["default_branch"].presence || "HEAD")
-    end
+    def tree = repo! && load_tree
 
     def releases = @releases ||= repo! && @github.releases(github_repo)
 
@@ -85,6 +91,18 @@ module ProjectChecks
     def demo_error
       demo_response
       @demo_error
+    end
+
+    private
+
+    def found_repo!
+      raise Skip, "Only GitHub repositories are checked automatically; a reviewer will look at this one." unless github?
+
+      repo_info
+    end
+
+    def load_tree
+      @tree ||= @github.tree(github_repo, repo_info["default_branch"].presence || "HEAD")
     end
   end
 end
