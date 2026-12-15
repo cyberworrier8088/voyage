@@ -51,6 +51,21 @@ class ReducedAnimationTest < ApplicationSystemTestCase
     screenshot "reduced-animation/islets"
   end
 
+  test "tbh click numbers stay on screen with reduced animation on" do
+    visit map_region_path("tbh")
+    execute_script("localStorage.setItem('keep:reduced-animation', 'on')")
+    visit map_region_path("tbh")
+    assert reduced_attribute?
+    assert_selector ".tbh-spot__creature", visible: :visible
+
+    find(".tbh-spot__creature").click
+    sleep 0.4
+    assert_selector ".tbh-burst", visible: :visible
+    assert_equal "1", evaluate_script("getComputedStyle(document.querySelector('.tbh-burst')).opacity")
+    screenshot "reduced-animation/tbh-burst"
+    assert_no_selector ".tbh-burst", wait: 3
+  end
+
   private
 
   def stored_setting

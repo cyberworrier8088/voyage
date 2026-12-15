@@ -377,6 +377,10 @@
     .markdown-bar__key, .map-trail__node, .avatar-stack__link, .dock__item, .band__button {
       transform: none !important;
     }
+
+    /* These are on screen only for as long as their animation runs. */
+    .map-emote { animation-duration: calc(var(--dur-jump) - 200ms) !important; }
+    .tbh-burst { animation-duration: 900ms !important; }
   }
   /* The "Reduced animation" switch gets the same rules as the OS setting above. */
   :root[data-reduced-animation] {
@@ -393,6 +397,9 @@
     .markdown-bar__key, .map-trail__node, .avatar-stack__link, .dock__item, .band__button {
       transform: none !important;
     }
+
+    .map-emote { animation-duration: calc(var(--dur-jump) - 200ms) !important; }
+    .tbh-burst { animation-duration: 900ms !important; }
   }
 }
 
@@ -11210,10 +11217,16 @@
     font-size: var(--text-sm);
     font-weight: 700;
   }
+  @keyframes tbh-burst-still {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .tbh-spot__creature.is-pressed,
-    .tbh-burst {
+    .tbh-spot__creature.is-pressed {
       animation-duration: 1ms;
+    }
+    .tbh-burst {
+      animation: tbh-burst-still 900ms step-end forwards;
     }
   }
 
@@ -13651,6 +13664,9 @@
     }
     .map-emote {
       animation: emote-still calc(var(--dur-jump) - 200ms) step-end both;
+    }
+    .tbh-burst {
+      animation: tbh-burst-still 900ms step-end forwards;
     }
     .scene__curtain {
       display: none;
