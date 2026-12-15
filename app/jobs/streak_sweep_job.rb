@@ -4,8 +4,9 @@ class StreakSweepJob < ApplicationJob
   queue_as :default
 
   NUDGE_FROM_HOUR = 19
-  # Local hours at which Hackatime time is pulled: before the evening nudge, and before the day closes.
-  HACKATIME_SYNC_HOURS = [ 18, 23 ].freeze
+  # Local hours at which Hackatime time is pulled: before the evening nudge, before the day closes,
+  # and after it closes, so time tracked in the last hour counts before the first recount of the new day.
+  HACKATIME_SYNC_HOURS = [ 0, 18, 23 ].freeze
 
   def perform
     User.in_good_standing.where(aged_out: false)

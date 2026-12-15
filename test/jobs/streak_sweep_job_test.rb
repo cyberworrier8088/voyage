@@ -83,6 +83,31 @@ class StreakSweepJobTest < ActiveSupport::TestCase
     assert_not_requested stats
   end
 
+  test "time tracked after the 23:00 pull is fetched just after midnight" do
+    Setting.current.update!(default_hackatime_start_on: nil)
+    stats = stub_hackatime_ai_seconds(2.hours.to_i)
+    noon = Time.find_zone("Europe/London").now.change(hour: 12)
+    user = nil
+
+    travel_to(noon) do
+      user = connected_user(time_zone: "Europe/London", hackatime_start_on: Date.current - 1,
+                            hackatime_token_expires_at: 2.days.from_now)
+      create_project(user: user, hackatime_names: [ "boat" ])
+      ActivityDay.record!(user: user, on: user.today - 1, seconds: 2.hours.to_i)
+      ActivityDay.record!(user: user, on: user.today, seconds: 5.minutes.to_i)
+      Streaks::Recount.call(user)
+    end
+
+    travel_to((noon + 1.day).change(hour: 0, min: 5)) do
+      assert_empty categories_from { StreakSweepJob.perform_now }
+
+      yesterday = user.activity_days.find_by!(on: user.today - 1)
+      assert_equal 2.hours.to_i, yesterday.seconds
+      assert yesterday.day_tracked?
+    end
+    assert_requested stats, at_least_times: 1
+  end
+
   test "hackatime is not asked outside the sync hours" do
     hours = stub_hackatime_ai_seconds(2.hours.to_i)
 
