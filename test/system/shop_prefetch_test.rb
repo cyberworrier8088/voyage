@@ -11,10 +11,12 @@ class ShopPrefetchSystemTest < ApplicationSystemTestCase
     sign_in_as(create_user(shop_region: "usa"))
 
     visit shop_path(region: "usa")
+    find(".dock a", text: "Map").hover
     find(".dock a", text: "Feed").hover
+    assert eventually { fetched("/feed") == 1 }, "the hovered dock link was not prefetched"
     find(".shop-card", text: item.name).hover
     assert eventually { fetched("/shop/items/#{item.id}") == 1 }, "the hovered card was not prefetched"
-    assert_equal 0, fetched("/feed")
+    assert_equal 0, fetched("/home")
 
     find(".shop-card", text: item.name).click
     assert_selector "h1", text: item.name

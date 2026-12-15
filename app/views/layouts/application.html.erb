@@ -12,9 +12,6 @@
     <%= sound_meta_tags %>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-    <%# A page that sets :prefetch_links gets hover prefetch only on links marked data-turbo-prefetch="true". %>
-    <% unless content_for?(:prefetch_links) %><meta name="turbo-prefetch" content="false"><% end %>
-
     <%= yield :head %>
 
     <% if content_for?(:open_graph) %>
@@ -44,7 +41,8 @@
   </head>
 
   <%# On <body>, not <html>: Turbo's cached snapshots keep only the body. %>
-  <body class="antialiased" data-cursors <%= tag.attributes(data: { theme_forced: content_for(:forced_theme), turbo_prefetch: (false if content_for?(:prefetch_links)) }) %>
+  <%# Hover prefetch is off for every link except those marked data-turbo-prefetch="true". %>
+  <body class="antialiased" data-cursors data-turbo-prefetch="false" <%= tag.attributes(data: { theme_forced: content_for(:forced_theme) }) %>
         <%= tag.attributes(data: { controller: "heartbeat", heartbeat_url_value: heartbeat_path }) if signed_in? && !impersonating? %>>
     <a href="#main" class="skip-link">Skip to content</a>
     <%= render "layouts/background_pattern" unless landing? %>

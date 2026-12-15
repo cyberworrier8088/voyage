@@ -1,6 +1,4 @@
 <% content_for :title, "Shop · #{Keep::NAME}" %>
-<% content_for :prefetch_links, "true" %>
-
 <div class="shop-screen">
   <% categories = @items.group_by(&:kind) %>
 

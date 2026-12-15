@@ -140,8 +140,11 @@ module Ui
       [ "dock__item", "dock__item--#{link.key}", ("is-here" if link.active) ].compact.join(" ")
     end
 
+    # Pages whose GET changes nothing and is cheap to render. The map is neither.
+    PREFETCHED_DOCK_LINKS = %i[projects shop inventory feed guides].freeze
+
     def dock_item_data(link)
-      data = { dock_target: "item" }
+      data = { dock_target: "item", turbo_prefetch: (true if PREFETCHED_DOCK_LINKS.include?(link.key)) }.compact
       return data unless on_home? && link.key == :map
 
       data.merge(page: link.key, action: "dock#map")
