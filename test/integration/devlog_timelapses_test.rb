@@ -140,7 +140,8 @@ class DevlogTimelapsesTest < ActionDispatch::IntegrationTest
   test "editing keeps timelapses unless the picker sent a new list" do
     devlog = create_devlog(@project)
     attach(devlog, "tl-ok")
-    stub_mine([ lapse_row("tl-ok", "Encoder wiring") ])
+    @user.update!(hackatime_start_on: Date.current)
+    stub_mine([ lapse_row("tl-ok", "Encoder wiring", at: 3.days.ago) ])
 
     get project_lapse_timelapses_path(@project, devlog_id: devlog.id, selected: [ "tl-ok" ])
     assert_select "input[value='tl-ok'][checked]:not([disabled])"
