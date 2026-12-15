@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_094000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_113020) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1185,6 +1185,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_094000) do
     t.datetime "updated_at", null: false
     t.jsonb "upgrades", default: [], null: false
     t.bigint "user_id", null: false
+    t.datetime "clicks_claimed_at"
     t.index ["lifetime"], name: "index_tbh_games_on_lifetime", order: :desc
     t.index ["user_id"], name: "index_tbh_games_on_user_id", unique: true
   end

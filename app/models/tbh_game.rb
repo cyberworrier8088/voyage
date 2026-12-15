@@ -95,14 +95,15 @@ class TbhGame < ApplicationRecord
 
   # Pays the passive income since the last sync and the clicks made meanwhile, and returns what
   # the passive income came to so the page can say what came in while the person was away.
-  def sync!(clicks, now: Time.current)
+  # The heartbeat passes claim: false so its sync doesn't shorten the next click sync's allowance.
+  def sync!(clicks, now: Time.current, claim: true)
     elapsed = synced_at ? (now - synced_at).clamp(0, OFFLINE_CAP) : 0
     passive = rate * elapsed * (elapsed > PRESENT_GAP ? AWAY_SHARE : 1)
     earn(passive)
-    claimable = ([ elapsed, CLICK_WINDOW ].min * CLICKS_PER_SECOND).ceil + CLICK_SLACK
-    clicks = clicks.to_i.clamp(0, claimable)
+    clicks = claim ? clicks.to_i.clamp(0, claimable_clicks(now)) : 0
     self.manual_clicks += clicks
     earn(click_power * clicks)
+    self.clicks_claimed_at = now if claim
     self.synced_at = now
     save! if clicks.positive? || passive.positive? || synced_at_was.nil?
     Settlement.new(seconds: elapsed.to_i, passive: passive)
@@ -142,6 +143,12 @@ class TbhGame < ApplicationRecord
   end
 
   private
+
+  def claimable_clicks(now)
+    claimed_at = clicks_claimed_at || synced_at
+    window = claimed_at ? (now - claimed_at).clamp(0, CLICK_WINDOW) : 0
+    (window * CLICKS_PER_SECOND).ceil + CLICK_SLACK
+  end
 
   def earn(amount)
     self.bank += amount
