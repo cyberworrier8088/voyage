@@ -140,7 +140,7 @@ module Ui
       [ "dock__item", "dock__item--#{link.key}", ("is-here" if link.active) ].compact.join(" ")
     end
 
-    # Pages whose GET changes nothing and is cheap to render. The map is neither.
+    # Pages whose GET changes nothing. The map's GET deletes the one-time first_unlock cookie.
     PREFETCHED_DOCK_LINKS = %i[projects shop inventory feed guides].freeze
 
     def dock_item_data(link)
