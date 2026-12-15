@@ -48,6 +48,23 @@ class StillFramesTest < ApplicationSystemTestCase
     assert_selector "body > #from-r2", visible: :all
     screenshot "reduced-animation/gif-still"
 
+    # A GIF that has not finished loading is hidden, not left playing, until its still can be drawn.
+    page.execute_script(<<~JS)
+      const img = document.createElement("img")
+      img.id = "not-loaded-yet"
+      img.loading = "lazy"
+      img.style.cssText = "display: block; margin-top: 300vh"
+      img.src = "/emotes/yay.gif?v=4"
+      document.body.append(img)
+    JS
+    assert_selector "body > #not-loaded-yet[data-still-frame-pending]", visible: :all
+    assert_equal "hidden", page.evaluate_script("getComputedStyle(document.getElementById('not-loaded-yet')).visibility")
+    page.execute_script("document.getElementById('not-loaded-yet').scrollIntoView()")
+    assert_selector "canvas[data-still-frame] > #not-loaded-yet:not([data-still-frame-pending])", visible: :all
+    add_image "broken", "/emotes/missing.gif"
+    assert_selector "body > #broken:not([data-still-frame-pending])", visible: :all
+    page.execute_script("window.scrollTo(0, 0)")
+
     page.execute_script("Turbo.visit(arguments[0])", projects_path)
     assert_no_selector ".devlog-media"
     page.go_back
@@ -70,6 +87,9 @@ class StillFramesTest < ApplicationSystemTestCase
     set_reduced_animation false
     assert_selector ".devlog-media > img[src$='yay.gif']"
     assert_no_selector "canvas[data-still-frame]"
+    # A page restored from Turbo's cache can still carry the attribute after the mode is switched off.
+    page.execute_script("document.querySelector('.devlog-media > img').setAttribute('data-still-frame-pending', '')")
+    assert_equal "visible", page.evaluate_script("getComputedStyle(document.querySelector('.devlog-media > img')).visibility")
     assert_equal playing_box, box(".devlog-media > img")
   end
 

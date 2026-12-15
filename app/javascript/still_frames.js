@@ -102,8 +102,16 @@ function freezable(img) {
   return showsGif(img) && !img.hidden && !playing && !img.parentElement?.matches(STILL)
 }
 
+// A GIF plays while its file is still arriving, and its still can only be drawn once the whole file is here.
+// CSS hides the img until then. A file that fails to load counts as complete.
+function hideWhileLoading(img) {
+  const playing = "stillFramePlaying" in img.dataset
+  img.toggleAttribute("data-still-frame-pending", GIF_URL.test(img.src) && !img.complete && !playing)
+}
+
 // A canvas missing from drawnSources is a clone from Turbo's page cache, which has no bitmap.
 function update(img) {
+  hideWhileLoading(img)
   const canvas = img.parentElement?.matches(STILL) ? img.parentElement : null
   if (canvas && !frozenCorrectly(canvas)) unfreeze(canvas)
   if (freezable(img)) freeze(img)
@@ -140,7 +148,11 @@ function sync() {
     if (!on || !frozenCorrectly(canvas)) unfreeze(canvas)
   })
 
-  if (on) Array.from(document.images).filter(freezable).forEach(freeze)
+  if (on) {
+    Array.from(document.images).forEach(update)
+  } else {
+    document.querySelectorAll("img[data-still-frame-pending]").forEach((img) => img.removeAttribute("data-still-frame-pending"))
+  }
 
   if (on === observing) return
   observing = on
@@ -151,10 +163,12 @@ function sync() {
   }
 }
 
-// load does not bubble, so it is only seen in the capture phase.
-document.addEventListener("load", ({ target }) => {
+// load and error do not bubble, so they are only seen in the capture phase.
+const loaded = ({ target }) => {
   if (observing && target instanceof HTMLImageElement) update(target)
-}, true)
+}
+document.addEventListener("load", loaded, true)
+document.addEventListener("error", loaded, true)
 document.addEventListener("click", ({ target }) => {
   if (target instanceof Element && target.matches(PLAYABLE)) play(target)
 })
