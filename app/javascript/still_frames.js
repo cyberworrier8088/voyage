@@ -2,6 +2,9 @@ import { SETTINGS, SETTINGS_CHANGED, chosen, reducedMotion } from "settings"
 
 const GIF_URL = /^data:image\/gif|\.gif(?:[?#]|$)/i
 const STILL = "canvas[data-still-frame]"
+const PLAYABLE = `${STILL}[role="button"]`
+// A still inside a link or button leaves the click to that control.
+const INSIDE_CONTROL = "a, button, [role='button'], label, summary"
 const drawnSources = new WeakMap()
 const observer = new MutationObserver(sync)
 let observing = false
@@ -25,7 +28,12 @@ function freeze(img) {
   canvas.className = img.className
   canvas.style.cssText = img.style.cssText
   canvas.dataset.stillFrame = ""
-  if (img.alt) {
+  if (!img.closest(INSIDE_CONTROL)) {
+    drawPlayMark(canvas)
+    canvas.tabIndex = 0
+    canvas.setAttribute("role", "button")
+    canvas.setAttribute("aria-label", img.alt ? `Play GIF: ${img.alt}` : "Play GIF")
+  } else if (img.alt) {
     canvas.setAttribute("role", "img")
     canvas.setAttribute("aria-label", img.alt)
   } else {
@@ -35,6 +43,38 @@ function freeze(img) {
   img.replaceWith(canvas)
   // Inside the canvas the img is not rendered, but it keeps its listeners, and its siblings keep their positions.
   canvas.append(img)
+}
+
+// Drawn into the bitmap: a canvas has no pseudo-elements, and a wrapper would change the sibling order CSS relies on.
+function drawPlayMark(canvas) {
+  const context = canvas.getContext("2d")
+  const colors = getComputedStyle(document.documentElement)
+  const x = canvas.width / 2
+  const y = canvas.height / 2
+  const radius = Math.max(10, Math.min(canvas.width, canvas.height) * 0.13)
+
+  context.globalAlpha = 0.8
+  context.fillStyle = colors.getPropertyValue("--color-ink-900") || "#000"
+  context.beginPath()
+  context.arc(x, y, radius, 0, Math.PI * 2)
+  context.fill()
+
+  context.globalAlpha = 1
+  context.fillStyle = colors.getPropertyValue("--color-paper-50") || "#fff"
+  context.beginPath()
+  context.moveTo(x - radius * 0.3, y - radius * 0.45)
+  context.lineTo(x + radius * 0.5, y)
+  context.lineTo(x - radius * 0.3, y + radius * 0.45)
+  context.closePath()
+  context.fill()
+}
+
+function play(canvas) {
+  const img = canvas.querySelector("img")
+  if (!img) return
+
+  img.dataset.stillFramePlaying = ""
+  unfreeze(canvas)
 }
 
 function unfreeze(canvas) {
@@ -55,7 +95,8 @@ function sync() {
 
   if (on) {
     Array.from(document.images).forEach((img) => {
-      if (showsGif(img) && !img.hidden && !img.parentElement?.matches(STILL)) freeze(img)
+      const playing = "stillFramePlaying" in img.dataset
+      if (showsGif(img) && !img.hidden && !playing && !img.parentElement?.matches(STILL)) freeze(img)
     })
   }
 
@@ -72,6 +113,16 @@ function sync() {
 document.addEventListener("load", ({ target }) => {
   if (observing && target instanceof HTMLImageElement) sync()
 }, true)
+document.addEventListener("click", ({ target }) => {
+  if (target instanceof Element && target.matches(PLAYABLE)) play(target)
+})
+document.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" && event.key !== " ") return
+  if (!(event.target instanceof Element) || !event.target.matches(PLAYABLE)) return
+
+  event.preventDefault()
+  play(event.target)
+})
 window.addEventListener(SETTINGS_CHANGED, sync)
 window.matchMedia?.("(prefers-reduced-motion: reduce)").addEventListener("change", sync)
 sync()

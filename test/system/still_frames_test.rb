@@ -22,7 +22,8 @@ class StillFramesTest < ApplicationSystemTestCase
 
     set_reduced_animation true
     assert_selector STILL
-    assert_selector "#{STILL}[role='img'][aria-label='Attached to this devlog'] > img[src$='yay.gif']", visible: :all
+    assert_selector "#{STILL}[role='button'][aria-label='Play GIF: Attached to this devlog'] > img[src$='yay.gif']",
+                    visible: :all
     assert_no_selector ".devlog-media > img"
     assert drawn?(STILL), "the still frame is blank"
     assert_equal playing_box, box(STILL)
@@ -31,7 +32,9 @@ class StillFramesTest < ApplicationSystemTestCase
     add_image "from-r2", "#{rails_service_blob_path(@devlog.media.sole.blob.signed_id, 'media')}#.gif"
     add_image "from-query", "/emotes/yay.gif?v=2"
     add_image "not-a-gif", "/emotes/upvote.png"
-    assert_selector "canvas[data-still-frame][aria-hidden='true'] > #from-r2", visible: :all
+    add_image "in-a-link", "/emotes/yay.gif?v=3", inside: "a"
+    assert_selector "canvas[data-still-frame][aria-label='Play GIF'] > #from-r2", visible: :all
+    assert_selector "a > canvas[data-still-frame][aria-hidden='true'] > #in-a-link", visible: :all
     assert_selector "canvas[data-still-frame] > #from-query", visible: :all
     assert_selector "body > #not-a-gif"
     assert drawn?("canvas:has(> #from-r2)"), "the still frame of the R2-style URL is blank"
@@ -48,6 +51,14 @@ class StillFramesTest < ApplicationSystemTestCase
     assert_selector STILL
     assert drawn?(STILL), "the still frame is blank after a restore from the Turbo page cache"
 
+    find(STILL).click
+    assert_selector ".devlog-media > img[src$='yay.gif']"
+    set_reduced_animation true
+    assert_selector ".devlog-media > img[src$='yay.gif']"
+    assert_no_selector STILL
+    page.refresh
+    assert_selector STILL
+
     set_reduced_animation false
     assert_selector ".devlog-media > img[src$='yay.gif']"
     assert_no_selector "canvas[data-still-frame]"
@@ -63,13 +74,14 @@ class StillFramesTest < ApplicationSystemTestCase
     JS
   end
 
-  def add_image(id, src)
-    page.execute_script(<<~JS, id, src)
+  def add_image(id, src, inside: nil)
+    page.execute_script(<<~JS, id, src, inside)
       const img = document.createElement("img")
       img.id = arguments[0]
       img.alt = ""
       img.src = arguments[1]
-      document.body.append(img)
+      const parent = arguments[2] ? document.body.appendChild(document.createElement(arguments[2])) : document.body
+      parent.append(img)
     JS
   end
 
