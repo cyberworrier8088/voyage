@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { reducedMotion } from "settings"
 
 // Matches the width where the region panel stops sitting beside the map.
 const NARROW = "(width < 64rem)"
@@ -278,7 +279,7 @@ export default class extends Controller {
   async mount(region) {
     const worker = import.meta.resolve("island_engine")
     const { mount, canRun } = await import("island_engine")
-    if (!canRun()) {
+    if (!canRun() || reducedMotion()) {
       this.unavailable = true
       return null
     }

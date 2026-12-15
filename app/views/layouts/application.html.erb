@@ -28,6 +28,7 @@
     <%= javascript_tag nonce: true do %>
       try { var reduced = localStorage.getItem("keep:reduced-animation"); if (reduced !== null && reduced !== "off") document.documentElement.setAttribute("data-reduced-animation", ""); } catch (e) {}
     <% end %>
+    <meta name="animated-images" content="<%= AnimatedImages.paths.to_json %>">
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= yield :stylesheets %>
     <% %w[fredoka-latin.woff2 balsamiq-sans-bold-latin.woff2].each do |font| %>

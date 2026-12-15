@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { reducedMotion } from "settings"
 
 // Matches the hatch fade's delay plus duration in application.css.
 const OPENING_MS = 1800
@@ -64,7 +65,7 @@ export default class extends Controller {
   }
 
   get reducedMotion() {
-    return matchMedia("(prefers-reduced-motion: reduce)").matches
+    return reducedMotion()
   }
 
   read(key) {
