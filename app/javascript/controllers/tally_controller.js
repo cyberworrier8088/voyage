@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { reducedMotion } from "settings"
 
 export default class extends Controller {
   static targets = ["count"]
@@ -44,7 +45,7 @@ export default class extends Controller {
   }
 
   get #reducedMotion() {
-    return window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    return reducedMotion()
   }
 
   #countUp(from, to) {

@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { reducedMotion } from "settings"
 
 const FULL = [0, 0, 1600, 1200]
 
@@ -29,7 +30,7 @@ export default class extends Controller {
   }
 
   get instant() {
-    return this.narrowQuery.matches || window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    return this.narrowQuery.matches || reducedMotion()
   }
 
   map(animate = true) {

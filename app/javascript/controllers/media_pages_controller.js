@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { reducedMotion } from "settings"
 
 const DRAG_THRESHOLD = 6
 const PAGE_FRACTION = 0.15
@@ -73,8 +74,7 @@ export default class extends Controller {
     const page = this.#pages()[index]
     if (!page) return
 
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    this.trackTarget.scrollTo({ left: page.offsetLeft - this.#pages()[0].offsetLeft, behavior: reduce ? "auto" : "smooth" })
+    this.trackTarget.scrollTo({ left: page.offsetLeft - this.#pages()[0].offsetLeft, behavior: reducedMotion() ? "auto" : "smooth" })
     this.#mark(index)
   }
 

@@ -11,9 +11,24 @@ const drawnSources = new WeakMap()
 const observer = new MutationObserver(syncChanged)
 let observing = false
 
+// Bundled WebP files that animate, listed by AnimatedImages. An uploaded animated WebP is not known and keeps playing.
+let bundledPaths = null
+
+function bundledAnimation(img) {
+  if (!/\.webp(?:[?#]|$)/i.test(img.src)) return false
+
+  const listed = document.querySelector("meta[name='animated-images']")?.content
+  if (listed) bundledPaths ??= new Set(JSON.parse(listed))
+  return bundledPaths?.has(new URL(img.src, location.href).pathname) ?? false
+}
+
+function animates(img) {
+  return GIF_URL.test(img.src) || bundledAnimation(img)
+}
+
 // After a src change, currentSrc and the decoded image stay on the old file until the new one loads.
 function showsGif(img) {
-  return GIF_URL.test(img.src) && img.currentSrc === img.src && img.complete && img.naturalWidth > 0
+  return animates(img) && img.currentSrc === img.src && img.complete && img.naturalWidth > 0
 }
 
 // The canvas does not copy `hidden`, so an img hidden that way stays, or goes back to being, a plain img.
@@ -26,7 +41,7 @@ function frozenCorrectly(canvas) {
 function playable(img) {
   const box = img.getBoundingClientRect()
   const side = Math.min(box.width || img.naturalWidth, box.height || img.naturalHeight)
-  return side >= PLAYABLE_SIDE && !img.closest(INSIDE_CONTROL)
+  return side >= PLAYABLE_SIDE && !img.closest(INSIDE_CONTROL) && !bundledAnimation(img)
 }
 
 function freeze(img) {
@@ -106,7 +121,7 @@ function freezable(img) {
 // CSS hides the img until then. A file that fails to load counts as complete.
 function hideWhileLoading(img) {
   const playing = "stillFramePlaying" in img.dataset
-  img.toggleAttribute("data-still-frame-pending", GIF_URL.test(img.src) && !img.complete && !playing)
+  img.toggleAttribute("data-still-frame-pending", animates(img) && !img.complete && !playing)
 }
 
 // A canvas missing from drawnSources is a clone from Turbo's page cache, which has no bitmap.

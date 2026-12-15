@@ -93,7 +93,34 @@ class StillFramesTest < ApplicationSystemTestCase
     assert_equal playing_box, box(".devlog-media > img")
   end
 
+  # Ways it could fail: the animated WebP list misses a bundled file, the frozen WebP gets a play button,
+  # or the switch leaves CSS transitions and looping animations running.
+  test "reduced animation freezes bundled animated WebP and collapses CSS motion" do
+    assert_includes AnimatedImages.paths, "/figures/nova-talk.webp"
+    assert_not AnimatedImages.animated?(Rails.public_path.join("logo-480.webp"))
+
+    visit feed_path
+    assert_selector "img.pagedoll", visible: :all
+    assert_operator transition_seconds(".dock__item"), :>, 0.01
+
+    set_reduced_animation true
+    page.execute_script("document.querySelector('.pagedoll').scrollIntoView()")
+    assert_selector "canvas[data-still-frame].pagedoll:not([role='button']) > img", visible: :all
+    assert drawn?("canvas.pagedoll"), "the still frame is blank"
+    assert_operator transition_seconds(".dock__item"), :<, 0.001
+    assert_empty page.evaluate_script("document.getAnimations().filter((a) => a.playState === 'running').map((a) => a.animationName)")
+    screenshot "reduced-animation/webp-still"
+
+    set_reduced_animation false
+    assert_selector "img.pagedoll", visible: :all
+    assert_no_selector "canvas[data-still-frame]"
+  end
+
   private
+
+  def transition_seconds(selector)
+    page.evaluate_script("parseFloat(getComputedStyle(document.querySelector(arguments[0])).transitionDuration)", selector)
+  end
 
   def set_reduced_animation(on)
     page.execute_script(<<~JS, on ? "on" : "off")

@@ -73,8 +73,6 @@ export function sampleFrame(now) {
 
 // reduced-motion always wins: a switch can take motion away, never force it on.
 export function enabled(key) {
-  if (key === SETTINGS.transitions && chosen(SETTINGS.reduced)) return false
-
   return !reducedMotion() && chosen(key)
 }
 
@@ -102,8 +100,9 @@ export function setVolume(level) {
   choose(SETTINGS.sound, clamped > 0)
 }
 
+// The "Reduced animation" switch counts the same as the OS setting.
 export function reducedMotion() {
-  return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false
+  return chosen(SETTINGS.reduced) || (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false)
 }
 
 export const THEME_CHANGED = "keep:theme-changed"

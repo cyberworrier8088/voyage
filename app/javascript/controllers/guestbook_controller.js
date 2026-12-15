@@ -1,5 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { Turbo } from "@hotwired/turbo-rails"
+import { reducedMotion } from "settings"
 
 const DRAG_THRESHOLD = 4
 const KEY_ROTATE_STEP = 15
@@ -303,7 +304,7 @@ export default class extends Controller {
   }
 
   press(sticker) {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return
+    if (reducedMotion()) return
     sticker.classList.add("is-pressing")
     sticker.addEventListener("animationend", () => sticker.classList.remove("is-pressing"), { once: true })
   }
