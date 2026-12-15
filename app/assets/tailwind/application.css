@@ -6307,10 +6307,17 @@
   }
 
   .lapse-pick__blocker {
-    display: block;
-    margin-top: 0.15rem;
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    padding: 0.1rem 0.55rem;
+    border-radius: 999px;
     font-size: var(--text-xs);
-    color: var(--color-ink-700);
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--color-ink-900);
+    background-color: var(--color-paper-50);
   }
 
   .markdown-bar {
