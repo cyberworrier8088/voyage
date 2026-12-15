@@ -71,7 +71,7 @@ module Ui
       { target: ".shop-screen__top", title: "The shop", place: "bottom",
         body: "Welcome to the shop! Here you can buy prizes, merch, and goodies." },
       # Dropped when the shop shows no item with a gem price.
-      { target: ".shop-card--gemmed", title: "Gems", place: "right",
+      { target: ".shop-card--gemmed, .shop-row--gemmed", title: "Gems", place: "right",
         body: "Ooh, shiny! You can get gems {gem} from making high quality projects or completing Voyage campaigns." },
       { target: ".tutorial-stickers", title: "Buy stickers", place: "bottom", hold: true, pose: "cheer",
         body: "Your shipped project earned three coins, just enough for these stickers. Click 'buy stickers' to get them or skip it." }
@@ -81,8 +81,9 @@ module Ui
       { target: ".project-devlogs", title: "Devlogs", place: "left", pose: "up",
         body: "Devlogs are short entries for updates in your project! They're optional, but will help other Voyagers see what you're up to!" },
       { target: ".project-devlogs", title: "Devlogs", place: "left", pose: "crouch",
-        body: "You can post a devlog whenever you want! Every 4 hours of coding time it covers earns a coin, " \
-              "up to a max of #{Devlog::MAX_COINS} coins for an 8 hour devlog. Any leftover time counts towards your next devlog!" }
+        body: "You can post a devlog whenever you want! Every #{Devlog::SECONDS_PER_COIN / 3600} hours of coding time it covers earns a coin, " \
+              "up to a max of #{Devlog::MAX_COINS} coins for an #{Devlog::MAX_COINS * Devlog::SECONDS_PER_COIN / 3600} hour devlog. " \
+              "Any leftover time counts towards your next devlog!" }
     ].freeze
 
     SEEN_COLUMNS = { walkthrough: :tour_seen_at, devlog: :devlog_tour_seen_at }.freeze

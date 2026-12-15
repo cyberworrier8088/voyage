@@ -5,7 +5,7 @@ import { blip, preload, voice } from "sound"
 const EDGE = 8
 // A step body writes {gem} where the gem icon goes; one private-use character stands in for it so typing can't split it.
 const GEM = "{gem}"
-const GEM_MARK = ""
+const GEM_MARK = String.fromCharCode(0xE000)
 const clamp = (value, size, from, to) => Math.max(from + EDGE, Math.min(value, to - size - EDGE))
 
 export default class extends Controller {
@@ -266,6 +266,7 @@ export default class extends Controller {
     this.nextTarget.hidden = this.held
     if (this.hasSkipTarget) this.skipTarget.hidden = this.held
     this.element.classList.toggle("tour--open", this.open)
+    this.element.classList.toggle("tour--held", this.held)
     this.syncNext()
 
     const clean = this.place(step.place, box, this.avoid(step, box))
