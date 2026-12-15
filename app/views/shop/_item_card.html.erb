@@ -21,5 +21,8 @@
     <% end %>
   </span>
   <span class="shop-card__name"><%= item.name %></span>
+  <% if signed_in? && item.active? && item.hours_in(region).positive? %>
+    <span class="shop-hours">~<%= pluralize(item.hours_in(region), "hour") %></span>
+  <% end %>
   <%= render "shop/price_key", item: item, region: region, coins_held: coins_held, gems_held: gems_held %>
 <% end %>

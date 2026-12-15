@@ -11,5 +11,11 @@
   <% elsif item.featured? && item.active? && item.in_stock? %>
     <%= render Ui::BadgeComponent.new("Featured", tone: :gold) %>
   <% end %>
+  <% if signed_in? && item.active? && item.hours_in(region).positive? %>
+    <span class="shop-hours">
+      <span aria-hidden="true">~<%= item.hours_in(region) %>h</span>
+      <span class="sr-only">About <%= pluralize(item.hours_in(region), "hour") %></span>
+    </span>
+  <% end %>
   <%= render "shop/price_key", item: item, region: region, coins_held: coins_held, gems_held: gems_held %>
 <% end %>
