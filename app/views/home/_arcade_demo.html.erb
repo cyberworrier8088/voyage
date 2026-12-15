@@ -1,32 +1,57 @@
 <%# locals: (game:) %>
-<div class="arcade-demo arcade-demo--<%= game %>" aria-hidden="true">
-  <% case game %>
-  <% when "lights" %>
-    <% [ 2, 3, 2 ].each do |length| %>
-      <div class="arcade-demo__row">
-        <% length.times do %><span class="arcade-demo__lantern"></span><% end %>
-      </div>
-    <% end %>
-    <span class="arcade-demo__tap"></span>
-  <% when "crates" %>
-    <div class="arcade-demo__hold">
-      <span class="arcade-demo__crate arcade-demo__crate--falling"></span>
-      <span class="arcade-demo__crate arcade-demo__crate--stacked"></span>
-      <span class="arcade-demo__crate arcade-demo__crate--left"></span>
-      <span class="arcade-demo__crate arcade-demo__crate--right"></span>
-    </div>
-  <% when "tide" %>
-    <div class="arcade-demo__ceiling">
-      <% %w[green red red blue gold].each do |fill| %>
-        <span class="arcade-demo__bubble arcade-demo__bubble--<%= fill %>"></span>
+<% piece = ->(kind, extra = nil) { tag.span(tag.span(class: "sigil"), class: [ "arcade-demo__piece", extra ], data: { kind: kind }) } %>
+<div class="arcade-demo" aria-hidden="true">
+  <div class="arcade-demo__screen">
+    <div class="arcade-demo__scene arcade-demo__scene--<%= game %>">
+      <% case game %>
+      <% when "lights" %>
+        <%# The second lantern of the middle row is tapped; the last lantern of each row isn't touching it. %>
+        <% [ 3, 4, 3 ].each_with_index do |length, row| %>
+          <div class="arcade-demo__row">
+            <% length.times do |col| %>
+              <% flips = col < length - 1 %>
+              <span class="<%= class_names("arcade-demo__lantern", "arcade-demo__lantern--flips" => flips,
+                                           "arcade-demo__lantern--tapped" => row == 1 && col == 1) %>"><span class="arcade-demo__spiral"></span></span>
+            <% end %>
+          </div>
+        <% end %>
+      <% when "tide" %>
+        <span class="arcade-demo__ceiling"></span>
+        <div class="arcade-demo__row">
+          <% [ 0, 4, 3, 3, 1, 2 ].each { |kind| %><%= piece.(kind, ("arcade-demo__piece--popped" if kind == 3)) %><% } %>
+        </div>
+        <div class="arcade-demo__row arcade-demo__row--offset">
+          <% [ 2, 0, nil, 4, 1 ].each do |kind| %>
+            <%= kind ? piece.(kind) : tag.span(class: "arcade-demo__gap") %>
+          <% end %>
+        </div>
+        <span class="arcade-demo__aim"></span>
+        <span class="arcade-demo__line"></span>
+        <%= piece.(3, "arcade-demo__piece--shot") %>
+      <% when "crates" %>
+        <% 36.times do %><span class="arcade-demo__cell"></span><% end %>
+        <% { "sky" => [ [ 0, 5 ], [ 1, 5 ] ], "grape" => [ [ 4, 5 ], [ 5, 5 ], [ 5, 4 ] ], "blue" => [ [ 0, 4 ] ] }.each do |fill, cells| %>
+          <% cells.each do |x, y| %>
+            <span class="<%= class_names("arcade-demo__crate", "arcade-demo__crate--#{fill}", y == 5 ? "arcade-demo__crate--cleared" : "arcade-demo__crate--settles") %>"
+                  style="--x: <%= x %>; --y: <%= y %>"></span>
+          <% end %>
+        <% end %>
+        <% [ [ 2, 4 ], [ 3, 4 ], [ 2, 5 ], [ 3, 5 ] ].each do |x, y| %>
+          <span class="<%= class_names("arcade-demo__crate", "arcade-demo__crate--gold", "arcade-demo__crate--falls",
+                                       y == 5 ? "arcade-demo__crate--cleared" : "arcade-demo__crate--settles") %>"
+                style="--x: <%= x %>; --y: <%= y %>"></span>
+        <% end %>
+      <% when "market" %>
+        <% [ [ 1, 4, 2, 0, 3 ], [ 2, 2, 4, 0, 3 ], [ 0, 3, 1, 4, 1 ] ].each_with_index do |kinds, row| %>
+          <% kinds.each_with_index do |kind, col| %>
+            <% role = if col == 2 && row == 0 then "arcade-demo__piece--down arcade-demo__piece--sold"
+                      elsif col == 2 && row == 1 then "arcade-demo__piece--up"
+                      elsif row == 1 && col < 2 then "arcade-demo__piece--sold"
+                      end %>
+            <%= piece.(kind, role) %>
+          <% end %>
+        <% end %>
       <% end %>
-      <span class="arcade-demo__bubble arcade-demo__bubble--red arcade-demo__bubble--shot"></span>
     </div>
-  <% when "market" %>
-    <div class="arcade-demo__stall">
-      <% %w[gold gold red gold].each_with_index do |fill, index| %>
-        <span class="arcade-demo__ware arcade-demo__ware--<%= fill %>" data-slot="<%= index %>"></span>
-      <% end %>
-    </div>
-  <% end %>
+  </div>
 </div>
