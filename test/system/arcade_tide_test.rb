@@ -21,6 +21,7 @@ module ArcadeTideSteps
     visit "/map/arcade"
     assert_selector ".map-panel[data-region=arcade]", visible: :visible
     click_on "Tide Pop"
+    click_on "Play"
     new_run
   end
 
@@ -76,7 +77,7 @@ class ArcadeTideSystemTest < ApplicationSystemTestCase
 
       play(WINNING_SHOTS.drop(8))
       assert_selector ".arcade-tide .tide__result", text: "Popped 70 bubbles."
-      assert_selector ".arcade__game[data-game=tide] [data-field=best]", text: "800"
+      assert_selector ".arcade__game[data-game=tide] [data-field=best]", visible: :all, text: "800"
       screenshot "arcade/tide-1440-won"
       assert_equal [ [ 800, true, 27 ] ], @player.arcade_runs.where(game: "tide").pluck(:score, :won, :moves)
 
@@ -86,7 +87,7 @@ class ArcadeTideSystemTest < ApplicationSystemTestCase
       assert_selector ".arcade-tide .tide__result", text: "The tide came in."
       screenshot "arcade/tide-1440-lost"
       assert eventually { @player.arcade_runs.where(game: "tide", won: false).exists? }
-      assert_selector ".arcade__game[data-game=tide] [data-field=best]", text: "800"
+      assert_selector ".arcade__game[data-game=tide] [data-field=best]", visible: :all, text: "800"
 
       click_on "Games"
       assert_selector ".arcade__tile[data-game=tide] [data-field=best]", text: "Best 800"

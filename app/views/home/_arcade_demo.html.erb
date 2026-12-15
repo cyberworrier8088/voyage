@@ -1,0 +1,32 @@
+<%# locals: (game:) %>
+<div class="arcade-demo arcade-demo--<%= game %>" aria-hidden="true">
+  <% case game %>
+  <% when "lights" %>
+    <% [ 2, 3, 2 ].each do |length| %>
+      <div class="arcade-demo__row">
+        <% length.times do %><span class="arcade-demo__lantern"></span><% end %>
+      </div>
+    <% end %>
+    <span class="arcade-demo__tap"></span>
+  <% when "crates" %>
+    <div class="arcade-demo__hold">
+      <span class="arcade-demo__crate arcade-demo__crate--falling"></span>
+      <span class="arcade-demo__crate arcade-demo__crate--stacked"></span>
+      <span class="arcade-demo__crate arcade-demo__crate--left"></span>
+      <span class="arcade-demo__crate arcade-demo__crate--right"></span>
+    </div>
+  <% when "tide" %>
+    <div class="arcade-demo__ceiling">
+      <% %w[green red red blue gold].each do |fill| %>
+        <span class="arcade-demo__bubble arcade-demo__bubble--<%= fill %>"></span>
+      <% end %>
+      <span class="arcade-demo__bubble arcade-demo__bubble--red arcade-demo__bubble--shot"></span>
+    </div>
+  <% when "market" %>
+    <div class="arcade-demo__stall">
+      <% %w[gold gold red gold].each_with_index do |fill, index| %>
+        <span class="arcade-demo__ware arcade-demo__ware--<%= fill %>" data-slot="<%= index %>"></span>
+      <% end %>
+    </div>
+  <% end %>
+</div>

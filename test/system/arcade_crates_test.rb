@@ -28,6 +28,7 @@ module CratesSteps
   def open_crates
     visit "/map/arcade"
     click_on "Crate Hold"
+    click_on "Play"
     assert_selector ".arcade-crates .crates__side [data-field=rows]", text: "0"
     assert_selector ".arcade-crates:focus"
     find(".arcade-crates")
@@ -80,7 +81,7 @@ class ArcadeCratesSystemTest < ApplicationSystemTestCase
     sleep 1.5
     drop_until_full(-> { board.send_keys(:space) })
     assert_selector ".crates__end", text: "Cleared 3 rows."
-    assert_selector ".arcade__game[data-game=crates] [data-field=best]", text: "3 rows"
+    assert_selector ".arcade__game[data-game=crates] [data-field=best]", visible: :all, text: "3 rows"
     run = @player.arcade_runs.sole
     assert_equal [ "crates", 3, false ], [ run.game, run.score, run.won ]
 
@@ -119,7 +120,7 @@ class ArcadeCratesMobileSystemTest < ApplicationSystemTestCase
 
     drop_until_full(-> { find_button("Drop").click })
     assert_selector ".crates__end", text: "Cleared 0 rows."
-    assert_selector ".arcade__game[data-game=crates] [data-field=best]", text: "0 rows"
+    assert_selector ".arcade__game[data-game=crates] [data-field=best]", visible: :all, text: "0 rows"
     assert_equal 0, @player.arcade_runs.sole.score
 
     dark_theme

@@ -23,28 +23,41 @@
              aria-labelledby="arcade-title-<%= key %>" hidden>
       <%= render Ui::BackLinkComponent.new(href: map_region_path("arcade"), label: "Games", data: { action: "arcade#back" }) %>
       <h3 id="arcade-title-<%= key %>" class="arcade__title"><%= tile[:name] %></h3>
-      <% if game[:variants].present? %>
-        <div class="tabs arcade__sizes" role="group" aria-label="Board size">
-          <% game[:variants].each do |variant| %>
-            <% record = best[[ key, variant ]] %>
-            <button type="button" class="tab" data-variant="<%= variant %>" aria-pressed="false"
-                    data-action="arcade#resize" data-arcade-variant-param="<%= variant %>">
-              <span class="arcade__size-name"><%= variant.capitalize %></span>
-              <span class="arcade__size-best tally" data-field="best"><%= arcade_score(key, record.score) if record %></span>
-            </button>
-          <% end %>
-        </div>
-      <% else %>
-        <% record = best[[ key, nil ]] %>
-        <p class="arcade__record" data-variant="" <%= "hidden" unless record %>>
-          Best <b class="tally" data-field="best"><%= arcade_score(key, record.score) if record %></b>
-        </p>
-      <% end %>
-      <div class="arcade__keys">
-        <%= render Ui::ButtonComponent.new(:primary, label: "Resume", data: { arcade_target: "resume", action: "arcade#resume" }, hidden: true) %>
-        <%= render Ui::ButtonComponent.new(:primary, label: tile[:restart], data: { arcade_target: "restart", action: "arcade#restart" }) %>
+      <%= render Ui::ButtonComponent.new(:secondary, label: tile[:restart], hidden: true,
+            data: { arcade_target: "restart", action: "arcade#restart" }) %>
+      <div class="arcade__intro" data-arcade-target="intro">
+        <%= render "home/arcade_demo", game: key %>
+        <p><%= tile[:lore] %></p>
+        <p class="arcade__how"><%= tile[:how] %></p>
+        <% if game[:variants].present? %>
+          <div class="tabs arcade__sizes" role="group" aria-label="Board size">
+            <% game[:variants].each_with_index do |variant, index| %>
+              <% record = best[[ key, variant ]] %>
+              <button type="button" class="<%= class_names("tab", "is-current" => index.zero?) %>" data-variant="<%= variant %>"
+                      aria-pressed="<%= index.zero? %>" data-action="arcade#resize" data-arcade-variant-param="<%= variant %>">
+                <span class="arcade__size-name"><%= variant.capitalize %></span>
+                <span class="arcade__size-best tally" data-field="best"><%= arcade_score(key, record.score) if record %></span>
+              </button>
+            <% end %>
+          </div>
+        <% else %>
+          <% record = best[[ key, nil ]] %>
+          <p class="arcade__record" data-variant="" <%= "hidden" unless record %>>
+            Best <b class="tally" data-field="best"><%= arcade_score(key, record.score) if record %></b>
+          </p>
+        <% end %>
+        <%= render Ui::ButtonComponent.new(:primary, label: "Play", data: { arcade_target: "start", action: "arcade#start" }) %>
       </div>
     </section>
+  <% end %>
+
+  <%= render Ui::DialogComponent.new(id: "arcade-end-run", title: "End this run?", panel_class: "space-y-4",
+        data: { arcade_target: "confirm", action: "close->arcade#dismissed" }) do %>
+    <p class="text-sm text-ink-700">Your progress won't be saved.</p>
+    <div class="flex flex-wrap gap-3">
+      <%= render Ui::ButtonComponent.new(:primary, label: "End run", data: { action: "arcade#end" }) %>
+      <%= render Ui::ButtonComponent.new(:ghost, label: "Keep playing", data: { action: "modal#close" }) %>
+    </div>
   <% end %>
 
   <div class="arcade-stage" data-arcade-target="stage" hidden

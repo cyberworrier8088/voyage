@@ -6,7 +6,8 @@ require_relative "../support/arcade_seeds"
 # The shell is tested with a stub game registered from the test, since each real game ships in its own phase.
 # Ways it could fail: the islet is covered or opens the wrong frame, the board lands under the panel, a tile
 # doesn't mount its game or start a run, Escape closes the islet instead of going back, focus is lost on the
-# way back, Resume is never offered, a finish is posted twice or not retried, or the best doesn't update.
+# way back, a run starts before Play is pressed, leaving a run with moves doesn't ask first or asks for one
+# without moves, a finish is posted twice or not retried, or the best doesn't update.
 module ArcadeSteps
   STUB_GAME = <<~JS
     const done = arguments[arguments.length - 1]
@@ -37,6 +38,8 @@ module ArcadeSteps
   def stub_games
     assert_equal true, page.evaluate_async_script(STUB_GAME)
   end
+
+  def mounts = page.evaluate_script("window.arcadeCalls.filter(([call]) => call === 'mount').length")
 
   def assert_framed(view_box)
     framed = eventually { page.evaluate_script("document.querySelector('.overview__stage-svg').getAttribute('viewBox')") == view_box }
@@ -90,34 +93,43 @@ class ArcadeSystemTest < ApplicationSystemTestCase
     stub_games
     click_on "Tide Pop"
     assert_selector ".arcade__game[data-game=tide] .arcade__title", text: "Tide Pop"
-    assert_button "New game", class: "key--primary"
+    assert_selector ".arcade__intro", text: "Mister Anchovy"
+    assert_no_button "New game"
+    assert focused?(".arcade__game[data-game=tide] [data-arcade-target=start]")
+    assert_equal 0, @player.arcade_plays.count, "a run starts only when Play is pressed"
+    screenshot "arcade/islet-1440-intro"
+
+    click_on "Play"
     assert eventually { page.evaluate_script("window.arcadeCalls.some(([call, draws]) => call === 'mount' && draws === 45)") }
     assert focused?(".arcade-board[data-game=tide]")
     assert_board_in_panel
     screenshot "arcade/islet-1440-game"
 
     board = find(".arcade-tide")
-    board.execute_script("this.dispatchEvent(new CustomEvent('arcade:change', { bubbles: true, detail: { state: { moved: 1 } } }))")
     board.send_keys(:escape)
-    assert_current_path "/map/arcade"
     assert_selector ".arcade__tile", count: 4
-    assert focused?(".arcade__tile[data-game=tide]"), "focus returns to the tile"
-    assert_includes page.evaluate_script("window.arcadeCalls.map(([call]) => call)"), "pause"
+    assert focused?(".arcade__tile[data-game=tide]"), "a run with no moves ends without asking"
 
     click_on "Tide Pop"
-    assert_button "New game", class: "key--secondary"
-    click_on "Resume"
-    assert_no_button "Resume"
-    calls = page.evaluate_script("window.arcadeCalls")
-    assert_includes calls, [ "mount", calls.find { it[0] == "mount" }[1], { "moved" => 1 } ]
-    assert_equal [ "resume" ], calls.last
-
+    click_on "Play"
+    assert eventually { mounts == 2 }
     # ArcadePlay refuses shots faster than Arcade::Tide::MIN_MOVE_MS each.
     sleep TIDE_WIN["moves"].size * Arcade::Tide::MIN_MOVE_MS / 1000.0
     assert_operator page.evaluate_async_script(STEP_ALL, TIDE_WIN["moves"]), :>, 0
+
+    board.send_keys(:escape)
+    assert_selector "dialog[open]", text: "End this run?"
+    assert_equal [ "pause" ], page.evaluate_script("window.arcadeCalls").last
+    screenshot "arcade/islet-1440-end-run"
+    click_on "Keep playing"
+    assert_no_selector "dialog[open]"
+    assert_equal [ "resume" ], page.evaluate_script("window.arcadeCalls").last
+    assert focused?(".arcade-board[data-game=tide]")
+    assert_current_path "/map/arcade"
+
     detail = { moves: TIDE_WIN["moves"], score: 1, won: false }
     board.execute_script("this.dispatchEvent(new CustomEvent('arcade:finished', { bubbles: true, detail: arguments[0] }))", detail)
-    assert_selector ".arcade__game[data-game=tide] [data-field=best]", text: "730"
+    assert_selector ".arcade__game[data-game=tide] [data-field=best]", visible: :all, text: "730"
     assert_selector ".toast.toast--success", text: "+7 silver shells"
     screenshot "arcade/islet-1440-shells-toast"
     run = @player.arcade_runs.sole
@@ -125,7 +137,11 @@ class ArcadeSystemTest < ApplicationSystemTestCase
     assert_equal 7, @player.shells
 
     click_on "New game"
-    assert eventually { page.evaluate_script("window.arcadeCalls.filter(([call]) => call === 'mount').length") == 3 }
+    assert eventually { mounts == 3 }, "a finished run restarts without asking"
+    board.execute_script("this.dispatchEvent(new CustomEvent('arcade:change', { bubbles: true }))")
+    click_on "New game"
+    click_on "End run"
+    assert eventually { mounts == 4 }
     page.execute_script(<<~JS)
       window.finishAttempts = 0
       window.__realFetch = window.fetch
@@ -156,7 +172,8 @@ class ArcadeSystemTest < ApplicationSystemTestCase
       screenshot "arcade/islet-#{width}-list"
       stub_games
       click_on "Tide Pop"
-      assert_selector ".arcade__game[data-game=tide]", visible: :visible
+      click_on "Play"
+      assert_selector ".arcade-board[data-game=tide]", visible: :visible
       assert_board_in_panel
       screenshot "arcade/islet-#{width}-game"
     end
@@ -210,7 +227,9 @@ class ArcadeMobileSystemTest < ApplicationSystemTestCase
 
     stub_games
     click_on "Crate Hold"
-    assert_selector ".arcade__game[data-game=crates]", visible: :visible
+    screenshot "arcade/islet-390-intro"
+    click_on "Play"
+    assert_selector ".arcade-board[data-game=crates]", visible: :visible
     board = rect(".arcade-stage")
     card = rect(".map-panel[data-region=arcade] .map-panel__card")
     assert eventually { rect(".arcade-stage")["bottom"] <= rect(".dock")["top"] }, "the board is scrolled above the dock"

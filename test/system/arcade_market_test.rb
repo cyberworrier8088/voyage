@@ -66,8 +66,9 @@ module MarketSteps
   def open_market(seed)
     with_seed(seed) do
       click_on "Market Swap"
+      click_on "Play"
       assert_selector ".arcade-market .market__tile", count: 49
-      assert eventually { page.evaluate_script("!!sessionStorage.getItem('arcade:market')") }, "the run started"
+      assert_selector ".market [data-field=moves]", text: "18"
     end
   end
 
@@ -135,16 +136,15 @@ class ArcadeMarketSystemTest < ApplicationSystemTestCase
     rest.each { |from, to| click_swap(from, to) }
     assert_selector ".market__line", text: "Out of moves at 540."
     assert_equal run["board"].flatten, board_kinds
-    assert_selector ".arcade__game[data-game=market] [data-field=best]", text: "540"
+    assert_selector ".arcade__game[data-game=market] [data-field=best]", visible: :all, text: "540"
     assert_equal [ 540, 18, false ], @player.arcade_runs.sole.then { [ it.score, it.moves, it.won ] }
     screenshot "arcade/market-1440-lost"
 
     run = RUNS.fetch("win")
     with_seed(run["seed"]) do
       click_on "New game"
-      assert eventually { page.evaluate_script("!!sessionStorage.getItem('arcade:market')") }, "the next run started"
+      assert_selector ".market [data-field=moves]", text: "18"
     end
-    assert_selector ".market [data-field=moves]", text: "18"
     assert_no_selector ".market__line", text: "Out of moves"
     run["moves"].each_with_index do |(from, to), index|
       click_swap(from, to)
@@ -152,7 +152,7 @@ class ArcadeMarketSystemTest < ApplicationSystemTestCase
     end
     assert_selector ".market__line", text: "Out of moves at 2,010."
     assert_selector ".market__hud", text: "Target 1,500"
-    assert_selector ".arcade__game[data-game=market] [data-field=best]", text: "2,010"
+    assert_selector ".arcade__game[data-game=market] [data-field=best]", visible: :all, text: "2,010"
     assert_equal [ 2010, 21, true ], @player.arcade_runs.order(:id).last.then { [ it.score, it.moves, it.won ] }
 
     click_on "Games"

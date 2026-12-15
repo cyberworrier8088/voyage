@@ -36,25 +36,26 @@ module ArcadeLightsSteps
     base.teardown { unseed_arcade }
   end
 
-  def open_lights
+  def open_lights(size = "Small")
     visit "/map/arcade"
-    click_on "Harbor Lights"
-    click_on "Resume" if has_button?("Resume", wait: 2)
-    assert_selector ".arcade-lights .lights__lantern", minimum: 24
+    start_lights(size)
   end
 
-  def assert_size(label, count)
-    assert_selector ".arcade__sizes button[aria-pressed=true]", text: label
-    assert_selector ".lights__lantern", count: count
+  def start_lights(size)
+    click_on "Harbor Lights"
+    click_on size
+    assert_selector ".arcade__sizes button[aria-pressed=true]", text: size
+    click_on "Play"
+    assert_selector ".arcade-lights .lights__lantern", minimum: 24
   end
 
   def lantern(row, col)
     find(".lights__lantern[data-row='#{row}'][data-col='#{col}']")
   end
 
-  def go_dark
+  def go_dark(size = "Small")
     execute_script("document.cookie = 'theme=dark; path=/'")
-    open_lights
+    open_lights(size)
     assert_equal "dark", evaluate_script("document.documentElement.dataset.theme")
   end
 end
@@ -75,7 +76,7 @@ class ArcadeLightsSystemTest < ApplicationSystemTestCase
     open_lights
     assert_equal FIXTURE.slice("start", "par", "lit"), run_engine
 
-    assert_size "Small", 24
+    assert_selector ".lights__lantern", count: 24
     assert_equal [ "0", FIXTURE["par"].to_s ], all(".lights__counts dd").map(&:text)
     assert_equal FIXTURE["start"].flatten, all(".lights__lantern").map { it[:class].include?("is-lit") }
     assert_selector "button[aria-label='Row 2, lantern 5, dark']"
@@ -91,23 +92,30 @@ class ArcadeLightsSystemTest < ApplicationSystemTestCase
     assert_equal 1, all(".lights__lantern[tabindex='0']").size
     screenshot "arcade/lights-1440-light-play"
 
+    page.active_element.send_keys(:escape)
+    assert_selector "dialog[open]", text: "End this run?"
+    click_on "Keep playing"
+    assert_selector ".lights__lantern", count: 24
+
     FIXTURE["moves"].drop(1).each { |row, col| lantern(row, col).click }
     assert_selector ".lights__result", text: "Lit in 9 taps."
     assert_no_selector ".lights__lantern:not(.is-lit)"
-    assert_selector ".arcade__game[data-game=lights] [data-variant=small] [data-field=best]", text: "9 taps"
     screenshot "arcade/lights-1440-light-won"
     run = @player.arcade_runs.sole
     assert_equal [ "small", 9, true ], [ run.variant, run.score, run.won ]
 
-    click_on "Large"
-    assert_size "Large", 44
-    assert_no_selector ".lights__result", text: "Lit"
-
     click_on "Games"
     assert_selector ".arcade__tile[data-game=lights] [data-field=best]", text: "Best 9 taps"
+    click_on "Harbor Lights"
+    assert_selector ".arcade__sizes [data-variant=small] [data-field=best]", text: "9 taps"
+    screenshot "arcade/lights-1440-intro"
+    click_on "Games"
+    start_lights("Large")
+    assert_selector ".lights__lantern", count: 44
+    assert_no_selector ".lights__result", text: "Lit"
 
-    go_dark
-    assert_size "Large", 44
+    go_dark("Large")
+    assert_selector ".lights__lantern", count: 44
     dark = evaluate_script("getComputedStyle(document.querySelector('.lights__lantern:not(.is-lit)')).backgroundColor")
     assert_equal "rgb(60, 52, 76)", dark, "dark lanterns use paper-200 in dark mode"
     screenshot "arcade/lights-1440-dark"
