@@ -10,18 +10,18 @@ module Ui
         body: "Complete the villagers' campaigns solo or as a team. You'll be rewarded with accessories, merch and coins to spend in the shop!" },
 
       { target: ".home-book__cover, .journal-open", title: "Welcome to #{Keep::NAME}", place: "down", hold: true, await_journal: true, mirror: true,
-        body: "Open your Voyage journal to get started with your Voyage!" },
+        body: "Open your journal to see your quests and campaigns." },
 
       { target: "#home-book-spread", title: "Your journal", place: "right", pose: "right", mirror: true,
         body: "Welcome to your journal! Here you can see your quests, campaigns, and more." },
 
       { target: ".quests__task--first", title: "Your journal", place: "left", pose: "up", hold: true,
-        body: "Start your first quest by making your first project here!" }
+        body: "Start your first quest by making a project." }
     ].freeze
 
     FIRST_QUEST_STEP = {
       target: ".quests__task--lit", title: "Your journal", place: "left", pose: "up", hold: true,
-      body: "Start your first quest by making your first project here!"
+      body: "Start your first quest by making a project."
     }.freeze
 
     PROJECTS_STEPS = [
@@ -29,19 +29,19 @@ module Ui
         body: "This is the projects page! Here you can manage all of your projects." },
 
       { target: "a[href='/projects/new']", title: "The projects page", place: "bottom", hold: true, mirror: "true",
-        body: "Let's make a new practice project by clicking the button up here!" }
+        body: "Click here to make a practice project." }
     ].freeze
 
     FORM_STEPS = [
       { target: ".the-work", title: "Create your project", place: "bottom", pose: "down", mirror: true,
         require: [ "#project_title", "#project_description" ],
-        body: "First, add a name and description for your project. You can always change this later!" },
+        body: "Add a name and description. You can change them later." },
 
       { target: ".hackatime-connect", title: "Create your project", place: "left", open: true,
-        body: "Link a Hackatime project to track how long you've spent working on your project, or press Next to do it later." },
+        body: "Link a Hackatime project to track your time, or press Next to do it later." },
 
       { target: ".hackatime-list", title: "Create your project", place: "left", open: true,
-        body: "After you install Hackatime and start coding, your projects will show up in this list." },
+        body: "Your Hackatime projects show up here once you've started coding." },
 
       { target: ".project-save", title: "Create your project", place: "left", hold: true, pose: "sit-grumpy",
         body: "Press Create to make your first project!" }
@@ -51,16 +51,16 @@ module Ui
     TUTORIAL_FORM_STEPS = [
       { target: ".the-work", title: "Create your project", place: "bottom", pose: "down", mirror: true,
         require: [ "#project_title", "#project_description" ],
-        body: "First, add a name and description for your project. You can always change this later!" },
+        body: "Add a name and description. You can change them later." },
 
       { target: ".time-tracked", title: "Create your project", place: "left", open: true,
-        body: "Hackatime is a plugin that tracks the time you spend building your project. Connect it here, or press Next to do it later. It's optional!" },
+        body: "Hackatime tracks your coding time. Connect it here, or press Next to skip." },
 
       { target: ".hackatime-list", title: "Create your project", place: "left", open: true,
-        body: "Now choose a Hackatime project to track." },
+        body: "Pick a Hackatime project to track." },
 
       { target: ".project-save", title: "Create your project", place: "left", hold: true, pose: "sit-grumpy",
-        body: "Your first project is ready! Click the button below to create it." }
+        body: "Your project is ready! Click Create." }
     ].freeze
 
     TUTORIAL_SHOW_STEPS = [
@@ -68,7 +68,7 @@ module Ui
         body: "This is your project's page!" },
 
       { target: ".project-ship", title: "Your project", place: "bottom", hold: true,
-        body: "Now that it's finished, click the 'ship' button to finish your project." }
+        body: "Done building? Click Ship to finish your practice project." }
     ].freeze
 
     TUTORIAL_DONE_STEPS = [
@@ -77,20 +77,17 @@ module Ui
     ].freeze
 
     SHOP_STEPS = [
-      { target: ".shop-screen__top", title: "The shop", place: "bottom",
-        body: "Welcome to the shop! Here you can buy prizes, merch, and goodies." },
+      { target: ".shop-screen__top", title: "Gems", place: "bottom",
+        body: "Some prizes cost gems on top of coins. You earn them from high-quality projects and campaigns." },
       { target: ".tutorial-stickers", title: "Buy stickers", place: "bottom", hold: true, pose: "cheer",
-        body: "Your shipped project earned three coins, just enough for these stickers. Click 'buy stickers' to get them or skip it." }
+        body: "Your shipped project earned three coins, just enough for these stickers. Buy them, or skip." }
     ].freeze
 
     DEVLOG_STEPS = [
       { target: ".project-devlogs", title: "Devlogs", place: "left", pose: "up",
-        body: "Devlogs are short entries for updates in your project! They're optional, but will help other Voyagers see what you're up to!" },
-      { target: ".project-devlogs", title: "Devlogs", place: "left",
-        body: "You can post a devlog whenever you want! Every 4 hours of coding time it covers earns a coin. Any time left over counts toward your next devlog." },
+        body: "Devlogs are short project updates. They're optional, but each earns coins once your project's approved and passes the fraud check." },
       { target: ".project-devlogs", title: "Devlogs", place: "left", pose: "crouch",
-        body: "Each approved devlog earns 1 coin per 4 hours it covers, up to #{Devlog::MAX_COINS} coins. " \
-              "Time past 8 hours in one devlog earns nothing extra. You'll get the coins once your project's approved and passes the fraud check." }
+        body: "Every 4 hours a devlog covers earns 1 coin, up to #{Devlog::MAX_COINS}. Leftover time counts toward your next devlog." }
     ].freeze
 
     SEEN_COLUMNS = { walkthrough: :tour_seen_at, devlog: :devlog_tour_seen_at }.freeze
