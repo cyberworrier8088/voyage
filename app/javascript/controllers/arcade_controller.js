@@ -4,7 +4,7 @@ import { reducedMotion } from "settings"
 // The Fairgrounds panel and the shell every game runs in.
 //
 // A game is a Stimulus controller in controllers/<game>_controller.js. Its identifier is the board's
-// data-game-controller, and the board is the [data-game] element in home/_arcade_spot. Opening a tile
+// data-game-controller, and the board is the [data-game] element in home/_arcade. Opening a tile
 // adds that identifier to the board's data-controller; going back removes it, so disconnect() must
 // stop every timer and listener. The shell calls:
 //   mount({ record, variant, state, step, reducedMotion })
@@ -22,6 +22,7 @@ import { reducedMotion } from "settings"
 const RUN_TTL_MS = 2 * 60 * 60 * 1000 - 60 * 1000
 const MOUNT_TIMEOUT_MS = 10000
 const FOCUS_TIMEOUT_MS = 3000
+const STACKED = window.matchMedia("(width < 64rem)")
 const STORAGE_PREFIX = "arcade:"
 const UNPAID = "Daily limit for this game reached, no shells"
 
@@ -206,16 +207,19 @@ export default class extends Controller {
     this.listTarget.hidden = view !== "list"
     this.gameTargets.forEach((section) => { section.hidden = section.dataset.game !== view })
     this.panelTarget.classList.toggle("is-playing", view !== "list")
-    this.element.classList.toggle("overview--playing", view !== "list")
     this.boardTargets.forEach((board) => { if (board.dataset.game !== view) board.hidden = true })
   }
 
-  // The islet's frame stays hidden until the map zoom ends, and a hidden board can't take focus.
+  // The panel can still be hidden while the map zooms, and a hidden board can't take focus.
+  // Below 64rem the panel sits under the map, so the board is scrolled into view.
   focusWhenShown(board, opening) {
     const deadline = performance.now() + FOCUS_TIMEOUT_MS
     const attempt = () => {
       if (opening !== this.opening || board.hidden) return
-      if (board.checkVisibility()) return board.focus({ preventScroll: true })
+      if (board.checkVisibility()) {
+        if (STACKED.matches) this.stageTarget.scrollIntoView({ block: "nearest" })
+        return board.focus({ preventScroll: true })
+      }
       if (performance.now() < deadline) requestAnimationFrame(attempt)
     }
     attempt()

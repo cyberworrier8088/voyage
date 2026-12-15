@@ -8,7 +8,7 @@ const TRAVEL_PER_MS = 0.045
 const POP_MS = 160
 const FALL_MS = 320
 const AIM_STEP = 10
-const COLOURS = { ceiling: "wood-500", line: "red-500", aim: "cream", paper: "cream", ink: "shade",
+const COLOURS = { ceiling: "wood-500", line: "red-500", aim: "ink-900", paper: "cream", ink: "shade",
                   kinds: ["green-500", "blue-500", "gold-500", "red-500", "grape-500"] }
 const INK_GLYPH = 2
 

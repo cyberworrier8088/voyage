@@ -12,8 +12,8 @@ const FLASH_MS = 160
 const SIDE_REM = 4.5
 const KEYMAP = { ArrowLeft: "left", ArrowRight: "right", ArrowDown: "down", ArrowUp: "turn", " ": "drop" }
 const REPEATS = new Set(["left", "right", "down"])
-const FILLS = ["sky-400", "grape-300", "grape-500", "blue-500", "green-500", "red-500", "gold-500", "wood-500", "ink-500"]
-const MARKS = ["bar", "corner", "ring", "square", "plus", "dot", "cross", "triangle", "diamond"]
+const FILLS = ["sky-400", "gold-500", "grape-500", "green-500", "red-500", "blue-500", "wood-500"]
+const MARKS = ["bar", "square", "plus", "dot", "cross", "corner", "triangle"]
 const TOUCH_KEYS = [
   ["left", "Left", "M15 6l-6 6 6 6"],
   ["turn", "Turn", "M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"],
@@ -253,7 +253,7 @@ export default class extends Controller {
     const ink = resolve("shade")
     const paper = resolve("cream")
     this.colours = {
-      paper,
+      grid: resolve("ink-900"),
       fills: FILLS.map(resolve),
       marks: FILLS.map((token) => {
         const fill = luminance(resolve(token))
@@ -309,7 +309,7 @@ export default class extends Controller {
     const size = this.cell
     ctx.clearRect(0, 0, size * Crates.WIDTH, size * Crates.HEIGHT)
     ctx.globalAlpha = 0.06
-    ctx.fillStyle = this.colours.paper
+    ctx.fillStyle = this.colours.grid
     for (let row = 0; row < Crates.HEIGHT; row++) {
       for (let col = 0; col < Crates.WIDTH; col++) roundRect(ctx, col * size + 1, row * size + 1, size - 2, size - 2, size * 0.18).fill()
     }
@@ -333,7 +333,7 @@ export default class extends Controller {
     }
     if (this.flash) {
       ctx.globalAlpha = 0.8 * (1 - (performance.now() - this.flash.at) / FLASH_MS)
-      ctx.fillStyle = this.colours.paper
+      ctx.fillStyle = this.colours.grid
       for (const row of this.flash.rows) ctx.fillRect(0, row * size, size * Crates.WIDTH, size)
       ctx.globalAlpha = 1
     }

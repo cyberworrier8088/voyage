@@ -202,15 +202,15 @@ class ArcadeMarketMobileSystemTest < ApplicationSystemTestCase
                                             pixelRatio: 2, touch: true, mobile: true })
   end
 
-  test "on a phone the board fits above the panel and takes a two-tap swap" do
+  test "on a phone the board fits above the dock and takes a two-tap swap" do
     sign_in_as(create_user(username: "player"))
     visit "/map/arcade"
     run = RUNS.fetch("loss")
     open_market(run["seed"])
-    page.execute_script("window.scrollTo(0, 0)")
+    page.execute_script("document.querySelector('.arcade-stage').scrollIntoView({ block: 'nearest' })")
 
     grid = page.evaluate_script("document.querySelector('.market__grid').getBoundingClientRect().toJSON()")
-    stage = page.evaluate_script("document.querySelector('.arcade-spot__stage').getBoundingClientRect().toJSON()")
+    stage = page.evaluate_script("document.querySelector('.arcade-stage').getBoundingClientRect().toJSON()")
     assert_operator grid["width"], :>=, 7 * 24, "tiles are at least 24px"
     assert_operator grid["bottom"], :<=, stage["bottom"]
     assert_operator grid["bottom"], :<=, page.evaluate_script("document.querySelector('nav.dock').getBoundingClientRect().top"), "the dock covers the board"
