@@ -59,7 +59,7 @@ module Ui
 
     def streak_rule
       minutes = (settings.streak_threshold_seconds / 60.0).round
-      "Track #{helpers.pluralize(minutes, 'minute')} in a day to keep your streak. #{freeze_hint}"
+      "Track #{helpers.pluralize(minutes, 'minute')} on Hackatime in a day to keep your day streak. #{freeze_hint}"
     end
 
     def freeze_hint

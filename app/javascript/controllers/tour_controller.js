@@ -3,13 +3,16 @@ import { SETTINGS, SETTINGS_CHANGED, enabled } from "settings"
 import { blip, preload, voice } from "sound"
 
 const EDGE = 8
+// A step body writes {gem} where the gem icon goes; one private-use character stands in for it so typing can't split it.
+const GEM = "{gem}"
+const GEM_MARK = String.fromCharCode(0xE000)
 const clamp = (value, size, from, to) => Math.max(from + EDGE, Math.min(value, to - size - EDGE))
 
 export default class extends Controller {
-  static targets = ["ring", "card", "title", "body", "typed", "untyped", "count", "back", "next", "skip", "hint",
+  static targets = ["ring", "card", "title", "body", "typed", "untyped", "count", "back", "next", "skip", "hint", "gem",
                     "sprite"]
   static values = { steps: Array, seenUrl: String, boardUrl: String, seenOnOpen: Boolean, guide: String,
-                    sprites: Object }
+                    sprites: Object, startOn: String }
 
   static PAD = 8
   static GAP = 32
@@ -19,6 +22,11 @@ export default class extends Controller {
   static GUARDED = ["pointerdown", "mousedown", "click", "auxclick"]
 
   connect() {
+    if (this.startOnValue) addEventListener(this.startOnValue, this.start, { once: true })
+    else this.start()
+  }
+
+  start = () => {
     this.steps = this.resolve()
 
     if (this.steps.length === 0) return this.finish()
@@ -49,9 +57,11 @@ export default class extends Controller {
   }
 
   disconnect() {
+    if (this.startOnValue) removeEventListener(this.startOnValue, this.start)
     cancelAnimationFrame(this.frame)
     cancelAnimationFrame(this.typingFrame)
     document.documentElement.classList.remove("tour-locked", "tour-docked")
+    this.mark(null)
     this.watcher?.disconnect()
     removeEventListener("resize", this.schedule)
     removeEventListener("scroll", this.schedule, { capture: true })
@@ -72,7 +82,11 @@ export default class extends Controller {
     const step = this.steps[this.index]
     if (!this.open || !step?.node?.isConnected) return
 
-    if (!target || this.element.contains(target) || step.node.contains(target) || target.closest("dialog[open]")) return
+    if (step.node.contains(target)) {
+      if (step.finish_on_click && event.type === "click") this.finish()
+      return
+    }
+    if (!target || this.element.contains(target) || target.closest("dialog[open]")) return
 
     event.preventDefault()
     event.stopPropagation()
@@ -136,8 +150,8 @@ export default class extends Controller {
 
   type(text) {
     cancelAnimationFrame(this.typingFrame)
-    this.text = text
-    this.bodyTarget.textContent = text
+    this.text = text.replaceAll(GEM, GEM_MARK)
+    this.bodyTarget.textContent = text.replaceAll(`${GEM} `, "")
 
     if (!enabled(SETTINGS.typing) || text.length === 0) return this.settle()
 
@@ -145,10 +159,15 @@ export default class extends Controller {
     this.typedAt = null
     this.shown = 0
     this.blippedAt = -Infinity
-    this.typedTarget.textContent = ""
-    this.untypedTarget.textContent = text
+    this.write(this.typedTarget, "")
+    this.write(this.untypedTarget, this.text)
     this.element.classList.add("tour--typing")
     this.typingFrame = requestAnimationFrame(this.tick)
+  }
+
+  write(node, text) {
+    const [ first, ...rest ] = text.split(GEM_MARK)
+    node.replaceChildren(first, ...rest.flatMap((part) => [ this.gemTarget.content.cloneNode(true), part ]))
   }
 
   tick = (now) => {
@@ -158,8 +177,8 @@ export default class extends Controller {
     const wanted = Math.min(this.text.length, Math.floor(((now - this.typedAt) / 1000) * SPEED))
     const fresh = this.text.slice(this.shown, wanted)
 
-    this.typedTarget.textContent = this.text.slice(0, wanted)
-    this.untypedTarget.textContent = this.text.slice(wanted)
+    this.write(this.typedTarget, this.text.slice(0, wanted))
+    this.write(this.untypedTarget, this.text.slice(wanted))
     this.shown = wanted
 
     if (now - this.blippedAt >= BLIP_GAP && BLIP_ON.test(fresh)) {
@@ -177,8 +196,8 @@ export default class extends Controller {
     const wasTyping = this.typing
 
     this.typing = false
-    this.typedTarget.textContent = this.text
-    this.untypedTarget.textContent = ""
+    this.write(this.typedTarget, this.text)
+    this.write(this.untypedTarget, "")
     this.element.classList.remove("tour--typing")
 
     const ready = !this.nextTarget.hidden && !this.nextTarget.disabled
@@ -243,6 +262,7 @@ export default class extends Controller {
     if (arrived && this.offscreen(step.node)) step.node.scrollIntoView({ block: "nearest", inline: "nearest" })
     const box = step.node?.isConnected ? step.node.getBoundingClientRect() : null
     if (arrived) this.watch(step.node)
+    if (arrived) this.mark(step.hold ? step.node : null)
 
     this.ringTarget.hidden = !box
     this.element.classList.toggle("tour--whole", !box)
@@ -256,6 +276,7 @@ export default class extends Controller {
     this.nextTarget.hidden = this.held
     if (this.hasSkipTarget) this.skipTarget.hidden = this.held
     this.element.classList.toggle("tour--open", this.open)
+    this.element.classList.toggle("tour--held", this.held)
     this.syncNext()
 
     const clean = this.place(step.place, box, this.avoid(step, box))
@@ -348,6 +369,12 @@ export default class extends Controller {
     const empty = this.required.find((field) => field.value.trim() === "")
     if (empty) empty.focus({ preventScroll: true })
     else if (!this.held) this.cardTarget.focus({ preventScroll: true })
+  }
+
+  mark(node) {
+    this.marked?.classList.remove("is-tour-target")
+    this.marked = node?.isConnected ? node : null
+    this.marked?.classList.add("is-tour-target")
   }
 
   watch(node) {

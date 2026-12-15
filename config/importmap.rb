@@ -4,6 +4,7 @@ pin "application"
 # Pinned here, not under controllers/, so pin_all_from doesn't register these
 # shared (non-Stimulus-controller) modules as controllers.
 pin "settings"
+pin "still_frames"
 pin "impact"
 pin "sparks"
 pin "sound"

@@ -199,6 +199,20 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
     assert_not_requested :any, "https://private.a-thing.example/"
   end
 
+  test "a demo whose first address is unreachable is tried again on the next address" do
+    stub_github_repo(REPO, readme: GOOD_README, paths: SOURCE)
+    SafeHttp.resolver = ->(_host) { [ "2606:4700:3036::ac43:bf9f", "93.184.216.34" ] }
+    stub_request(:get, "https://dual-stack.a-thing.example/")
+      .to_raise(Errno::ENETUNREACH)
+      .then.to_return(status: 200, body: "<html>ok</html>", headers: { "Content-Type" => "text/html" })
+
+    results = check_results(create_project(user: create_user, checks_passed: false,
+                                           demo_url: "https://dual-stack.a-thing.example/"))
+
+    assert results["demo_reachable"].passed?, results["demo_reachable"].to_h.inspect
+    assert_requested :get, "https://dual-stack.a-thing.example/", times: 2
+  end
+
   test "local demo links are refused, and a repository demo is a warning for software only" do
     stub_github_repo(REPO, readme: GOOD_README, paths: SOURCE)
     %w[http://localhost:3000 http://my-app.local/ http://192.168.1.20/ http://0.0.0.0:8080 http://devbox/].each do |demo|

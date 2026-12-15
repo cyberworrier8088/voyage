@@ -1,7 +1,9 @@
 <%# locals: (project:) %>
 <%= render Ui::DialogComponent.new(id: "ship", title: "Pre-ship checklist", close: true, wide: true, scrolls: true,
       inline: true, panel_class: "space-y-3",
-      data: { ship_dialog_target: "dialog", action: "close->ship-dialog#closed" }) do %>
+      data: { ship_dialog_target: "dialog",
+              action: "close->ship-dialog#closed change->ship-dialog#refresh input->ship-dialog#refresh " \
+                      "check-run:loaded->ship-dialog#refresh" }) do %>
     <%= turbo_frame_tag "project_checks", src: project_checks_path(project), loading: :lazy, class: "block" do %>
       <p class="text-sm text-ink-700">Checking your repository and playable URL…</p>
     <% end %>
@@ -148,11 +150,13 @@
 
       <div id="ship-error" data-ship-dialog-target="error"></div>
 
-      <div class="gate__actions flex flex-wrap justify-end gap-3">
+      <div class="gate__actions flex flex-wrap items-center justify-end gap-3">
+        <%= guide_link "shipping-a-project", "Shipping guide", new_tab: true, class: "mr-auto text-sm" %>
         <%= render Ui::ButtonComponent.new(:ghost, type: :button, label: "Cancel",
               data: { action: "modal#close" }) %>
-        <%= render Ui::ButtonComponent.new(:primary, type: :submit, burst: 2,
-              icon: :flag, label: project.shipped_before? ? "Reship" : "Ship") %>
+        <%= render Ui::ButtonComponent.new(:primary, type: :submit, burst: 2, disabled: true,
+              icon: :flag, label: project.shipped_before? ? "Reship" : "Ship",
+              data: { ship_dialog_target: "submit" }) %>
       </div>
     <% end %>
 <% end %>

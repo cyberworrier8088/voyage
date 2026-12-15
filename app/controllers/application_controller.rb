@@ -21,7 +21,7 @@ class ApplicationController < ActionController::Base
 
   helper_method :current_user, :signed_in?, :admin?, :can_review?, :settings,
                 :submissions_locked?, :rsvp_stage?, :dock_links?, :full_bleed?, :curtain?, :promo?, :promo_in_band?,
-                :landing?, :fairgrounds?, :silver_shells?
+                :landing?, :fairgrounds?, :silver_shells?, :guide_slugs
 
   # For pages a signed-out visitor can read: generous, so a shared address isn't refused, but a scraper is.
   def self.throttle_reads(**options)
@@ -84,6 +84,10 @@ class ApplicationController < ActionController::Base
   end
 
   def settings = @settings ||= Setting.current
+
+  def guide_slugs
+    @guide_slugs ||= Doc.visible_to(current_user).published.reorder(nil).pluck(:slug).to_set
+  end
 
   def submissions_locked? = settings.submissions_locked?
 

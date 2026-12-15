@@ -12,7 +12,8 @@ module SettingsHelper
                    "Shows other people's cursors and reactions on the map and shares yours with them." ],
     "chat" => [ "Map chat", "Shows other people's chat bubbles on the map and lets you press T to type a message." ],
     "reduced" => [ "Reduced animation",
-                   "Stops the map's animated water and weather, plus other looping decorations. Turns on by itself if the map runs slowly." ]
+                   "Turns off the map's animated water and weather, looping decorations, the page loading transition, " \
+                   "and the tilt and shine on shop cards. It turns on by itself if the map runs slowly." ]
   }.freeze
   OFF_BY_DEFAULT = %w[sound reduced].freeze
 

@@ -49,6 +49,10 @@ class User < ApplicationRecord
   has_many :loops_events, dependent: :delete_all
   has_many :circuit_memberships, dependent: :restrict_with_error
   has_many :circuit_invitations, foreign_key: :invitee_id, dependent: :destroy, inverse_of: :invitee
+  has_many :sent_circuit_nudges, class_name: "CircuitNudge", foreign_key: :sender_id, dependent: :delete_all,
+           inverse_of: :sender
+  has_many :received_circuit_nudges, class_name: "CircuitNudge", foreign_key: :recipient_id, dependent: :delete_all,
+           inverse_of: :recipient
   has_many :authored_profile_comments, class_name: "ProfileComment", foreign_key: :author_id,
            dependent: :destroy, inverse_of: :author
   has_many :guestbook_stickers, dependent: :destroy
@@ -399,6 +403,25 @@ class User < ApplicationRecord
 
   def suspended? = suspended_at.present?
 
+  API_KEY_PREFIX = "voy_"
+
+  def self.api_key_digest(key) = OpenSSL::Digest::SHA256.hexdigest(key)
+
+  def self.find_by_api_key(key)
+    find_by(api_key_digest: api_key_digest(key)) if key.to_s.start_with?(API_KEY_PREFIX)
+  end
+
+  # Only the digest is stored, so the returned key can't be read back later.
+  def regenerate_api_key!
+    key = API_KEY_PREFIX + SecureRandom.base58(32)
+    update_columns(api_key_digest: self.class.api_key_digest(key), api_key_created_at: Time.current)
+    key
+  end
+
+  def revoke_api_key! = update_columns(api_key_digest: nil, api_key_created_at: nil)
+
+  def api_key? = api_key_digest.present?
+
   def can_be_viewed_as? = !can_review? && !can_fulfil? && !suspended?
 
   SESSION_LIFETIME = 30.days
@@ -598,7 +621,7 @@ class User < ApplicationRecord
 
   def needs_tutorial_project? = tour_seen_at.nil? && projects.none?
 
-  TUTORIAL_DONE_NOTICE = "You completed the tutorial!"
+  TUTORIAL_DONE_NOTICE = "Tutorial done! Click your new island to join a campaign."
 
   def tutorial_finished? = projects.where(tutorial: true, status: :approved).exists?
 

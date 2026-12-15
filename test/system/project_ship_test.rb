@@ -52,11 +52,16 @@ class ProjectShipSystemTest < ApplicationSystemTestCase
     end
 
     within("#ship-form") do
+      assert_button "Ship", disabled: true
       choose "No", name: "project[submitted_elsewhere]"
-      click_on "Ship"
+      check "I've tested it end to end and made sure there are no 404s or errors."
+      assert_button "Ship", disabled: true
+      choose "Yes", name: "project[used_tutorial]"
+      assert_button "Ship", disabled: true
+      fill_in "Tutorial link", with: "https://example.com/guide"
+      assert_button "Ship", disabled: false
     end
-    assert_selector "#ship[open]"
-    assert project.reload.draft?
+    screenshot "project-ship/dialog-complete"
   end
 
   test "a reship shows earlier tutorial links and programmes locked and submits without re-answering" do
@@ -109,10 +114,8 @@ class ProjectShipSystemTest < ApplicationSystemTestCase
     within("#ship-form") do
       assert_selector "input[type=checkbox][required]#project_tested_end_to_end"
       choose "No", name: "project[used_tutorial]"
-      click_on "Ship"
+      assert_button "Ship", disabled: true
     end
-    assert_selector "#ship[open]"
-    assert_predicate software.reload, :draft?
     screenshot "project-ship/tested-end-to-end"
 
     within("#ship-form") do

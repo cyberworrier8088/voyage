@@ -84,8 +84,10 @@ export default class extends Controller {
     this.mapZoomOutlet.map(animate)
   }
 
+  // Turbo reads .href on every a[href] in the click path, which throws on SVG anchors.
   focus(event) {
     event.preventDefault?.()
+    event.stopPropagation?.()
     const link = event.currentTarget
     const { exploreRegionParam: region, exploreFrameParam: frame, exploreNarrowParam: narrow,
             exploreTitleParam: title, exploreBoundsParam: bounds } = link.dataset

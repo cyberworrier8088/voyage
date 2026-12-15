@@ -107,7 +107,7 @@ class ArcadeLightsSystemTest < ApplicationSystemTestCase
     go_dark
     assert_size "Large", 44
     dark = evaluate_script("getComputedStyle(document.querySelector('.lights__lantern:not(.is-lit)')).backgroundColor")
-    assert_equal "rgb(54, 50, 85)", dark, "dark lanterns stay ink-700 in dark mode"
+    assert_equal "rgb(60, 52, 76)", dark, "dark lanterns use paper-200 in dark mode"
     screenshot "arcade/lights-1440-dark"
   end
 
@@ -131,16 +131,16 @@ class ArcadeLightsMobileSystemTest < ApplicationSystemTestCase
                                             pixelRatio: 2, touch: true, mobile: true })
   end
 
-  test "on a phone every lantern fits the board above the panel" do
+  test "on a phone every lantern fits the board" do
     sign_in_as(create_user(username: "player"))
     open_lights
-    page.execute_script("window.scrollTo(0, 0)")
+    page.execute_script("document.querySelector('.arcade-stage').scrollIntoView({ block: 'nearest' })")
     assert_fits
     lantern(1, 4).click
     screenshot "arcade/lights-390-light"
 
     go_dark
-    page.execute_script("window.scrollTo(0, 0)")
+    page.execute_script("document.querySelector('.arcade-stage').scrollIntoView({ block: 'nearest' })")
     assert_fits
     screenshot "arcade/lights-390-dark"
   end
@@ -155,7 +155,7 @@ class ArcadeLightsMobileSystemTest < ApplicationSystemTestCase
     assert lanterns.all? { it["left"] >= board["left"] && it["right"] <= board["right"] && it["top"] >= board["top"] && it["bottom"] <= board["bottom"] },
            "a lantern sits outside the board"
     assert_operator lanterns.first["width"], :>=, 32, "lanterns are too small to tap"
-    assert_operator board["bottom"], :<=, evaluate_script("document.querySelector('.map-panel[data-region=arcade] .map-panel__card').getBoundingClientRect().top")
+    assert board["top"] >= 0 && board["bottom"] <= evaluate_script("window.innerHeight"), "the board is cut off by the screen"
     assert_equal MobileViewport::WIDTH, evaluate_script("document.documentElement.scrollWidth"), "no sideways scroll"
   end
 end

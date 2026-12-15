@@ -154,7 +154,6 @@
         <% end %>
         <%= render "home/fishing_spot" %>
         <%= render "home/tbh_spot", game: @tbh_game %>
-        <%= render "home/arcade_spot" if fairgrounds? %>
       <% end %>
     </div>
     <%= render "home/island_view", panels: @map_panels if signed_in? && Flipper.enabled?(:island_view, current_user) %>
@@ -217,3 +216,8 @@
 </div>
 
 <%= render Ui::TourComponent.new(user: current_user, force: params[:tour].present?, skip_to: projects_path) if signed_in? %>
+<% if (island_region_id = @island_tour_region_id || @tour_unlock_region_id) %>
+  <%= render Ui::TourComponent.new(user: current_user, key: :island,
+        start_on: ("region-unlock:opened" if @tour_unlock_region_id),
+        steps: Ui::TourComponent.island_steps(map_region_path(island_region_id))) %>
+<% end %>

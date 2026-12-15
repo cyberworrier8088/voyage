@@ -85,6 +85,33 @@ class NextStepTest < ActionDispatch::IntegrationTest
     assert_select ".cecil__bubble a[href=?]", map_region_path(fresh.region_id), text: "See #{fresh.region_name}"
   end
 
+  test "Cecil points a member with no project at the first campaign until they join it" do
+    user = connected_user
+    campaign = create_published_campaign
+    sign_in_as(user)
+
+    get overview_path
+
+    assert_select ".cecil__bubble a[href=?]", map_region_path(campaign.region_id), text: "See #{campaign.region_name}"
+    assert_select ".next-step a.next-step__action[href=?]", new_project_path
+    save "next-step-campaign-first"
+
+    post campaign_enrollments_path, params: { campaign_id: campaign.id }
+    get overview_path
+
+    assert_select ".cecil__bubble a[href=?]", new_project_path, text: "New project"
+  end
+
+  test "Cecil pitches no campaign to a member who can't start one" do
+    user = connected_user(aged_out: true)
+    create_published_campaign
+    sign_in_as(user)
+
+    get overview_path
+
+    assert_select ".cecil__bubble a[href=?]", inventory_path
+  end
+
   private
 
   def assert_same_action(label, href)

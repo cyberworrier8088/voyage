@@ -73,6 +73,8 @@ export function sampleFrame(now) {
 
 // reduced-motion always wins: a switch can take motion away, never force it on.
 export function enabled(key) {
+  if (key === SETTINGS.transitions && chosen(SETTINGS.reduced)) return false
+
   return !reducedMotion() && chosen(key)
 }
 

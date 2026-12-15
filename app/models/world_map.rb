@@ -58,13 +58,11 @@ module WorldMap
   TBH_ART = { x: -21, y: 176, width: 71, height: 72 }.freeze
 
   # The islet in public/map3/arcade-islet.svg sits in the open water above Merino Fields. The frame
-  # leaves the panel its left half, and ARCADE_BOARD is the water left of the islet where a game is drawn.
-  # Below 64rem the panel stacks under the map, so the narrow frame holds only the islet and a game
-  # fills the whole map.
+  # leaves the panel its left half. Below 64rem the panel stacks under the map, so the narrow frame
+  # holds only the islet.
   ARCADE_FRAME = "495 -355 1000 750"
   ARCADE_NARROW = "1220 -10 400 300"
   ARCADE_BOUNDS = "1345 100 1495 180"
-  ARCADE_BOARD = { x: 1005, y: -228, width: 330, height: 525 }.freeze
 
   def self.region_id(sigil) = STATES.find { |state| state["sigil"] == sigil }&.fetch("id")
 

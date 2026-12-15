@@ -12,9 +12,10 @@ module CratesSteps
   SEED = 12_345
   # Every crate is hard-dropped, so gravity between keys can't change where it lands.
   CLEARS_THREE_ROWS = [
-    %i[left left space], %i[right space], %i[up right right right space], %i[left left space],
-    %i[left left space], %i[up up up right space], %i[space], %i[up right right right space],
-    %i[up left left left space], %i[up up up right right space]
+    %i[left left space], %i[left left space], %i[right right space], %i[left space], %i[left left space],
+    %i[left left left space], %i[up up right right right space], %i[up right right space],
+    %i[up up up right space], %i[up up right space], %i[right space], %i[left left left space],
+    %i[left left left space], %i[up left space], %i[up up up right right right right space]
   ].freeze
 
   include ArcadeSeeds
@@ -102,12 +103,12 @@ class ArcadeCratesMobileSystemTest < ApplicationSystemTestCase
                                             pixelRatio: 2, touch: true, mobile: true })
   end
 
-  test "on a phone the touch keys play the game above the panel and the dock" do
+  test "on a phone the touch keys play the game above the dock" do
     @player = sign_in_as(create_user(username: "player"))
     open_crates
-    page.execute_script("window.scrollTo(0, 0)")
+    page.execute_script("document.querySelector('.arcade-stage').scrollIntoView({ block: 'nearest' })")
     keys = rect(".crates__keys")
-    assert_operator keys["bottom"], :<=, rect(".map-panel[data-region=arcade] .map-panel__card")["top"]
+    assert_operator keys["bottom"], :<=, rect(".arcade-stage")["bottom"]
     assert_operator keys["bottom"], :<=, rect(".dock")["top"]
     assert_operator keys["width"], :<=, rect(".arcade-crates")["width"]
 
@@ -122,7 +123,6 @@ class ArcadeCratesMobileSystemTest < ApplicationSystemTestCase
     assert_equal 0, @player.arcade_runs.sole.score
 
     dark_theme
-    page.execute_script("window.scrollTo(0, 0)")
     screenshot "arcade/crates-390-dark"
   end
 end

@@ -46,6 +46,7 @@ class DevlogTimelapsesTest < ActionDispatch::IntegrationTest
   test "the picker lists this project's timelapses and explains the ones that can't be chosen" do
     other = create_project(user: @user, hackatime_names: %w[other])
     attach(create_devlog(other), "tl-taken", hackatime_project: "other")
+    @user.update!(hackatime_start_on: 30.days.ago.to_date)
     stub_mine([
       lapse_row("tl-ok", "Encoder wiring"),
       lapse_row("tl-unsynced", "Sketching the case", project: nil),
@@ -53,7 +54,9 @@ class DevlogTimelapsesTest < ActionDispatch::IntegrationTest
       lapse_row("tl-processing", "Still rendering", processed: false),
       lapse_row("tl-elsewhere", "Another project", project: "other"),
       lapse_row("tl-failed", "Broken", visibility: "FAILED_PROCESSING"),
-      lapse_row("tl-taken", "Already used", project: "other")
+      lapse_row("tl-taken", "Already used", project: "other"),
+      lapse_row("tl-early", "Before the start date", at: 60.days.ago),
+      lapse_row("tl-early-unsynced", "Old and unsynced", project: nil, at: 60.days.ago)
     ])
 
     get project_lapse_timelapses_path(@project)
@@ -62,15 +65,28 @@ class DevlogTimelapsesTest < ActionDispatch::IntegrationTest
     save_artifact("lapse_picker")
     assert_select "turbo-frame#lapse_timelapses"
     assert_select "input[name='devlog[lapse_ids][]'][value='tl-ok']:not([disabled])"
+    assert_select ".lapse-pick__item", count: 4
     assert_select ".lapse-pick__item--blocked", count: 3
-    assert_select ".lapse-pick__item--blocked", text: /Sync it/
-    assert_select ".lapse-pick__item--blocked", text: /Make it public/
-    assert_select ".lapse-pick__item--blocked", text: /Still processing/
-    assert_select "input[value='tl-elsewhere']", count: 0
-    assert_select "input[value='tl-failed']", count: 0
-    assert_select "input[value='tl-taken']", count: 0
+    assert_select ".lapse-pick__item--blocked input", count: 0
+    assert_select ".lapse-pick__blocker", text: "Not synced"
+    assert_select ".lapse-pick__blocker", text: "Not public"
+    assert_select ".lapse-pick__blocker", text: "Processing"
+    assert_select "[data-lapse-picker-target='choose'] > p",
+                  text: /synced to thing on Lapse and recorded since #{short_date(30.days.ago)}\.\s+1 timelapse is synced to another Hackatime project\./
     assert_select "[data-lapse-picker-target='warn']", text: /Other voyagers will see/
     assert_select ".lapse-pill", text: short_date(2.hours.ago)
+  end
+
+  test "a project with no Hackatime project asks for one without calling Lapse" do
+    project = create_project(user: @user, hackatime_names: [])
+
+    get project_lapse_timelapses_path(project)
+
+    assert_response :success
+    save_artifact("lapse_picker_no_hackatime_project")
+    assert_select "turbo-frame#lapse_timelapses a[href='#{edit_project_path(project)}'][target='_blank']", text: "Link"
+    assert_select "input[name='devlog[lapse_ids][]']", count: 0
+    assert_not_requested :get, MINE_URL, query: hash_including({})
   end
 
   test "attached timelapses show on the devlog with their date" do
@@ -125,7 +141,8 @@ class DevlogTimelapsesTest < ActionDispatch::IntegrationTest
   test "editing keeps timelapses unless the picker sent a new list" do
     devlog = create_devlog(@project)
     attach(devlog, "tl-ok")
-    stub_mine([ lapse_row("tl-ok", "Encoder wiring") ])
+    @user.update!(hackatime_start_on: Date.current)
+    stub_mine([ lapse_row("tl-ok", "Encoder wiring", at: 3.days.ago) ])
 
     get project_lapse_timelapses_path(@project, devlog_id: devlog.id, selected: [ "tl-ok" ])
     assert_select "input[value='tl-ok'][checked]:not([disabled])"

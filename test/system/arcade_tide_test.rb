@@ -19,7 +19,7 @@ module ArcadeTideSteps
 
   def open_tide
     visit "/map/arcade"
-    assert eventually { page.evaluate_script("document.querySelector('.arcade-spot').hidden === false") }, "the islet frame settles"
+    assert_selector ".map-panel[data-region=arcade]", visible: :visible
     click_on "Tide Pop"
     new_run
   end
@@ -111,7 +111,7 @@ class ArcadeTideMobileSystemTest < ApplicationSystemTestCase
     with_seed(SEED) do
       open_tide
       play(WINNING_SHOTS.first(4))
-      page.execute_script("window.scrollTo(0, 0)")
+      page.execute_script("document.querySelector('.arcade-stage').scrollIntoView({ block: 'nearest' })")
 
       canvas = page.evaluate_script("document.querySelector('.arcade-tide canvas').getBoundingClientRect().toJSON()")
       x = (canvas["left"] + canvas["width"] / 2).round
