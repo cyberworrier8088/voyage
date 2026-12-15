@@ -134,8 +134,14 @@ class ArcadeLightsMobileSystemTest < ApplicationSystemTestCase
   test "on a phone every lantern fits the board" do
     sign_in_as(create_user(username: "player"))
     open_lights
-    page.execute_script("document.querySelector('.arcade-stage').scrollIntoView({ block: 'nearest' })")
     assert_fits
+    assert evaluate_script(<<~JS), "the top bar covers New board"
+      (() => {
+        const button = [...document.querySelectorAll(".arcade__game:not([hidden]) button")].find((b) => b.checkVisibility())
+        const box = button.getBoundingClientRect()
+        return button.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2))
+      })()
+    JS
     lantern(1, 4).click
     screenshot "arcade/lights-390-light"
 

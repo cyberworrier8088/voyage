@@ -11498,6 +11498,14 @@
   .arcade-stage[hidden] {
     display: none;
   }
+  @media (width < 64rem) {
+    .arcade__game {
+      scroll-margin-top: calc(var(--top-bar) + 1rem);
+    }
+    .arcade-stage {
+      height: min(36rem, calc(100dvh - 20.5rem));
+    }
+  }
   @media (min-width: 64rem) {
     .overview .map-panel.is-playing {
       width: min(34rem, calc(100vw - 3rem));
