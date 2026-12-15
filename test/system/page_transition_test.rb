@@ -10,12 +10,13 @@ class PageTransitionTest < ApplicationSystemTestCase
   # start the lift and whether the lift transition runs, not when it ends.
   # Listeners sit on window so they survive Turbo's body swap.
   RECORD = <<~JS
-    window.resetCurtainLog = () => { window.curtainLog = { liftFrom: null, previewAtLift: null, liftRuns: 0, renders: [] } }
+    window.resetCurtainLog = () => { window.curtainLog = { liftFrom: null, previewAtLift: null, liftRuns: 0, renders: [], closes: 0 } }
     document.addEventListener("turbo:render", () => window.curtainLog.renders.push(document.documentElement.hasAttribute("data-turbo-preview") ? "preview" : "page"))
     window.resetCurtainLog()
     const html = document.documentElement
     const lifting = () => html.classList.contains("keep-curtained-lifting")
     new MutationObserver(() => {
+      if (html.classList.contains("keep-curtained")) window.curtainLog.closes += 1
       if (lifting() && !window.curtainLog.liftFrom) {
         window.curtainLog.liftFrom = [ ...document.querySelectorAll(".curtain__row") ].map((row) => getComputedStyle(row).transform)
         window.curtainLog.previewAtLift = html.hasAttribute("data-turbo-preview")
@@ -54,7 +55,41 @@ class PageTransitionTest < ApplicationSystemTestCase
     assert_equal ROWS, log["liftRuns"]
   end
 
+  test "a visit from one shop page to another skips the curtain" do
+    transition_to(shop_path, "page-transition-into-shop")
+    log = plain_visit_to(shop_path(sort: "price"), "page-transition-within-shop")
+
+    assert_equal 0, log["closes"]
+    assert_equal [ "page" ], log["renders"]
+  end
+
+  test "reduced animation skips the curtain" do
+    page.execute_script(<<~JS)
+      localStorage.setItem("keep:reduced-animation", "on")
+      window.dispatchEvent(new CustomEvent("keep:settings-changed"))
+    JS
+    log = plain_visit_to(college_path, "page-transition-reduced-animation")
+
+    assert_equal 0, log["closes"]
+    assert_equal [ "page" ], log["renders"]
+  end
+
   private
+
+  def plain_visit_to(path, label)
+    page.execute_script("window.resetCurtainLog()")
+    page.execute_script("Turbo.visit(#{path.to_json})")
+    assert_current_path path
+
+    deadline = 3.seconds.from_now
+    log = page.evaluate_script("window.curtainLog")
+    while log["renders"].empty? && Time.current < deadline
+      sleep 0.05
+      log = page.evaluate_script("window.curtainLog")
+    end
+    screenshot(label)
+    log
+  end
 
   def transition_to(path, label)
     page.execute_script("window.resetCurtainLog()")
