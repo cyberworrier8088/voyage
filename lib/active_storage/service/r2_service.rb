@@ -9,8 +9,11 @@ module ActiveStorage
     end
 
     private
-      def public_url(key, **)
-        "#{@public_base_url}/#{key}"
+      # The key has no file extension, so the fragment is the only part of the URL that tells
+      # still_frames.js the image is a GIF.
+      def public_url(key, content_type: nil, **)
+        url = "#{@public_base_url}/#{key}"
+        content_type == "image/gif" ? "#{url}#.gif" : url
       end
   end
 end

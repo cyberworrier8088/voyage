@@ -258,6 +258,12 @@
   .day-only { display: var(--day-only); }
   .night-only { display: var(--night-only); }
 
+  /* still_frames.js puts this canvas where a GIF <img> was. Preflight sizes img and video this way, not canvas. */
+  canvas[data-still-frame] {
+    max-width: 100%;
+    height: auto;
+  }
+
   :is(a[href], button, label[for], select, input:is([type="checkbox"], [type="radio"], [type="submit"], [type="button"])) {
     touch-action: manipulation;
   }
@@ -3573,12 +3579,12 @@
     height: 1.6rem;
     object-fit: contain;
   }
-  .map-emote img {
+  .map-emote :is(img, canvas) {
     width: 1.75rem;
     height: 1.75rem;
     object-fit: contain;
   }
-  .map-emote--ambient img {
+  .map-emote--ambient :is(img, canvas) {
     width: 1.25rem;
     height: 1.25rem;
   }
@@ -4638,13 +4644,13 @@
     position: absolute;
     width: var(--w);
   }
-  .home-book__sticker > img,
+  .home-book__sticker > :is(img, canvas),
   .home-book__sticker.is-locked::after,
   .home-book__sticker-lock {
     z-index: -1;
     rotate: var(--tilt);
   }
-  .home-book__sticker > img {
+  .home-book__sticker > :is(img, canvas) {
     position: relative;
     display: block;
     width: 100%;
@@ -4662,13 +4668,13 @@
     color: var(--color-ink-500);
     box-shadow: 0 1px 2px rgb(20 12 35 / 0.25);
   }
-  .home-book__sticker--cut > img {
+  .home-book__sticker--cut > :is(img, canvas) {
     filter:
       drop-shadow(2px 0 0 var(--color-paper-50)) drop-shadow(-2px 0 0 var(--color-paper-50))
       drop-shadow(0 2px 0 var(--color-paper-50)) drop-shadow(0 -2px 0 var(--color-paper-50))
       drop-shadow(0 2px 2px rgb(20 12 35 / 0.25));
   }
-  .home-book__sticker.is-locked > img {
+  .home-book__sticker.is-locked > :is(img, canvas) {
     filter: grayscale(1) brightness(0) opacity(0.12);
   }
   .home-book__sticker.is-locked::after {
@@ -5724,7 +5730,7 @@
   }
 
   .devlog-card__media .devlog-media > video,
-  .devlog-card__media .devlog-media > img {
+  .devlog-card__media .devlog-media > :is(img, canvas) {
     display: block;
     width: 100%;
     max-height: 26rem;
@@ -6087,8 +6093,7 @@
   .devlog-body th { background: var(--color-well-200); }
   .devlog-body tr:nth-child(even) td { background: var(--color-well-100); }
 
-  .devlog-media > img,
-  .devlog-media > video {
+  .devlog-media > :is(img, canvas, video) {
     border-radius: var(--radius-field);
     box-shadow: var(--shadow-soft-sm);
   }
@@ -6099,8 +6104,7 @@
     gap: 0.5rem;
   }
 
-  .devlog-media--grid > img,
-  .devlog-media--grid > video {
+  .devlog-media--grid > :is(img, canvas, video) {
     height: 14rem;
     max-height: none;
     object-fit: contain;
@@ -6187,8 +6191,8 @@
     grid-row: 1 / -1;
   }
 
-  .devlog-media-pages .devlog-media--grid > :is(img, video):first-child:nth-last-child(-n + 3),
-  .devlog-media-pages .devlog-media--grid > :is(img, video):nth-child(2):last-child {
+  .devlog-media-pages .devlog-media--grid > :is(img, canvas, video):first-child:nth-last-child(-n + 3),
+  .devlog-media-pages .devlog-media--grid > :is(img, canvas, video):nth-child(2):last-child {
     height: 100%;
     max-height: none;
   }
@@ -6832,7 +6836,7 @@
 
   .doc-body pre code { padding: 0; background: none; }
 
-  .doc-body img {
+  .doc-body :is(img, canvas) {
     display: block;
     max-width: 100%;
     height: auto;
@@ -7064,7 +7068,7 @@
     color: var(--color-ink-700);
   }
 
-  .announcement img:not(.avatar) {
+  .announcement :is(img, canvas):not(.avatar) {
     display: block;
     max-width: 100%;
     margin-inline: auto;
@@ -9045,7 +9049,7 @@
     background-color: var(--color-well-100);
   }
 
-  .shop-card__art img {
+  .shop-card__art :is(img, canvas) {
     display: block;
     width: 100%;
     height: 100%;
@@ -9917,8 +9921,8 @@
       filter var(--dur-tap) var(--ease-key);
   }
 
-  .guestbook__art img,
-  .guestbook__tray-sticker img,
+  .guestbook__art :is(img, canvas),
+  .guestbook__tray-sticker :is(img, canvas),
   .guestbook__drag-image {
     display: block;
     width: 100%;
@@ -9928,7 +9932,7 @@
     user-select: none;
   }
 
-  .guestbook__art--avatar img,
+  .guestbook__art--avatar :is(img, canvas),
   .guestbook__drag-image.guestbook__art--avatar {
     border-radius: 999px;
     object-fit: cover;
@@ -9936,7 +9940,7 @@
     background-color: var(--color-paper-50);
   }
 
-  .guestbook__art--cut img,
+  .guestbook__art--cut :is(img, canvas),
   .guestbook__drag-image.guestbook__art--cut {
     filter:
       drop-shadow(1.5px 0 0 var(--color-paper-50)) drop-shadow(-1.5px 0 0 var(--color-paper-50))
@@ -10114,14 +10118,14 @@
     transform: perspective(12rem) rotateX(-10deg) rotateY(10deg) rotate(-3deg) translateY(-2px);
   }
 
-  .guestbook__tray-sticker.guestbook__art--cut:focus-visible img {
+  .guestbook__tray-sticker.guestbook__art--cut:focus-visible :is(img, canvas) {
     filter:
       drop-shadow(1.5px 0 0 var(--color-paper-50)) drop-shadow(-1.5px 0 0 var(--color-paper-50))
       drop-shadow(0 1.5px 0 var(--color-paper-50)) drop-shadow(0 -1.5px 0 var(--color-paper-50))
       drop-shadow(2px 4px 3px rgb(35 19 57 / 0.3));
   }
 
-  .guestbook__tray-sticker.guestbook__art--avatar:focus-visible img {
+  .guestbook__tray-sticker.guestbook__art--avatar:focus-visible :is(img, canvas) {
     box-shadow: 0 0 0 var(--line) var(--color-paper-50), 2px 4px 6px rgb(35 19 57 / 0.3);
   }
 
@@ -10134,14 +10138,14 @@
       transform: perspective(12rem) rotateX(-10deg) rotateY(10deg) rotate(-3deg) translateY(-2px);
     }
 
-    .guestbook__tray-sticker.guestbook__art--cut:hover:not(:disabled) img {
+    .guestbook__tray-sticker.guestbook__art--cut:hover:not(:disabled) :is(img, canvas) {
       filter:
         drop-shadow(1.5px 0 0 var(--color-paper-50)) drop-shadow(-1.5px 0 0 var(--color-paper-50))
         drop-shadow(0 1.5px 0 var(--color-paper-50)) drop-shadow(0 -1.5px 0 var(--color-paper-50))
         drop-shadow(2px 4px 3px rgb(35 19 57 / 0.3));
     }
 
-    .guestbook__tray-sticker.guestbook__art--avatar:hover:not(:disabled) img {
+    .guestbook__tray-sticker.guestbook__art--avatar:hover:not(:disabled) :is(img, canvas) {
       box-shadow: 0 0 0 var(--line) var(--color-paper-50), 2px 4px 6px rgb(35 19 57 / 0.3);
     }
 
@@ -10160,7 +10164,7 @@
     opacity: 0.3;
   }
 
-  .guestbook__tray-sticker.is-used img {
+  .guestbook__tray-sticker.is-used :is(img, canvas) {
     filter: grayscale(1) contrast(0.6);
   }
 
@@ -12766,7 +12770,7 @@
     align-items: center;
     pointer-events: none;
   }
-  .map-trail__crowd img {
+  .map-trail__crowd :is(img, canvas) {
     max-width: none;
     width: 1.4rem;
     height: 1.4rem;
@@ -12776,7 +12780,7 @@
     background-color: var(--color-paper-200);
     object-fit: cover;
   }
-  .map-trail__crowd img:first-child {
+  .map-trail__crowd :is(img, canvas):first-child {
     margin-left: 0;
   }
   .map-trail__crowd-more {
