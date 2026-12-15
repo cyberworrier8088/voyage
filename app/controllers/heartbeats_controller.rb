@@ -7,7 +7,7 @@ class HeartbeatsController < ApplicationController
   def create
     unless impersonating?
       PageActivity.record!(current_user, page: PageActivity.page_for(params[:path]))
-      current_user.tbh_game&.with_lock { current_user.tbh_game.sync!(0) }
+      current_user.tbh_game&.with_lock { current_user.tbh_game.sync!(0, claim: false) }
     end
     head :no_content
   end
