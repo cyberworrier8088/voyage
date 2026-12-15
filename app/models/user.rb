@@ -509,6 +509,11 @@ class User < ApplicationRecord
 
   def postal_last_name = last_name.presence || name.to_s.split[1..]&.join(" ").presence
 
+  # Hack Club Auth sends the account name only with the `profile` scope, so most members have just the address name.
+  def submission_first_name = postal_first_name.presence || address_first_name.presence
+
+  def submission_last_name = postal_last_name.presence || address_last_name.presence
+
   # HCA leaves out `addresses` when it has none or no scope to share them, so a missing key keeps what we had.
   def assign_hca_profile(identity)
     addresses = Array(identity&.dig("addresses")).grep(Hash)
