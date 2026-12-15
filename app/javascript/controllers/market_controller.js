@@ -219,8 +219,13 @@ export default class extends Controller {
     this.state = next
     if (next.over) this.dispatch("finished", { prefix: "arcade", detail: { moves: next.moves, score: next.score, won: next.stall > 0 } })
     if (this.paused) return this.settle()
-    // The server refuses a run whose moves come faster than the animation allows, so the board stays busy as long.
-    if (this.reducedMotion) return this.play([[CLEAR_MS + FALL_MS, () => {}]], () => this.settle())
+    // The server refuses a run whose moves come faster than the animation allows, so the board shows the result
+    // at once and stays busy as long.
+    if (this.reducedMotion) {
+      this.draw(next.board)
+      this.update(next)
+      return this.play([[CLEAR_MS + FALL_MS, () => {}]], () => this.settle())
+    }
 
     let score = before.score
     const frames = next.steps.flatMap((step) => [
