@@ -68,6 +68,7 @@ class DevlogShipFilterTest < ActionDispatch::IntegrationTest
     additional = Airtable::YswsRow.for(review)[Airtable::YswsRow::ADDITIONAL_FIELD]
 
     covered = (@project.devlogs.find_by!(body: SECOND).covered_seconds / 3600.0).round(1)
+    assert_includes additional, "Reship: yes (ship #2)"
     assert_includes additional, "Devlogs: 1 covering #{covered}h at " \
                                 "#{Rails.application.config.app_url}#{project_path(@project, ship: 2)}"
   end

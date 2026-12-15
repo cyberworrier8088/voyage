@@ -196,7 +196,7 @@ module Airtable
     def submission
       block("SUBMISSION", [
         "Submitted: #{stamp(this_ship&.created_at || project.shipped_at)}",
-        "Reship: #{ship_events.size > 1 ? "yes" : "no"}",
+        "Reship: #{ship_events.size > 1 ? "yes (ship ##{ship_events.size})" : "no"}",
         previous_line,
         "Submitter: #{named(user.display_name, user.slack_id)}",
         "Hackatime projects: #{hackatime_names}",
