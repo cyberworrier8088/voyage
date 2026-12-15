@@ -15,9 +15,9 @@ export default class extends Controller {
     this.element.replaceChildren()
   }
 
-  mount({ record, variant, state }) {
+  mount({ record, variant }) {
     this.paused = false
-    this.state = state && SIZES[state.variant] ? state : start(record.board, SIZES[variant] ? variant : "small")
+    this.state = start(record.board, SIZES[variant] ? variant : "small")
     this.current = [0, 0]
     this.render()
   }
@@ -60,7 +60,7 @@ export default class extends Controller {
       lantern.dataset.flip = this.state.lit[r][c] ? "on" : "off"
       lantern.style.setProperty("--lights-delay", r === row && c === col ? "0ms" : "60ms")
     })
-    this.dispatch("change", { prefix: "arcade", detail: { state: this.state } })
+    this.dispatch("change", { prefix: "arcade" })
     if (allLit(this.state.lit)) {
       const moves = this.state.moves
       this.dispatch("finished", { prefix: "arcade", detail: { moves, score: moves.length, won: true } })

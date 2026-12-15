@@ -11506,9 +11506,18 @@
     font-weight: 700;
     line-height: 1.15;
   }
-  .arcade__sizes {
-    order: 1;
+  .arcade__intro {
     flex: 1 0 100%;
+    display: grid;
+    justify-items: start;
+    gap: 0.625rem;
+  }
+  .arcade__intro[hidden] {
+    display: none;
+  }
+  .arcade__how {
+    font-size: var(--text-sm);
+    color: var(--color-ink-700);
   }
   .arcade__sizes .tab.is-current {
     text-decoration: none;
@@ -11530,26 +11539,170 @@
   .arcade__record b {
     color: var(--color-ink-900);
   }
-  @media (width < 30rem) {
-    .arcade__title {
-      flex-basis: 65%;
-    }
-    .arcade__sizes, .arcade__record {
-      order: 1;
-      flex: 1 1 auto;
-    }
-    .arcade__sizes .tab {
-      padding-inline: 0.7rem;
-    }
-    .arcade__keys {
-      order: 2;
-      margin-left: auto;
-    }
+
+  .arcade-demo {
+    --demo-cell: 1.75rem;
+    --demo-loop: 3.6s;
+    --demo-dark: color-mix(in oklab, var(--color-ink-500) 35%, var(--color-soft-fill));
+    justify-self: stretch;
+    position: relative;
+    display: grid;
+    place-content: center;
+    height: 8.5rem;
+    border-radius: var(--radius-plate-sm);
+    background-color: var(--color-soft-fill);
+    overflow: hidden;
   }
-  .arcade__keys {
+  .arcade-demo__row {
     display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+    justify-content: center;
+    gap: 0.25rem;
+  }
+  .arcade-demo__lantern {
+    width: var(--demo-cell);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background-color: var(--demo-dark);
+    animation: demo-lantern var(--demo-loop) var(--ease-key) infinite;
+  }
+  .arcade-demo__tap {
+    position: absolute;
+    inset: 50% auto auto 50%;
+    width: var(--demo-cell);
+    aspect-ratio: 1;
+    border: 3px solid var(--color-ink-900);
+    border-radius: 50%;
+    translate: -50% -50%;
+    opacity: 0;
+    animation: demo-tap var(--demo-loop) var(--ease-key) infinite;
+  }
+  @keyframes demo-lantern {
+    0%, 28% { background-color: var(--demo-dark); }
+    36%, 88% { background-color: var(--color-gold-500); }
+    100% { background-color: var(--demo-dark); }
+  }
+  @keyframes demo-tap {
+    0%, 14% { opacity: 0; scale: 1.5; }
+    26% { opacity: 1; scale: 1; }
+    40%, 100% { opacity: 0; scale: 1; }
+  }
+
+  .arcade-demo__hold {
+    position: relative;
+    width: calc(var(--demo-cell) * 4);
+    height: calc(var(--demo-cell) * 4);
+    border-bottom: 3px solid var(--color-ink-900);
+  }
+  .arcade-demo__crate {
+    position: absolute;
+    bottom: 0;
+    width: var(--demo-cell);
+    height: var(--demo-cell);
+    border-radius: 0.25rem;
+    background-color: var(--color-wood-500);
+    box-shadow: inset 0 0 0 2px var(--color-soft-fill);
+    animation: demo-row var(--demo-loop) var(--ease-key) infinite;
+  }
+  .arcade-demo__crate--left { left: 0; }
+  .arcade-demo__crate--right { left: calc(var(--demo-cell) * 3); }
+  .arcade-demo__crate--stacked {
+    left: 0;
+    bottom: var(--demo-cell);
+    background-color: var(--color-blue-500);
+    animation-name: demo-settle;
+  }
+  .arcade-demo__crate--falling {
+    left: var(--demo-cell);
+    width: calc(var(--demo-cell) * 2);
+    background-color: var(--color-gold-500);
+    animation-name: demo-fall;
+  }
+  @keyframes demo-fall {
+    0% { translate: 0 calc(var(--demo-cell) * -4); opacity: 1; }
+    45%, 62% { translate: 0 0; opacity: 1; }
+    72%, 100% { translate: 0 0; opacity: 0; }
+  }
+  @keyframes demo-row {
+    0%, 62% { opacity: 1; }
+    72%, 100% { opacity: 0; }
+  }
+  @keyframes demo-settle {
+    0%, 72% { translate: 0 0; }
+    84%, 100% { translate: 0 var(--demo-cell); }
+  }
+
+  .arcade-demo__ceiling {
+    position: relative;
+    display: flex;
+    align-self: start;
+    height: calc(var(--demo-cell) * 4);
+    border-top: 3px solid var(--color-wood-500);
+  }
+  .arcade-demo__bubble {
+    width: var(--demo-cell);
+    height: var(--demo-cell);
+    border-radius: 50%;
+    background-color: var(--demo-fill);
+  }
+  .arcade-demo__bubble--green { --demo-fill: var(--color-green-500); }
+  .arcade-demo__bubble--blue { --demo-fill: var(--color-blue-500); }
+  .arcade-demo__bubble--gold { --demo-fill: var(--color-gold-500); }
+  .arcade-demo__bubble--red {
+    --demo-fill: var(--color-red-500);
+    animation: demo-pop var(--demo-loop) var(--ease-key) infinite;
+  }
+  .arcade-demo__bubble--shot {
+    position: absolute;
+    top: calc(var(--demo-cell) * 0.9);
+    left: calc(var(--demo-cell) * 1.5);
+    animation-name: demo-shot;
+  }
+  @keyframes demo-shot {
+    0% { translate: calc(var(--demo-cell) * 1.5) calc(var(--demo-cell) * 2.2); scale: 1; }
+    45%, 55% { translate: 0 0; scale: 1; }
+    66%, 100% { translate: 0 0; scale: 0; }
+  }
+  @keyframes demo-pop {
+    0%, 55% { scale: 1; }
+    66%, 100% { scale: 0; }
+  }
+
+  .arcade-demo__stall {
+    display: flex;
+    gap: 0.25rem;
+  }
+  .arcade-demo__ware {
+    width: var(--demo-cell);
+    height: var(--demo-cell);
+    border-radius: 0.375rem;
+    background-color: var(--demo-fill);
+    animation: demo-sold var(--demo-loop) var(--ease-key) infinite;
+  }
+  .arcade-demo__ware--gold { --demo-fill: var(--color-gold-500); }
+  .arcade-demo__ware--red { --demo-fill: var(--color-red-500); }
+  .arcade-demo__ware[data-slot="2"] {
+    --demo-shift: calc(var(--demo-cell) + 0.25rem);
+    animation-name: demo-swap;
+  }
+  .arcade-demo__ware[data-slot="3"] {
+    --demo-shift: calc(var(--demo-cell) * -1 - 0.25rem);
+    animation-name: demo-swap-sold;
+  }
+  @keyframes demo-swap {
+    0%, 20% { translate: 0 0; }
+    40%, 100% { translate: var(--demo-shift) 0; }
+  }
+  @keyframes demo-swap-sold {
+    0%, 20% { translate: 0 0; scale: 1; }
+    40%, 55% { translate: var(--demo-shift) 0; scale: 1; }
+    68%, 100% { translate: var(--demo-shift) 0; scale: 0; }
+  }
+  @keyframes demo-sold {
+    0%, 55% { scale: 1; }
+    68%, 100% { scale: 0; }
+  }
+  :root[data-reduced-animation] .arcade-demo * {
+    animation: none;
   }
 
   .arcade-stage {
@@ -11688,6 +11841,10 @@
     }
     .lights__lantern.is-lit, .lights__lantern.is-lit .lights__sigil {
       transition-duration: var(--dur-swap);
+    }
+    :root[data-reduced-animation] & :is(.lights__lantern, .lights__sigil) {
+      animation: none;
+      transition: none;
     }
     .lights__lantern.is-lit .lights__sigil {
       background-color: var(--color-shade);
