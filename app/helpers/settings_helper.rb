@@ -13,7 +13,8 @@ module SettingsHelper
     "chat" => [ "Map chat", "Shows other people's chat bubbles on the map and lets you press T to type a message." ],
     "reduced" => [ "Reduced animation",
                    "Turns off the map's animated water and weather, looping decorations, the page loading transition, " \
-                   "and the tilt and shine on shop cards. It turns on by itself if the map runs slowly." ]
+                   "and the tilt and shine on shop cards. GIFs show as a still first frame. Clicking a large GIF " \
+                   "plays it. It turns on by itself if the map runs slowly." ]
   }.freeze
   OFF_BY_DEFAULT = %w[sound reduced].freeze
 
