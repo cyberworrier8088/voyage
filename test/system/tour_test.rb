@@ -101,6 +101,7 @@ class TourSystemTest < ApplicationSystemTestCase
     find(".dock__item--shop").click
 
     assert_selector ".tour__card", text: Ui::TourComponent::SHOP_STEPS.first[:body]
+    screenshot("tour-shop-gems")
     next_step
     assert_selector ".tour__card", text: Ui::TourComponent::SHOP_STEPS.last[:body]
     assert_no_selector ".tour__card button", text: "Next"
