@@ -87,6 +87,9 @@ class StillFramesTest < ApplicationSystemTestCase
     set_reduced_animation false
     assert_selector ".devlog-media > img[src$='yay.gif']"
     assert_no_selector "canvas[data-still-frame]"
+    # A page restored from Turbo's cache can still carry the attribute after the mode is switched off.
+    page.execute_script("document.querySelector('.devlog-media > img').setAttribute('data-still-frame-pending', '')")
+    assert_equal "visible", page.evaluate_script("getComputedStyle(document.querySelector('.devlog-media > img')).visibility")
     assert_equal playing_box, box(".devlog-media > img")
   end
 

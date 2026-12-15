@@ -266,8 +266,14 @@
   canvas[data-still-frame][role="button"] {
     cursor: var(--cursor-pointer);
   }
-  img[data-still-frame-pending] {
+  /* Tied to the mode: a page restored from Turbo's cache after the mode is switched off still carries the attribute. */
+  :root[data-reduced-animation] img[data-still-frame-pending] {
     visibility: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    img[data-still-frame-pending] {
+      visibility: hidden;
+    }
   }
 
   :is(a[href], button, label[for], select, input:is([type="checkbox"], [type="radio"], [type="submit"], [type="button"])) {
