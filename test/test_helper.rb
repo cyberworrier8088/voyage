@@ -39,6 +39,15 @@ module ActiveSupport
       stub_hackatime_hours(0)
       stub_hackatime_ai_seconds(0)
       stub_hca_me(status: 401)
+      stub_lapse_project_timelapses([])
+    end
+
+    # Approving checks every timelapse in the ship window has a LapseClassification.
+    def stub_lapse_project_timelapses(rows)
+      stub_request(:get, "#{Rails.application.config.lapse.base_url}/api/hackatime/timelapsesForProject")
+        .with(query: hash_including({}))
+        .to_return(status: 200, headers: { "Content-Type" => "application/json" },
+                   body: { ok: true, data: { count: rows.size, timelapses: rows } }.to_json)
     end
 
     def stub_hca_me(identity = {}, status: 200)
@@ -112,11 +121,14 @@ module ActiveSupport
     def create_released_project(user: nil, **attrs) = release_project(create_shipped_project(user: user, **attrs))
 
     # Fills the current ship's snapshot as a fetch would, one row per linked name.
-    def record_ship_hours(project, seconds:, ai_seconds: 0, names: nil)
+    def record_ship_hours(project, seconds:, ai_seconds: 0, art_seconds: 0, lapse_seconds: 0, art_overlap_seconds: 0,
+                          names: nil)
       snapshot = project.current_ship_snapshot
       names ||= snapshot.link_names.presence || [ "thing" ]
+      figures = { "seconds" => seconds, "ai_seconds" => ai_seconds, "art_seconds" => art_seconds,
+                  "lapse_seconds" => lapse_seconds, "art_overlap_seconds" => art_overlap_seconds }
       rows = names.each_with_index.map do |name, i|
-        { "name" => name, "seconds" => i.zero? ? seconds : 0, "ai_seconds" => i.zero? ? ai_seconds : 0 }
+        { "name" => name }.merge(figures.transform_values { |value| i.zero? ? value : 0 })
       end
       snapshot.record_fetch!(rows)
       project.reload

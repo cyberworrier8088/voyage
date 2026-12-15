@@ -18,7 +18,7 @@ class ShipSnapshot < ApplicationRecord
   enum :verdict, { pending: 0, approved: 1, rejected: 2, reverted: 3 }, validate: true
 
   validates :tracked_seconds, numericality: { greater_than_or_equal_to: 0, only_integer: true }
-  validates :ai_seconds, numericality: { greater_than_or_equal_to: 0, only_integer: true },
+  validates :ai_seconds, :art_seconds, :lapse_seconds, :art_overlap_seconds, numericality: { greater_than_or_equal_to: 0, only_integer: true },
             allow_nil: true
 
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
@@ -54,6 +54,43 @@ class ShipSnapshot < ApplicationRecord
 
   def window_ai_seconds = [ ai_seconds.to_i, tracked_seconds ].min
 
+  # Hackatime splits a recording's heartbeats differently from Lapse's own length, so small gaps aren't flagged.
+  UNACCOUNTED_LAPSE_MARGIN = 15.minutes.to_i
+
+  def window = window_start_at...window_end_at
+
+  # A timelapse can record the same Aseprite or Blender session, so the time both recorded counts once. Hackatime
+  # reports the overlap with all timelapses, and a timelapse of an art tool is art, so it all comes off the art ones.
+  def window_art_seconds
+    extension = art_seconds.to_i
+    lapse = lapse_art_seconds
+    extension + lapse - [ art_overlap_seconds.to_i, extension, lapse ].min
+  end
+
+  # Lapse's own lengths are real recording time, while Hackatime caps the gaps between heartbeats, so the art
+  # timelapses get their share of the time Hackatime counted for all of this window's timelapses.
+  def lapse_art_seconds
+    art = tagged_lapses.art.sum(:duration_seconds)
+    total = tagged_lapses.sum(:duration_seconds)
+    return art if lapse_seconds.nil? || total.zero?
+
+    [ (lapse_seconds * Rational(art, total)).floor, art ].min
+  end
+
+  def tagged_lapse_seconds = tagged_lapses.sum(:duration_seconds)
+
+  # Hackatime counted timelapse time that no tagged timelapse accounts for: unlisted ones Lapse didn't return,
+  # deleted ones, or ones still to tag.
+  def lapse_seconds_unaccounted? = lapse_seconds.to_i > tagged_lapse_seconds + UNACCOUNTED_LAPSE_MARGIN
+
+  # Fetches from before the art cap have none of the figures it needs.
+  def art_figures_fetched? = !art_seconds.nil? && !lapse_seconds.nil? && !art_overlap_seconds.nil?
+
+  # A failed fetch is left for the reviewer to retry, so a Hackatime outage doesn't slow every page view.
+  def fetch_missing_art_figures!
+    fetch! if pending? && fetched? && !failed? && !art_figures_fetched?
+  end
+
   def tracked_hours = hours(tracked_seconds)
 
   def ai_hours = hours(window_ai_seconds)
@@ -65,8 +102,8 @@ class ShipSnapshot < ApplicationRecord
   def relink!(names)
     return if names.sort == link_names.sort
 
-    update!(links: names.map { |name| { "name" => name } }, tracked_seconds: 0, ai_seconds: nil,
-            fetched_at: nil, fetch_error: nil)
+    update!(links: names.map { |name| { "name" => name } }, tracked_seconds: 0, ai_seconds: nil, art_seconds: nil,
+            lapse_seconds: nil, art_overlap_seconds: nil, fetched_at: nil, fetch_error: nil)
     ShipSnapshotFetchJob.perform_later(id)
   end
 
@@ -74,6 +111,13 @@ class ShipSnapshot < ApplicationRecord
     update!(links: rows,
             tracked_seconds: rows.sum { |row| row["seconds"].to_i },
             ai_seconds: rows.sum { |row| row["ai_seconds"].to_i },
+            art_seconds: rows.sum { |row| row["art_seconds"].to_i },
+            lapse_seconds: rows.sum { |row| row["lapse_seconds"].to_i },
+            art_overlap_seconds: rows.sum { |row| row["art_overlap_seconds"].to_i },
             fetched_at: Time.current, fetch_error: nil)
   end
+
+  private
+
+  def tagged_lapses = LapseClassification.where(project: project).recorded_within(window)
 end

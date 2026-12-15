@@ -13,6 +13,13 @@ module Hackatime
                    body: { total_seconds: seconds }.to_json)
     end
 
+    def languages_stub(query, totals)
+      stub_request(:get, %r{/api/v1/users/42/stats})
+        .with(query: hash_including(query.merge("features" => "languages")))
+        .to_return(status: 200, headers: { "Content-Type" => "application/json" },
+                   body: { data: { languages: totals.map { |name, seconds| { name: name, total_seconds: seconds } } } }.to_json)
+    end
+
     test "fetches each linked project for the ship's exact window, AI split included" do
       user = connected_user(hackatime_user_id: "42", hackatime_start_on: Date.new(2026, 7, 1))
       project = create_shipped_project(user: user, hackatime_names: %w[alpha beta])
@@ -22,6 +29,15 @@ module Hackatime
       stats_stub(bounds.merge("filter_by_project" => "alpha", "filter_by_category" => "ai coding"), 1800)
       stats_stub(bounds.merge("filter_by_project" => "beta"), 600)
       stats_stub(bounds.merge("filter_by_project" => "beta", "filter_by_category" => "ai coding"), 0)
+      stats_stub(bounds.merge("filter_by_project" => "alpha", "filter_by_category" => "timelapsing"), 1200)
+      stats_stub(bounds.merge("filter_by_project" => "beta", "filter_by_category" => "timelapsing"), 0)
+      stats_stub(bounds.merge("filter_by_project" => "alpha", "filter_by_category" => "designing,modelling"), 900)
+      stats_stub(bounds.merge("filter_by_project" => "beta", "filter_by_category" => "designing,modelling"), 0)
+      # 900s of designing and 1200s of timelapsing, 1500s together, so 600s were recorded by both.
+      stats_stub(bounds.merge("filter_by_project" => "alpha", "filter_by_category" => "designing,modelling,timelapsing"), 1500)
+      stats_stub(bounds.merge("filter_by_project" => "beta", "filter_by_category" => "designing,modelling,timelapsing"), 0)
+      languages_stub(bounds.merge("filter_by_project" => "alpha"), "Aseprite" => 900, "Ruby" => 6300)
+      languages_stub(bounds.merge("filter_by_project" => "beta"), "Ruby" => 600)
 
       assert SnapshotFetch.call(snapshot).ok?
 
@@ -29,8 +45,43 @@ module Hackatime
       assert snapshot.fetched?
       assert_equal 7800, snapshot.tracked_seconds
       assert_equal 1800, snapshot.ai_seconds
-      assert_equal [ { "name" => "alpha", "seconds" => 7200, "ai_seconds" => 1800 },
-                     { "name" => "beta", "seconds" => 600, "ai_seconds" => 0 } ], snapshot.links
+      assert_equal 900, snapshot.art_seconds
+      assert_equal 1200, snapshot.lapse_seconds
+      assert_equal 600, snapshot.art_overlap_seconds
+      assert_equal [ { "name" => "alpha", "seconds" => 7200, "ai_seconds" => 1800, "art_seconds" => 900,
+                       "lapse_seconds" => 1200, "art_overlap_seconds" => 600 },
+                     { "name" => "beta", "seconds" => 600, "ai_seconds" => 0, "art_seconds" => 0,
+                       "lapse_seconds" => 0, "art_overlap_seconds" => 0 } ],
+                   snapshot.links
+    end
+
+    test "Figma time recorded during a timelapse isn't taken off the art time" do
+      user = connected_user(hackatime_user_id: "42", hackatime_start_on: Date.new(2026, 7, 1))
+      project = create_shipped_project(user: user, hackatime_names: %w[alpha])
+      snapshot = project.current_ship_snapshot
+      bounds = { "filter_by_project" => "alpha" }
+      stats_stub(bounds, 9 * 3600)
+      stats_stub(bounds.merge("filter_by_category" => "ai coding"), 0)
+      stats_stub(bounds.merge("filter_by_category" => "timelapsing"), 3 * 3600)
+      # 3h of Aseprite plus 3h of Figma, and the Figma time all happened during the timelapse.
+      stats_stub(bounds.merge("filter_by_category" => "designing,modelling"), 6 * 3600)
+      stats_stub(bounds.merge("filter_by_category" => "designing,modelling,timelapsing"), 6 * 3600)
+      languages_stub(bounds, "Aseprite" => 3 * 3600, "Figma" => 3 * 3600)
+
+      assert SnapshotFetch.call(snapshot).ok?
+      assert_equal 0, snapshot.reload.art_overlap_seconds
+    end
+
+    test "an answer without a language breakdown fails the fetch instead of reading as no art" do
+      user = connected_user(hackatime_user_id: "42")
+      project = create_shipped_project(user: user, hackatime_names: %w[alpha])
+      stats_stub({}, 3600)
+
+      result = SnapshotFetch.call(project.current_ship_snapshot)
+
+      assert_not result.ok?
+      assert_match "language breakdown", result.error
+      assert_not project.current_ship_snapshot.reload.fetched?
     end
 
     test "a failed call leaves the snapshot unfetched with the error on it" do

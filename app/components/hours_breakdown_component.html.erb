@@ -18,6 +18,16 @@
         </span>
         of the tracked time.
       </p>
+
+      <% if review.window_art_seconds.positive? %>
+        <% overlap = snapshot.art_seconds.to_i + snapshot.lapse_art_seconds - snapshot.window_art_seconds %>
+        <p class="text-xs leading-relaxed text-ink-500">
+          Art <span class="font-semibold text-ink-900"><%= review.art_hours %>h</span>
+          (<%= hours(snapshot.art_seconds.to_i) %>h Aseprite/Blender plus <%= hours(snapshot.lapse_art_seconds) %>h art timelapses<% if overlap.positive? %>, minus <%= hours(overlap) %>h recorded by both<% end %>).<% if review.art_deduction_seconds.positive? %>
+            Only <span class="font-semibold text-ink-900"><%= review.kept_art_hours %>h</span> counts, because art
+            can be at most <%= (HourReview::ART_SHARE * 100).to_i %>% of the approved hours.<% end %>
+        </p>
+      <% end %>
     <% else %>
       <p class="text-xs font-semibold text-red-700" role="status">
         <% if snapshot.failed? %>

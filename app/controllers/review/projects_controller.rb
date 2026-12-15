@@ -45,6 +45,9 @@ module Review
     end
 
     def show
+      @project.current_ship_snapshot&.fetch_missing_art_figures!
+      # The hours box is filled from the stored lengths, so it has to match what approving will work out.
+      LapseClassification.refresh_unprocessed!(@project)
       @decision = ReviewDecision.new(project: @project, reviewer: current_user)
       @events = @project.events.where(kind: Ui::TimelineComponent::KEPT_KINDS).includes(:actor)
       @last_reship_at = @project.events.where(kind: :reshipped).maximum(:created_at)

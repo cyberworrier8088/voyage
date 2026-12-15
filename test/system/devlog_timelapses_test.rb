@@ -37,6 +37,10 @@ class DevlogTimelapsesSystemTest < ApplicationSystemTestCase
 
     click_on "Next"
     assert_text "Other voyagers will see"
+    click_on "Attach"
+    assert_text "Choose art, hardware or other for each timelapse."
+    within("[data-lapse-id='tl-ok']") { choose "Hardware", allow_label_click: true }
+    within("[data-lapse-id='tl-case']") { choose "Art", allow_label_click: true }
     screenshot "lapse_picker_warning"
 
     click_on "Attach"
@@ -49,6 +53,7 @@ class DevlogTimelapsesSystemTest < ApplicationSystemTestCase
     scroll_to find(".devlog-media--grid"), align: :center
     screenshot "feed/project-page-timelapses"
     assert_equal %w[tl-case tl-ok], Devlog.last.timelapses.map(&:lapse_id).sort
+    assert_equal({ "tl-case" => "art", "tl-ok" => "hardware" }, LapseClassification.pluck(:lapse_id, :kind).to_h)
   end
 
   test "attached timelapses are saved in the draft and are still chosen after a reload" do
@@ -57,9 +62,11 @@ class DevlogTimelapsesSystemTest < ApplicationSystemTestCase
     click_on "Choose"
     check "Encoder wiring", allow_label_click: true
     click_on "Next"
+    within("[data-lapse-id='tl-ok']") { choose "Other", allow_label_click: true }
     click_on "Attach"
     assert_selector ".lapse-chip", count: 1
-    assert eventually { @project.reload_devlog_draft&.lapse_ids == %w[tl-ok] }, "the draft never saved the timelapse"
+    assert eventually { @project.reload_devlog_draft&.lapse_kinds == { "tl-ok" => "other" } },
+           "the draft never saved the timelapse and its kind"
 
     visit project_path(@project)
     assert_selector ".lapse-chip", text: "Encoder wiring"
@@ -70,6 +77,7 @@ class DevlogTimelapsesSystemTest < ApplicationSystemTestCase
     click_on "Post devlog"
     assert_selector ".devlog-media .lapse-card__media", count: 1
     assert_equal %w[tl-ok], Devlog.last.timelapses.map(&:lapse_id)
+    assert_equal "other", LapseClassification.find_by!(lapse_id: "tl-ok").kind
     assert_nil @project.reload_devlog_draft
   end
 

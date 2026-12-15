@@ -63,12 +63,12 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
            .with(query: hash_including("start_date" => snapshot.window_start_at.utc.iso8601,
                                        "end_date" => snapshot.window_end_at.utc.iso8601))
            .to_return(status: 200, headers: { "Content-Type" => "application/json" },
-                      body: { total_seconds: 1800 }.to_json)
+                      body: { total_seconds: 1800, data: { languages: [] } }.to_json)
 
     post fetch_hours_review_project_path(@project)
 
     assert_redirected_to review_project_path(@project)
-    assert_requested stub, times: 2
+    assert_requested stub, times: 6
     assert_equal 1800, snapshot.reload.tracked_seconds
     assert_equal 1800, snapshot.ai_seconds
   end

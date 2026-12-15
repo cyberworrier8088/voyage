@@ -51,6 +51,7 @@ export default class extends Controller {
     if (this.lapseIds) {
       body.append("devlog[lapse_ids][]", "")
       this.lapseIds.forEach((id) => body.append("devlog[lapse_ids][]", id))
+      Object.entries(this.lapseKinds).forEach(([id, kind]) => body.append(`devlog[lapse_kinds][${id}]`, kind))
     }
     this.inFlight = fetch(this.urlValue, {
       method: "PATCH",
@@ -65,6 +66,8 @@ export default class extends Controller {
   lapseApplied = (event) => {
     const boxes = event.target.querySelectorAll("input[type=checkbox][name='devlog[lapse_ids][]']:checked")
     this.lapseIds = Array.from(boxes, (box) => box.value)
+    const kinds = event.target.querySelectorAll("input[type=radio][name^='devlog[lapse_kinds]']:checked:not(:disabled)")
+    this.lapseKinds = Object.fromEntries(Array.from(kinds, (radio) => [radio.name.match(/\[([^\]]+)\]$/)[1], radio.value]))
     this.flush()
   }
 
@@ -131,7 +134,7 @@ export default class extends Controller {
   }
 
   snapshot() {
-    return JSON.stringify([this.fieldTargets.map((field) => field.value), this.lapseIds ?? null])
+    return JSON.stringify([this.fieldTargets.map((field) => field.value), this.lapseIds ?? null, this.lapseKinds ?? null])
   }
 
   #uploadMedia() {

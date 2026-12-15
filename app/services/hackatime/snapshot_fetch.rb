@@ -23,10 +23,7 @@ module Hackatime
       return failure("#{@user.display_name} has not connected Hackatime") unless @user.hackatime_connected?
       return failure("no Hackatime account id on file") if @user.hackatime_user_id.blank?
 
-      rows = @snapshot.link_names.map do |name|
-        { "name" => name, "seconds" => seconds_for(name), "ai_seconds" => seconds_for(name, ai: true) }
-      end
-      @snapshot.record_fetch!(rows)
+      @snapshot.record_fetch!(@snapshot.link_names.map { |name| row_for(name) })
       Result.new(ok: true, error: nil)
     rescue Client::Unauthorized => e
       @user.disconnect_hackatime!
@@ -37,14 +34,35 @@ module Hackatime
 
     private
 
-    def seconds_for(name, ai: false)
+    # Each filtered total counts overlapping heartbeats once, so design and timelapse time minus their combined total
+    # is the time both recorded. Hackatime can't filter by language, and other design tools such as Figma also send
+    # `designing`, so their time is assumed to be in the overlap and taken off it.
+    def row_for(name)
+      art = art_seconds_for(name)
+      lapse = seconds_for(name, categories: HackatimeLink::LAPSE_CATEGORIES)
+      design = seconds_for(name, categories: HackatimeLink::ART_CATEGORIES)
+      both = seconds_for(name, categories: HackatimeLink::ART_CATEGORIES + HackatimeLink::LAPSE_CATEGORIES)
+      other_design = [ design - art, 0 ].max
+      { "name" => name, "seconds" => seconds_for(name), "ai_seconds" => seconds_for(name, ai: true),
+        "art_seconds" => art, "lapse_seconds" => lapse,
+        "art_overlap_seconds" => (design + lapse - both - other_design).clamp(0, [ art, lapse ].min) }
+    end
+
+    def seconds_for(name, ai: false, categories: (HackatimeLink::AI_CATEGORIES if ai))
       total = client.stats_seconds(@user.hackatime_user_id, projects: [ name ],
-                                   categories: ai ? HackatimeLink::AI_CATEGORIES : nil,
+                                   categories: categories,
                                    start_date: @snapshot.window_start_at,
                                    end_date: @snapshot.window_end_at)
       raise Client::Error, "Hackatime answered without a total for #{name}" if total.nil?
 
       total
+    end
+
+    # Hackatime doesn't share editor names, but the Aseprite and Blender plugins report their own language.
+    def art_seconds_for(name)
+      client.language_seconds(@user.hackatime_user_id, projects: [ name ],
+                              start_date: @snapshot.window_start_at, end_date: @snapshot.window_end_at)
+            .sum { |language, seconds| HackatimeLink::ART_LANGUAGES.include?(language.downcase) ? seconds : 0 }
     end
 
     def client = @client ||= Client.new(@user.hackatime_access_token)

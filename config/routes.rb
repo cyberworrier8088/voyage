@@ -194,6 +194,7 @@ Rails.application.routes.draw do
       member { post :fetch_hours }
       resources :comments, only: [ :create ]
       resource :lapses, only: [ :show ]
+      resources :lapse_classifications, only: [ :create ]
       # Drafts too: a reviewer can let a false positive through before the owner ships.
       resource :checks, only: [ :show, :create ]
       resource :check_override, only: [ :create ]

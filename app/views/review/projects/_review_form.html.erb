@@ -13,7 +13,7 @@
 <div class="flex flex-col gap-3" data-controller="review-form"
      <%= tag.attributes(data: { review_form_default_hours_value: review.computed_hours,
                                 review_form_devlog_coins_value: project.unpaid_devlog_coins,
-                                review_form_exact_seconds_value: [ review.computed_seconds, review.tracked_seconds ],
+                                review_form_exact_seconds_value: [ review.computed_seconds, review.max_approvable_seconds, review.tracked_seconds ],
                                 review_form_coins_per_hour_value: ShopItem::COINS_PER_HOUR }) if decidable %>>
   <div class="flex flex-wrap items-end gap-3">
     <%= form_with url: review_project_path(project), method: :get, class: "flex items-center gap-2" do %>
@@ -36,7 +36,7 @@
              <%= "hidden" unless active_kind == "approve" %>>
           <div class="w-24">
             <%= render Ui::FieldComponent.new(form: hf, name: :approved_hours, as: :number_field,
-                  step: 0.1, min: 0, max: review.tracked_hours, label: "Hours",
+                  step: 0.1, min: 0, max: review.max_approvable_hours, label: "Hours",
                   value: (decision.approved_hours.presence || review.computed_hours),
                   html_form: "review_decision_form", disabled: active_kind != "approve",
                   data: { review_form_target: "hoursFields hoursInput",
