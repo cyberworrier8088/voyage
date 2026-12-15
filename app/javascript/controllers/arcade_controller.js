@@ -211,13 +211,13 @@ export default class extends Controller {
   }
 
   // The panel can still be hidden while the map zooms, and a hidden board can't take focus.
-  // Below 64rem the panel sits under the map, so the board is scrolled into view.
+  // Below 64rem the panel sits under the map, so the game's heading and board are scrolled into view.
   focusWhenShown(board, opening) {
     const deadline = performance.now() + FOCUS_TIMEOUT_MS
     const attempt = () => {
       if (opening !== this.opening || board.hidden) return
       if (board.checkVisibility()) {
-        if (STACKED.matches) this.stageTarget.scrollIntoView({ block: "nearest" })
+        if (STACKED.matches) this.gameTargets.find((section) => !section.hidden)?.scrollIntoView({ block: "start" })
         return board.focus({ preventScroll: true })
       }
       if (performance.now() < deadline) requestAnimationFrame(attempt)
