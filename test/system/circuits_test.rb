@@ -162,7 +162,7 @@ class CircuitsTest < ApplicationSystemTestCase
     click_on "Save"
 
     assert_field "Hours a week", with: "4.5"
-    assert_equal 16_200, Setting.current.circuit_threshold_seconds
+    assert_equal 16_200, Setting.current.reload.circuit_threshold_seconds
     screenshot "admin-circuits"
   end
 end
