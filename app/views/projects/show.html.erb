@@ -83,13 +83,18 @@
           </p>
         <% end %>
         <% if @project.shippable? && !@project.user.can_ship? %>
-          <p class="text-sm text-ink-700">
-            <% if @project.user.last_name_incomplete? %>
+          <% if @project.user.last_name_incomplete? %>
+            <p class="text-sm text-ink-700">
               Shipping is locked until your Hack Club Auth account has your correct personal details.
-            <% else %>
+            </p>
+          <% else %>
+            <div class="mb-3 text-sm text-ink-700">
               Shipping is locked until your identity is verified on Hack Club Auth.
-            <% end %>
-          </p>
+              <% unless impersonating? || @project.user.identity_verified? %>
+                <%= button_to "Check again", identity_check_path, class: "link", form: { class: "inline" } %>
+              <% end %>
+            </div>
+          <% end %>
         <% end %>
         <% if @project.shippable? && submissions_locked? %>
           <p class="text-sm text-ink-700">Shipping is paused right now.</p>
