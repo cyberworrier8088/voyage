@@ -11539,6 +11539,11 @@
   .arcade__record b {
     color: var(--color-ink-900);
   }
+  .arcade__outcomes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.75rem;
+  }
 
   .arcade-demo {
     --demo-cell: 1.75rem;
@@ -11824,6 +11829,10 @@
     }
     @keyframes lights-off {
       40% { scale: 0.9; }
+    }
+    .lights__lantern.is-target {
+      outline: 2px solid var(--color-ink-700);
+      outline-offset: 1px;
     }
     .lights__lantern:focus-visible {
       outline: 3px solid var(--color-blue-700);

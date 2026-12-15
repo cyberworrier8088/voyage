@@ -18,6 +18,17 @@ class ArcadeRun < ApplicationRecord
                      .sort_by { |run| [ Arcade::GAMES.keys.index(run.game), run.variant.to_s ] }
   end
 
+  LIGHTS_OUTCOMES_KEY = "arcade_runs/lights_outcomes"
+
+  after_create_commit { Rails.cache.delete(LIGHTS_OUTCOMES_KEY) if outcome }
+
+  # How many Harbor Lights boards every player together has finished lit and finished dark.
+  def self.lights_outcomes
+    Rails.cache.fetch(LIGHTS_OUTCOMES_KEY, expires_in: 1.minute) do
+      where(game: "lights", won: true).group(:outcome).count.slice("lit", "dark")
+    end
+  end
+
   private
 
   def variant_belongs_to_game

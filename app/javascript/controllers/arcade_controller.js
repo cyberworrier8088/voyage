@@ -34,9 +34,11 @@ export default class extends Controller {
     document.addEventListener("visibilitychange", this.visibility)
     document.addEventListener("turbo:before-visit", this.visit)
     window.addEventListener("beforeunload", this.unload)
+    this.element.addEventListener("click", this.leave, true)
   }
 
   disconnect() {
+    this.element.removeEventListener("click", this.leave, true)
     document.removeEventListener("visibilitychange", this.visibility)
     document.removeEventListener("turbo:before-visit", this.visit)
     window.removeEventListener("beforeunload", this.unload)
@@ -154,6 +156,19 @@ export default class extends Controller {
     })
   }
 
+  // The map's links to other regions stay clickable beside the panel, and explore#focus would close the game.
+  leave = (event) => {
+    if (!this.inProgress) return
+    const link = event.target.closest?.("[data-explore-region-param]")
+    if (!link || link.dataset.exploreRegionParam === "arcade") return
+    event.preventDefault()
+    event.stopPropagation()
+    this.confirmEnd(() => {
+      this.close()
+      link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))
+    })
+  }
+
   unload = (event) => {
     if (this.inProgress) event.preventDefault()
   }
@@ -212,8 +227,9 @@ export default class extends Controller {
     }
     if (!response?.ok) return this.toast("Not saved")
 
-    const { best, shells, shells_left_this_week: left } = await response.json()
+    const { best, outcome, shells, shells_left_this_week: left } = await response.json()
     if (best) this.showBest(run.game, run.variant, best.score)
+    if (outcome) this.countOutcome(run.game, outcome)
     if (shells > 0) this.toast(`+${shells} silver ${shells === 1 ? "shell" : "shells"}`, "success")
     else if (left === 0) this.toast("Weekly shell limit reached", "info")
   }
@@ -325,6 +341,13 @@ export default class extends Controller {
       tile.dataset.variant = variant || ""
       tile.querySelector("[data-field=best]").textContent = `Best ${text}`
     }
+  }
+
+  countOutcome(game, outcome) {
+    const tally = this.sectionFor(game).querySelector(`[data-outcome="${outcome}"]`)
+    if (!tally) return
+    tally.dataset.count = Number(tally.dataset.count) + 1
+    tally.textContent = Number(tally.dataset.count).toLocaleString("en-US")
   }
 
   async get(url) {

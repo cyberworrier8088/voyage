@@ -13,7 +13,7 @@ class ArcadePlay < ApplicationRecord
 
   Refused = Class.new(StandardError)
   Conflict = Class.new(StandardError)
-  Finished = Data.define(:score, :won, :moves, :duration_ms, :shells)
+  Finished = Data.define(:score, :won, :outcome, :moves, :duration_ms, :shells)
 
   belongs_to :user
 
@@ -40,7 +40,7 @@ class ArcadePlay < ApplicationRecord
       { draws: draws, moves: moves, tick: steps.last["tick"], step: steps.size - 1 }
     else
       board = engine.opening(Arcade::Draws.new(draws), variant)
-      { board: { lit: board.lit, par: board.par } }
+      { board: { lit: board.lit, par: board.par, dark_par: board.dark_par } }
     end
   end
 
@@ -79,11 +79,11 @@ class ArcadePlay < ApplicationRecord
 
       recorder = Arcade::Draws.new(draws)
       game = replay(recorder, submitted) or raise Refused
-      score, won = engine.finish(game, submitted)
+      score, won, outcome = engine.finish(game, submitted)
       raise Refused if score.nil?
 
       update!(moves: submitted, draws: recorder.values, finished_at: Time.current)
-      Finished.new(score: score, won: won, moves: submitted.size, duration_ms: elapsed_ms,
+      Finished.new(score: score, won: won, outcome: outcome, moves: submitted.size, duration_ms: elapsed_ms,
                    shells: paid ? spec[:shells].call(score, game, variant) : nil)
     end
   end

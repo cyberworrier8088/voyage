@@ -3,8 +3,10 @@
 module ArcadeHelper
   ARCADE_TILES = {
     "lights" => { name: "Harbor Lights", sigil: "voyager", unit: "tap", restart: "New board",
-                  lore: "Treasure Island needs light! Turn on the lighthouse in the Hotspot by flipping all the tiles to light.",
-                  how: "Tap a lantern to flip it and the ones touching it. Light them all in as few taps as you can." },
+                  lore: "Treasure Island needs light! Turn on the lighthouse in the Hotspot by flipping all the tiles to light. " \
+                        "Or, fight for the Dark Side™ and keep them off.",
+                  how: "Tap a lantern to flip it and the ones touching it. " \
+                       "Make them all lit or all dark in as few taps as you can." },
     "tide" => { name: "Tide Pop", sigil: "mount-blair", unit: nil, restart: "New game",
                 lore: "There's an infestation of strange objects washing up over at Quicksand Island... " \
                       "Clear them out so Mister Anchovy can keep on fishing!",

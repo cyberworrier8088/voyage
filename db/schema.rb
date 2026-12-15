@@ -108,6 +108,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_094000) do
     t.boolean "won", null: false
     t.integer "duration_ms", null: false
     t.datetime "created_at", null: false
+    t.string "outcome"
     t.index ["run_id"], name: "index_arcade_runs_on_run_id", unique: true
     t.index ["user_id", "game", "score"], name: "index_arcade_runs_on_user_id_and_game_and_score"
   end

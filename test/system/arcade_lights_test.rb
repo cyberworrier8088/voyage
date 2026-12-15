@@ -6,7 +6,10 @@ require_relative "../support/arcade_seeds"
 # Ways it could fail: the browser shows a different board from the one the server dealt, the
 # lanterns don't fit the board at 1440 or 390, arrow keys skip or trap focus, Enter doesn't flip, the win
 # isn't reported or its best never shows, the size options don't start a new board, or dark mode turns the
-# dark lanterns pale. test/integration/arcade_lights_test.rb runs the same fixture through Arcade::Lights.
+# dark lanterns pale; a board with every lantern dark keeps taking taps or is saved as lit; the outline
+# marks lanterns a tap wouldn't flip, or goes away after a click while the pointer is still on the lantern;
+# the intro's counts don't move after a finish.
+# test/integration/arcade_lights_test.rb runs the same fixture through Arcade::Lights.
 module ArcadeLightsSteps
   FIXTURE = JSON.parse(Rails.root.join("test/fixtures/files/arcade/lights.json").read)
 
@@ -16,10 +19,11 @@ module ArcadeLightsSteps
     script.type = "module"
     script.nonce = document.querySelector("script[nonce]").nonce
     script.textContent = `
-      import { start, apply } from "arcade/lights"
-      const first = start(#{{ lit: FIXTURE["start"], par: FIXTURE["par"] }.to_json}, #{FIXTURE["variant"].to_json})
+      import { start, apply, allDark } from "arcade/lights"
+      const first = start(#{FIXTURE.slice("par", "dark_par").merge(lit: FIXTURE["start"]).to_json}, #{FIXTURE["variant"].to_json})
       const last = #{FIXTURE["moves"].to_json}.reduce(apply, first)
-      window.lightsEngine = { start: first.lit, par: first.par, lit: last.lit }
+      const dark = #{FIXTURE["dark_moves"].to_json}.reduce(apply, first)
+      window.lightsEngine = { start: first.lit, par: first.par, dark_par: first.darkPar, lit: last.lit, dark: allDark(dark.lit) }
     `
     document.head.append(script)
   JS
@@ -74,22 +78,26 @@ class ArcadeLightsSystemTest < ApplicationSystemTestCase
     visit "/home"
     resize_viewport(1440, 900)
     open_lights
-    assert_equal FIXTURE.slice("start", "par", "lit"), run_engine
+    assert_equal FIXTURE.slice("start", "par", "dark_par", "lit").merge("dark" => true), run_engine
 
     assert_selector ".lights__lantern", count: 24
-    assert_equal [ "0", FIXTURE["par"].to_s ], all(".lights__counts dd").map(&:text)
+    assert_equal [ "0", FIXTURE["par"].to_s, FIXTURE["dark_par"].to_s ], all(".lights__counts dd").map(&:text)
     assert_equal FIXTURE["start"].flatten, all(".lights__lantern").map { it[:class].include?("is-lit") }
     assert_selector "button[aria-label='Row 2, lantern 5, dark']"
 
     find(".arcade-lights").send_keys(:down)
-    assert_equal "Row 1, lantern 1, lit", page.active_element[:"aria-label"]
-    page.active_element.send_keys(:down, :right, :right, :right)
-    assert_equal "Row 2, lantern 5, dark", page.active_element[:"aria-label"]
+    assert_equal "Row 1, lantern 1, dark", page.active_element[:"aria-label"]
+    page.active_element.send_keys(:down, :right)
+    assert_equal "Row 2, lantern 3, lit", page.active_element[:"aria-label"]
+    assert_equal [ [ 0, 1 ], [ 0, 2 ], [ 1, 1 ], [ 1, 2 ], [ 1, 3 ], [ 2, 2 ], [ 2, 3 ] ], outlined, "keyboard focus outlines the tap's lanterns"
     page.active_element.send_keys(:enter)
-    assert_equal "Row 2, lantern 5, lit", page.active_element[:"aria-label"]
-    assert_equal "on", page.active_element[:"data-flip"]
-    assert_selector ".lights__lantern[data-flip=off]"
+    assert_equal "Row 2, lantern 3, dark", page.active_element[:"aria-label"]
+    assert_equal "off", page.active_element[:"data-flip"]
+    assert_selector ".lights__lantern[data-flip=on]"
     assert_equal 1, all(".lights__lantern[tabindex='0']").size
+
+    lantern(3, 0).hover
+    assert_equal [ [ 2, 0 ], [ 2, 1 ], [ 3, 0 ], [ 3, 1 ], [ 4, 0 ] ], outlined, "the pointer outlines the tap's lanterns"
     screenshot "arcade/lights-1440-light-play"
 
     page.active_element.send_keys(:escape)
@@ -97,17 +105,21 @@ class ArcadeLightsSystemTest < ApplicationSystemTestCase
     click_on "Keep playing"
     assert_selector ".lights__lantern", count: 24
 
-    FIXTURE["moves"].drop(1).each { |row, col| lantern(row, col).click }
-    assert_selector ".lights__result", text: "Lit in 9 taps."
+    lantern(3, 0).click
+    assert_equal 5, outlined.size, "the outline stays after a click"
+    FIXTURE["moves"].drop(2).each { |row, col| lantern(row, col).click }
+    assert_selector ".lights__result", text: "Lit in 7 taps."
     assert_no_selector ".lights__lantern:not(.is-lit)"
+    assert_empty outlined
     screenshot "arcade/lights-1440-light-won"
     run = @player.arcade_runs.sole
-    assert_equal [ "small", 9, true ], [ run.variant, run.score, run.won ]
+    assert_equal [ "small", 7, true, "lit" ], [ run.variant, run.score, run.won, run.outcome ]
 
     click_on "Games"
-    assert_selector ".arcade__tile[data-game=lights] [data-field=best]", text: "Best 9 taps"
+    assert_selector ".arcade__tile[data-game=lights] [data-field=best]", text: "Best 7 taps"
     click_on "Harbor Lights"
-    assert_selector ".arcade__sizes [data-variant=small] [data-field=best]", text: "9 taps"
+    assert_selector ".arcade__sizes [data-variant=small] [data-field=best]", text: "7 taps"
+    assert_equal %w[1 0], all(".arcade__outcomes [data-outcome]").map(&:text)
     screenshot "arcade/lights-1440-intro"
     click_on "Games"
     start_lights("Large")
@@ -121,7 +133,37 @@ class ArcadeLightsSystemTest < ApplicationSystemTestCase
     screenshot "arcade/lights-1440-dark"
   end
 
+  test "taps that turn every lantern dark finish the board as a dark outcome" do
+    other = create_user(username: "other")
+    other.arcade_runs.create!(game: "lights", variant: "small", score: 6, moves: 6, won: true, outcome: "lit",
+                              duration_ms: 60_000, run_id: SecureRandom.uuid)
+    visit "/home"
+    resize_viewport(1440, 900)
+    visit "/map/arcade"
+    click_on "Harbor Lights"
+    assert_equal %w[1 0], all(".arcade__outcomes [data-outcome]").map(&:text)
+    click_on "Play"
+
+    FIXTURE["dark_moves"].each { |row, col| lantern(row, col).click }
+    assert_selector ".lights__result", text: "Dark in 5 taps."
+    assert_no_selector ".lights__lantern.is-lit"
+    lantern(0, 0).click
+    assert_selector ".lights__counts dd", text: "5", minimum: 1
+    assert_equal "5", first(".lights__counts dd").text, "a finished board takes no more taps"
+    screenshot "arcade/lights-1440-dark-outcome"
+    run = @player.arcade_runs.sole
+    assert_equal [ 5, true, "dark" ], [ run.score, run.won, run.outcome ]
+
+    click_on "Games"
+    click_on "Harbor Lights"
+    assert_equal %w[1 1], all(".arcade__outcomes [data-outcome]").map(&:text)
+  end
+
   private
+
+  def outlined
+    all(".lights__lantern.is-target").map { [ it[:"data-row"].to_i, it[:"data-col"].to_i ] }
+  end
 
   def resize_viewport(width, height)
     chrome = page.evaluate_script("[window.outerWidth - window.innerWidth, window.outerHeight - window.innerHeight]")
