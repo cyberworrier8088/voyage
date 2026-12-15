@@ -5548,7 +5548,9 @@
     .project-page {
       grid-template-columns: 22rem minmax(0, 1fr);
     }
+  }
 
+  @media (width >= 64rem) and (height >= 56rem) {
     .project-sheet {
       position: sticky;
       top: calc(var(--top-bar) + 1rem);
@@ -5558,6 +5560,22 @@
       max-height: calc(100dvh - var(--top-bar) - var(--dock) - 2rem);
       overflow-y: auto;
       scrollbar-width: thin;
+    }
+  }
+
+  /* Short windows can't fit the whole sheet, so it scrolls with the page and Ship comes before the screenshot. */
+  @media (width >= 64rem) and (height < 56rem) {
+    .project-sheet--headed {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .project-sheet--headed .project-sheet__head {
+      order: -1;
+    }
+
+    .project-sheet--headed .project-sheet__shot {
+      border-radius: 0;
     }
   }
 

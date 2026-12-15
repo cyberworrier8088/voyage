@@ -55,4 +55,63 @@ class ProjectSheetHoursTest < ApplicationSystemTestCase
     page.execute_script("window.scrollTo(0, window.scrollY + document.querySelector('.hours-detail').getBoundingClientRect().top - 300)")
     screenshot "project-sheet-hours/390x844"
   end
+
+  DESKTOP_SIZES = [ [ 1280, 600 ], [ 1366, 650 ], [ 1536, 730 ], [ 1920, 950 ] ].freeze
+
+  ACTIONS_ON_SCREEN = <<~JS
+    (() => {
+      const dockTop = document.querySelector(".dock").getBoundingClientRect().top;
+      return [...document.querySelectorAll(".project-head__actions > *")].map((key) => {
+        const rect = key.getBoundingClientRect();
+        const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+        return { text: key.textContent.trim(), ok: rect.top >= 0 && rect.bottom <= dockTop && key.contains(hit) };
+      });
+    })()
+  JS
+
+  SHEET_SCROLLS = "(() => { const s = document.querySelector('.project-sheet'); return s.scrollHeight > s.clientHeight; })()"
+
+  test "Ship and the other actions are on screen on load at every desktop size" do
+    user = connected_user(username: "welsey")
+    project = create_project(user: user, title: "Pocket Voyagers",
+                             description: "Summon little voyagers to hang out with you on any website you like. " \
+                                          "They wander around, chat with each other and nap on long pages.")
+    4.times { |i| create_devlog(project, body: "Devlog #{i}. " + ("Animations got a lot better this week. " * 12)) }
+    stub_hackatime_for(project)
+    sign_in_as(user)
+
+    DESKTOP_SIZES.each do |width, height|
+      viewport(width, height)
+      visit project_path(project)
+      assert_selector ".project-ship", text: "Ship"
+      keys = page.evaluate_script(ACTIONS_ON_SCREEN)
+      assert_operator keys.size, :>=, 3
+      keys.each { |key| assert key["ok"], "#{key['text']} is fully on screen on load at #{width}x#{height}" }
+      assert_not page.evaluate_script(SHEET_SCROLLS), "the sheet does not scroll inside itself at #{width}x#{height}"
+      screenshot "project-sheet-hours/actions-#{width}x#{height}"
+    end
+
+    shot = find(".project-sheet__shot").rect
+    assert_in_delta shot.width * 10 / 16, shot.height, 1, "the screenshot keeps 16:10 on a tall window"
+    sheet_top = "document.querySelector('.project-sheet').getBoundingClientRect().top"
+    page.execute_script("window.scrollTo(0, 100)")
+    top = page.evaluate_script(sheet_top)
+    page.execute_script("window.scrollTo(0, 400)")
+    assert_equal 400, page.evaluate_script("Math.round(window.scrollY)")
+    assert_in_delta top, page.evaluate_script(sheet_top), 1, "the sheet stays put on a tall window"
+  end
+
+  test "the public view sheet does not scroll inside itself on a short window" do
+    project = create_shipped_project(user: create_user(username: "welsey"), title: "Pocket Voyagers",
+                             description: "Summon little voyagers to hang out with you on any website you like.")
+    project.screenshot.purge
+    sign_in_as(connected_user)
+
+    viewport(1280, 600)
+    visit project_path(project)
+    assert_selector ".project-head__title", text: "Pocket Voyagers"
+    assert_not page.evaluate_script(SHEET_SCROLLS)
+    page.evaluate_script(ACTIONS_ON_SCREEN).each { |key| assert key["ok"], "#{key['text']} is fully on screen on load" }
+    screenshot "project-sheet-hours/public-1280x600"
+  end
 end
