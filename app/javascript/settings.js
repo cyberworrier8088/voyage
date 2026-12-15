@@ -5,10 +5,11 @@ export const SETTINGS = {
   chest: "keep:chest",
   cursors: "keep:cursors",
   chat: "keep:map-chat",
-  reduced: "keep:reduced-animation"
+  reduced: "keep:reduced-animation",
+  lowWater: "keep:low-water-quality"
 }
 
-const OFF_BY_DEFAULT = [SETTINGS.sound, SETTINGS.reduced]
+const OFF_BY_DEFAULT = [SETTINGS.sound, SETTINGS.reduced, SETTINGS.lowWater]
 
 export const SETTINGS_CHANGED = "keep:settings-changed"
 
@@ -51,10 +52,10 @@ let frameGaps = []
 let lastFrame = null
 let slowSamples = 0
 
-// Called on every animation frame of a map loop. Two slow samples in a row switch reduced animation on.
+// Called on every animation frame of a map loop. Two slow samples in a row switch low water quality on.
 // A stored choice either way stops the sampling, so unticking the box keeps it off.
 export function sampleFrame(now) {
-  if (read(SETTINGS.reduced) !== null) return
+  if (read(SETTINGS.lowWater) !== null) return
   if (document.hidden || !document.querySelector(".overview--art-ready")) {
     lastFrame = null
     return
@@ -68,7 +69,7 @@ export function sampleFrame(now) {
   const median = sorted[Math.floor(sorted.length / 2)]
   frameGaps = []
   slowSamples = median > SLOW_FRAME_MS ? slowSamples + 1 : 0
-  if (slowSamples >= 2) choose(SETTINGS.reduced, true)
+  if (slowSamples >= 2) choose(SETTINGS.lowWater, true)
 }
 
 // reduced-motion always wins: a switch can take motion away, never force it on.

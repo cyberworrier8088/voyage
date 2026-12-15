@@ -14,9 +14,13 @@ module SettingsHelper
     "reduced" => [ "Reduced animation",
                    "Turns off all animation. Text appears at once. The chest and walking skip animation. " \
                    "The flat map replaces the 3D island. Characters and GIFs show a still frame. " \
-                   "Clicking a large GIF plays it. It turns on by itself if the map runs slowly." ]
+                   "Clicking a large GIF plays it." ],
+    "lowWater" => [ "Low water quality",
+                    "Draws the water at half resolution and half frame rate (15 frames a second instead of 30) " \
+                    "so the map runs faster on slow devices. It turns on by itself if the map runs slowly. " \
+                    "If you turn it off, it stays off." ]
   }.freeze
-  OFF_BY_DEFAULT = %w[sound reduced].freeze
+  OFF_BY_DEFAULT = %w[sound reduced lowWater].freeze
 
   def playback_switch(key, data:)
     label, hint = PLAYBACK_SWITCHES.fetch(key)
