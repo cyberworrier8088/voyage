@@ -85,6 +85,8 @@ class TourSystemTest < ApplicationSystemTestCase
 
   test "the shipped practice project points at Shop once, then the shop points at Buy stickers" do
     stickers = create_tutorial_reward
+    prize = ShopItem.create!(name: "Holographic poster", kind: :fun, tier: :micro, gem_cost: 1)
+    prize.shop_item_regions.create!(region: :usa, hours: 6)
     maker = create_user(name: "Myla", email: "myla@example.com", slack_id: "U0MYLA", tour_seen_at: nil,
                         address_line_1: "1 Crossroads Way", country: "US")
     sign_in_as(maker)
@@ -101,6 +103,10 @@ class TourSystemTest < ApplicationSystemTestCase
     find(".dock__item--shop").click
 
     assert_selector ".tour__card", text: Ui::TourComponent::SHOP_STEPS.first[:body]
+    next_step
+    assert_selector ".tour__card", text: "Ooh, shiny! You can get gems"
+    assert_selector ".tour__card span[aria-hidden] .currency-icon"
+    find("#tour-title").click
     screenshot("tour-shop-gems")
     next_step
     assert_selector ".tour__card", text: Ui::TourComponent::SHOP_STEPS.last[:body]
@@ -116,9 +122,9 @@ class TourSystemTest < ApplicationSystemTestCase
     visit overview_path
     2.times { next_step }
 
-    assert_selector ".tour__card", text: "Open your journal"
+    assert_selector ".tour__card", text: steps.find { |step| step[:await_journal] }[:body]
     assert_no_button "Next"
-    assert_selector ".tour__card span[aria-hidden]", text: "Click your journal to open it"
+    assert_selector ".home-book__cover.is-tour-target"
     screenshot("tour-journal-step")
 
     find(".home-book__cover").click
