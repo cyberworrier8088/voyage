@@ -27,8 +27,8 @@ module Airtable
     }.freeze
 
     PARTICIPANT_FIELDS = {
-      "First Name" => :postal_first_name,
-      "Last Name" => :postal_last_name,
+      "First Name" => :submission_first_name,
+      "Last Name" => :submission_last_name,
       "Email" => :email,
       "Address (Line 1)" => :address_line_1,
       "Address (Line 2)" => :address_line_2,
