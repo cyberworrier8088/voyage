@@ -2,10 +2,10 @@
 
 require "application_system_test_case"
 
-# Ways it could fail: hovering a shop card fetches nothing, the click fetches the item a second time,
-# or links outside the shop cards start prefetching too.
-class ShopPrefetchSystemTest < ApplicationSystemTestCase
-  test "hovering a shop card fetches its page once, and other links stay unfetched" do
+# Ways it could fail: hovering a marked link fetches nothing, the click fetches the page a second time,
+# or an unmarked link such as the map starts prefetching too.
+class LinkPrefetchSystemTest < ApplicationSystemTestCase
+  test "hovering a marked link fetches its page once, and the map link stays unfetched" do
     item = ShopItem.create!(name: "Soldering iron", kind: :grant, tier: :grant, featured: true)
     item.shop_item_regions.create!(region: :usa, hours: 12)
     sign_in_as(create_user(shop_region: "usa"))
