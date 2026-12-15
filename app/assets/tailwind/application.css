@@ -11503,7 +11503,7 @@
       scroll-margin-top: calc(var(--top-bar) + 1rem);
     }
     .arcade-stage {
-      height: min(36rem, calc(100dvh - 20.5rem));
+      height: clamp(18rem, calc(100dvh - 20.5rem), 36rem);
     }
   }
   @media (min-width: 64rem) {
