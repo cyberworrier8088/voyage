@@ -54,7 +54,7 @@ module Ui
         body: "Now choose a Hackatime project to track." },
 
       { target: ".project-save", title: "Create your project", place: "left", hold: true, pose: "sit-grumpy",
-        body: "Your project is ready! Click Create." }
+        body: "All set! Hit Create and your practice project is ready to go!" }
     ].freeze
 
     TUTORIAL_SHOW_STEPS = [
