@@ -5649,7 +5649,7 @@
     text-decoration: none;
   }
 
-  .project-sheet__shot img {
+  .project-sheet__shot :is(img, canvas) {
     display: block;
     width: 100%;
     height: 100%;
@@ -10210,7 +10210,7 @@
     background-color: var(--color-well-300);
   }
 
-  .ship-card__art img {
+  .ship-card__art :is(img, canvas) {
     display: block;
     width: 100%;
     height: 100%;
