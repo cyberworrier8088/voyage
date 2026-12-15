@@ -31,8 +31,6 @@ export default class extends Controller {
   }
 
   click = (event) => {
-    const size = event.target.closest("[data-size]")
-    if (size) return this.choose(size.dataset.size)
     const lantern = event.target.closest(".lights__lantern")
     if (lantern) this.tap(Number(lantern.dataset.row), Number(lantern.dataset.col))
   }
@@ -49,16 +47,19 @@ export default class extends Controller {
     this.move(...ARROWS[event.key])
   }
 
-  choose(variant) {
-    if (variant === this.state?.variant) return
-    this.dispatch("restart", { prefix: "arcade", detail: { variant } })
-  }
-
   tap(row, col) {
     if (this.paused || allLit(this.state.lit)) return
+    const before = this.state.lit
     this.state = apply(this.state, [row, col])
     this.current = [row, col]
     this.update()
+    this.lanterns.forEach((lantern) => {
+      const r = Number(lantern.dataset.row)
+      const c = Number(lantern.dataset.col)
+      if (before[r][c] === this.state.lit[r][c]) return
+      lantern.dataset.flip = this.state.lit[r][c] ? "on" : "off"
+      lantern.style.setProperty("--lights-delay", r === row && c === col ? "0ms" : "60ms")
+    })
     this.dispatch("change", { prefix: "arcade", detail: { state: this.state } })
     if (allLit(this.state.lit)) {
       const moves = this.state.moves
@@ -98,22 +99,9 @@ export default class extends Controller {
     const { variant, par } = this.state
     const root = this.build("div", "lights")
 
-    const bar = this.build("div", "lights__bar")
-    const sizes = this.build("div", "tabs lights__sizes")
-    sizes.setAttribute("role", "group")
-    sizes.setAttribute("aria-label", "Board size")
-    for (const size of Object.keys(SIZES)) {
-      const key = this.build("button", "tab", size[0].toUpperCase() + size.slice(1))
-      key.type = "button"
-      key.dataset.size = size
-      key.setAttribute("aria-pressed", String(size === variant))
-      key.classList.toggle("is-current", size === variant)
-      sizes.append(key)
-    }
     const counts = this.build("dl", "lights__counts")
     this.taps = this.build("dd", "tally")
     counts.append(this.count("Taps", this.taps), this.count("Par", this.build("dd", "tally", String(par))))
-    bar.append(sizes, counts)
 
     const grid = this.build("div", "lights__grid")
     grid.style.setProperty("--lights-rows", SIZES[variant].rows.length)
@@ -133,7 +121,7 @@ export default class extends Controller {
 
     this.result = this.build("p", "lights__result")
     this.result.setAttribute("role", "status")
-    root.append(bar, grid, this.result)
+    root.append(counts, grid, this.result)
     this.element.replaceChildren(root)
     this.lanterns = [...grid.querySelectorAll(".lights__lantern")]
     this.update()
