@@ -34,9 +34,11 @@ export default class extends Controller {
     document.addEventListener("visibilitychange", this.visibility)
     document.addEventListener("turbo:before-visit", this.visit)
     window.addEventListener("beforeunload", this.unload)
+    this.element.addEventListener("click", this.leave, true)
   }
 
   disconnect() {
+    this.element.removeEventListener("click", this.leave, true)
     document.removeEventListener("visibilitychange", this.visibility)
     document.removeEventListener("turbo:before-visit", this.visit)
     window.removeEventListener("beforeunload", this.unload)
@@ -151,6 +153,19 @@ export default class extends Controller {
     this.confirmEnd(() => {
       this.close()
       Turbo.visit(url)
+    })
+  }
+
+  // The map's links to other regions stay clickable beside the panel, and explore#focus would close the game.
+  leave = (event) => {
+    if (!this.inProgress) return
+    const link = event.target.closest?.("[data-explore-region-param]")
+    if (!link || link.dataset.exploreRegionParam === "arcade") return
+    event.preventDefault()
+    event.stopPropagation()
+    this.confirmEnd(() => {
+      this.close()
+      link.dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))
     })
   }
 

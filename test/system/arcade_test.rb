@@ -7,7 +7,8 @@ require_relative "../support/arcade_seeds"
 # Ways it could fail: the islet is covered or opens the wrong frame, the board lands under the panel, a tile
 # doesn't mount its game or start a run, Escape closes the islet instead of going back, focus is lost on the
 # way back, a run starts before Play is pressed, leaving a run with moves doesn't ask first or asks for one
-# without moves, a finish is posted twice or not retried, or the best doesn't update.
+# without moves, a map link to another region ends a run without asking, a finish is posted twice or not
+# retried, or the best doesn't update.
 module ArcadeSteps
   STUB_GAME = <<~JS
     const done = arguments[arguments.length - 1]
@@ -15,9 +16,9 @@ module ArcadeSteps
     import(imports["@hotwired/stimulus"]).then(({ Controller }) => {
       window.arcadeCalls = []
       window.Stimulus.register("arcade-stub", class extends Controller {
-        mount({ record, state, step }) {
+        mount({ record, step }) {
           window.arcadeStep = step
-          window.arcadeCalls.push(["mount", record.draws.length, state])
+          window.arcadeCalls.push(["mount", record.draws.length])
           this.element.textContent = `${record.draws.length} draws`
         }
         pause() { window.arcadeCalls.push(["pause"]) }
@@ -127,7 +128,15 @@ class ArcadeSystemTest < ApplicationSystemTestCase
     assert focused?(".arcade-board[data-game=tide]")
     assert_current_path "/map/arcade"
 
-    detail = { moves: TIDE_WIN["moves"], score: 1, won: false }
+    page.execute_script(<<~JS)
+      document.querySelector("a.map-region").dispatchEvent(new MouseEvent("click", { bubbles: true, cancelable: true }))
+    JS
+    assert_selector "dialog[open]", text: "End this run?"
+    assert_current_path "/map/arcade"
+    click_on "Keep playing"
+    assert_selector ".arcade-tide", text: "45 draws"
+
+    detail ={ moves: TIDE_WIN["moves"], score: 1, won: false }
     board.execute_script("this.dispatchEvent(new CustomEvent('arcade:finished', { bubbles: true, detail: arguments[0] }))", detail)
     assert_selector ".arcade__game[data-game=tide] [data-field=best]", visible: :all, text: "730"
     assert_selector ".toast.toast--success", text: "+7 silver shells"
