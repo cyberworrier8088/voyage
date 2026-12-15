@@ -17,7 +17,6 @@ import { reducedMotion } from "settings"
 // The game dispatches, from its element, with the "arcade" prefix:
 //   arcade:change    { state }                 optional, after each move; any JSON value, kept for Resume
 //   arcade:finished  { moves, score, won }     once per run, matching POST /arcade/finish
-//   arcade:restart   { variant }               optional, to start a new run on another board size
 // Game keys only apply while the board has focus. Escape belongs to the shell.
 const RUN_TTL_MS = 2 * 60 * 60 * 1000 - 60 * 1000
 const MOUNT_TIMEOUT_MS = 10000
@@ -60,6 +59,7 @@ export default class extends Controller {
     this.game = controller
     if (run?.resumed) {
       this.run = run
+      this.showVariant(run)
       this.steps = Promise.resolve()
       this.waiting = true
       this.offerResume(game, true)
@@ -105,11 +105,17 @@ export default class extends Controller {
     this.boardFor(this.view).focus({ preventScroll: true })
   }
 
-  async restart(event) {
+  resize({ params: { variant } }) {
+    const board = this.boardFor(this.view)
+    if (!board || variant === this.run?.variant) return
+    board.dataset.variant = variant
+    this.restart()
+  }
+
+  async restart() {
     const game = this.view
     if (game === "list") return
     const board = this.boardFor(game)
-    if (event?.detail?.variant) board.dataset.variant = event.detail.variant
     const opening = (this.opening = Symbol(game))
     this.game?.pause()
     this.forget(game)
@@ -226,7 +232,7 @@ export default class extends Controller {
   }
 
   offerResume(game, offered) {
-    const section = this.gameTargets.find((s) => s.dataset.game === game)
+    const section = this.sectionFor(game)
     const resume = this.resumeTargets.find((key) => section.contains(key))
     const restart = this.restartTargets.find((key) => section.contains(key))
     resume.hidden = !offered
@@ -236,10 +242,21 @@ export default class extends Controller {
 
   launch(run) {
     this.run = { ...run, startedAt: Date.now(), state: null }
+    this.showVariant(run)
     this.steps = Promise.resolve()
     this.store(this.run)
     this.game?.mount(this.mountOptions(this.run))
     if (run.paid === false) this.toast(UNPAID, "info")
+  }
+
+  showVariant({ game, variant }) {
+    if (!variant) return
+    this.boardFor(game).dataset.variant = variant
+    this.sectionFor(game).querySelectorAll(".arcade__sizes .tab").forEach((size) => {
+      const current = size.dataset.variant === variant
+      size.setAttribute("aria-pressed", String(current))
+      size.classList.toggle("is-current", current)
+    })
   }
 
   mountOptions({ record, variant, state }) {
@@ -277,11 +294,14 @@ export default class extends Controller {
   }
 
   showBest(game, variant, score) {
-    const section = this.gameTargets.find((s) => s.dataset.game === game)
+    const section = this.sectionFor(game)
     const unit = score === 1 ? section.dataset.unit : section.dataset.units
     const text = [score.toLocaleString("en-US"), unit].filter(Boolean).join(" ")
-    const row = section.querySelector(`[data-variant="${variant || ""}"] [data-field=best]`)
-    if (row) row.textContent = text
+    const record = section.querySelector(`[data-variant="${variant || ""}"]`)
+    if (record) {
+      record.querySelector("[data-field=best]").textContent = text
+      record.hidden = false
+    }
 
     const tile = this.tileFor(game)
     if (!tile.dataset.variant || tile.dataset.variant === (variant || "")) {
@@ -353,6 +373,10 @@ export default class extends Controller {
 
   boardFor(game) {
     return this.boardTargets.find((board) => board.dataset.game === game)
+  }
+
+  sectionFor(game) {
+    return this.gameTargets.find((section) => section.dataset.game === game)
   }
 
   tileFor(game) {

@@ -89,7 +89,7 @@ class ArcadeSystemTest < ApplicationSystemTestCase
 
     stub_games
     click_on "Tide Pop"
-    assert_selector ".arcade__game[data-game=tide] .pill-heading", text: "Tide Pop"
+    assert_selector ".arcade__game[data-game=tide] .arcade__title", text: "Tide Pop"
     assert_button "New game", class: "key--primary"
     assert eventually { page.evaluate_script("window.arcadeCalls.some(([call, draws]) => call === 'mount' && draws === 45)") }
     assert focused?(".arcade-board[data-game=tide]")

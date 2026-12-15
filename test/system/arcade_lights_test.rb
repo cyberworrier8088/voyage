@@ -44,7 +44,7 @@ module ArcadeLightsSteps
   end
 
   def assert_size(label, count)
-    assert_selector ".lights__sizes button[aria-pressed=true]", text: label
+    assert_selector ".arcade__sizes button[aria-pressed=true]", text: label
     assert_selector ".lights__lantern", count: count
   end
 
@@ -86,6 +86,8 @@ class ArcadeLightsSystemTest < ApplicationSystemTestCase
     assert_equal "Row 2, lantern 5, dark", page.active_element[:"aria-label"]
     page.active_element.send_keys(:enter)
     assert_equal "Row 2, lantern 5, lit", page.active_element[:"aria-label"]
+    assert_equal "on", page.active_element[:"data-flip"]
+    assert_selector ".lights__lantern[data-flip=off]"
     assert_equal 1, all(".lights__lantern[tabindex='0']").size
     screenshot "arcade/lights-1440-light-play"
 
