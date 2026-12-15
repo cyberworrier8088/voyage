@@ -5716,12 +5716,7 @@
     border-radius: 0.7rem;
   }
 
-  .project-sheet__hours {
-    padding: 0.85rem 1.1rem 1rem;
-    background-color: var(--color-paper-100);
-  }
-
-  .project-sheet__hours-head {
+  .hours-detail__head {
     display: flex;
     align-items: center;
     justify-content: space-between;
