@@ -22,15 +22,14 @@ class TourTest < ActionDispatch::IntegrationTest
     assert_equal 1, LedgerEntry.where(user: @user, kind: :onboarding_completed).count
   end
 
-  test "the home walk opens the journal before explaining it" do
+  test "the home walk waits on a journal that is on the page" do
     get overview_path(tour: 1)
 
     steps = JSON.parse(css_select("[data-controller='tour']").first["data-tour-steps-value"])
-    titles = steps.pluck("title")
+    journal = steps.find { |step| step["await_journal"] }
 
-    assert steps[2]["await_journal"]
-    assert_equal "Your journal", titles[3]
-    assert_select steps[3]["target"], count: 1
+    assert journal["hold"]
+    assert_select journal["target"]
   end
 
   test "the settings panel can ask for the home walk again" do
