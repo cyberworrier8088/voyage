@@ -20,7 +20,7 @@ module ProjectChecks
         return failure(:repo_public, "We couldn't find a public GitHub repository at this link. Check the " \
                                      "repository is public and the link is right.")
       end
-      if info["size"].to_i.zero?
+      if ctx.repo_empty?
         return failure(:repo_public, "The repository is empty. Push your code, then check again.")
       end
 

@@ -65,18 +65,26 @@ module Github
     end
 
     # sizes maps a path to its size in bytes, when GitHub gave one.
-    Tree = Data.define(:paths, :truncated, :sizes)
+    # empty is for the whole repository, not repo.subdir. GitHub answers 409 for a repository with no commits;
+    # the size field of /repos/{owner}/{repo} can be 0 for a repository that has files.
+    Tree = Data.define(:paths, :truncated, :sizes, :empty)
 
     def tree(repo, ref)
-      body = get_json("/repos/#{repo.full_name}/git/trees/#{ERB::Util.url_encode(ref)}", recursive: 1)
-      return Tree.new(paths: [], truncated: false, sizes: {}) if body.nil?
+      response = request("/repos/#{repo.full_name}/git/trees/#{ERB::Util.url_encode(ref)}", params: { recursive: 1 })
+      if response.status.in?([ 404, 409 ])
+        return Tree.new(paths: [], truncated: false, sizes: {}, empty: response.status == 409)
+      end
 
+      raise_unless_ok(response)
+      body = response.body
+      truncated = body["truncated"] == true
+      empty = Array(body["tree"]).empty? && !truncated
       rows = Array(body["tree"]).select { |row| row["type"] == "blob" }
       sizes = rows.to_h { |row| [ row["path"].to_s, row["size"]&.to_i ] }
       if repo.subdir
         sizes = sizes.filter_map { |p, size| [ p.delete_prefix("#{repo.subdir}/"), size ] if p.start_with?("#{repo.subdir}/") }.to_h
       end
-      Tree.new(paths: sizes.keys, truncated: body["truncated"] == true, sizes: sizes.compact)
+      Tree.new(paths: sizes.keys, truncated: truncated, sizes: sizes.compact, empty: empty)
     end
 
     RAW_MAX_BYTES = 200.kilobytes
