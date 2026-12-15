@@ -391,6 +391,8 @@ class User < ApplicationRecord
 
   # Two capitals with no dot ("AB") count as initials; "Li" and "Ng" don't.
   def last_name_incomplete?
+    return false if last_name_override?
+
     name = last_name.to_s.strip
     letters = name.delete(". ")
     return true if name.length == 1

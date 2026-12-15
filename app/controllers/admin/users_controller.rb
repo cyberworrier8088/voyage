@@ -198,7 +198,7 @@ module Admin
     # `verification_status`, `ysws_eligible` and `slack_id` come from Hack Club Auth and `hackatime_user_id`
     # from the Hackatime handshake; none is editable here, since each one redirects a payout.
     def user_params
-      permitted = params.expect(user: [ :name, :email, :aged_out, :ship_override, :role,
+      permitted = params.expect(user: [ :name, :email, :aged_out, :ship_override, :last_name_override, :role,
                                         :hackatime_start_on, :username ])
 
       if permitted.key?(:hackatime_start_on) && permitted[:hackatime_start_on].blank?
@@ -206,7 +206,7 @@ module Admin
       end
       # These change what an account can be paid or shipped, so an admin can't set them on themselves.
       if @user == current_user && !current_user.super_admin?
-        permitted = permitted.except(:aged_out, :ship_override, :hackatime_start_on)
+        permitted = permitted.except(:aged_out, :ship_override, :last_name_override, :hackatime_start_on)
       end
 
       guard_role(permitted)

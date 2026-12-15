@@ -20,7 +20,8 @@
          end,
          (render(Ui::BadgeComponent.new("Owes #{user.debt_coins} coins", tone: :red)) if user.in_debt?),
          (render(Ui::BadgeComponent.new("Aged out", tone: :red)) if user.aged_out?),
-         (render(Ui::BadgeComponent.new("May submit unverified", tone: :grape)) if user.ship_override?)
+         (render(Ui::BadgeComponent.new("May submit unverified", tone: :grape)) if user.ship_override?),
+         (render(Ui::BadgeComponent.new("No last name", tone: :grape)) if user.last_name_override?)
        ].compact %>
     <% age = user.birthday && (Date.current.strftime("%Y%m%d").to_i - user.birthday.strftime("%Y%m%d").to_i) / 10_000 %>
     <% if chips.any? %>
