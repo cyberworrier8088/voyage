@@ -17,7 +17,7 @@ const REST = [178, 1094]
 
 export default class extends Controller {
   static targets = ["stage", "status", "power", "powerFill", "alert", "marker", "result", "resultFish", "resultSprite",
-    "resultName", "resultWeight", "resultTags", "reel", "reelBody", "track", "bar", "fish", "progress", "handle", "perfect",
+    "resultName", "resultWeight", "resultTags", "reel", "reelBody", "track", "bar", "fish", "progress", "handle", "perfect", "reelTip",
     "water", "line", "bobber", "caught", "zoneCaught", "total", "rod", "bait", "rodEffect", "baitEffect"]
   static values = { castUrl: String, reelUrl: String, gearUrl: String }
 
@@ -182,11 +182,16 @@ export default class extends Controller {
     this.frame = requestAnimationFrame(step)
   }
 
+  get caughtBefore() {
+    return !this.hasTotalTarget || Number(this.totalTarget.dataset.count) > 0
+  }
+
   reelIn() {
     this.state = "reeling"
     this.bobberTarget.toggleAttribute("hidden", true)
     this.lineTarget.setAttribute("d", "")
     this.say("Reel it in!")
+    this.reelTipTarget.hidden = this.caughtBefore
     this.reelTarget.hidden = false
     this.perfectTarget.hidden = true
     this.reelTarget.style.setProperty("--fish-color", this.line.color)

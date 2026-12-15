@@ -186,6 +186,7 @@ class FishingSystemTest < ApplicationSystemTestCase
     mouse.move_to(stage.native, 0, 0).click.perform
 
     assert_selector ".fishing__reel", visible: :visible
+    assert_text "Hold to lift the green bar. Keep the fish inside it."
     sleep 2
     screenshot "fishing-reel"
 
