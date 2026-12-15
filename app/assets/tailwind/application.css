@@ -266,6 +266,9 @@
   canvas[data-still-frame][role="button"] {
     cursor: var(--cursor-pointer);
   }
+  img[data-still-frame-pending] {
+    visibility: hidden;
+  }
 
   :is(a[href], button, label[for], select, input:is([type="checkbox"], [type="radio"], [type="submit"], [type="button"])) {
     touch-action: manipulation;
