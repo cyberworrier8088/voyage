@@ -117,6 +117,7 @@ export default class extends Controller {
     // A held Enter repeats the click; each press counts once.
     if (event.type === "click" && this.repeating) return
     this.pending += 1
+    this.painted = null
     press()
     this.creatureTarget.classList.remove("is-pressed")
     void this.creatureTarget.offsetWidth
@@ -223,6 +224,7 @@ export default class extends Controller {
   apply({ state, away, leaderboard }) {
     this.state = state
     this.syncedAt = performance.now()
+    this.painted = null
     this.hiddenAt = document.hidden ? this.syncedAt : null
     this.rateTarget.textContent = formatRate(state.rate)
     Object.entries(state.producers).forEach(([key, producer]) => {

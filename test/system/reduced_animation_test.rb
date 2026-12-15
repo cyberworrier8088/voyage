@@ -9,25 +9,27 @@ class ReducedAnimationTest < ApplicationSystemTestCase
     sign_in_as create_user(username: "quirrel")
   end
 
-  test "a slow map switches reduced animation on, and unticking it keeps it off" do
+  test "a slow map switches low water quality on, and unticking it keeps it off" do
     visit overview_path
     assert_selector ".overview--art-ready", visible: :all
     assert_nil stored_setting
-    assert_not reduced_attribute?
+    full_width = water_width
 
     page.driver.browser.execute_cdp("Emulation.setCPUThrottlingRate", rate: 20)
-    assert eventually(timeout: 40) { stored_setting == "on" }, "the frame sampling never switched reduced animation on"
+    assert eventually(timeout: 40) { stored_setting == "on" }, "the frame sampling never switched low water quality on"
     page.driver.browser.execute_cdp("Emulation.setCPUThrottlingRate", rate: 1)
-    assert reduced_attribute?
-    assert_empty evaluate_script("document.querySelector('.map-alert')?.getAnimations() ?? []")
+    assert_not reduced_attribute?
+    assert_nil evaluate_script("localStorage.getItem('keep:reduced-animation')")
+    assert_operator water_width, :<, full_width
 
     open_settings_panel
-    assert_checked_field "Reduced animation", visible: :all
-    screenshot "reduced-animation/switched-on"
+    assert_checked_field "Low water quality", visible: :all
+    assert_unchecked_field "Reduced animation", visible: :all
+    screenshot "reduced-animation/low-water-quality"
 
-    uncheck "Reduced animation", allow_label_click: true
+    uncheck "Low water quality", allow_label_click: true
     assert_equal "off", stored_setting
-    assert_not reduced_attribute?
+    assert_equal full_width, water_width
 
     page.driver.browser.execute_cdp("Emulation.setCPUThrottlingRate", rate: 20)
     visit overview_path
@@ -69,7 +71,11 @@ class ReducedAnimationTest < ApplicationSystemTestCase
   private
 
   def stored_setting
-    evaluate_script("localStorage.getItem('keep:reduced-animation')")
+    evaluate_script("localStorage.getItem('keep:low-water-quality')")
+  end
+
+  def water_width
+    evaluate_script("document.querySelector('.map-water').width")
   end
 
   def reduced_attribute?

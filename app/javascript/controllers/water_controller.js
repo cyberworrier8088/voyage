@@ -109,6 +109,8 @@ void main() {
 const PIXEL_SIZE = 4
 // The waves move slowly enough that 30fps looks the same as 60; a moving map is still drawn every frame.
 const FRAME_MS = 1000 / 30
+const LOW_PIXEL_SIZE = 8
+const LOW_FRAME_MS = 1000 / 15
 const MOVE_MS = 1200
 
 export default class extends Controller {
@@ -143,7 +145,10 @@ export default class extends Controller {
     })
     this.intersection.observe(this.element)
 
-    this.onChange = () => this.#schedule()
+    this.onChange = () => {
+      if (chosen(SETTINGS.lowWater) !== this.low) this.#fit()
+      else this.#schedule()
+    }
     window.addEventListener(SETTINGS_CHANGED, this.onChange)
     this.night = darkTheme()
     this.onTheme = () => {
@@ -226,7 +231,8 @@ export default class extends Controller {
   }
 
   #fit() {
-    this.scale = 1 / PIXEL_SIZE
+    this.low = chosen(SETTINGS.lowWater)
+    this.scale = 1 / (this.low ? LOW_PIXEL_SIZE : PIXEL_SIZE)
     this.canvas.width = Math.max(1, Math.round(this.element.clientWidth * this.scale))
     this.canvas.height = Math.max(1, Math.round(this.element.clientHeight * this.scale))
     this.gl.viewport(0, 0, this.canvas.width, this.canvas.height)
@@ -247,7 +253,7 @@ export default class extends Controller {
     this.frame = requestAnimationFrame((now) => {
       sampleFrame(now)
       // Small slack so a 60Hz frame landing a hair early still counts as two frames.
-      if (now < this.movingUntil || now - this.drawn >= FRAME_MS - 2) {
+      if (now < this.movingUntil || now - this.drawn >= (this.low ? LOW_FRAME_MS : FRAME_MS) - 2) {
         this.drawn = now
         this.#draw(true)
       }
