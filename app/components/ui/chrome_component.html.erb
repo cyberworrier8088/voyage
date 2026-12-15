@@ -71,7 +71,7 @@
                 Drops, rainbows, quests and circuits can pay up to <%= LedgerEntry::EXTRAS_PERCENT %>% of what projects and devlogs have paid you. The rest is held until more work passes the fraud check.
               </p>
             <% end %>
-            <p class="balance-popover__rule"><%= streak_rule %></p>
+            <p class="balance-popover__rule"><%= streak_rule %><%= helpers.guide_link "currency", "Currency guide", class: "mt-1 block" %></p>
           </div>
         </div>
         <% if spendable_gems.positive? %>

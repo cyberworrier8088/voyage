@@ -42,9 +42,14 @@
     <%= render Ui::PanelComponent.new(padded: false) do %>
       <%= render Ui::EmptyStateComponent.new(
             title: "No projects yet") do |empty| %>
-        <% if !submissions_locked? && current_user.can_start_projects? %>
+        <% can_start = !submissions_locked? && current_user.can_start_projects? %>
+        <% start_guide = guide_link("what-is-voyage", "Getting started", class: "text-sm") %>
+        <% if can_start || start_guide %>
           <% empty.with_action do %>
-            <%= render Ui::ButtonComponent.new(:primary, href: new_project_path, label: "Start a project") %>
+            <div class="flex flex-wrap items-center justify-center gap-4">
+              <%= render Ui::ButtonComponent.new(:primary, href: new_project_path, label: "Start a project") if can_start %>
+              <%= start_guide %>
+            </div>
           <% end %>
         <% end %>
       <% end %>

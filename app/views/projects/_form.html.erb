@@ -13,7 +13,10 @@
 
     <%= render Ui::PanelComponent.new(title: "Time tracked",
           subtitle: ("Optional." if first || tutorial),
-          class: "time-tracked") do %>
+          class: "time-tracked") do |panel| %>
+      <% if (tracking_guide = guide_link("tracking-time", "Tracking guide", new_tab: true, class: "text-sm")) %>
+        <% panel.with_action { tracking_guide } %>
+      <% end %>
       <fieldset <%= "disabled" if locked %> class="contents">
       <div data-controller="connect-watch"
            data-connect-watch-status-url-value="<%= hackatime_status_path %>"

@@ -20,6 +20,15 @@ module ApplicationHelper
     safe_join(tags, "\n")
   end
 
+  # Docs are database records, so a slug can be missing or outside the viewer's audience.
+  def guide_link(slug, label, new_tab: false, **options)
+    return unless guide_slugs.include?(slug)
+
+    options[:class] = class_names("link whitespace-nowrap", options[:class])
+    options.merge!(target: "_blank", rel: "noopener") if new_tab
+    link_to label, doc_path(slug), options
+  end
+
   def admin_back_to(label, href)
     @admin_back = [ label, href ]
   end
