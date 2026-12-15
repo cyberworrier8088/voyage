@@ -39,5 +39,7 @@
     </section>
   <% end %>
 
-  <template data-arcade-target="toast"><%= render Ui::ToastComponent.new("Not saved", tone: :alert) %></template>
+  <% %i[alert success info].each do |tone| %>
+    <template data-arcade-target="toast" data-tone="<%= tone %>"><%= render Ui::ToastComponent.new("", tone: tone) %></template>
+  <% end %>
 <% end %>

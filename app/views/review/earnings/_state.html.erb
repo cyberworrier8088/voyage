@@ -1,0 +1,13 @@
+<%# locals: (payout:) %>
+<% case payout.state %>
+<% when :payable %>
+  <%= render Ui::BadgeComponent.new("Owed", tone: :green) %>
+<% when :paid %>
+  <%= render Ui::BadgeComponent.new("Paid", tone: :sky) %>
+<% when :held %>
+  <%= render Ui::BadgeComponent.new("Held", tone: :gold) %>
+  <p class="mt-1 text-xs text-ink-500"><%= payout.held_reason %></p>
+<% when :void %>
+  <%= render Ui::BadgeComponent.new("Not paid", tone: :red) %>
+  <p class="mt-1 text-xs text-ink-500"><%= payout.void_explanation %></p>
+<% end %>

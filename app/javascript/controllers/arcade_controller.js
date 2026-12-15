@@ -7,12 +7,15 @@ import { reducedMotion } from "settings"
 // data-game-controller, and the board is the [data-game] element in home/_arcade_spot. Opening a tile
 // adds that identifier to the board's data-controller; going back removes it, so disconnect() must
 // stop every timer and listener. The shell calls:
-//   mount({ seed, variant, state, reducedMotion })  start a run from the seed (arcade/rng.js), or continue
-//                                                    from a state the game dispatched before; called again
-//                                                    on the same instance for each new run
+//   mount({ record, variant, state, step, reducedMotion })
+//       start or continue a run from the server's record (ArcadePlay#record), or from a state the game
+//       dispatched before; called again on the same instance for each new run, and when the board has
+//       to be rebuilt from the server
 //   pause() / resume()
+// step(moves, tick) sends moves to the server and resolves to the draws it made for them, or to null
+// when it failed. Games whose moves need new draws send every move this way (Arcade::GAMES steps).
 // The game dispatches, from its element, with the "arcade" prefix:
-//   arcade:change    { state }                 after each move; any JSON value, kept for Resume
+//   arcade:change    { state }                 optional, after each move; any JSON value, kept for Resume
 //   arcade:finished  { moves, score, won }     once per run, matching POST /arcade/finish
 //   arcade:restart   { variant }               optional, to start a new run on another board size
 // Game keys only apply while the board has focus. Escape belongs to the shell.
@@ -20,10 +23,11 @@ const RUN_TTL_MS = 2 * 60 * 60 * 1000 - 60 * 1000
 const MOUNT_TIMEOUT_MS = 10000
 const FOCUS_TIMEOUT_MS = 3000
 const STORAGE_PREFIX = "arcade:"
+const UNPAID = "Daily limit for this game reached, no shells"
 
 export default class extends Controller {
   static targets = ["panel", "list", "tile", "game", "stage", "board", "resume", "restart", "toast"]
-  static values = { startUrl: String, finishUrl: String }
+  static values = { startUrl: String, runUrl: String, stepUrl: String, finishUrl: String }
 
   connect() {
     this.view = "list"
@@ -49,18 +53,35 @@ export default class extends Controller {
     this.focusWhenShown(board, opening)
 
     const saved = this.saved(game)
-    const [controller, run] = await Promise.all([this.attach(board), saved ? null : this.begin(game, board.dataset.variant)])
+    const variant = board.dataset.variant
+    const [controller, run] = await Promise.all([this.attach(board), saved ? this.reload(saved, variant) : this.begin(game, variant)])
     if (opening !== this.opening) return
     this.game = controller
-    if (saved) {
-      this.run = saved
+    if (run?.resumed) {
+      this.run = run
+      this.steps = Promise.resolve()
       this.waiting = true
       this.offerResume(game, true)
-      this.game?.mount(this.mountOptions(saved))
+      this.game?.mount(this.mountOptions(run))
       this.game?.pause()
     } else if (run) {
       this.launch(run)
     }
+  }
+
+  // A saved run is rebuilt from the server's record, since a step's reply may have been lost.
+  async reload(saved, variant) {
+    const synced = await this.fetchRecord(saved)
+    if (synced) return synced
+    this.forget(saved.game)
+    return this.begin(saved.game, variant)
+  }
+
+  async fetchRecord(run) {
+    const response = await this.get(`${this.runUrlValue}?run_id=${encodeURIComponent(run.id)}`)
+    if (!response?.ok) return null
+    const record = await response.json()
+    return { ...run, record, step: record.step ?? 0, resumed: true }
   }
 
   back(event) {
@@ -105,12 +126,48 @@ export default class extends Controller {
     this.store(this.run)
   }
 
+  // Each step waits for the one before, so the server gets them in order.
+  step = (moves, tick = null) => {
+    const run = this.run
+    const reply = this.steps.then(() => this.sendStep(run, moves, tick))
+    this.steps = reply.catch(() => null)
+    return reply
+  }
+
+  async sendStep(run, moves, tick) {
+    if (!run || run !== this.run) return null
+    const index = run.step + 1
+    const body = JSON.stringify({ run_id: run.id, index, moves, tick })
+    let response = await this.post(this.stepUrlValue, body)
+    if (response === null || response.status >= 500) response = await this.post(this.stepUrlValue, body)
+    if (run !== this.run) return null
+    if (response?.status === 409) {
+      this.resync(run)
+      return null
+    }
+    if (!response?.ok) {
+      this.toast("Not saved")
+      return null
+    }
+    run.step = index
+    return (await response.json()).draws
+  }
+
+  // The server has a different run than the board shows, so the board is rebuilt from the server's record.
+  async resync(run) {
+    const synced = await this.fetchRecord(run)
+    if (run !== this.run || !synced) return
+    this.run = synced
+    this.game?.mount(this.mountOptions(synced))
+  }
+
   async finished({ detail }) {
     const run = this.run
     if (!run || run.result) return
     run.result = { moves: detail.moves, score: detail.score, won: detail.won }
     this.forget(run.game)
-    const body = JSON.stringify({ token: run.token, ...run.result })
+    await this.steps
+    const body = JSON.stringify({ run_id: run.id, ...run.result })
     let response = await this.post(this.finishUrlValue, body)
     if (response === null || response.status >= 500) {
       response = await this.post(this.finishUrlValue, body)
@@ -119,8 +176,10 @@ export default class extends Controller {
     }
     if (!response?.ok) return this.toast("Not saved")
 
-    const { best } = await response.json()
+    const { best, shells, shells_left_this_week: left } = await response.json()
     if (best) this.showBest(run.game, run.variant, best.score)
+    if (shells > 0) this.toast(`+${shells} silver ${shells === 1 ? "shell" : "shells"}`, "success")
+    else if (left === 0) this.toast("Weekly shell limit reached", "info")
   }
 
   visibility = () => {
@@ -171,14 +230,16 @@ export default class extends Controller {
     restart.classList.toggle("key--secondary", offered)
   }
 
-  launch({ game, variant, token, seed }) {
-    this.run = { game, variant, token, seed, startedAt: Date.now(), state: null }
+  launch(run) {
+    this.run = { ...run, startedAt: Date.now(), state: null }
+    this.steps = Promise.resolve()
     this.store(this.run)
     this.game?.mount(this.mountOptions(this.run))
+    if (run.paid === false) this.toast(UNPAID, "info")
   }
 
-  mountOptions({ seed, variant, state }) {
-    return { seed, variant: variant || null, state: state ?? null, reducedMotion: reducedMotion() }
+  mountOptions({ record, variant, state }) {
+    return { record, variant: variant || null, state: state ?? null, reducedMotion: reducedMotion(), step: this.step }
   }
 
   async begin(game, variant) {
@@ -187,8 +248,8 @@ export default class extends Controller {
       this.toast("Not started")
       return null
     }
-    const { token, seed } = await response.json()
-    return { game, variant: variant || null, token, seed }
+    const { run_id: id, paid, ...record } = await response.json()
+    return { game, variant: variant || null, id, record, step: 0, paid }
   }
 
   // Controllers load when their identifier first appears in data-controller, so the instance is polled for.
@@ -225,6 +286,14 @@ export default class extends Controller {
     }
   }
 
+  async get(url) {
+    try {
+      return await fetch(url, { headers: { Accept: "application/json" } })
+    } catch {
+      return null
+    }
+  }
+
   async post(url, body) {
     try {
       return await fetch(url, {
@@ -238,8 +307,9 @@ export default class extends Controller {
     }
   }
 
-  toast(message) {
-    const toast = this.toastTarget.content.firstElementChild.cloneNode(true)
+  toast(message, tone = "alert") {
+    const template = this.toastTargets.find((target) => target.dataset.tone === tone)
+    const toast = template.content.firstElementChild.cloneNode(true)
     toast.querySelector(".toast__text").textContent = message
     let stack = document.querySelector(".toast-stack")
     if (!stack) {
@@ -254,7 +324,7 @@ export default class extends Controller {
   saved(game) {
     try {
       const run = JSON.parse(sessionStorage.getItem(STORAGE_PREFIX + game))
-      if (run?.token && Date.now() - run.startedAt < RUN_TTL_MS) return run
+      if (run?.id && Date.now() - run.startedAt < RUN_TTL_MS) return run
     } catch {
       return null
     }
@@ -262,9 +332,10 @@ export default class extends Controller {
     return null
   }
 
-  store(run) {
+  // The record stays on the server. Only the run's id, and a game's own state, are kept here.
+  store({ game, variant, id, startedAt, state }) {
     try {
-      sessionStorage.setItem(STORAGE_PREFIX + run.game, JSON.stringify(run))
+      sessionStorage.setItem(STORAGE_PREFIX + game, JSON.stringify({ game, variant, id, startedAt, state }))
     } catch {
     }
   }

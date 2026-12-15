@@ -1,0 +1,148 @@
+<% content_for :title, "Earnings" %>
+
+<%= render Ui::PageHeaderComponent.new(title: "Earnings", dense: true) %>
+
+<details class="mb-4 text-xs text-ink-700">
+  <summary class="caps-label cursor-pointer hover:text-ink-900 focus-visible:text-ink-900">How pay works</summary>
+  <p class="mt-1 max-w-2xl"><%= pay_scheme_summary %></p>
+</details>
+
+<div class="grid grid-cols-3 gap-4">
+  <%= render Ui::StatComponent.new(label: "Owed", value: money(@owed), tone: :green, data: { earnings_total: "owed" }) %>
+  <%= render Ui::StatComponent.new(label: "Held", value: money(@held), tone: :neutral, data: { earnings_total: "held" }) %>
+  <%= render Ui::StatComponent.new(label: "Paid", value: money(@paid), tone: :sky, data: { earnings_total: "paid" }) %>
+</div>
+
+<%= render Ui::PanelComponent.new(title: "Reviewers", class: "mt-6", accent: :green) do %>
+  <% if @reviewers.any? %>
+    <div class="overflow-x-auto" tabindex="0">
+      <table class="table table--stack">
+        <thead class="caps-label">
+          <tr>
+            <th>Reviewer</th>
+            <th>Owed</th>
+            <th>Held</th>
+            <th>Paid</th>
+            <% if admin? %><th></th><% end %>
+          </tr>
+        </thead>
+        <tbody>
+          <% @reviewers.each do |row| %>
+            <tr data-reviewer-id="<%= row[:reviewer].id %>">
+              <td class="table__primary">
+                <%= admin? ? link_to(row[:reviewer].display_name, admin_user_path(row[:reviewer]), class: "link") : row[:reviewer].display_name %>
+              </td>
+              <td class="text-sm tally"><%= money(row[:owed]) %></td>
+              <td class="text-sm tally"><%= money(row[:held]) %></td>
+              <td class="text-sm tally"><%= money(row[:paid]) %></td>
+              <% if admin? %>
+                <td>
+                  <% if row[:payable].any? %>
+                    <%= form_with url: pay_admin_reviewer_payouts_path, method: :post do %>
+                      <%= hidden_field_tag :reviewer_id, row[:reviewer].id %>
+                      <% row[:payable].each do |payout| %>
+                        <%= hidden_field_tag "ids[]", payout.id, id: nil %>
+                      <% end %>
+                      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Mark paid",
+                            data: { turbo_confirm: "Mark #{money(row[:owed])} paid to #{row[:reviewer].display_name}?" }) %>
+                    <% end %>
+                  <% end %>
+                </td>
+              <% end %>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <%= render Ui::EmptyStateComponent.new(title: "No reviews yet") %>
+  <% end %>
+<% end %>
+
+<% if admin? %>
+  <%= render Ui::PanelComponent.new(title: "Spot-checks", class: "mt-6", accent: :gold) do %>
+    <% if @spot_checks.any? %>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="table table--stack">
+          <thead class="caps-label">
+            <tr>
+              <th>Project</th>
+              <th>Reviewer</th>
+              <th>Decision</th>
+              <th>Amount</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <% @spot_checks.each do |payout| %>
+              <tr>
+                <td class="table__primary"><%= link_to payout.project.title, review_project_path(payout.project), class: "link" %></td>
+                <td class="text-sm"><%= payout.reviewer.display_name %></td>
+                <td class="text-sm"><%= payout.verdict.capitalize %>, <%= l payout.created_at.to_date, format: :long %></td>
+                <td class="text-sm tally"><%= money(payout.cents) %></td>
+                <td>
+                  <% unless payout.reviewer_id == current_user.id %>
+                    <%= form_with url: spot_check_admin_reviewer_payout_path(payout), method: :post, class: "flex gap-2" do %>
+                      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Pass", name: "result", value: "passed") %>
+                      <%= render Ui::ButtonComponent.new(:danger, size: :sm, type: :submit, label: "Fail", name: "result", value: "failed") %>
+                    <% end %>
+                  <% end %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <%= render Ui::EmptyStateComponent.new(title: "No spot-checks waiting") %>
+    <% end %>
+  <% end %>
+<% end %>
+
+<%= render Ui::PanelComponent.new(title: "Your reviews", class: "mt-6") do |panel| %>
+  <% panel.with_action do %>
+    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Open in queue",
+          href: review_root_path(list: "reviewed")) %>
+  <% end %>
+  <% if @payouts.any? %>
+    <div class="overflow-x-auto" tabindex="0">
+      <table class="table table--stack">
+        <thead class="caps-label">
+          <tr>
+            <th>Project</th>
+            <th>Decision</th>
+            <th>Devlogs</th>
+            <th>Hours</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @payouts.each do |payout| %>
+            <tr>
+              <td class="table__primary">
+                <%= link_to payout.project.title, review_project_path(payout.project), class: "link" %>
+                <p class="text-xs text-ink-500">#<%= payout.project_id %> · <%= l payout.created_at.to_date, format: :long %></p>
+              </td>
+              <td class="text-sm">
+                <%= payout.verdict.capitalize %>
+                <p class="text-xs text-ink-500" data-ship><%= @reship_payout_ids.include?(payout.id) ? "Reship" : "First ship" %></p>
+              </td>
+              <td class="text-sm tally"><%= payout.devlog_count %></td>
+              <td class="text-sm tally"><%= payout.hours %></td>
+              <td class="text-sm tally">
+                <%= money(payout.cents) %><%= " (base only)" if payout.base_only? %>
+                <p class="text-xs text-ink-500" data-payout-breakdown><%= payout_breakdown(payout) %></p>
+              </td>
+              <td class="text-sm"><%= render "review/earnings/state", payout: payout %></td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  <% else %>
+    <%= render Ui::EmptyStateComponent.new(title: "No reviews yet") %>
+  <% end %>
+<% end %>
+
+<%= render Ui::PagerComponent.new(paged: @payouts, noun: "review") %>

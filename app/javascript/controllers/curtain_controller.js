@@ -4,6 +4,11 @@ import { SETTINGS, enabled } from "settings"
 // Module scope, not the instance: the controller that closes the curtain is gone after the body swap.
 let coverEndsAt = 0
 
+const SHOP = /^\/shop(\/|$)/
+// turbo:visit can fire after the address bar already shows the destination, so the page on screen is tracked here.
+let shownPath = location.pathname
+document.addEventListener("turbo:load", () => { shownPath = location.pathname })
+
 // State lives on <html>, not the element that opened it: Turbo replaces the whole <body> on a visit.
 export default class extends Controller {
   static CLOSED = "keep-curtained"
@@ -51,9 +56,17 @@ export default class extends Controller {
     return Boolean(target.closest("turbo-frame"))
   }
 
+  static withinShop(event) {
+    const to = event?.detail?.url
+    if (!to) return false
+
+    return SHOP.test(shownPath) && SHOP.test(new URL(to, location.href).pathname)
+  }
+
   close = (event) => {
     if (!enabled(SETTINGS.transitions)) return
     if (this.constructor.framed(event)) return
+    if (this.constructor.withinShop(event)) return
     if (document.documentElement.classList.contains(this.constructor.CLOSED)) return
 
     clearTimeout(this.liftTimer)

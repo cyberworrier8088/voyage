@@ -33,6 +33,7 @@ class CampaignEnrollmentsTest < ActionDispatch::IntegrationTest
     campaign = create_published_campaign
     enrollment = CampaignEnrollment.create!(campaign: campaign, user: @user, status: :completed,
                                             started_at: 1.day.ago, completed_at: Time.current)
+    Campaigns::Progress.reward!(enrollment)
 
     post claim_reward_campaign_enrollment_path(enrollment),
          params: { user_note: "Ship it in green please" }
@@ -55,6 +56,7 @@ class CampaignEnrollmentsTest < ActionDispatch::IntegrationTest
     campaign = create_published_campaign
     enrollment = CampaignEnrollment.create!(campaign: campaign, user: @user, status: :completed,
                                             started_at: 1.day.ago, completed_at: Time.current)
+    Campaigns::Progress.reward!(enrollment)
     post claim_reward_campaign_enrollment_path(enrollment)
     first = enrollment.reload.reward_order
 
@@ -76,6 +78,7 @@ class CampaignEnrollmentsTest < ActionDispatch::IntegrationTest
     campaign = create_published_campaign
     enrollment = CampaignEnrollment.create!(campaign: campaign, user: @user, status: :completed,
                                             started_at: 1.day.ago, completed_at: Time.current)
+    Campaigns::Progress.reward!(enrollment)
 
     post claim_reward_campaign_enrollment_path(enrollment)
 
@@ -88,6 +91,7 @@ class CampaignEnrollmentsTest < ActionDispatch::IntegrationTest
     campaign = create_published_campaign
     enrollment = CampaignEnrollment.create!(campaign: campaign, user: @user, status: :completed,
                                             started_at: 1.day.ago, completed_at: Time.current)
+    Campaigns::Progress.reward!(enrollment)
 
     post decline_reward_campaign_enrollment_path(enrollment)
     assert enrollment.reload.reward_declined_at.present?

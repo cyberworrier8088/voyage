@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
 module Arcade
-  # Replays a Market Swap run from its seed. app/javascript/arcade/market.js must deal, refill and score
-  # the same way, drawing from the generator in the same order.
+  # Replays a Market Swap run from its draws. app/javascript/arcade/market.js must deal, refill and score
+  # the same way, taking draws in the same order.
   class Market
     SIZE = 7
     CELLS = SIZE * SIZE
@@ -15,22 +15,20 @@ module Arcade
 
     def self.target(stall) = FIRST_TARGET + TARGET_STEP * stall
 
-    def self.verify(result)
-      return if result.duration_ms < result.moves.size * MIN_MOVE_MS
+    def self.opening(draws, _variant) = new(draws)
 
-      game = new(result.seed)
-      result.moves.each do |move|
-        return unless move.is_a?(Array) && move.size == 2 && move.all?(Integer) && game.swap(*move)
-      end
-      return unless game.over?
+    def self.play(game, moves, tick: nil)
+      return unless tick.nil?
 
-      result.with(score: game.score, won: game.stall.positive?)
+      game if moves.all? { |move| move.is_a?(Array) && move.size == 2 && move.all?(Integer) && game.swap(*move) }
     end
+
+    def self.finish(game, _moves) = game.over? ? [ game.score, game.stall.positive? ] : nil
 
     attr_reader :board, :score, :stall, :stall_score, :moves_left
 
-    def initialize(seed)
-      @rng = Rng.new(seed)
+    def initialize(draws)
+      @draws = draws
       @board = deal
       @score = @stall = @stall_score = @stall_moves = 0
       @moves_left = MOVES_PER_STALL
@@ -88,7 +86,7 @@ module Arcade
           row, col = cell.divmod(SIZE)
           kind = nil
           loop do
-            kind = @rng.below(KINDS)
+            kind = @draws.below(KINDS)
             break unless (col >= 2 && board[cell - 1] == kind && board[cell - 2] == kind) ||
                          (row >= 2 && board[cell - SIZE] == kind && board[cell - 2 * SIZE] == kind)
           end
@@ -137,7 +135,7 @@ module Arcade
       SIZE.times do |col|
         kept = (0...SIZE).map { |row| @board[row * SIZE + col] }.compact
         empty = SIZE - kept.size
-        SIZE.times { |row| @board[row * SIZE + col] = row < empty ? @rng.below(KINDS) : kept[row - empty] }
+        SIZE.times { |row| @board[row * SIZE + col] = row < empty ? @draws.below(KINDS) : kept[row - empty] }
       end
     end
   end

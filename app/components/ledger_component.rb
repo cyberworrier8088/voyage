@@ -11,6 +11,7 @@ class LedgerComponent < Ui::BaseComponent
     "granted" => { glyph: "✚", tone: :gold, text: "Granted" },
     "high_quality" => { glyph: "◆", tone: :grape, text: "A reviewer called your work high quality" },
     "campaign_completed" => { glyph: "★", tone: :gold, text: "Beat a campaign" },
+    "campaign_reversed" => { glyph: "⊘", tone: :red, text: "A campaign reward was reversed" },
     "approval_reversed" => { glyph: "⊘", tone: :red, text: "An approval was reversed" },
     "quality_reversed" => { glyph: "⊘", tone: :red, text: "A quality bonus was reversed" },
     "devlog_reversed" => { glyph: "⊘", tone: :red, text: "A devlog payout was reversed" },

@@ -18,6 +18,7 @@ class Circuit < ApplicationRecord
   has_many :members, through: :active_memberships, source: :user
   has_many :invitations, class_name: "CircuitInvitation", dependent: :destroy
   has_many :weeks, class_name: "CircuitWeek", dependent: :destroy
+  has_many :nudges, class_name: "CircuitNudge", dependent: :delete_all
 
   validates :name, presence: true, length: { maximum: 60 }
   validates :join_code, presence: true, uniqueness: true

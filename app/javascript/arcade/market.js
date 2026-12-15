@@ -1,6 +1,6 @@
 // Market Swap. app/models/arcade/market.rb replays runs on the server and must deal, refill and score
-// the same way, drawing from the generator in the same order.
-import { Rng } from "arcade/rng"
+// the same way, taking draws in the same order.
+import { Draws } from "arcade/draws"
 
 export const SIZE = 7
 export const CELLS = SIZE * SIZE
@@ -12,11 +12,29 @@ const TARGET_STEP = 300
 
 export const target = (stall) => FIRST_TARGET + TARGET_STEP * stall
 
-export function start(seed) {
-  const rng = new Rng(seed)
-  const board = deal(rng)
-  return { board, rng: rng.state, score: 0, stall: 0, stallScore: 0, stallMoves: 0, movesLeft: MOVES_PER_STALL,
+// The draws are the run's draws so far. Those the opening board doesn't use stay queued for the swaps.
+export function start(draws) {
+  const queue = draws.slice()
+  const board = deal(new Draws(queue))
+  return { board, draws: queue, score: 0, stall: 0, stallScore: 0, stallMoves: 0, movesLeft: MOVES_PER_STALL,
            over: false, moves: [], steps: [], cleared: null, shuffled: false }
+}
+
+export function replay({ draws, moves }) {
+  return moves.reduce((state, move) => apply(state, move) ?? state, start(draws))
+}
+
+// Queues the draws the server made for the next swap.
+export function supply(state, draws) {
+  return { ...state, draws: [...state.draws, ...draws] }
+}
+
+// Whether the swap makes a match. Refused swaps aren't sent to the server.
+export function accepts(state, [from, to]) {
+  if (state.over || !neighbours(from, to)) return false
+  const board = state.board.slice()
+  exchange(board, from, to)
+  return matches(board).length > 0
 }
 
 export function neighbours(from, to) {
@@ -27,12 +45,12 @@ export function neighbours(from, to) {
 
 // Returns null when the swap is refused, so the tiles go back and no move is spent.
 export function apply(state, [from, to]) {
-  if (state.over || !neighbours(from, to)) return null
+  if (!accepts(state, [from, to])) return null
   const board = state.board.slice()
   exchange(board, from, to)
-  if (matches(board).length === 0) return null
 
-  const rng = new Rng(state.rng)
+  const queue = state.draws.slice()
+  const draws = new Draws(queue)
   const steps = []
   let { score, stall, stallScore, stallMoves, movesLeft } = state
   for (let chain = 1, cleared; (cleared = matches(board)).length; chain++) {
@@ -40,7 +58,7 @@ export function apply(state, [from, to]) {
     score += gained
     stallScore += gained
     cleared.forEach((cell) => { board[cell] = null })
-    const fall = collapse(board, rng)
+    const fall = collapse(board, draws)
     steps.push({ cleared, gained, chain, board: board.slice(), fall })
   }
 
@@ -56,9 +74,9 @@ export function apply(state, [from, to]) {
   const over = movesLeft === 0
   let next = board
   const shuffled = !over && !movable(board)
-  if (shuffled) next = deal(rng)
+  if (shuffled) next = deal(draws)
 
-  return { board: next, rng: rng.state, score, stall, stallScore, stallMoves, movesLeft, over,
+  return { board: next, draws: queue, score, stall, stallScore, stallMoves, movesLeft, over,
            moves: [...state.moves, [from, to]], steps, cleared: done, shuffled }
 }
 
@@ -66,14 +84,14 @@ function exchange(board, from, to) {
   [board[from], board[to]] = [board[to], board[from]]
 }
 
-function deal(rng) {
+function deal(draws) {
   for (;;) {
     const board = []
     for (let cell = 0; cell < CELLS; cell++) {
       const row = Math.floor(cell / SIZE), col = cell % SIZE
       let kind
       do {
-        kind = rng.below(KINDS)
+        kind = draws.below(KINDS)
       } while ((col >= 2 && board[cell - 1] === kind && board[cell - 2] === kind) ||
                (row >= 2 && board[cell - SIZE] === kind && board[cell - 2 * SIZE] === kind))
       board.push(kind)
@@ -122,7 +140,7 @@ export function movable(board) {
 
 // Tiles fall to the bottom of each column, then the gaps above are filled top to bottom, column by column.
 // Returns how many rows each cell's tile fell, for the animation.
-function collapse(board, rng) {
+function collapse(board, draws) {
   const fall = new Array(CELLS).fill(0)
   for (let col = 0; col < SIZE; col++) {
     const kept = []
@@ -134,7 +152,7 @@ function collapse(board, rng) {
     for (let row = 0; row < SIZE; row++) {
       const cell = row * SIZE + col
       if (row < empty) {
-        board[cell] = rng.below(KINDS)
+        board[cell] = draws.below(KINDS)
         fall[cell] = empty
       } else {
         const [kind, from] = kept[row - empty]

@@ -1,6 +1,6 @@
 <% content_for :title, "Review · #{@project.title}" %>
 <% list_labels = { "waiting" => "Waiting", "flagged" => "Flagged",
-                   "rejected" => "Rejected", "approved" => "Approved" }
+                   "rejected" => "Rejected", "approved" => "Approved", "reviewed" => "Reviewed by you" }
    admin_back_to(list_labels.fetch(review_queue_params["list"], "Review"), review_root_path(review_queue_params)) %>
 
 <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">

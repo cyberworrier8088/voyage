@@ -47,7 +47,7 @@ class HeaderBalancesTest < ApplicationSystemTestCase
       assert_row "Earned all-time", earned
       assert_row "Gems", 0
       assert_row "Streak", "0 days"
-      assert_text "You're out of streak freezes."
+      assert_text "Each week with a counted day earns you one streak freeze."
     end
     shot "popover_1440", 1440, 900
 
@@ -117,7 +117,7 @@ class HeaderBalancesTest < ApplicationSystemTestCase
     open_popover
     within(".balance-popover") do
       assert_row "Held", held
-      assert_text "The rest is held until more of your work is approved."
+      assert_text "The rest is held until more work passes the fraud check."
     end
     screenshot "extras-hold/popover-390"
 
@@ -125,6 +125,24 @@ class HeaderBalancesTest < ApplicationSystemTestCase
     assert_text "#{held} held"
     assert_text "#{held} coins are held because"
     screenshot "extras-hold/coins-390"
+  end
+
+  test "silver shells show in the popover only with the fairgrounds and silver_shells flags on" do
+    @buyer.shell_entries.create!(kind: :arcade_reward, amount: 42, week: Quests::Weekly.week_of(Time.current))
+    sign_in_as @buyer
+    visit shop_path
+    open_popover
+    within(".balance-popover") { assert_no_text "Silver shells" }
+
+    Flipper.enable(:fairgrounds)
+    Flipper.enable(:silver_shells)
+    visit shop_path
+    open_popover
+    within(".balance-popover") { assert_row "Silver shells", 42 }
+    shot "popover_shells_1440", 1440, 900
+  ensure
+    Flipper.disable(:fairgrounds)
+    Flipper.disable(:silver_shells)
   end
 
   test "the balance popover closes when keyboard focus leaves it, without pulling focus back" do

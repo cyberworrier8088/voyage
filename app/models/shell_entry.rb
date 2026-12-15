@@ -1,0 +1,33 @@
+# frozen_string_literal: true
+
+# Silver shells: a gameplay currency kept apart from ledger_entries, so it never counts toward coins,
+# levels or held coins. Earned amounts are positive, spent amounts negative, and the balance is the sum.
+class ShellEntry < ApplicationRecord
+  WEEKLY_CAP = 150
+
+  belongs_to :user
+  belongs_to :source, polymorphic: true, optional: true
+
+  enum :kind, { arcade_reward: 0 }, validate: true
+
+  validates :amount, numericality: { only_integer: true, other_than: 0 }
+
+  # Pays `amount` for the run, cut down to what is left of this week's cap. Returns the shells paid.
+  def self.reward!(run, amount)
+    return 0 unless amount.positive?
+
+    week = Quests::Weekly.week_of(run.created_at)
+    run.user.with_lock do
+      earned = where(user: run.user, kind: :arcade_reward, week: week).sum(:amount)
+      paid = [ amount, WEEKLY_CAP - earned ].min
+      return 0 unless paid.positive?
+
+      create!(user: run.user, kind: :arcade_reward, source: run, amount: paid, week: week)
+      paid
+    end
+  end
+
+  def self.earned_this_week(user, at: Time.current)
+    where(user: user, kind: :arcade_reward, week: Quests::Weekly.week_of(at)).sum(:amount)
+  end
+end

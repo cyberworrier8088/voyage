@@ -6,6 +6,7 @@ class HomeController < ApplicationController
   include ReferralLinks
 
   skip_before_action :require_authentication!, only: %i[show overview]
+  throttle_reads only: %i[show overview]
 
   def show
     return head(:not_acceptable) unless request.format.html?
@@ -27,6 +28,8 @@ class HomeController < ApplicationController
     return unless signed_in?
 
     StreakTodaySyncJob.enqueue_for(current_user) unless impersonating?
+    # Some quests finish without a ledger entry (a second project, connecting Hackatime), so they're paid here.
+    Quests.settle!(current_user) unless impersonating?
     load_current_circuit
     @fish_records = FishCatch.records_for(current_user)
     @fish_counts = FishCatch.counts_for(current_user)

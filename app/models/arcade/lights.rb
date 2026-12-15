@@ -2,7 +2,8 @@
 
 module Arcade
   # Harbor Lights. app/javascript/arcade/lights.js runs the same rules in the browser. A run is saved only
-  # when its taps, replayed from the seed, leave every lantern lit.
+  # when its taps leave every lantern lit. The opening draws are the scramble's taps, which give the
+  # solution away, so the browser gets the board instead of the draws.
   class Lights
     SIZES = {
       "small" => { rows: [ 4, 5, 6, 5, 4 ], taps: 7 },
@@ -36,15 +37,14 @@ module Arcade
     end
 
     # Some tap sets cancel out, so taps keep coming until the board has a dark lantern.
-    def self.start(seed, variant)
+    def self.opening(draws, variant)
       size = SIZES.fetch(variant)
-      rng = Rng.new(seed)
       board = Board.new(rows: size[:rows], lit: size[:rows].map { Array.new(it, true) }, par: 0)
       odd = Set.new
       count = 0
       while count < size[:taps] || board.lit?
-        row = rng.below(size[:rows].size)
-        col = rng.below(size[:rows][row])
+        row = draws.below(size[:rows].size)
+        col = draws.below(size[:rows][row])
         board = board.flip(row, col)
         odd.add?([ row, col ]) || odd.delete([ row, col ])
         count += 1
@@ -52,21 +52,16 @@ module Arcade
       board.with(par: odd.size)
     end
 
-    def self.replay(seed, variant, moves)
-      moves.reduce(start(seed, variant)) do |board, move|
-        return if board.lit? || !board.tappable?(move)
+    def self.play(board, moves, tick: nil)
+      return unless tick.nil?
 
-        board.flip(*move)
+      moves.reduce(board) do |current, move|
+        return if current.lit? || !current.tappable?(move)
+
+        current.flip(*move)
       end
     end
 
-    def verify(result)
-      return unless SIZES.key?(result.variant)
-
-      board = self.class.replay(result.seed, result.variant, result.moves)
-      return unless board&.lit?
-
-      result.with(score: result.moves.size, won: true)
-    end
+    def self.finish(board, moves) = board.lit? ? [ moves.size, true ] : nil
   end
 end

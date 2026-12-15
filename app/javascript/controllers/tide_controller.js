@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { THEME_CHANGED } from "settings"
-import { HEIGHT, KINDS, LINE_Y, SHOOTER, SHOTS_PER_DROP, WIDTH, cellCenter, ceilingY, clampAngle, filled, shoot, start, trace } from "arcade/tide"
+import { HEIGHT, KINDS, LINE_Y, SHOOTER, SHOTS_PER_DROP, WIDTH, cellCenter, ceilingY, clampAngle, filled, replay, shoot, supply, trace } from "arcade/tide"
 
 // Arcade::GAMES["tide"] refuses a run whose shots average under 400ms, so a shot and the finish wait this long.
 const SHOT_MS = 450
@@ -20,7 +20,7 @@ export default class extends Controller {
         <p class="tide__result" role="status" hidden></p>
         <div class="tide__hud">
           <span class="tide__stat">Score <b class="tally" data-field="score">0</b></span>
-          <span class="tide__stat">Drop <span class="tide__meter" data-field="meter">${"<i></i>".repeat(SHOTS_PER_DROP)}</span></span>
+          <span class="tide__stat">Drop <span class="meter meter--gold tide__meter" role="meter" aria-label="Shots since the ceiling dropped" aria-valuemin="0" aria-valuemax="${SHOTS_PER_DROP}" aria-valuenow="0" data-field="meter" style="--meter-step: ${100 / SHOTS_PER_DROP}%"><span class="meter__fill"></span></span></span>
           <span class="tide__stat">Next <span class="tide__bubble" role="img" data-field="next"><span class="sigil"></span></span></span>
         </div>
         <span class="tide__probe" hidden></span>
@@ -57,13 +57,16 @@ export default class extends Controller {
     this.element.replaceChildren()
   }
 
-  mount({ seed, state, reducedMotion }) {
+  mount({ record, step, reducedMotion }) {
     this.timers.forEach(clearTimeout)
     this.timers.clear()
     cancelAnimationFrame(this.frame)
     this.animation = null
     this.reducedMotion = reducedMotion
-    this.state = state ?? start(seed)
+    this.step = step
+    this.run = Symbol("run")
+    this.sending = false
+    this.state = replay(record)
     this.aim = 900
     this.paused = false
     this.readyAt = performance.now() + SHOT_MS
@@ -139,14 +142,22 @@ export default class extends Controller {
     this.draw()
   }
 
-  fire() {
+  // The shot waits for the server's reply, which carries the draws for the bubbles it deals.
+  async fire() {
+    if (this.paused || this.sending || !this.state || this.state.over || performance.now() < this.readyAt) return
+    const run = this.run
+    const angle = clampAngle(this.aim)
+    this.sending = true
+    const draws = await this.step([angle])
+    if (run !== this.run) return
+    this.sending = false
+    if (!draws) return
+
     const now = performance.now()
-    if (this.paused || !this.state || this.state.over || now < this.readyAt) return
     const before = this.state
-    const shot = shoot(before, this.aim)
+    const shot = shoot(supply(before, draws), angle)
     this.state = shot.state
     this.guide = null
-    this.dispatch("change", { prefix: "arcade", detail: { state: this.state } })
 
     const travel = this.reducedMotion ? 0 : pathLength(shot.path) / TRAVEL_PER_MS
     const settle = this.reducedMotion || !(shot.popped.length + shot.fallen.length) ? 0 : Math.max(POP_MS, FALL_MS)
@@ -202,8 +213,8 @@ export default class extends Controller {
     this.root.querySelector("[data-field=score]").textContent = score.toLocaleString("en-US")
     const meter = this.root.querySelector("[data-field=meter]")
     const filledNotches = shots % SHOTS_PER_DROP
-    meter.querySelectorAll("i").forEach((notch, index) => notch.classList.toggle("is-filled", index < filledNotches))
-    meter.setAttribute("aria-label", `${filledNotches} of ${SHOTS_PER_DROP}`)
+    meter.style.setProperty("--meter-fill", filledNotches / SHOTS_PER_DROP)
+    meter.setAttribute("aria-valuenow", filledNotches)
     const bubble = this.root.querySelector("[data-field=next]")
     bubble.closest(".tide__stat").hidden = next === null
     bubble.dataset.kind = next ?? ""

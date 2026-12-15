@@ -55,6 +55,7 @@ module ProjectChecks
     "readme_folder_tree" => "README has no folder tree",
     "readme_ai_disclosure" => "README says whether AI was used",
     "demo_login_required" => "Test account for the demo",
+    "demo_store_listing" => "Store listing for this project type",
     "release_present" => "Downloadable build or store listing",
     "hardware_bom" => "Bill of materials",
     "hardware_pcb" => "Schematic and PCB files",

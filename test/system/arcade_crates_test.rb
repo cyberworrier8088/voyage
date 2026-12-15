@@ -1,9 +1,11 @@
 # frozen_string_literal: true
 
 require "application_system_test_case"
+require_relative "../support/arcade_seeds"
 
-# Ways it could fail: the deal ignores the seed, a key is lost or applied twice, a cleared row isn't counted,
-# the game doesn't end when a crate can't enter, the verifier refuses a real run, the best doesn't reach the
+# Ways it could fail: the deal ignores the server's draws, a key is lost or applied twice while the next crate
+# is on its way, a cleared row isn't counted, the game doesn't end when a crate can't enter, the server refuses
+# a real run, the best doesn't reach the
 # game view and the tile, the canvas keeps light colours in dark mode, or the touch keys are hidden, take focus
 # from the board, or sit under the panel or the dock.
 module CratesSteps
@@ -15,12 +17,11 @@ module CratesSteps
     %i[up left left left space], %i[up up up right right space]
   ].freeze
 
+  include ArcadeSeeds
+
   def self.included(base)
-    base.setup do
-      @new_seed = Arcade::Rng.method(:new_seed)
-      Arcade::Rng.define_singleton_method(:new_seed) { SEED }
-    end
-    base.teardown { Arcade::Rng.define_singleton_method(:new_seed, @new_seed) }
+    base.setup { seed_arcade(SEED) }
+    base.teardown { unseed_arcade }
   end
 
   def open_crates
@@ -69,11 +70,12 @@ class ArcadeCratesSystemTest < ApplicationSystemTestCase
     board = open_crates
     assert_no_selector ".crates__keys button", visible: :visible
 
+    # The keys go faster than the server deals crates, so some wait for the next one.
     CLEARS_THREE_ROWS.each { |keys| board.send_keys(*keys) }
     assert_selector ".crates__side [data-field=rows]", text: "3"
     screenshot "arcade/crates-1440-light"
 
-    # Arcade::GAMES["crates"] refuses runs faster than its min_move_ms per input; scripted keys are faster.
+    # ArcadePlay refuses moves faster than Arcade::Crates::MIN_MOVE_MS each, and scripted keys are faster.
     sleep 1.5
     drop_until_full(-> { board.send_keys(:space) })
     assert_selector ".crates__end", text: "Cleared 3 rows."

@@ -43,13 +43,20 @@ class MarkdownText
   def self.render_announcement(text)
     return "".html_safe if text.blank?
 
-    announcement_parser.render(text.to_s).html_safe
+    sanitize_admin(announcement_parser.render(text.to_s))
   end
 
-  # filter_html is not a sanitizer, so the output is also allowlisted for member-written text.
+  # filter_html is not a sanitizer, so the output is also allowlisted.
   SAFE_TAGS = (Rails::HTML5::SafeListSanitizer.allowed_tags.to_a - %w[img]).concat(%w[table thead tbody tr th td]).freeze
   SAFE_ATTRIBUTES = Rails::HTML5::SafeListSanitizer.allowed_attributes.to_a.concat(%w[rel target align]).freeze
+  ADMIN_TAGS = (SAFE_TAGS + %w[img]).freeze
+  # Redcarpet aligns table cells with a style attribute; the sanitizer keeps only allowlisted CSS properties in it.
+  ADMIN_ATTRIBUTES = (SAFE_ATTRIBUTES + %w[id style]).freeze
   SANITIZER = Rails::HTML5::SafeListSanitizer.new
+
+  def self.sanitize_admin(html)
+    SANITIZER.sanitize(html, tags: ADMIN_TAGS, attributes: ADMIN_ATTRIBUTES).html_safe
+  end
 
   def self.render(text)
     return "".html_safe if text.blank?
@@ -65,7 +72,7 @@ class MarkdownText
     return "".html_safe if text.blank?
 
     linked = text.to_s.gsub(DOC_LINK) { "[#{$1}](/guides/#{File.basename($2).downcase}#{$3})" }
-    document_parser.render(linked).html_safe
+    sanitize_admin(document_parser.render(linked))
   end
 
   def self.document_headings(text)

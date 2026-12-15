@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_080000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_004329) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -80,6 +80,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_080000) do
     t.index ["published_at"], name: "index_announcements_on_published_at"
   end
 
+  create_table "arcade_plays", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.uuid "run_id", null: false
+    t.string "game", null: false
+    t.string "variant"
+    t.integer "draws", default: [], null: false, array: true
+    t.jsonb "moves", default: [], null: false
+    t.jsonb "steps", default: [], null: false
+    t.boolean "paid", default: false, null: false
+    t.date "day", null: false
+    t.datetime "finished_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["created_at"], name: "index_arcade_plays_on_created_at"
+    t.index ["run_id"], name: "index_arcade_plays_on_run_id", unique: true
+    t.index ["user_id", "game", "day"], name: "index_arcade_plays_on_user_id_and_game_and_day", where: "paid"
+  end
+
   create_table "arcade_runs", force: :cascade do |t|
     t.bigint "user_id", null: false
     t.string "game", null: false
@@ -115,6 +133,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_080000) do
     t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.datetime "reward_review_at"
     t.index ["campaign_id", "status"], name: "index_campaign_enrollments_on_campaign_id_and_status"
     t.index ["campaign_id", "user_id"], name: "index_campaign_enrollments_on_campaign_id_and_user_id", unique: true
     t.index ["campaign_id"], name: "index_campaign_enrollments_on_campaign_id"
@@ -227,6 +246,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_080000) do
     t.index ["circuit_id"], name: "index_circuit_memberships_on_circuit_id"
     t.index ["user_id"], name: "index_circuit_memberships_on_user_id"
     t.index ["user_id"], name: "index_circuit_memberships_one_active_per_user", unique: true, where: "(left_at IS NULL)"
+  end
+
+  create_table "circuit_nudges", force: :cascade do |t|
+    t.bigint "circuit_id", null: false
+    t.bigint "sender_id", null: false
+    t.bigint "recipient_id", null: false
+    t.date "sent_on", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["circuit_id"], name: "index_circuit_nudges_on_circuit_id"
+    t.index ["recipient_id"], name: "index_circuit_nudges_on_recipient_id"
+    t.index ["sender_id", "recipient_id", "sent_on"], name: "index_circuit_nudges_one_per_pair_per_day", unique: true
   end
 
   create_table "circuit_week_members", force: :cascade do |t|
@@ -485,6 +516,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_080000) do
     t.string "source_type"
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.integer "xp", default: 0, null: false
     t.index ["actor_id"], name: "index_ledger_entries_on_actor_id"
     t.index ["created_at", "id"], name: "index_ledger_entries_on_created_at_and_id"
     t.index ["source_type", "source_id"], name: "index_awards_on_source"
@@ -664,11 +696,49 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_080000) do
     t.index ["user_id"], name: "index_projects_on_user_id"
   end
 
+  create_table "quest_completions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "quest_key", null: false
+    t.datetime "created_at", null: false
+    t.index ["user_id", "quest_key"], name: "index_quest_completions_on_user_id_and_quest_key", unique: true
+  end
+
   create_table "rainbows", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.bigint "slot"
     t.datetime "updated_at", null: false
     t.index ["slot"], name: "index_rainbows_on_slot", unique: true
+  end
+
+  create_table "review_payouts", force: :cascade do |t|
+    t.bigint "reviewer_id", null: false
+    t.bigint "project_id", null: false
+    t.bigint "project_event_id", null: false
+    t.bigint "ship_snapshot_id"
+    t.bigint "hour_review_id"
+    t.integer "verdict", null: false
+    t.integer "devlog_count", default: 0, null: false
+    t.integer "seconds", default: 0, null: false
+    t.boolean "base_only", default: false, null: false
+    t.integer "cents", null: false
+    t.datetime "released_at"
+    t.integer "spot_check", default: 0, null: false
+    t.bigint "spot_checked_by_id"
+    t.datetime "spot_checked_at"
+    t.datetime "voided_at"
+    t.string "void_reason"
+    t.datetime "paid_at"
+    t.bigint "paid_by_id"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["hour_review_id"], name: "index_review_payouts_on_hour_review_id"
+    t.index ["paid_by_id"], name: "index_review_payouts_on_paid_by_id"
+    t.index ["project_event_id"], name: "index_review_payouts_on_project_event_id", unique: true
+    t.index ["project_id"], name: "index_review_payouts_on_project_id"
+    t.index ["reviewer_id", "paid_at"], name: "index_review_payouts_on_reviewer_id_and_paid_at"
+    t.index ["reviewer_id"], name: "index_review_payouts_on_reviewer_id"
+    t.index ["ship_snapshot_id"], name: "index_review_payouts_on_ship_snapshot_id"
+    t.index ["spot_checked_by_id"], name: "index_review_payouts_on_spot_checked_by_id"
   end
 
   create_table "review_returns", force: :cascade do |t|
@@ -730,6 +800,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_080000) do
     t.datetime "updated_at", null: false
     t.boolean "map_cursors_enabled", default: true, null: false
     t.index ["singleton"], name: "index_settings_on_singleton", unique: true
+  end
+
+  create_table "shell_entries", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.integer "amount", null: false
+    t.integer "kind", null: false
+    t.string "source_type"
+    t.bigint "source_id"
+    t.date "week", null: false
+    t.datetime "created_at", null: false
+    t.index ["source_type", "source_id"], name: "index_shell_entries_on_reward_source", unique: true, where: "(kind = 0)"
+    t.index ["user_id", "week"], name: "index_shell_entries_on_user_id_and_week"
   end
 
   create_table "ship_snapshots", force: :cascade do |t|
@@ -1188,7 +1270,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_080000) do
     t.string "fishing_rod"
     t.string "fishing_bait"
     t.datetime "username_changed_at"
+    t.string "api_key_digest"
+    t.datetime "api_key_created_at"
     t.index "lower((username)::text) text_pattern_ops", name: "index_users_on_lower_username_pattern"
+    t.index ["api_key_digest"], name: "index_users_on_api_key_digest", unique: true, where: "(api_key_digest IS NOT NULL)"
     t.index ["email"], name: "index_users_on_email"
     t.index ["hackatime_user_id"], name: "index_users_on_hackatime_user_id", unique: true, where: "(hackatime_user_id IS NOT NULL)"
     t.index ["hca_id"], name: "index_users_on_hca_id", unique: true
@@ -1230,6 +1315,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_080000) do
   add_foreign_key "activity_days", "users"
   add_foreign_key "admin_actions", "users", column: "actor_id"
   add_foreign_key "announcements", "users", column: "created_by_id", on_delete: :nullify
+  add_foreign_key "arcade_plays", "users"
   add_foreign_key "arcade_runs", "users"
   add_foreign_key "badges", "users"
   add_foreign_key "campaign_enrollments", "campaign_paths"
@@ -1251,6 +1337,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_080000) do
   add_foreign_key "circuit_invitations", "users", column: "inviter_id"
   add_foreign_key "circuit_memberships", "circuits"
   add_foreign_key "circuit_memberships", "users"
+  add_foreign_key "circuit_nudges", "circuits"
+  add_foreign_key "circuit_nudges", "users", column: "recipient_id"
+  add_foreign_key "circuit_nudges", "users", column: "sender_id"
   add_foreign_key "circuit_week_members", "circuit_weeks"
   add_foreign_key "circuit_week_members", "users"
   add_foreign_key "circuit_weeks", "circuits"
@@ -1287,12 +1376,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_080000) do
   add_foreign_key "project_events", "users", column: "actor_id", on_delete: :nullify
   add_foreign_key "projects", "users"
   add_foreign_key "projects", "users", column: "claimed_by_id", on_delete: :nullify
+  add_foreign_key "quest_completions", "users"
+  add_foreign_key "review_payouts", "hour_reviews", on_delete: :nullify
+  add_foreign_key "review_payouts", "project_events", on_delete: :cascade
+  add_foreign_key "review_payouts", "projects", on_delete: :cascade
+  add_foreign_key "review_payouts", "ship_snapshots", on_delete: :nullify
+  add_foreign_key "review_payouts", "users", column: "paid_by_id", on_delete: :nullify
+  add_foreign_key "review_payouts", "users", column: "reviewer_id", on_delete: :cascade
+  add_foreign_key "review_payouts", "users", column: "spot_checked_by_id", on_delete: :nullify
   add_foreign_key "review_returns", "hour_reviews"
   add_foreign_key "review_returns", "users", column: "requested_by_id"
   add_foreign_key "review_skips", "projects", on_delete: :cascade
   add_foreign_key "review_skips", "users", on_delete: :cascade
   add_foreign_key "saved_shop_items", "shop_items"
   add_foreign_key "saved_shop_items", "users"
+  add_foreign_key "shell_entries", "users"
   add_foreign_key "shop_item_options", "shop_items"
   add_foreign_key "shop_item_regions", "shop_items"
   add_foreign_key "shop_item_sources", "shop_items"

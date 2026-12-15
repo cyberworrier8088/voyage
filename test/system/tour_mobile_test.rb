@@ -22,9 +22,7 @@ class TourMobileTest < ApplicationSystemTestCase
     find("#tour-title").click
     find(".journal-open").click
     find("#tour-title").click
-    click_on "Next"
-    find("#tour-title").click
-    assert_selector ".tour__title", text: "Your first quest"
+    assert_selector ".tour__card", text: Ui::TourComponent::FIRST_QUEST_STEP[:body]
     assert_no_button "Next"
     settle_the_screen
 
@@ -40,7 +38,7 @@ class TourMobileTest < ApplicationSystemTestCase
     assert target, "the first quest sits under the tour card"
 
     first(".quests__task--lit").click
-    assert_current_path(/\A\/projects\/new/)
+    assert_current_path projects_path
   end
 
   test "on a phone the last tutorial form step leaves Create project uncovered" do
@@ -52,12 +50,12 @@ class TourMobileTest < ApplicationSystemTestCase
     visit new_project_path
     fill_in "Title", with: "Practice project"
     fill_in "Description", with: "A page about me."
-    3.times do
+    2.times do
       find("#tour-title").click
       click_on "Next"
     end
     find("#tour-title").click
-    assert_selector ".tour__card", text: Ui::TourComponent::FORM_STEPS.last[:title]
+    assert_selector ".tour__card", text: Ui::TourComponent::TUTORIAL_FORM_STEPS.last[:body]
     settle_the_screen
     screenshot "tour-mobile-create-project"
 

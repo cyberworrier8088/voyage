@@ -1,0 +1,132 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+class DevlogDraftPreviewTest < ActionDispatch::IntegrationTest
+  MINE_URL = "https://api.lapse.hackclub.com/api/timelapse/myPublishedTimelapses"
+
+  setup do
+    @user = create_user(hackatime_user_id: "4821", lapse_access_token: "lp_token",
+                        lapse_token_expires_at: 1.day.from_now)
+    @project = create_project(user: @user, hackatime_names: %w[thing])
+    @project.hackatime_links.first.update!(counted_seconds: 3.hours.to_i)
+    sign_in_as(@user)
+  end
+
+  def draft(**attrs)
+    @project.create_devlog_draft!({ body: "Got the **inventory grid** saving between runs." }.merge(attrs))
+  end
+
+  def save_artifact(name)
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/#{name}.html"), response.body)
+  end
+
+  test "the preview shows the draft as a devlog card without likes or comments, and saves nothing" do
+    draft(link: "https://example.com/releases/1").media.attach(screenshot_upload)
+
+    assert_no_difference [ "Devlog.count", "ProjectEvent.count" ] do
+      get project_devlog_draft_preview_path(@project)
+    end
+
+    assert_response :success
+    save_artifact "devlog_draft_preview"
+    assert_select "turbo-frame#devlog_draft_preview .devlog-card" do
+      assert_select ".devlog-body strong", text: "inventory grid"
+      assert_select ".devlog-card__hours", text: "3h"
+      assert_select ".devlog-card__media img[src*='/representations/']", count: 1
+      assert_select "a[href='https://example.com/releases/1']"
+      assert_select ".devlog-card__deck", count: 0
+    end
+    assert @project.reload_devlog_draft.media.attached?
+  end
+
+  test "a draft link that isn't an http URL is not rendered as a link" do
+    draft(link: "javascript:alert(1)")
+
+    get project_devlog_draft_preview_path(@project)
+
+    assert_response :success
+    assert_select "a[href^='javascript']", count: 0
+    assert_not_includes response.body, "javascript:alert"
+  end
+
+  test "a mention of another member links to their profile" do
+    other = create_user(username: "maplebrook")
+    draft(body: "Paired with @#{other.username} to get the inventory grid saving between runs.")
+
+    get project_devlog_draft_preview_path(@project)
+
+    assert_select "turbo-frame#devlog_draft_preview[target=_top]"
+    assert_select ".devlog-body a[href='#{profile_path(other.username)}']", text: "@#{other.username}"
+  end
+
+  test "an empty draft says there is nothing to preview" do
+    get project_devlog_draft_preview_path(@project)
+
+    assert_response :success
+    assert_select "turbo-frame#devlog_draft_preview", text: /Nothing to preview yet\./
+    assert_select ".devlog-card", count: 0
+  end
+
+  def stub_one_timelapse
+    stub_request(:get, MINE_URL).with(query: hash_including({}))
+      .to_return(status: 200, headers: { "Content-Type" => "application/json" },
+                 body: { ok: true, data: { timelapses: [ {
+                   id: "tl-ok", name: "Encoder wiring", createdAt: 2.hours.ago.to_f * 1000, visibility: "PUBLIC",
+                   duration: 754, playbackUrl: "https://cdn.lapse.example/tl-ok.mp4",
+                   thumbnailUrl: "https://cdn.lapse.example/tl-ok.jpg", private: { hackatimeProject: "thing" }
+                 } ], nextCursor: nil } }.to_json)
+  end
+
+  test "chosen timelapses show in the preview" do
+    draft(lapse_ids: %w[tl-ok])
+    stub_one_timelapse
+
+    get project_devlog_draft_preview_path(@project)
+
+    assert_select ".devlog-card__media video[src='https://cdn.lapse.example/tl-ok.mp4']"
+    assert_select "p.text-red-700", count: 0
+    assert_equal 0, DevlogTimelapse.count
+  end
+
+  test "a chosen timelapse that can no longer be attached is called out" do
+    draft(lapse_ids: %w[tl-ok tl-gone])
+    stub_one_timelapse
+
+    get project_devlog_draft_preview_path(@project)
+
+    assert_select ".devlog-card__media video", count: 1
+    assert_select "p", text: "One of those timelapses can't go on this devlog. Reload the page and choose again."
+  end
+
+  test "a member whose Lapse connection lapsed is told to reconnect" do
+    draft(lapse_ids: %w[tl-ok])
+    @user.update!(lapse_access_token: nil)
+
+    get project_devlog_draft_preview_path(@project)
+
+    assert_response :success
+    assert_select "p", text: "Connect Lapse again to attach timelapses."
+  end
+
+  test "the rest of the preview still renders when Lapse can't be reached" do
+    draft(lapse_ids: %w[tl-ok])
+    stub_request(:get, MINE_URL).with(query: hash_including({})).to_return(status: 503)
+
+    get project_devlog_draft_preview_path(@project)
+
+    assert_response :success
+    assert_select ".devlog-body strong", text: "inventory grid"
+    assert_select "p", text: "Couldn't reach Lapse. Your timelapses aren't shown here."
+  end
+
+  test "another member's draft can't be previewed" do
+    draft
+    sign_in_as(create_user)
+
+    get project_devlog_draft_preview_path(@project)
+
+    assert_response :not_found
+  end
+end

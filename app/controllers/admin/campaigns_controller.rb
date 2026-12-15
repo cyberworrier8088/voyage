@@ -2,7 +2,7 @@
 
 module Admin
   class CampaignsController < BaseController
-    before_action :set_campaign, only: %i[show edit update destroy publish unpublish]
+    before_action :set_campaign, only: %i[show edit update destroy publish unpublish release_reward]
     helper_method :prize_items
 
     # One campaign per region, so the index is the map's regions, each opening its own campaign.
@@ -12,6 +12,15 @@ module Admin
 
     def show
       @enrollment_counts = @campaign.enrollments.group(:status).count
+      @rewards_in_review = @campaign.enrollments.where.not(reward_review_at: nil).includes(:user).order(:reward_review_at)
+    end
+
+    def release_reward
+      enrollment = @campaign.enrollments.where.not(reward_review_at: nil).find(params[:enrollment_id])
+      Campaigns::Progress.release_reviewed_reward!(enrollment)
+      AdminAction.record(actor: current_user, target: enrollment.user, action: "campaign.reward_released",
+                         changes: { "campaign_id" => @campaign.id })
+      redirect_to admin_campaign_path(@campaign), notice: "Reward released to #{enrollment.user.display_name}."
     end
 
     def new

@@ -28,8 +28,11 @@ class Devlog < ApplicationRecord
 
   enum :status, { pending: 0, approved: 1, rejected: 2 }, validate: true, default: :pending
 
+  # DevlogDraft declares the same variant, so a draft's resized images are reused once it is posted.
+  DISPLAY_VARIANT = { resize_to_limit: [ 1200, 1200 ], format: :webp }.freeze
+
   has_many_attached :media do |attachable|
-    attachable.variant :display, resize_to_limit: [ 1200, 1200 ], format: :webp, preprocessed: :media_resizable?
+    attachable.variant :display, **DISPLAY_VARIANT, preprocessed: :media_resizable?
   end
 
   normalizes :body, with: ->(body) { StyledText.plain(body) }
@@ -205,12 +208,12 @@ class Devlog < ApplicationRecord
   # Bodies saved before CRLF was normalized differ from the submitted copy only in their line endings.
   def body_edited? = will_save_change_to_body? && body_in_database.to_s.gsub("\r\n", "\n") != body
 
-  # Review can finish weeks later, so the quest is paid or taken back in the week the devlog was posted.
+  # Review can finish weeks later, so the quest is taken back or paid again in the week the devlog was posted.
   def settle_devlog_quest
-    if approved?
-      Quests::Weekly.settle!(user, on: created_at.in_time_zone(user.time_zone_or_default).to_date)
-    elsif status_before_last_save == "approved"
+    if rejected?
       Quests::Weekly.unsettle!(user, at: created_at)
+    elsif status_before_last_save == "rejected"
+      Quests::Weekly.settle!(user, on: created_at.in_time_zone(user.time_zone_or_default).to_date)
     end
   end
 

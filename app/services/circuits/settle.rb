@@ -2,8 +2,8 @@
 
 module Circuits
   # Works out who is gold for a week and pays the week out once everyone is. A member is gold when the
-  # week's hours, scaled by each covering review's approved share, reach the threshold. Runs from the
-  # approval, revert and correction hooks, and from the circuit page for weeks still pending.
+  # week's released hours, scaled by each covering review's approved share, reach the threshold. Runs from the
+  # approval, release, revert and correction hooks, and from the circuit page for weeks still pending.
   class Settle
     def self.call(...) = new(...).call
 
@@ -56,8 +56,8 @@ module Circuits
 
     def call
       return false unless @week.pending? || @week.completed?
-      # The round is over: weeks stay as they were, whether still waiting on a review or already paid.
-      return false if Circuit.round_over?
+      # Weeks that started before the round ended keep settling, since review and the fraud team's check finish later.
+      return false if Setting.current.program_over?(@week.starts_on)
 
       threshold = Setting.current.circuit_threshold_seconds
 
@@ -161,8 +161,10 @@ module Circuits
         project = Project.including_deleted.find_by(id: row["project_id"])
         next 0 if project.nil?
 
+        # The newest round's hours count only once the fraud team's check releases them.
+        held = project.awaiting_release? ? project.hour_reviews.live.newest_first.first : nil
         reviews = project.hour_reviews.live.where.not(ship_snapshot_id: nil).includes(:ship_snapshot)
-                         .select { |review| overlaps?(review.ship_snapshot) }
+                         .select { |review| review != held && overlaps?(review.ship_snapshot) }
         reviews.sum { |review| covered_seconds(member, row, review) * share(review) }
       end.round
     rescue Hackatime::Client::Unauthorized
@@ -208,7 +210,7 @@ module Circuits
         Notification.record!(
           user: member.user, kind: :circuit, subject: @week.circuit,
           title: "You're gold for the #{@week.label_in_sentence}!",
-          body: "Your approved hours cover the week! The coins come once the rest of the circuit is approved too.",
+          body: "The fraud check passed. Coins come once everyone else is gold.",
           path: Notification.routes.circuit_path
         )
         Notices.circuit_gold(member)
@@ -216,7 +218,7 @@ module Circuits
 
       @paid.each do |member, coins|
         gem = @gem_paid.include?(member)
-        body = "Everyone's hours are approved! You get #{coins} #{'coin'.pluralize(coins)}."
+        body = "Everyone's gold! You get #{coins} #{'coin'.pluralize(coins)}."
         body += " Your circuit's streak is #{@week.circuit.current_streak} weeks, so you also get 1 gem." if gem
         Notification.record!(
           user: member.user, kind: :circuit, subject: @week.circuit,

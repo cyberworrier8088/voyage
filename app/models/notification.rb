@@ -5,14 +5,15 @@ class Notification < ApplicationRecord
   belongs_to :subject, polymorphic: true, optional: true
 
   enum :kind, { review: 0, delivery: 1, streak: 2, comment: 3, mention: 4, circuit: 5, like: 6, follow: 7,
-                welcome: 8, coins: 9, campaign: 10, message: 11, project: 12, identity: 13, hackatime: 14 }
+                welcome: 8, coins: 9, campaign: 10, message: 11, project: 12, identity: 13, hackatime: 14,
+                nudge: 15 }
 
   # Shown first and counted in the bell until the member fixes what they ask for; reading them doesn't clear them.
   PINNED_KINDS = %w[identity hackatime].freeze
 
   # Reviews, deliveries, coins, welcome, campaign and staff messages report money or decisions, so they can't be muted.
   MUTABLE_KINDS = { "like" => "Likes", "follow" => "Follows", "comment" => "Comments", "mention" => "Mentions",
-                    "circuit" => "Circuits", "streak" => "Streaks", "project" => "Projects" }.freeze
+                    "circuit" => "Circuits", "nudge" => "Nudges", "streak" => "Streaks", "project" => "Projects" }.freeze
 
   validates :title, :path, presence: true
 

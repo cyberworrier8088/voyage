@@ -32,6 +32,8 @@ class User < ApplicationRecord
   has_many :campaign_enrollments, dependent: :destroy
   has_many :fish_catches, dependent: :destroy
   has_many :arcade_runs, dependent: :delete_all
+  has_many :arcade_plays, dependent: :delete_all
+  has_many :shell_entries, dependent: :delete_all
   has_many :map_chat_messages, dependent: :delete_all
   has_one :tbh_game, dependent: :destroy
   acts_as_follower
@@ -47,6 +49,10 @@ class User < ApplicationRecord
   has_many :loops_events, dependent: :delete_all
   has_many :circuit_memberships, dependent: :restrict_with_error
   has_many :circuit_invitations, foreign_key: :invitee_id, dependent: :destroy, inverse_of: :invitee
+  has_many :sent_circuit_nudges, class_name: "CircuitNudge", foreign_key: :sender_id, dependent: :delete_all,
+           inverse_of: :sender
+  has_many :received_circuit_nudges, class_name: "CircuitNudge", foreign_key: :recipient_id, dependent: :delete_all,
+           inverse_of: :recipient
   has_many :authored_profile_comments, class_name: "ProfileComment", foreign_key: :author_id,
            dependent: :destroy, inverse_of: :author
   has_many :guestbook_stickers, dependent: :destroy
@@ -383,26 +389,49 @@ class User < ApplicationRecord
     end
   end
 
-  def last_name_incomplete? = last_name.to_s.strip.length == 1
+  # Two capitals with no dot ("AB") count as initials; "Li" and "Ng" don't.
+  def last_name_incomplete?
+    name = last_name.to_s.strip
+    letters = name.delete(". ")
+    return true if name.length == 1
+
+    letters.length.between?(1, 3) && (name.include?(".") || letters.match?(/\A\p{Lu}{2}\z/))
+  end
 
   # Aged-out members can't create projects, so whatever they own they started before and may still ship.
   def can_ship? = !suspended? && (identity_verified? || ship_override?) && !last_name_incomplete?
 
   def suspended? = suspended_at.present?
 
+  API_KEY_PREFIX = "voy_"
+
+  def self.api_key_digest(key) = OpenSSL::Digest::SHA256.hexdigest(key)
+
+  def self.find_by_api_key(key)
+    find_by(api_key_digest: api_key_digest(key)) if key.to_s.start_with?(API_KEY_PREFIX)
+  end
+
+  # Only the digest is stored, so the returned key can't be read back later.
+  def regenerate_api_key!
+    key = API_KEY_PREFIX + SecureRandom.base58(32)
+    update_columns(api_key_digest: self.class.api_key_digest(key), api_key_created_at: Time.current)
+    key
+  end
+
+  def revoke_api_key! = update_columns(api_key_digest: nil, api_key_created_at: nil)
+
+  def api_key? = api_key_digest.present?
+
   def can_be_viewed_as? = !can_review? && !can_fulfil? && !suspended?
 
   SESSION_LIFETIME = 30.days
 
-  # A session from before session versions existed carries neither key; it is accepted and stamped on its next request.
   def self.from_session(session)
     user = find_by(id: session[:user_id])
     return nil if user.nil?
 
-    version = session[:session_version]
     signed_in_at = session[:signed_in_at]
-    return user if version.nil?
-    return nil if version != user.session_version
+    return nil if session[:session_version] != user.session_version
     return nil if signed_in_at.nil? || Time.zone.at(signed_in_at) < SESSION_LIFETIME.ago
 
     user
@@ -622,13 +651,19 @@ class User < ApplicationRecord
 
   def gems = balances.gems
 
+  def xp = balances.xp
+
+  def coins_awaiting_check = @coins_awaiting_check ||= projects.real.awaiting_release.sum(&:coins_awaiting_check)
+
   # Balances are held on the instance for the request; a grant or reversal through LedgerEntry drops them.
   def forget_balances
     @balances = nil
+    @coins_awaiting_check = nil
   end
 
   def reload(...)
     @balances = nil
+    @coins_awaiting_check = nil
     remove_instance_variable(:@tutorial_project) if defined?(@tutorial_project)
     super
   end
@@ -656,7 +691,9 @@ class User < ApplicationRecord
 
   def spendable_gems = gems - spent_gems
 
-  def level = Keep.level_for(coins)
+  def shells = shell_entries.sum(:amount)
+
+  def level = Keep.level_for(xp)
 
   def time_zone_or_default = (time_zone if time_zone.present? && ActiveSupport::TimeZone[time_zone]) || "UTC"
 
