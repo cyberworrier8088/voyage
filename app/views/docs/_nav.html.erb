@@ -8,7 +8,7 @@
           <li>
             <%= link_to doc.title, doc_path(doc),
                   class: class_names("doc-nav__link", "doc-nav__link--here": doc == current),
-                  aria: { current: doc == current ? "page" : nil } %>
+                  aria: { current: doc == current ? "page" : nil }, data: { turbo_prefetch: true } %>
             <% if doc.draft? %><span class="doc-nav__flag">Draft</span><% end %>
             <% if doc == current && (headings = MarkdownText.document_headings(doc.body)).any? %>
               <ol class="doc-nav__toc">
