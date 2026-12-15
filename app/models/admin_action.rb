@@ -6,7 +6,7 @@ class AdminAction < ApplicationRecord
 
   # The provider also writes `name`/`email` at sign-in; that save runs with no actor, so it isn't logged.
   USER_FIELDS = %w[name email role hackatime_start_on hackatime_user_id verification_status
-                   ysws_eligible ship_override aged_out slack_id username
+                   ysws_eligible ship_override last_name_override aged_out slack_id username
                    birthday country].freeze
 
   validates :action, presence: true

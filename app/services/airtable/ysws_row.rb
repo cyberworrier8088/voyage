@@ -199,6 +199,7 @@ module Airtable
         "Reship: #{ship_events.size > 1 ? "yes (ship ##{ship_events.size})" : "no"}",
         previous_line,
         "Submitter: #{named(user.display_name, user.slack_id)}",
+        last_name_line,
         "Hackatime projects: #{hackatime_names}",
         devlog_line
       ])
@@ -276,6 +277,10 @@ module Airtable
       return nil if earlier.nil?
 
       "Previous round: #{earlier.airtable_record_id} (#{earlier.approved_hours}h approved)"
+    end
+
+    def last_name_line
+      "They contacted staff because they do not have a last name in their documents." if user.last_name_override?
     end
 
     def hackatime_names = linked_names.any? ? linked_names.join(", ") : "none linked"
