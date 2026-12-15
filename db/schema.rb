@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_14_070500) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_004329) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -246,6 +246,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_070500) do
     t.index ["circuit_id"], name: "index_circuit_memberships_on_circuit_id"
     t.index ["user_id"], name: "index_circuit_memberships_on_user_id"
     t.index ["user_id"], name: "index_circuit_memberships_one_active_per_user", unique: true, where: "(left_at IS NULL)"
+  end
+
+  create_table "circuit_nudges", force: :cascade do |t|
+    t.bigint "circuit_id", null: false
+    t.bigint "sender_id", null: false
+    t.bigint "recipient_id", null: false
+    t.date "sent_on", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["circuit_id"], name: "index_circuit_nudges_on_circuit_id"
+    t.index ["recipient_id"], name: "index_circuit_nudges_on_recipient_id"
+    t.index ["sender_id", "recipient_id", "sent_on"], name: "index_circuit_nudges_one_per_pair_per_day", unique: true
   end
 
   create_table "circuit_week_members", force: :cascade do |t|
@@ -1324,6 +1336,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_14_070500) do
   add_foreign_key "circuit_invitations", "users", column: "inviter_id"
   add_foreign_key "circuit_memberships", "circuits"
   add_foreign_key "circuit_memberships", "users"
+  add_foreign_key "circuit_nudges", "circuits"
+  add_foreign_key "circuit_nudges", "users", column: "recipient_id"
+  add_foreign_key "circuit_nudges", "users", column: "sender_id"
   add_foreign_key "circuit_week_members", "circuit_weeks"
   add_foreign_key "circuit_week_members", "users"
   add_foreign_key "circuit_weeks", "circuits"

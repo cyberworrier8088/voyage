@@ -49,6 +49,10 @@ class User < ApplicationRecord
   has_many :loops_events, dependent: :delete_all
   has_many :circuit_memberships, dependent: :restrict_with_error
   has_many :circuit_invitations, foreign_key: :invitee_id, dependent: :destroy, inverse_of: :invitee
+  has_many :sent_circuit_nudges, class_name: "CircuitNudge", foreign_key: :sender_id, dependent: :delete_all,
+           inverse_of: :sender
+  has_many :received_circuit_nudges, class_name: "CircuitNudge", foreign_key: :recipient_id, dependent: :delete_all,
+           inverse_of: :recipient
   has_many :authored_profile_comments, class_name: "ProfileComment", foreign_key: :author_id,
            dependent: :destroy, inverse_of: :author
   has_many :guestbook_stickers, dependent: :destroy
