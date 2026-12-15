@@ -1,7 +1,7 @@
 <%# locals: (item:, region:, coins_held:, gems_held:) %>
 <%= link_to shop_item_path(item, region: region),
       class: class_names("plate plate--sunken lift shop-row", "shop-row--gemmed" => item.gemmed?),
-      data: { turbo_frame: "_top", controller: "press" } do %>
+      data: { turbo_frame: "_top", turbo_prefetch: true, controller: "press" } do %>
   <%= image_tag item.picture, alt: "", loading: "lazy", class: "shop-row__art" %>
   <span class="shop-row__name"><%= item.name %></span>
   <% if item.active_sale %>
