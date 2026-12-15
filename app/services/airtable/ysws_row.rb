@@ -196,11 +196,22 @@ module Airtable
     def submission
       block("SUBMISSION", [
         "Submitted: #{stamp(this_ship&.created_at || project.shipped_at)}",
-        "Reship: #{ship_events.size > 1 ? "yes" : "no"}",
+        "Reship: #{ship_events.size > 1 ? "yes (ship ##{ship_events.size})" : "no"}",
         previous_line,
         "Submitter: #{named(user.display_name, user.slack_id)}",
-        "Hackatime projects: #{hackatime_names}"
+        "Hackatime projects: #{hackatime_names}",
+        devlog_line
       ])
+    end
+
+    # Rounds from before snapshots have no window to count devlogs in.
+    def devlog_line
+      snapshot = review.ship_snapshot
+      return nil if snapshot.nil?
+
+      devlogs = snapshot.devlogs
+      "Devlogs: #{devlogs.count} covering #{(devlogs.sum(:covered_seconds) / 3600.0).round(1)}h at " \
+        "#{url(routes.project_path(project, ship: snapshot.number))}"
     end
 
     def ship_review

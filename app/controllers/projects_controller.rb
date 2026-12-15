@@ -253,10 +253,23 @@ class ProjectsController < ApplicationController
   def show_public
     raise ActionController::RoutingError, "Not Found" unless @project&.publicly_viewable?
 
-    @devlogs = paginate(@project.devlogs.unscope(:order).newest_first
-                                .includes(:timelapses, media_attachments: AttachedMedia::DISPLAY_PRELOAD), per: DEVLOGS_PER)
+    ships = @project.ship_snapshots.reorder(:created_at, :id).to_a
+    @ship_number = params[:ship].to_s[/\A[1-9]\d*\z/]&.to_i
+    @ship = ships[@ship_number - 1] if @ship_number
+    @ship_markers = @ship ? {} : ship_markers(ships)
+    @devlogs = paginate((@ship ? @ship.devlogs : @project.devlogs).unscope(:order).newest_first
+                          .includes(:timelapses, media_attachments: AttachedMedia::DISPLAY_PRELOAD), per: DEVLOGS_PER)
     @activity = DevlogActivity.for(@devlogs.to_a, viewer: current_user, all_comments: true)
     render :public
+  end
+
+  # Keyed by the newest devlog written before each ship, which is the row the ship is listed above;
+  # nil holds ships with no devlog before them.
+  def ship_markers(ships)
+    ships.each_with_index.map do |ship, index|
+      anchor = @project.devlogs.unscope(:order).where(created_at: ...ship.window_end_at).newest_first.pick(:id)
+      { anchor: anchor, number: index + 1, at: ship.window_end_at }
+    end.reverse.group_by { |marker| marker[:anchor] }
   end
 
   def require_owner_editable!
