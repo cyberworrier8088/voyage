@@ -32,7 +32,7 @@ function formatSpan(seconds) {
 }
 
 // The page keeps score between syncs: the server's last bank plus its rate for the seconds since,
-// plus the clicks not yet sent. Every sync replaces that guess with the server's answer.
+// plus the clicks the server has not answered for yet. Every sync replaces that guess with the server's answer.
 export default class extends Controller {
   static targets = ["bank", "rate", "creature", "bursts", "away", "producers", "upgrades", "noUpgrades",
     "prestige", "prestigeGain", "toNextPrestige", "bonus", "lifetime", "board", "noBoard", "rank"]
@@ -40,6 +40,7 @@ export default class extends Controller {
 
   connect() {
     this.pending = 0
+    this.sending = 0
     this.amount = 1
     this.syncs = 0
     this.apply({ state: this.stateValue })
@@ -103,7 +104,7 @@ export default class extends Controller {
 
   shown() {
     const since = ((this.hiddenAt ?? performance.now()) - this.syncedAt) / 1000
-    return this.state.bank + this.state.rate * since + this.pending * this.state.click_power
+    return this.state.bank + this.state.rate * since + (this.pending + this.sending) * this.state.click_power
   }
 
   key(event) {
@@ -153,7 +154,6 @@ export default class extends Controller {
     const body = producer ? { producer, amount: this.amount } : { upgrade }
     const result = await this.post(this.buyUrlValue, body)
     if (!result) return this.notice("That didn't go through. Try again in a bit.")
-    this.apply(result.payload)
     if (result.ok) chime()
     else this.notice("You don't have enough tbhs for that yet.")
   }
@@ -165,9 +165,7 @@ export default class extends Controller {
       "Your tbhs, producers and upgrades will reset. Your lifetime tbhs and your leaderboard rank won't."
     if (!window.confirm(message)) return
     const result = await this.post(this.prestigeUrlValue, {})
-    if (!result) return
-    this.apply(result.payload)
-    if (result.ok) chime(2)
+    if (result?.ok) chime(2)
   }
 
   // Opening the leaderboard tab refreshes it when the score changed since, else at most once per BOARD_MIN_MS.
@@ -181,8 +179,7 @@ export default class extends Controller {
     this.syncs += 1
     const board = leaderboard || this.syncs % BOARD_EVERY === 0
     if (!this.pending && !board && !force) return
-    const result = await this.post(this.syncUrlValue, { leaderboard: board })
-    if (result) this.apply(result.payload)
+    await this.post(this.syncUrlValue, { leaderboard: board })
   }
 
   // Sends the clicks still in hand when the page is left; keepalive lets the request outlive the page.
@@ -196,17 +193,26 @@ export default class extends Controller {
   async post(url, body) {
     const clicks = this.pending
     this.pending = 0
+    this.sending += clicks
     this.inflight = true
+    let ok, payload
     try {
       const response = await fetch(url, this.request({ ...body, clicks }))
       if (response.status === 429 || response.status >= 500) throw new Error(response.statusText)
-      return { ok: response.ok, payload: await response.json() }
+      payload = await response.json()
+      ok = response.ok
     } catch {
-      this.pending += clicks
-      return null
+      payload = null
     } finally {
       this.inflight = false
     }
+    this.sending -= clicks
+    if (!payload) {
+      this.pending += clicks
+      return null
+    }
+    this.apply(payload)
+    return { ok }
   }
 
   request(body) {
