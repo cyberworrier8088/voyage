@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# StreakSweepJob only pulls Hackatime at 18:00 and 23:00 local, so between those the overview can say
+# StreakSweepJob only pulls Hackatime at 00:00, 18:00 and 23:00 local, so between those the overview can say
 # nothing was tracked today. This pulls today alone: one Hackatime request.
 class StreakTodaySyncJob < ApplicationJob
   INTERVAL = 10.minutes

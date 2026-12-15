@@ -3,7 +3,7 @@
       class: class_names("plate plate--sunken lift shop-card",
                          "shop-card--featured" => item.featured?,
                          "shop-card--gemmed" => item.gemmed?),
-      data: { turbo_frame: "_top", controller: "holo press", holo_tilt_value: 6,
+      data: { turbo_frame: "_top", turbo_prefetch: true, controller: "holo press", holo_tilt_value: 6,
               action: "pointermove->holo#move pointerleave->holo#rest blur->holo#rest" } do %>
   <span class="<%= class_names("shop-card__art", "shop-card__art--empty" => !item.pictured?) %>">
     <% unless item.pictured? %><span class="shop-card__empty">No image found</span><% end %>

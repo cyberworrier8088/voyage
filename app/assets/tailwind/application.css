@@ -266,6 +266,15 @@
   canvas[data-still-frame][role="button"] {
     cursor: var(--cursor-pointer);
   }
+  /* Tied to the mode: a page restored from Turbo's cache after the mode is switched off still carries the attribute. */
+  :root[data-reduced-animation] img[data-still-frame-pending] {
+    visibility: hidden;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    img[data-still-frame-pending] {
+      visibility: hidden;
+    }
+  }
 
   :is(a[href], button, label[for], select, input:is([type="checkbox"], [type="radio"], [type="submit"], [type="button"])) {
     touch-action: manipulation;
@@ -368,6 +377,29 @@
     .markdown-bar__key, .map-trail__node, .avatar-stack__link, .dock__item, .band__button {
       transform: none !important;
     }
+
+    /* These are on screen only for as long as their animation runs. */
+    .map-emote { animation-duration: calc(var(--dur-jump) - 200ms) !important; }
+    .tbh-burst { animation-duration: 900ms !important; }
+  }
+  /* The "Reduced animation" switch gets the same rules as the OS setting above. */
+  :root[data-reduced-animation] {
+    &, *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      animation-delay: 0ms !important;
+      transition-duration: 0.01ms !important;
+      transition-delay: 0ms !important;
+      scroll-behavior: auto !important;
+    }
+
+    .key, .lift, .choice, .tab, .back-link, .shop-card, .tick,
+    .markdown-bar__key, .map-trail__node, .avatar-stack__link, .dock__item, .band__button {
+      transform: none !important;
+    }
+
+    .map-emote { animation-duration: calc(var(--dur-jump) - 200ms) !important; }
+    .tbh-burst { animation-duration: 900ms !important; }
   }
 }
 
@@ -11185,10 +11217,16 @@
     font-size: var(--text-sm);
     font-weight: 700;
   }
+  @keyframes tbh-burst-still {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .tbh-spot__creature.is-pressed,
-    .tbh-burst {
+    .tbh-spot__creature.is-pressed {
       animation-duration: 1ms;
+    }
+    .tbh-burst {
+      animation: tbh-burst-still 900ms step-end forwards;
     }
   }
 
@@ -13813,9 +13851,40 @@
     }
   }
 
-  :root[data-reduced-animation] :is(.map-alert, .map-trail__node--current, .fish-sprite, .notice-dot,
-    .avatar-maker__star, .shop-stage__bubble, .scene__caret) {
-    animation: none;
+  /* Each rule here repeats one from a prefers-reduced-motion block above, for the "Reduced animation" switch. */
+  :root[data-reduced-animation] {
+    :is(.map-alert, .map-trail__node--current, .map-trail__node--fresh, .fish-sprite, .notice-dot, .avatar-maker__star,
+      .shop-stage__bubble, .scene__caret, .overview__explore, .emote-bar, .referral__sticker, .referral__prize,
+      .guestbook__sticker.is-pressing .guestbook__art) {
+      animation: none;
+    }
+    :is(.chest.is-rattling, .chest-modal__panel, .chest__after, .chest.is-rattling .chest__lid) {
+      animation: none !important;
+    }
+    :is(.shop-card, .shop-item__card) {
+      transform: none !important;
+    }
+    :is(.guestbook__sticker.is-dragging .guestbook__art, .guestbook__drag-image) {
+      transform: none;
+    }
+    .map-emote {
+      animation: emote-still calc(var(--dur-jump) - 200ms) step-end both;
+    }
+    .tbh-burst {
+      animation: tbh-burst-still 900ms step-end forwards;
+    }
+    .scene__curtain {
+      display: none;
+    }
+    .curtain__row,
+    &.keep-curtained-lifting .curtain__row {
+      transform: none;
+      opacity: 0;
+    }
+    &.keep-curtained .curtain__row {
+      transform: none;
+      opacity: 1;
+    }
   }
 }
 @layer utilities {

@@ -12,11 +12,15 @@ module SettingsHelper
                    "Shows other people's cursors and reactions on the map and shares yours with them." ],
     "chat" => [ "Map chat", "Shows other people's chat bubbles on the map and lets you press T to type a message." ],
     "reduced" => [ "Reduced animation",
-                   "Turns off the map's animated water and weather, looping decorations, the page loading transition, " \
-                   "and the tilt and shine on shop cards. GIFs show as a still first frame. Clicking a large GIF " \
-                   "plays it. It turns on by itself if the map runs slowly." ]
+                   "Turns off all animation. Text appears at once. The chest and walking skip animation. " \
+                   "The flat map replaces the 3D island. Characters and GIFs show a still frame. " \
+                   "Clicking a large GIF plays it." ],
+    "lowWater" => [ "Low water quality",
+                    "Draws the water at half resolution and half frame rate (15 frames a second instead of 30) " \
+                    "so the map runs faster on slow devices. It turns on by itself if the map runs slowly. " \
+                    "If you turn it off, it stays off." ]
   }.freeze
-  OFF_BY_DEFAULT = %w[sound reduced].freeze
+  OFF_BY_DEFAULT = %w[sound reduced lowWater].freeze
 
   def playback_switch(key, data:)
     label, hint = PLAYBACK_SWITCHES.fetch(key)

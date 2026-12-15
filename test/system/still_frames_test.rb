@@ -48,6 +48,23 @@ class StillFramesTest < ApplicationSystemTestCase
     assert_selector "body > #from-r2", visible: :all
     screenshot "reduced-animation/gif-still"
 
+    # A GIF that has not finished loading is hidden, not left playing, until its still can be drawn.
+    page.execute_script(<<~JS)
+      const img = document.createElement("img")
+      img.id = "not-loaded-yet"
+      img.loading = "lazy"
+      img.style.cssText = "display: block; margin-top: 300vh"
+      img.src = "/emotes/yay.gif?v=4"
+      document.body.append(img)
+    JS
+    assert_selector "body > #not-loaded-yet[data-still-frame-pending]", visible: :all
+    assert_equal "hidden", page.evaluate_script("getComputedStyle(document.getElementById('not-loaded-yet')).visibility")
+    page.execute_script("document.getElementById('not-loaded-yet').scrollIntoView()")
+    assert_selector "canvas[data-still-frame] > #not-loaded-yet:not([data-still-frame-pending])", visible: :all
+    add_image "broken", "/emotes/missing.gif"
+    assert_selector "body > #broken:not([data-still-frame-pending])", visible: :all
+    page.execute_script("window.scrollTo(0, 0)")
+
     page.execute_script("Turbo.visit(arguments[0])", projects_path)
     assert_no_selector ".devlog-media"
     page.go_back
@@ -70,10 +87,40 @@ class StillFramesTest < ApplicationSystemTestCase
     set_reduced_animation false
     assert_selector ".devlog-media > img[src$='yay.gif']"
     assert_no_selector "canvas[data-still-frame]"
+    # A page restored from Turbo's cache can still carry the attribute after the mode is switched off.
+    page.execute_script("document.querySelector('.devlog-media > img').setAttribute('data-still-frame-pending', '')")
+    assert_equal "visible", page.evaluate_script("getComputedStyle(document.querySelector('.devlog-media > img')).visibility")
     assert_equal playing_box, box(".devlog-media > img")
   end
 
+  # Ways it could fail: the animated WebP list misses a bundled file, the frozen WebP gets a play button,
+  # or the switch leaves CSS transitions and looping animations running.
+  test "reduced animation freezes bundled animated WebP and collapses CSS motion" do
+    assert_includes AnimatedImages.paths, "/figures/nova-talk.webp"
+    assert_not AnimatedImages.animated?(Rails.public_path.join("logo-480.webp"))
+
+    visit feed_path
+    assert_selector "img.pagedoll", visible: :all
+    assert_operator transition_seconds(".dock__item"), :>, 0.01
+
+    set_reduced_animation true
+    page.execute_script("document.querySelector('.pagedoll').scrollIntoView()")
+    assert_selector "canvas[data-still-frame].pagedoll:not([role='button']) > img", visible: :all
+    assert drawn?("canvas.pagedoll"), "the still frame is blank"
+    assert_operator transition_seconds(".dock__item"), :<, 0.001
+    assert_empty page.evaluate_script("document.getAnimations().filter((a) => a.playState === 'running').map((a) => a.animationName)")
+    screenshot "reduced-animation/webp-still"
+
+    set_reduced_animation false
+    assert_selector "img.pagedoll", visible: :all
+    assert_no_selector "canvas[data-still-frame]"
+  end
+
   private
+
+  def transition_seconds(selector)
+    page.evaluate_script("parseFloat(getComputedStyle(document.querySelector(arguments[0])).transitionDuration)", selector)
+  end
 
   def set_reduced_animation(on)
     page.execute_script(<<~JS, on ? "on" : "off")

@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { SETTINGS, SETTINGS_CHANGED, chosen, enabled } from "settings"
+import { SETTINGS, SETTINGS_CHANGED, chosen, enabled, reducedMotion } from "settings"
 import { ambience, blip, hush, preload, press, silence, voice } from "sound"
 
 export default class extends Controller {
@@ -31,7 +31,7 @@ export default class extends Controller {
     this.initialBackground = this.hasBackdropTarget ? this.backdropTarget.dataset.url : null
     this.initialFocus = this.element.dataset.focus
     this.initialFigures = { you: this.element.dataset.figure, npc: this.element.dataset.npcFigure }
-    this.stillness = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    this.stillness = reducedMotion()
     if (this.hasVideoBackdrop && this.backdropTarget.error) this.backdropFailed()
     if (this.stillness && this.hasVideoBackdrop) this.backdropTarget.pause()
     this.typed = []

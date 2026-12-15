@@ -50,6 +50,11 @@
             hint: "Lets them ship while unverified. Sign-in doesn't change it. " \
                   "The warning banner stays until Hack Club Auth verifies them.") %>
 
+      <%= render Ui::FieldComponent.new(form: f, name: :last_name_override, as: :check_box,
+            label: "May submit without a last name",
+            hint: "Use when the member told staff they have no last name in their documents. " \
+                  "Lets them ship with a one-letter last name or initials, and adds a note to the review justification.") %>
+
       <%= render Ui::FieldComponent.new(form: f, name: :aged_out, as: :check_box,
             label: "Aged out",
             hint: "For somebody who turned 19 during the program. Lets them ship and spend what they already have.") %>

@@ -40,6 +40,26 @@ module Airtable
       assert_not fields.key?("Birthday")
     end
 
+    test "the row takes the name from the shipping address when the account has none" do
+      @project.user.update!(name: nil, first_name: nil, last_name: nil,
+                            address_first_name: "Corrin", address_last_name: "Mapwright")
+
+      fields = YswsRow.for(approve!)
+
+      assert_equal "Corrin", fields["First Name"]
+      assert_equal "Mapwright", fields["Last Name"]
+    end
+
+    test "the row prefers the account name over the shipping address name" do
+      @project.user.update!(first_name: "Hornet", last_name: "Weaver",
+                            address_first_name: "Corrin", address_last_name: "Mapwright")
+
+      fields = YswsRow.for(approve!)
+
+      assert_equal "Hornet", fields["First Name"]
+      assert_equal "Weaver", fields["Last Name"]
+    end
+
     test "an approved round is written with its hours and the reviewer's line" do
       @project.current_ship_snapshot.update!(window_start_at: Time.zone.local(2026, 7, 1))
       review = approve!

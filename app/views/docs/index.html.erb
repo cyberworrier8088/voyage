@@ -16,7 +16,7 @@
           <ol class="doc-cards mt-4">
             <% @start.each_with_index do |doc, index| %>
               <li class="contents">
-                <%= link_to doc_path(doc), class: "plate lift doc-card doc-card--start", data: { controller: "press" } do %>
+                <%= link_to doc_path(doc), class: "plate lift doc-card doc-card--start", data: { controller: "press", turbo_prefetch: true } do %>
                   <span class="doc-card__step" aria-hidden="true"><%= index + 1 %></span>
                   <p class="font-display text-base font-bold leading-tight"><%= doc.title %></p>
                   <% if doc.excerpt.present? %>
@@ -37,7 +37,7 @@
           <div class="doc-cards mt-3">
             <% docs.each do |doc| %>
               <%= link_to doc_path(doc), class: class_names("plate lift doc-card", "doc-card--cover" => doc.cover_image),
-                    data: { controller: "press" } do %>
+                    data: { controller: "press", turbo_prefetch: true } do %>
                 <% if doc.cover_image %>
                   <%= image_tag doc.cover_image.url, alt: "", class: "doc-card__cover" %>
                 <% end %>

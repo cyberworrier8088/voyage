@@ -1,4 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
+import { reducedMotion } from "settings"
 
 const CELL = 6
 const SPEED = 110
@@ -53,7 +54,7 @@ export default class extends Controller {
 
     const path = this.route(point.x, point.y)
     if (!path) return
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    if (reducedMotion()) {
       this.stop()
       this.place(point.x, point.y)
       this.face(this.heading(path.at(-2) ?? { x: this.x, y: this.y }, point), false)

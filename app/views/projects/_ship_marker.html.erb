@@ -1,0 +1,6 @@
+<%# locals: (project:, marker:, preview:) %>
+<li class="flex flex-wrap items-center gap-2 before:bg-gold-600">
+  <%= link_to "Ship #{marker[:number]}",
+        project_path(project, ship: marker[:number], view: (:public if preview)), class: "chip chip--gold" %>
+  <time class="text-sm text-ink-500" datetime="<%= marker[:at].iso8601 %>"><%= short_date(marker[:at]) %></time>
+</li>

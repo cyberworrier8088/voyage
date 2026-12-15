@@ -4,6 +4,8 @@ import { press, chime } from "sound"
 // The server pays passive income from its own clock, so the page only has to sync when it holds
 // clicks; the leaderboard refreshes every sixth interval.
 const SYNC_MS = 10000
+// A new count every frame lays the page out every frame, which slows the map's water.
+const PAINT_MS = 100
 const BOARD_EVERY = 6
 const BOARD_MIN_MS = 15000
 const AWAY_MIN_SECONDS = 60
@@ -84,7 +86,10 @@ export default class extends Controller {
     event.preventDefault()
   }
 
-  tick() {
+  tick(now) {
+    this.frame = requestAnimationFrame(this.tick)
+    if (now - (this.painted ?? -Infinity) < PAINT_MS) return
+    this.painted = now
     const shown = this.shown()
     const text = formatCount(shown)
     if (text !== this.bankTarget.textContent) this.bankTarget.textContent = text
@@ -94,7 +99,6 @@ export default class extends Controller {
       const disabled = cost > shown
       if (key.disabled !== disabled) key.disabled = disabled
     })
-    this.frame = requestAnimationFrame(this.tick)
   }
 
   shown() {
@@ -113,6 +117,7 @@ export default class extends Controller {
     // A held Enter repeats the click; each press counts once.
     if (event.type === "click" && this.repeating) return
     this.pending += 1
+    this.painted = null
     press()
     this.creatureTarget.classList.remove("is-pressed")
     void this.creatureTarget.offsetWidth
@@ -219,6 +224,7 @@ export default class extends Controller {
   apply({ state, away, leaderboard }) {
     this.state = state
     this.syncedAt = performance.now()
+    this.painted = null
     this.hiddenAt = document.hidden ? this.syncedAt : null
     this.rateTarget.textContent = formatRate(state.rate)
     Object.entries(state.producers).forEach(([key, producer]) => {

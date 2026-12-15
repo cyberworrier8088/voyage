@@ -27,8 +27,8 @@ module Airtable
     }.freeze
 
     PARTICIPANT_FIELDS = {
-      "First Name" => :postal_first_name,
-      "Last Name" => :postal_last_name,
+      "First Name" => :submission_first_name,
+      "Last Name" => :submission_last_name,
       "Email" => :email,
       "Address (Line 1)" => :address_line_1,
       "Address (Line 2)" => :address_line_2,
@@ -196,11 +196,23 @@ module Airtable
     def submission
       block("SUBMISSION", [
         "Submitted: #{stamp(this_ship&.created_at || project.shipped_at)}",
-        "Reship: #{ship_events.size > 1 ? "yes" : "no"}",
+        "Reship: #{ship_events.size > 1 ? "yes (ship ##{ship_events.size})" : "no"}",
         previous_line,
         "Submitter: #{named(user.display_name, user.slack_id)}",
-        "Hackatime projects: #{hackatime_names}"
+        last_name_line,
+        "Hackatime projects: #{hackatime_names}",
+        devlog_line
       ])
+    end
+
+    # Rounds from before snapshots have no window to count devlogs in.
+    def devlog_line
+      snapshot = review.ship_snapshot
+      return nil if snapshot.nil?
+
+      devlogs = snapshot.devlogs
+      "Devlogs: #{devlogs.count} covering #{(devlogs.sum(:covered_seconds) / 3600.0).round(1)}h at " \
+        "#{url(routes.project_path(project, ship: snapshot.number))}"
     end
 
     def ship_review
@@ -265,6 +277,10 @@ module Airtable
       return nil if earlier.nil?
 
       "Previous round: #{earlier.airtable_record_id} (#{earlier.approved_hours}h approved)"
+    end
+
+    def last_name_line
+      "They contacted staff because they do not have a last name in their documents." if user.last_name_override?
     end
 
     def hackatime_names = linked_names.any? ? linked_names.join(", ") : "none linked"

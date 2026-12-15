@@ -32,19 +32,34 @@
 
     <div class="project-page__main">
     <%= render Ui::PanelComponent.new(title: "Devlogs") do %>
+      <% if @ship %>
+        <p class="mb-3 flex flex-wrap items-center gap-2 text-sm">
+          <span class="chip chip--gold">Ship <%= @ship_number %></span>
+          <span class="text-ink-500"><%= pluralize(@devlogs.total, "devlog") %> · <%= number_with_precision(@ship.devlogs.sum(:covered_seconds) / 3600.0, precision: 1) %>h</span>
+          <%= link_to "All devlogs", project_path(@project, view: (:public if @preview)), class: "link" %>
+        </p>
+      <% end %>
       <% if @devlogs.any? %>
         <ol class="devlog-timeline">
           <% @devlogs.each do |devlog| %>
+            <% @ship_markers.fetch(devlog.id, []).each do |marker| %>
+              <%= render "projects/ship_marker", project: @project, marker: marker, preview: @preview %>
+            <% end %>
             <li>
               <%= render DevlogCardComponent.new(devlog: devlog, viewer: current_user, activity: @activity,
                     project_page: project_path(@project),
                     open_comments: true) %>
             </li>
           <% end %>
+          <% if @devlogs.last_page? %>
+            <% @ship_markers.fetch(nil, []).each do |marker| %>
+              <%= render "projects/ship_marker", project: @project, marker: marker, preview: @preview %>
+            <% end %>
+          <% end %>
         </ol>
         <%= render Ui::PagerComponent.new(paged: @devlogs, noun: "devlog") %>
       <% else %>
-        <p class="text-sm text-ink-500">No devlogs yet.</p>
+        <p class="text-sm text-ink-500"><%= @ship ? "No devlogs in this ship." : "No devlogs yet." %></p>
       <% end %>
     <% end %>
     </div>

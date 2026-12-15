@@ -12,8 +12,6 @@
     <%= sound_meta_tags %>
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-    <meta name="turbo-prefetch" content="false">
-
     <%= yield :head %>
 
     <% if content_for?(:open_graph) %>
@@ -30,6 +28,7 @@
     <%= javascript_tag nonce: true do %>
       try { var reduced = localStorage.getItem("keep:reduced-animation"); if (reduced !== null && reduced !== "off") document.documentElement.setAttribute("data-reduced-animation", ""); } catch (e) {}
     <% end %>
+    <meta name="animated-images" content="<%= AnimatedImages.paths.to_json %>">
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= yield :stylesheets %>
     <% %w[fredoka-latin.woff2 balsamiq-sans-bold-latin.woff2].each do |font| %>
@@ -43,7 +42,8 @@
   </head>
 
   <%# On <body>, not <html>: Turbo's cached snapshots keep only the body. %>
-  <body class="antialiased" data-cursors <%= tag.attributes(data: { theme_forced: content_for(:forced_theme) }) %>
+  <%# Hover prefetch is off for every link except those marked data-turbo-prefetch="true". %>
+  <body class="antialiased" data-cursors data-turbo-prefetch="false" <%= tag.attributes(data: { theme_forced: content_for(:forced_theme) }) %>
         <%= tag.attributes(data: { controller: "heartbeat", heartbeat_url_value: heartbeat_path }) if signed_in? && !impersonating? %>>
     <a href="#main" class="skip-link">Skip to content</a>
     <%= render "layouts/background_pattern" unless landing? %>

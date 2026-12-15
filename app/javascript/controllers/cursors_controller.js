@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 import { consumer } from "cable"
-import { SETTINGS, SETTINGS_CHANGED, chosen } from "settings"
+import { SETTINGS, SETTINGS_CHANGED, chosen, reducedMotion } from "settings"
 import { PerfectCursor } from "perfect-cursors"
 
 export default class extends Controller {
@@ -23,7 +23,6 @@ export default class extends Controller {
   connect() {
     this.others = new Map()
     this.chatTimers = new Map()
-    this.reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)")
     this.onMove = (event) => this.track(event)
     this.onLeave = () => {
       // Typing with the pointer outside the window is still being here.
@@ -309,7 +308,7 @@ export default class extends Controller {
     // Points are in map units because PerfectCursor treats a move under 4 units as a stop.
     const x = message.x * this.mapWidthValue
     const y = message.y * this.mapHeightValue
-    if (this.reducedMotion.matches) {
+    if (reducedMotion()) {
       other.x = x
       other.y = y
       if (this.inside) this.schedule()
