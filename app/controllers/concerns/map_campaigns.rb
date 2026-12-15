@@ -35,13 +35,17 @@ module MapCampaigns
       end
       # The first region stays drawn as locked until the home tour ends, which plays its unlock animation.
       touring = current_user.tour_seen_at.nil? || params[:tour].present?
-      if touring && @next_campaign_region_id == unlocked.first&.region_id
-        @tour_unlock_region_id = @next_campaign_region_id
-      elsif !touring && unlocked.first && cookies[:first_unlock] == current_user.id.to_s
-        # The walk ended on another page, so the first region's unlock plays here, once.
-        @progress_unlocked_region_ids << unlocked.first.region_id
-        @island_tour_region_id = unlocked.first.region_id if @next_campaign_region_id == unlocked.first.region_id
-        cookies.delete(:first_unlock)
+      first_region_id = unlocked.first&.region_id
+      first_is_next = first_region_id.present? && @next_campaign_region_id == first_region_id
+      if touring
+        @tour_unlock_region_id = first_region_id if first_is_next
+      else
+        if first_region_id && cookies[:first_unlock] == current_user.id.to_s
+          # The walk ended on another page, so the first region's unlock plays here, once.
+          @progress_unlocked_region_ids << first_region_id
+          cookies.delete(:first_unlock)
+        end
+        @island_tour_region_id = first_region_id if first_is_next && @focus_region.nil? && current_user.can_earn?
       end
     end
     @map_panels = @regions.map do |region|

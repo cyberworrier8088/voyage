@@ -5,7 +5,7 @@ require "application_system_test_case"
 class IslandTourSystemTest < ApplicationSystemTestCase
   setup do
     @maker = create_veteran(name: "Cornifer", email: "cornifer@example.com",
-                            slack_id: "U0MAPMAKER", tour_seen_at: nil)
+                            slack_id: "U0MAPMAKER", tour_seen_at: nil, island_tour_seen_at: nil)
     create_project(user: @maker)
     @campaign = create_published_campaign
     sign_in_as(@maker)
@@ -28,5 +28,6 @@ class IslandTourSystemTest < ApplicationSystemTestCase
 
     assert_no_selector ".tour__card"
     assert_not_nil @maker.reload.tour_seen_at
+    Timeout.timeout(5) { sleep 0.1 until @maker.reload.island_tour_seen_at }
   end
 end

@@ -1216,6 +1216,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_004329) do
     t.string "hackatime_username"
     t.text "hca_access_token"
     t.string "hca_id", null: false
+    t.datetime "island_tour_seen_at"
     t.text "lapse_access_token"
     t.string "lapse_handle"
     t.datetime "lapse_token_expires_at"

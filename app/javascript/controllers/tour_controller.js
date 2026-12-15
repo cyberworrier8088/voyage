@@ -495,8 +495,6 @@ export default class extends Controller {
 
   // POST, not GET, so a link prefetch can't mark the tour seen.
   markSeen() {
-    if (!this.seenUrlValue) return Promise.resolve()
-
     return fetch(this.seenUrlValue, {
       method: "POST",
       headers: { "X-CSRF-Token": document.querySelector("meta[name=csrf-token]")?.content },
