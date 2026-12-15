@@ -40,6 +40,15 @@ class ShipChecksTest < ApplicationSystemTestCase
       assert_selector "label:has(input[value=readme_setup])", text: "tick to ship anyway"
       assert_selector "label:has(input[value=hardware_firmware][required])", text: "doesn't apply to my project"
     end
+    within("#ship-form") do
+      choose "No", name: "project[used_tutorial]"
+      check "I've tested it end to end and made sure there are no 404s or errors."
+    end
+    assert_selector "#ship-form [type=submit][disabled]"
+    within("#project_checks") do
+      find("input[value=readme_setup]").check
+      find("input[value=hardware_firmware]").check
+    end
     assert_selector "#ship-form [type=submit]:not([disabled])"
     screenshot "ship_checks_warning_only"
   end

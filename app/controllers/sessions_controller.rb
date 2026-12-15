@@ -29,7 +29,7 @@ class SessionsController < ApplicationController
 
     # Must read before sign_in: it calls reset_session, wiping these.
     refreshing = request.env["omniauth.params"]&.key?("address_refresh")
-    destination = refreshing ? local_path(request.env["omniauth.origin"]) : session[:return_to]
+    destination = local_path(refreshing ? request.env["omniauth.origin"] : session[:return_to])
     applicant = session[Onboarding::Applicant::KEY]
     referrer_id = session[ReferralLinks::SESSION_KEY]
     utm = session[UtmTracking::SESSION_KEY]
@@ -44,6 +44,7 @@ class SessionsController < ApplicationController
     end
     sign_in(user)
     Rsvp.claim!(user)
+    SlackProfileRefreshJob.perform_later(user_id: user.id) if Slack::Directory.due_a_refresh?(user)
     session[Onboarding::Applicant::KEY] = applicant if applicant.present?
     lost_username = Onboarding::Applicant.apply(session, user)
 
@@ -91,7 +92,7 @@ class SessionsController < ApplicationController
     user.update_column(:referrer_id, referrer_id) if referrer_id && User.exists?(referrer_id)
   end
 
-  # The origin is sent by the browser, so only a path on this site is followed.
+  # The origin and the stored path both come from the browser, so only a path on this site is followed.
   def local_path(value)
     value if value.is_a?(String) && value.match?(%r{\A/(?!/)[^\\[:space:][:cntrl:]]*\z})
   end

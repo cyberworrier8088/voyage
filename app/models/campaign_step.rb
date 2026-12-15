@@ -21,7 +21,7 @@ class CampaignStep < ApplicationRecord
 
   # Progress is recorded by events, never backfilled: see Campaigns::Progress.record!.
   COUNTING_RULES = {
-    "ship_project" => "This counts once a reviewer approves the project.",
+    "ship_project" => "This counts once the project passes ship certification.",
     "write_devlogs" => "Only devlogs with attached media (images/video) count!",
     "catch_fish" => "Only fish you catch after reaching this step count."
   }.freeze
@@ -70,7 +70,7 @@ class CampaignStep < ApplicationRecord
   def kind_label = KIND_LABELS.fetch(kind, kind.to_s.humanize)
 
   def counting_rule
-    return "Each approved ship of at least #{min_hours} hours counts, including reships of the same project." if min_hours
+    return "Each ship of at least #{min_hours} hours counts once it passes ship certification, reships included." if min_hours
 
     COUNTING_RULES[kind]
   end

@@ -241,13 +241,23 @@ module Notices
                      campaign: campaign, step: step, next_step: next_step, fork: fork, extra: extra)
     end
 
-    def campaign_complete(enrollment, extra: [])
+    def campaign_complete(enrollment, extra: [], held: false)
+      campaign = enrollment.campaign
+      title = held ? "You finished #{campaign.title}! Your reward is awaiting a fraud check." : "You finished #{campaign.title}!"
+
+      bell(enrollment.user, :campaign, campaign, title, nil, routes.map_region_path(campaign.region_id))
+      Notice.deliver(user: enrollment.user, category: :campaign, template: :campaign_complete,
+                     path: routes.map_region_path(campaign.region_id), campaign: campaign, extra: extra,
+                     held: held)
+    end
+
+    def campaign_reward_held(enrollment)
       campaign = enrollment.campaign
 
-      bell(enrollment.user, :campaign, campaign, "You finished #{campaign.title}!", nil,
-           routes.map_region_path(campaign.region_id))
-      Notice.deliver(user: enrollment.user, category: :campaign, template: :campaign_complete,
-                     path: routes.map_region_path(campaign.region_id), campaign: campaign, extra: extra)
+      bell(enrollment.user, :campaign, campaign, "Your #{campaign.title} reward is on hold while an admin reviews it.",
+           nil, routes.map_region_path(campaign.region_id))
+      Notice.deliver(user: enrollment.user, category: :campaign, template: :campaign_reward_held,
+                     path: routes.map_region_path(campaign.region_id), campaign: campaign)
     end
 
     def streak_at_risk(user)

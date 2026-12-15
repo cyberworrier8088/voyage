@@ -35,6 +35,12 @@
                   <dd class="tally"><%= helpers.currency_icon(:coin) %> <%= number_with_delimiter(held_coins) %></dd>
                 </div>
               <% end %>
+              <% if coins_awaiting_check.positive? %>
+                <div class="balance-popover__row">
+                  <dt>Awaiting fraud check</dt>
+                  <dd class="tally"><%= helpers.currency_icon(:coin) %> <%= number_with_delimiter(coins_awaiting_check) %></dd>
+                </div>
+              <% end %>
               <% if debt_coins.positive? %>
                 <div class="balance-popover__row">
                   <dt>Debt</dt>
@@ -62,10 +68,10 @@
             </dl>
             <% if held_coins.positive? %>
               <p class="balance-popover__rule">
-                Drops, rainbows, quests and circuits can pay up to <%= LedgerEntry::EXTRAS_PERCENT %>% of what you've earned from approved projects. The rest is held until more of your work is approved.
+                Drops, rainbows, quests and circuits can pay up to <%= LedgerEntry::EXTRAS_PERCENT %>% of what projects and devlogs have paid you. The rest is held until more work passes the fraud check.
               </p>
             <% end %>
-            <p class="balance-popover__rule"><%= streak_rule %></p>
+            <p class="balance-popover__rule"><%= streak_rule %><%= helpers.guide_link "currency", "Currency guide", class: "mt-1 block" %></p>
           </div>
         </div>
         <% if spendable_gems.positive? %>

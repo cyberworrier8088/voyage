@@ -1,6 +1,6 @@
 <%# locals: (item:, region:, coins_held:, gems_held:) %>
 <%= link_to shop_item_path(item, region: region),
-      class: "plate plate--sunken lift shop-row",
+      class: class_names("plate plate--sunken lift shop-row", "shop-row--gemmed" => item.gemmed?),
       data: { turbo_frame: "_top", controller: "press" } do %>
   <%= image_tag item.picture, alt: "", loading: "lazy", class: "shop-row__art" %>
   <span class="shop-row__name"><%= item.name %></span>
@@ -10,6 +10,12 @@
     <%= render Ui::BadgeComponent.new("#{item.stock} left", tone: :red) %>
   <% elsif item.featured? && item.active? && item.in_stock? %>
     <%= render Ui::BadgeComponent.new("Featured", tone: :gold) %>
+  <% end %>
+  <% if signed_in? && item.active? && item.hours_in(region).positive? %>
+    <span class="shop-hours">
+      <span aria-hidden="true">~<%= item.hours_in(region) %>h</span>
+      <span class="sr-only">About <%= pluralize(item.hours_in(region), "hour") %></span>
+    </span>
   <% end %>
   <%= render "shop/price_key", item: item, region: region, coins_held: coins_held, gems_held: gems_held %>
 <% end %>

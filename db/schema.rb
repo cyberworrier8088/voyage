@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_15_004329) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -133,6 +133,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
     t.integer "status", default: 0, null: false
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.datetime "reward_review_at"
     t.index ["campaign_id", "status"], name: "index_campaign_enrollments_on_campaign_id_and_status"
     t.index ["campaign_id", "user_id"], name: "index_campaign_enrollments_on_campaign_id_and_user_id", unique: true
     t.index ["campaign_id"], name: "index_campaign_enrollments_on_campaign_id"
@@ -245,6 +246,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
     t.index ["circuit_id"], name: "index_circuit_memberships_on_circuit_id"
     t.index ["user_id"], name: "index_circuit_memberships_on_user_id"
     t.index ["user_id"], name: "index_circuit_memberships_one_active_per_user", unique: true, where: "(left_at IS NULL)"
+  end
+
+  create_table "circuit_nudges", force: :cascade do |t|
+    t.bigint "circuit_id", null: false
+    t.bigint "sender_id", null: false
+    t.bigint "recipient_id", null: false
+    t.date "sent_on", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["circuit_id"], name: "index_circuit_nudges_on_circuit_id"
+    t.index ["recipient_id"], name: "index_circuit_nudges_on_recipient_id"
+    t.index ["sender_id", "recipient_id", "sent_on"], name: "index_circuit_nudges_one_per_pair_per_day", unique: true
   end
 
   create_table "circuit_week_members", force: :cascade do |t|
@@ -503,6 +516,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
     t.string "source_type"
     t.datetime "updated_at", null: false
     t.integer "user_id", null: false
+    t.integer "xp", default: 0, null: false
     t.index ["actor_id"], name: "index_ledger_entries_on_actor_id"
     t.index ["created_at", "id"], name: "index_ledger_entries_on_created_at_and_id"
     t.index ["source_type", "source_id"], name: "index_awards_on_source"
@@ -680,6 +694,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
     t.index ["title"], name: "index_projects_on_title_trgm", opclass: :gin_trgm_ops, using: :gin
     t.index ["user_id", "created_at"], name: "index_projects_on_user_id_and_created_at"
     t.index ["user_id"], name: "index_projects_on_user_id"
+  end
+
+  create_table "quest_completions", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "quest_key", null: false
+    t.datetime "created_at", null: false
+    t.index ["user_id", "quest_key"], name: "index_quest_completions_on_user_id_and_quest_key", unique: true
   end
 
   create_table "rainbows", force: :cascade do |t|
@@ -1195,6 +1216,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
     t.string "hackatime_username"
     t.text "hca_access_token"
     t.string "hca_id", null: false
+    t.datetime "island_tour_seen_at"
     t.text "lapse_access_token"
     t.string "lapse_handle"
     t.datetime "lapse_token_expires_at"
@@ -1248,7 +1270,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
     t.string "fishing_rod"
     t.string "fishing_bait"
     t.datetime "username_changed_at"
+    t.string "api_key_digest"
+    t.datetime "api_key_created_at"
     t.index "lower((username)::text) text_pattern_ops", name: "index_users_on_lower_username_pattern"
+    t.index ["api_key_digest"], name: "index_users_on_api_key_digest", unique: true, where: "(api_key_digest IS NOT NULL)"
     t.index ["email"], name: "index_users_on_email"
     t.index ["hackatime_user_id"], name: "index_users_on_hackatime_user_id", unique: true, where: "(hackatime_user_id IS NOT NULL)"
     t.index ["hca_id"], name: "index_users_on_hca_id", unique: true
@@ -1312,6 +1337,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
   add_foreign_key "circuit_invitations", "users", column: "inviter_id"
   add_foreign_key "circuit_memberships", "circuits"
   add_foreign_key "circuit_memberships", "users"
+  add_foreign_key "circuit_nudges", "circuits"
+  add_foreign_key "circuit_nudges", "users", column: "recipient_id"
+  add_foreign_key "circuit_nudges", "users", column: "sender_id"
   add_foreign_key "circuit_week_members", "circuit_weeks"
   add_foreign_key "circuit_week_members", "users"
   add_foreign_key "circuit_weeks", "circuits"
@@ -1348,6 +1376,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_13_130000) do
   add_foreign_key "project_events", "users", column: "actor_id", on_delete: :nullify
   add_foreign_key "projects", "users"
   add_foreign_key "projects", "users", column: "claimed_by_id", on_delete: :nullify
+  add_foreign_key "quest_completions", "users"
   add_foreign_key "review_payouts", "hour_reviews", on_delete: :nullify
   add_foreign_key "review_payouts", "project_events", on_delete: :cascade
   add_foreign_key "review_payouts", "projects", on_delete: :cascade

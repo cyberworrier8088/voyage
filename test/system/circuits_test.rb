@@ -44,7 +44,7 @@ class CircuitsTest < ApplicationSystemTestCase
     page.current_window.resize_to(MobileViewport::WIDTH, MobileViewport::HEIGHT)
     visit circuit_path
     find("button[aria-label='How circuits work']").click
-    assert_text "approved hours that week add up to 50 or more"
+    assert_text "approved hours that week total 50 or more"
     screenshot "circuit-how-phone"
   end
 

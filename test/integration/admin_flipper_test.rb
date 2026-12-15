@@ -3,7 +3,7 @@
 require "test_helper"
 
 class AdminFlipperTest < ActionDispatch::IntegrationTest
-  test "only a signed-in admin reaches the Flipper UI" do
+  test "only a signed-in super admin reaches the Flipper UI" do
     get "/admin/flipper/features"
     assert_response :not_found
 
@@ -14,6 +14,10 @@ class AdminFlipperTest < ActionDispatch::IntegrationTest
 
     sign_in_as create_user(admin: true)
     get "/admin/flipper/features"
+    assert_response :not_found
+
+    sign_in_as create_user(role: :super_admin)
+    get "/admin/flipper/features"
     assert_response :ok
     File.write(Rails.root.join("tmp/admin-flipper-features.html"), response.body)
 
@@ -22,8 +26,8 @@ class AdminFlipperTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "a suspended admin with a live session doesn't reach the Flipper UI" do
-    admin = sign_in_as(create_user(admin: true))
+  test "a suspended super admin with a live session doesn't reach the Flipper UI" do
+    admin = sign_in_as(create_user(role: :super_admin))
     admin.update!(suspended_at: Time.current)
 
     get "/admin/flipper/features"

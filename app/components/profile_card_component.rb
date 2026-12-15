@@ -19,16 +19,16 @@ class ProfileCardComponent < Ui::BaseComponent
 
   def preview_target(name) = preview ? { profile_preview_target: name } : {}
 
-  def rung = @rung ||= Keep.rung_for(user.coins)
+  def rung = @rung ||= Keep.rung_for(user.xp)
 
   def next_level = rung.next_level&.last
 
   def level_text
-    next_level ? "#{helpers.number_with_delimiter(rung.to_go)} to level #{next_level}" : "Top level"
+    next_level ? "#{helpers.number_with_delimiter(rung.to_go)} XP to level #{next_level}" : "Top level"
   end
 
   def level_label
-    next_level ? "Level #{user.level}, #{helpers.pluralize(rung.to_go, 'coin')} to level #{next_level}" : "Level #{user.level}, top level"
+    next_level ? "Level #{user.level}, #{rung.to_go} XP to level #{next_level}" : "Level #{user.level}, top level"
   end
 
   def empty_slots = [ Badge::PIN_LIMIT - pinned.size, 0 ].max

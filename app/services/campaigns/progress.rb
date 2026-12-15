@@ -3,7 +3,8 @@
 module Campaigns
   module Progress
     # `approved_seconds:` is this review round's approved time, checked against a ship step's min_hours.
-    def self.record!(user:, kind:, subject:, approved_seconds: nil)
+    # A ship approved before the member reached the step never counts toward it (`approved_at:`).
+    def self.record!(user:, kind:, subject:, approved_seconds: nil, approved_at: nil)
       return unless user.can_earn?
 
       enrollment = user.campaign_enrollments.active
@@ -16,6 +17,7 @@ module Campaigns
         step = enrollment.current_step
         break unless step && step.kind == kind.to_s
         break if step.ship_project? && !step.counts_ship?(approved_seconds)
+        break if step.ship_project? && approved_at && approved_at < enrollment.step_opened_at(step)
 
         if step.circuit_streak?
           # The streak is worked out from the weeks, so a week paid out again after a revert still rechecks it.
@@ -42,8 +44,10 @@ module Campaigns
 
         enrollment.update!(status: :completed, completed_at: Time.current)
       end
-      if campaign_done
+      if campaign_done && enrollment.ships_cleared?
         reward!(enrollment, extra: extra)
+      elsif campaign_done
+        Notices.campaign_complete(enrollment, extra: extra, held: true)
       else
         Notices.campaign_step(enrollment, step_done, next_step: enrollment.current_step,
                                                      fork: enrollment.at_fork?, extra: extra)
@@ -102,18 +106,69 @@ module Campaigns
       campaign = enrollment.campaign
       user = enrollment.user
 
+      paid = false
       extra += Notices.standing_change(user) do
         entry = LedgerEntry.grant!(user: user, kind: :campaign_completed,
                                    source: campaign, coins: 0, gems: campaign.gem_reward)
         next if entry.nil?
 
+        paid = true
         user.badges.find_or_create_by!(key: campaign.badge_key)
         if Stickers.find(campaign.reward_sticker)
           user.sticker_grants.create_or_find_by!(key: campaign.reward_sticker) { it.source = campaign }
         end
       end
 
-      Notices.campaign_complete(enrollment, extra: extra)
+      Notices.campaign_complete(enrollment, extra: extra) if paid
+    end
+
+    # Called when a project's fraud check passes; a parked or later campaign may be the one waiting.
+    def self.release_held_rewards!(user)
+      return unless user.can_earn?
+
+      user.campaign_enrollments.completed.where(reward_review_at: nil).includes(:campaign).each do |enrollment|
+        reward!(enrollment) if enrollment.reward_held? && enrollment.ships_cleared?
+      end
+    rescue StandardError => error
+      Rails.error.report(error, handled: true)
+    end
+
+    REVIEW_REASON = "Put back on hold for an admin to review."
+
+    # Called when a round's payout is taken back; a paid reward that round counted toward goes back on hold.
+    # Older actions name the project, not the round.
+    def self.hold_rewards_for!(project, round:)
+      enrollment_ids = CampaignStepAction.where(kind: CampaignStep.kinds[:ship_project],
+                                                subject: [ project, round ].compact)
+                                         .select(:campaign_enrollment_id)
+      CampaignEnrollment.completed.where(id: enrollment_ids).includes(:campaign, :user).each { hold_reward!(it) }
+    rescue StandardError => error
+      Rails.error.report(error, handled: true)
+    end
+
+    def self.hold_reward!(enrollment)
+      campaign = enrollment.campaign
+      user = enrollment.user
+
+      held = enrollment.with_lock do
+        next false if enrollment.reward_in_review? || !enrollment.reward_paid?
+
+        entry = LedgerEntry.campaign_completed.where(user: user, source: campaign).order(:generation).last
+        LedgerEntry.reverse!(entry, actor: nil, reason: REVIEW_REASON)
+        user.badges.where(key: campaign.badge_key).destroy_all
+        user.sticker_grants.where(key: campaign.reward_sticker, source: campaign).destroy_all if campaign.reward_sticker
+        enrollment.update!(reward_review_at: Time.current)
+        true
+      end
+      return unless held
+
+      enrollment.reward_order&.hold!(actor: nil, reason: REVIEW_REASON)
+      Notices.campaign_reward_held(enrollment)
+    end
+
+    def self.release_reviewed_reward!(enrollment)
+      enrollment.update!(reward_review_at: nil)
+      reward!(enrollment)
     end
   end
 end

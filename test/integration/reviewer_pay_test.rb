@@ -9,6 +9,7 @@ class ReviewerPayTest < ActionDispatch::IntegrationTest
   setup do
     @was_rate = ReviewPayout.spot_check_rate
     ReviewPayout.spot_check_rate = 0
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
     @reviewer = create_reviewer
     @admin = create_user(admin: true)
     @project = create_project
@@ -47,8 +48,10 @@ class ReviewerPayTest < ActionDispatch::IntegrationTest
     get review_earnings_path
     assert_response :ok
     assert_select "[data-earnings-total=owed]", text: /\$1\.05/
+    assert_select "p", text: /Each decision pays \$0\.40 plus \$0\.05 per devlog plus \$0\.10 per tracked hour over 20, capped at \$2\.00\./
     assert_select "a[href='#{review_project_path(@project)}']"
-    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    assert_select "[data-payout-breakdown]", text: "$0.40 base + $0.15 for 3 devlogs + $0.50 for 5.0 h over 20"
+    assert_select "p", text: "##{@project.id} · #{I18n.l(payout.created_at.to_date, format: :long)}"
     File.write(Rails.root.join("tmp/screenshots/reviewer_earnings.html"), response.body)
   end
 
@@ -85,6 +88,31 @@ class ReviewerPayTest < ActionDispatch::IntegrationTest
     reship = ReviewPayout.find_by!(reviewer: other, project: @project)
     assert_equal 40 + 5, reship.cents, "one new devlog, one new hour, nothing over 20"
     assert_equal 3600, reship.seconds
+
+    sign_in_as(other)
+    get review_earnings_path
+    assert_select "[data-ship]", text: "Reship"
+    sign_in_as(@reviewer)
+    get review_earnings_path
+    assert_select "[data-ship]", text: "First ship"
+  end
+
+  test "the reviewed list shows every project the reviewer decided and nobody else's" do
+    @project.reject!(reviewer: @reviewer, reason: "The demo link is broken.")
+    approved = create_shipped_project(title: "Solder Station")
+    approve!(approved)
+    elsewhere = create_shipped_project(title: "Weather Bot")
+    approve!(elsewhere, by: create_reviewer)
+
+    sign_in_as(@reviewer)
+    get review_earnings_path
+    assert_select "a[href='#{review_root_path(list: 'reviewed')}']"
+    get review_root_path(list: "reviewed")
+    assert_response :ok
+    assert_select "a[href^='#{review_project_path(@project)}']"
+    assert_select "a[href^='#{review_project_path(approved)}']"
+    assert_select "a[href^='#{review_project_path(elsewhere)}']", count: 0
+    File.write(Rails.root.join("tmp/screenshots/review_reviewed_list.html"), response.body)
   end
 
   test "an approval waits for the fraud check and pays nothing if it fails" do
@@ -129,7 +157,7 @@ class ReviewerPayTest < ActionDispatch::IntegrationTest
     assert_equal :held, payout.state
 
     sign_in_as(@admin)
-    get admin_reviewer_payouts_path
+    get review_earnings_path
     assert_select "form[action='#{spot_check_admin_reviewer_payout_path(payout)}']"
     post spot_check_admin_reviewer_payout_path(payout), params: { result: "failed" }
     assert_equal :void, payout.reload.state
@@ -145,7 +173,7 @@ class ReviewerPayTest < ActionDispatch::IntegrationTest
     later.reject!(reviewer: @reviewer, reason: "No README.")
 
     sign_in_as(@admin)
-    get admin_reviewer_payouts_path
+    get review_earnings_path
     assert_response :ok
     File.write(Rails.root.join("tmp/screenshots/admin_reviewer_payouts.html"), response.body)
     post pay_admin_reviewer_payouts_path, params: { reviewer_id: @reviewer.id, ids: [ shown.id ] }
@@ -156,17 +184,22 @@ class ReviewerPayTest < ActionDispatch::IntegrationTest
     assert AdminAction.exists?(actor: @admin, action: "reviewer_payouts.paid")
   end
 
-  test "a reviewer sees only their own earnings, and a member can't open the page" do
+  test "a reviewer sees every reviewer's totals but not the admin actions, and a member can't open the page" do
     approve!
+    payout.update!(spot_check: :pending)
     sign_in_as(create_reviewer)
     get review_earnings_path
+    assert_select "tr[data-reviewer-id='#{@reviewer.id}']"
     assert_select "a[href='#{review_project_path(@project)}']", count: 0
+    assert_select "form[action='#{pay_admin_reviewer_payouts_path}']", count: 0
+    assert_select "form[action='#{spot_check_admin_reviewer_payout_path(payout)}']", count: 0
+
+    post pay_admin_reviewer_payouts_path, params: { reviewer_id: @reviewer.id, ids: [ payout.id ] }
+    assert_not response.successful?
+    assert_nil payout.reload.paid_at
 
     sign_in_as(@project.user)
     get review_earnings_path
-    assert_not response.successful?
-
-    get admin_reviewer_payouts_path
     assert_not response.successful?
   end
 

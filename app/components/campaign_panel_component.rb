@@ -10,6 +10,8 @@ class CampaignPanelComponent < Ui::BaseComponent
     def initialize(name:, src: nil, tag: nil, about: nil, avatar: nil) = super
   end
 
+  PROJECT_STEPS = %w[ship_project write_devlogs].freeze
+
   ACTIONS = {
     "ship_project" => [ "Open projects", :projects_path ],
     "write_devlogs" => [ "Open projects", :projects_path ],
@@ -25,7 +27,10 @@ class CampaignPanelComponent < Ui::BaseComponent
     "catch_fish" => [ "Open map", :overview_path ]
   }.freeze
 
-  FINISH_STATUS = { ahead: "Finish to earn", claimed: "Earned", declined: "Declined" }.freeze
+  FINISH_STATUS = { ahead: "Finish to earn", held: "Awaiting fraud check", review: "Reward on hold",
+                    claimed: "Earned", declined: "Declined" }.freeze
+  HOLD_HINTS = { held: "You'll get this once the fraud check passes on your ships.",
+                 review: "An admin is reviewing it. You'll get a message once it's done." }.freeze
 
   SWITCH_CONFIRMATION = "Switch to %{path}? You can't switch paths again once you finish any step on one."
 
@@ -290,8 +295,29 @@ class CampaignPanelComponent < Ui::BaseComponent
   end
 
   def action_for(step)
+    return profile_action if step.comment_on_profile? && profile_action
+    return [ "New project", helpers.new_project_path ] if step.kind.in?(PROJECT_STEPS) && needs_first_project?
+
     label, route = ACTIONS[step.kind]
     [ label, helpers.public_send(route) ] if label
+  end
+
+  # The step only counts a comment on someone else's profile, and the feed has no profile comments.
+  def profile_action
+    return @profile_action if defined?(@profile_action)
+
+    counted = step_actions.select(&:comment_on_profile?).map(&:subject_id)
+    username = User.publicly_visible.where.not(id: [ helpers.current_user&.id, *counted ])
+                   .order(Arel.sql("RANDOM()")).pick(:username)
+    @profile_action = ([ "Open member profile", helpers.profile_path(username) ] if username)
+  end
+
+  def needs_first_project?
+    return @needs_first_project if defined?(@needs_first_project)
+
+    user = helpers.current_user
+    @needs_first_project = user.present? && user.can_start_projects? && !helpers.settings.submissions_locked? &&
+                           !user.projects.real.exists?
   end
 
   def prize_status(step)
@@ -306,6 +332,8 @@ class CampaignPanelComponent < Ui::BaseComponent
   def address_missing? = !helpers.current_user&.address_on_file?
 
   def finish_state
+    return :review if enrollment&.completed? && enrollment.reward_in_review?
+    return :held if enrollment&.reward_held?
     return :pending if enrollment&.reward_pending?
     return :claimed if enrollment&.reward_order
     return :declined if enrollment&.completed?

@@ -1,0 +1,34 @@
+<div class="devlog-card__content">
+  <div class="devlog-body"><%= body_html %></div>
+
+  <% if link.present? %>
+    <p class="mt-2 text-sm">
+      <%= link_to link, link, class: "link break-all", rel: "nofollow noopener", target: "_blank" %>
+    </p>
+  <% end %>
+</div>
+
+<%= content %>
+
+<% if media_pages.any? %>
+  <%= tag.div class: "devlog-card__media", data: { controller: ("media-pages" if media_paged?) } do %>
+    <%= tag.div(**helpers.devlog_media_track_attributes(media_paged?)) do %>
+      <% media_pages.each do |page| %>
+        <div class="devlog-media <%= 'devlog-media--grid' if media.many? %>">
+          <% page.each do |item| %>
+            <% if item.is_a?(DevlogTimelapse) %>
+              <div><%= render "devlogs/timelapse", item: item %></div>
+            <% elsif Devlog.video?(item) %>
+              <video src="<%= url_for(media_url(item)) %>" controls preload="metadata"></video>
+            <% else %>
+              <% box = item.blob.metadata.values_at("width", "height") %>
+              <%= image_tag media_url(item), alt: "Attached to this devlog", loading: "lazy",
+                    width: box.first, height: box.last %>
+            <% end %>
+          <% end %>
+        </div>
+      <% end %>
+    <% end %>
+    <%= render "devlogs/media_dots", count: media_pages.size if media_paged? %>
+  <% end %>
+<% end %>

@@ -56,12 +56,13 @@ class DevlogTest < ActiveSupport::TestCase
     log_seconds(8.hours.to_i)
     devlog = write_devlog
     submit_the_project
-    before = @user.coins
+    weekly = %i[weekly_quest weekly_quest_reversed]
+    before = @user.ledger_entries.where.not(kind: weekly).sum(:coins)
 
     assert devlog.reject!(reviewer: @reviewer, note: "This is the submission, not a devlog.")
     approve_the_project
 
-    assert_equal before + LedgerEntry::COIN_VALUES["approved"], @user.reload.coins
+    assert_equal before + LedgerEntry::COIN_VALUES["approved"], @user.ledger_entries.where.not(kind: weekly).sum(:coins)
     assert_not LedgerEntry.exists?(kind: :devlogged)
   end
 

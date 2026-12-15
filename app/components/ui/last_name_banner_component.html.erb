@@ -1,7 +1,7 @@
 <div data-controller="dialog">
   <div class="verify-banner" role="status">
     <p class="verify-banner__text">
-      Your last name on <%= profile_host %> is a single letter.
+      Your last name on <%= profile_host %> is a single letter or initials.
       You can't ship projects until it's your full name.
     </p>
     <%= render Ui::ButtonComponent.new(:leaf, label: "Why?", type: :button, data: { action: "dialog#open" }) %>

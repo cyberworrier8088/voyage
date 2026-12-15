@@ -15,11 +15,16 @@
               <span class="quests__progress block"><%= task.counted %> of <%= task.target %></span>
             <% end %>
           </span>
-          <% if task.coins.positive? %>
-            <span class="quests__reward" aria-label="<%= pluralize(task.coins, "coin") %>">
-              +<%= task.coins %><%= helpers.journal_circle(index: index) %>
-            </span>
-          <% end %>
+          <span class="quests__rewards">
+            <% if task.coins.positive? %>
+              <span class="quests__reward" aria-label="<%= pluralize(task.coins, "coin") %>">
+                +<%= task.coins %><%= helpers.journal_circle(index: index) %>
+              </span>
+            <% end %>
+            <% if task.xp.positive? %>
+              <span class="quests__reward quests__reward--xp">+<%= task.xp %> XP</span>
+            <% end %>
+          </span>
         <% end %>
       </li>
     <% end %>

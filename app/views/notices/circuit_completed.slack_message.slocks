@@ -1,6 +1,6 @@
 header "🎉 Circuit #{week.label_in_sentence} complete"
 
-section "Everyone's hours are approved! " \
+section "Everyone's gold! " \
         "*#{slack_escape(week.circuit.name)}* finished the #{week.label_in_sentence}.", markdown: true,
         fields: [
           mrkdwn_text("*Coins earned*\n🪙 #{coins}"),

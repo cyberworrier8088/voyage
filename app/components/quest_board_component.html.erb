@@ -13,7 +13,9 @@
 
             <span class="min-w-0">
               <span class="quests__name"><%= task.name %></span>
-              <% if task.line && !task.complete? %>
+              <% if task.awaiting_check? %>
+                <span class="quests__progress block">Awaiting fraud check</span>
+              <% elsif task.line && !task.complete? %>
                 <span class="quests__line block"><%= task.line %></span>
               <% end %>
 
@@ -30,6 +32,8 @@
               <span class="quests__reward" aria-label="<%= pluralize(task.coins, "coin") %>">
                 +<%= number_with_delimiter(task.coins) %><%= helpers.journal_circle(index: index) %>
               </span>
+            <% elsif task.xp.positive? %>
+              <span class="quests__reward quests__reward--xp">+<%= task.xp %> XP</span>
             <% end %>
           <% end %>
         </li>

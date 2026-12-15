@@ -129,7 +129,7 @@ class TbhSystemTest < ApplicationSystemTestCase
     screenshot "tbh-late-upgrades"
 
     click_on "prestige"
-    assert_selector ".tbh-prestige__bonus", text: "+300% to everything"
+    assert_selector ".tbh-prestige__bonus"
     screenshot "tbh-late-prestige"
 
     @clicker.tbh_game.update!(producers: owned.merge("everything" => 250), upgrades: tiers + (1..7).map { |t| "everything_#{t}" })

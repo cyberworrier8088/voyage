@@ -102,6 +102,13 @@ Rails.application.routes.draw do
   resource :settings, only: [ :show, :update ] do
     get :export
   end
+  resource :api_key, only: %i[create destroy]
+
+  namespace :api do
+    namespace :v1 do
+      resources :shop_items, only: %i[index show], constraints: { id: /\d+/ }
+    end
+  end
 
   resource :shop, only: :show, controller: "shop" do
     post :skip_tutorial_stickers
@@ -139,6 +146,7 @@ Rails.application.routes.draw do
 
   resource :circuit, only: %i[show create destroy], controller: "circuits" do
     post :join
+    resources :nudges, only: :create, controller: "circuit_nudges"
   end
   resources :circuit_invitations, only: %i[create destroy] do
     member do
@@ -167,6 +175,7 @@ Rails.application.routes.draw do
     resources :devlogs, only: [ :create, :edit, :update, :destroy ]
     resource :devlog_draft, only: :update do
       resources :attachments, only: [ :create, :destroy ], controller: "devlog_draft_attachments"
+      resource :preview, only: :show, controller: "devlog_draft_previews"
     end
     resource :devlog_payout, only: :show
     resources :lapse_timelapses, only: :index
@@ -235,10 +244,10 @@ Rails.application.routes.draw do
     end
   end
 
-  # Mounted apps skip Admin::BaseController, so the admin check lives here.
+  # Mounted apps skip Admin::BaseController, so the role check lives here.
   constraints ->(request) {
     request.session[Impersonation::IMPERSONATOR_KEY].blank? &&
-      User.from_session(request.session).then { it&.admin? && !it.suspended? }
+      User.from_session(request.session).then { it&.super_admin? && !it.suspended? }
   } do
     mount Flipper::UI.app(Flipper), at: "/admin/flipper"
   end
@@ -249,7 +258,7 @@ Rails.application.routes.draw do
     get "stats" => "stats#show"
     get "audit_log" => "audit_log#index"
     resources :rsvps, only: :index
-    resources :reviewer_payouts, only: :index do
+    resources :reviewer_payouts, only: [] do
       post :pay, on: :collection
       post :spot_check, on: :member
     end
@@ -257,6 +266,7 @@ Rails.application.routes.draw do
       member do
         post :publish
         post :unpublish
+        post :release_reward
       end
     end
     resource :settings, only: [ :update ] do

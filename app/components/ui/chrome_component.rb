@@ -45,12 +45,12 @@ module Ui
 
     def account_name = named? ? current_user.username : current_user.display_name
 
-    def rung = @rung ||= Keep.rung_for(coins)
+    def rung = @rung ||= Keep.rung_for(current_user.xp)
 
     def level_label
       return "Level #{current_user.level}, top level" unless rung.next_level
 
-      "Level #{current_user.level}, #{helpers.pluralize(rung.to_go, 'coin')} to level #{rung.next_level.last}"
+      "Level #{current_user.level}, #{rung.to_go} XP to level #{rung.next_level.last}"
     end
 
     def streak = @streak ||= current_user.streak_days
@@ -59,12 +59,12 @@ module Ui
 
     def streak_rule
       minutes = (settings.streak_threshold_seconds / 60.0).round
-      "Track #{helpers.pluralize(minutes, 'minute')} in a day to keep your streak. #{freeze_hint}"
+      "Track #{helpers.pluralize(minutes, 'minute')} on Hackatime in a day to keep your day streak. #{freeze_hint}"
     end
 
     def freeze_hint
       freezes = current_user.streak_freezes
-      return "You're out of streak freezes." if freezes.zero?
+      return "Each week with a counted day earns you one streak freeze." if freezes.zero?
 
       "You have #{helpers.pluralize(freezes, 'streak freeze')} left."
     end
@@ -76,6 +76,8 @@ module Ui
     def debt_coins = @debt_coins ||= current_user.debt_coins
 
     def held_coins = @held_coins ||= current_user.held_coins
+
+    def coins_awaiting_check = @coins_awaiting_check ||= current_user.coins_awaiting_check
 
     def spendable_gems = @spendable_gems ||= current_user.spendable_gems
 

@@ -32,6 +32,31 @@
     </div>
   <% end %>
 
+  <% if @rewards_in_review.any? %>
+    <%= render Ui::PanelComponent.new(title: "Rewards on hold for review", padded: false, accent: :red) do %>
+      <div class="overflow-x-auto" tabindex="0">
+        <table class="table table--stack">
+          <thead class="caps-label">
+            <tr><th>Member</th><th>On hold since</th><th></th></tr>
+          </thead>
+          <tbody>
+            <% @rewards_in_review.each do |enrollment| %>
+              <tr>
+                <td class="table__primary"><%= link_to enrollment.user.display_name, admin_user_path(enrollment.user), class: "link" %></td>
+                <td class="text-ink-700" data-label="On hold since"><%= l(enrollment.reward_review_at, format: :short) %></td>
+                <td class="text-right">
+                  <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Release reward",
+                        href: release_reward_admin_campaign_path(@campaign, enrollment_id: enrollment.id), method: :post,
+                        form: { data: { turbo_confirm: "Give #{enrollment.user.display_name} the campaign reward again?" } }) %>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% end %>
+  <% end %>
+
   <%= render Ui::PanelComponent.new(title: "Steps", padded: false, accent: :gold) do %>
     <% if @campaign.steps.any? %>
       <div class="overflow-x-auto" tabindex="0">

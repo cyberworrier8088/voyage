@@ -29,10 +29,7 @@ class TourSystemTest < ApplicationSystemTestCase
     assert_selector ".tour__card", text: Ui::TourComponent::TUTORIAL_FORM_STEPS.last[:title]
     click_on "Create project"
 
-    assert_selector ".tour__card", text: Ui::TourComponent::TUTORIAL_SHOW_STEPS.first[:title]
-
-    next_step
-
+    assert_selector ".tour__card", text: Ui::TourComponent::TUTORIAL_SHOW_STEPS.sole[:body]
     assert_no_selector ".tour__card button", text: "Skip"
     assert_no_selector ".tour__card button", text: "Next"
 
@@ -56,7 +53,8 @@ class TourSystemTest < ApplicationSystemTestCase
     fill_in "Description", with: "A page about me."
     next_step
 
-    assert_selector ".tour__card", text: "Link Hackatime"
+    assert_selector ".tour__card", text: "It's optional, but you'll need it later!"
+    find("#tour-title").click
     assert_selector ".tour__card [data-tour-target='skip']", text: "Skip"
     assert_selector ".tour__card button", text: "Next"
     screenshot("tour-hackatime-step-optional")
@@ -85,6 +83,8 @@ class TourSystemTest < ApplicationSystemTestCase
 
   test "the shipped practice project points at Shop once, then the shop points at Buy stickers" do
     stickers = create_tutorial_reward
+    prize = ShopItem.create!(name: "Holographic poster", kind: :fun, tier: :micro, gem_cost: 1)
+    prize.shop_item_regions.create!(region: :usa, hours: 6)
     maker = create_user(name: "Myla", email: "myla@example.com", slack_id: "U0MYLA", tour_seen_at: nil,
                         address_line_1: "1 Crossroads Way", country: "US")
     sign_in_as(maker)
@@ -100,7 +100,12 @@ class TourSystemTest < ApplicationSystemTestCase
     screenshot("tour-tutorial-done-points-at-shop")
     find(".dock__item--shop").click
 
-    assert_selector ".tour__card", text: "Welcome to the shop"
+    assert_selector ".tour__card", text: Ui::TourComponent::SHOP_STEPS.first[:body]
+    next_step
+    assert_selector ".tour__card", text: "Ooh, shiny! You can get gems"
+    assert_selector ".tour__card span[aria-hidden] .currency-icon"
+    find("#tour-title").click
+    screenshot("tour-shop-gems")
     next_step
     assert_selector ".tour__card", text: Ui::TourComponent::SHOP_STEPS.last[:body]
     assert_no_selector ".tour__card button", text: "Next"
@@ -112,17 +117,19 @@ class TourSystemTest < ApplicationSystemTestCase
   end
 
   test "the walk waits for the journal to open before the quest step" do
+    sign_in_as_newcomer
     visit overview_path
     2.times { next_step }
 
-    assert_selector ".tour__card", text: "Open your journal"
+    assert_selector ".tour__card", text: journal_step[:body]
     assert_no_button "Next"
-    assert_selector ".tour__card span[aria-hidden]", text: "Click your journal to open it"
+    assert_selector ".home-book__cover.is-tour-target"
     screenshot("tour-journal-step")
 
     find(".home-book__cover").click
     assert_selector ".home-book.is-open"
-    assert_selector ".tour__card", text: steps[steps.index { |step| step[:await_journal] } + 1][:title]
+    assert_selector ".tour__card", text: Ui::TourComponent::FIRST_QUEST_STEP[:body]
+    screenshot("tour-quest-step")
   end
 
   test "clicking anywhere on the page finishes the typed text" do
@@ -136,20 +143,23 @@ class TourSystemTest < ApplicationSystemTestCase
     screenshot("tour-click-finishes-text")
   end
 
-  test "back from the journal's content step closes the journal" do
+  test "back from the quest step closes the journal" do
+    sign_in_as_newcomer
     visit overview_path
     2.times { next_step }
     find(".home-book__cover").click
     assert_selector ".home-book.is-open"
-    assert_selector ".tour__card", text: "Your journal"
+    assert_selector ".tour__card", text: Ui::TourComponent::FIRST_QUEST_STEP[:body]
 
+    find("#tour-title").click
     click_on "Back"
     assert_selector ".home-book.is-instant:not(.is-open)"
-    assert_selector ".tour__card", text: "Open your journal"
+    assert_selector ".tour__card", text: journal_step[:body]
     screenshot("tour-back-closes-journal")
   end
 
   test "a journal step passes with Next when the journal is already open" do
+    sign_in_as_newcomer
     visit overview_path(book: "weekly")
     assert_selector ".home-book.is-open"
 
@@ -157,18 +167,17 @@ class TourSystemTest < ApplicationSystemTestCase
       find("#tour-title").click
       click_on "Next"
     end
-    assert_selector ".tour__card", text: "Open your journal"
+    assert_selector ".tour__card", text: journal_step[:body]
+    find("#tour-title").click
     click_on "Next"
 
-    assert_selector ".tour__card", text: steps[steps.index { |step| step[:await_journal] } + 1][:title]
+    assert_selector ".tour__card", text: Ui::TourComponent::FIRST_QUEST_STEP[:body]
   end
 
-  test "the last step ends it" do
+  test "opening the journal ends the walk for someone who already has a project" do
     visit overview_path
 
-    (steps.size - 1).times { next_step }
-
-    next_step "Done"
+    3.times { next_step }
 
     assert_no_selector ".tour"
     assert_not_nil @maker.reload.tour_seen_at
@@ -231,8 +240,14 @@ class TourSystemTest < ApplicationSystemTestCase
 
   def next_step(label = "Next")
     find("#tour-title").click
-    return find(".home-book__cover").click if has_css?(".tour__title", text: "Open your journal", wait: 0)
+    return find(".home-book__cover").click if has_css?(".home-book__cover.is-tour-target", wait: 0)
 
     click_on label
+  end
+
+  def journal_step = steps.find { |step| step[:await_journal] }
+
+  def sign_in_as_newcomer
+    sign_in_as(create_user(name: "Quirrel", email: "quirrel@example.com", slack_id: "U0QUIRREL", tour_seen_at: nil))
   end
 end

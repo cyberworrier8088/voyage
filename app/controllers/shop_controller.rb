@@ -6,6 +6,7 @@ class ShopController < ApplicationController
   REGIONS = ShopItemRegion::LABELS
 
   skip_before_action :require_authentication!, only: :show
+  throttle_reads only: :show
 
   def full_bleed? = true
   def footer? = false

@@ -20,6 +20,15 @@ module ApplicationHelper
     safe_join(tags, "\n")
   end
 
+  # Docs are database records, so a slug can be missing or outside the viewer's audience.
+  def guide_link(slug, label, new_tab: false, **options)
+    return unless guide_slugs.include?(slug)
+
+    options[:class] = class_names("link whitespace-nowrap", options[:class])
+    options.merge!(target: "_blank", rel: "noopener") if new_tab
+    link_to label, doc_path(slug), options
+  end
+
   def admin_back_to(label, href)
     @admin_back = [ label, href ]
   end
@@ -92,7 +101,6 @@ module ApplicationHelper
 
     links + [
       { group: "Review", label: "Projects", glyph: "✉", href: admin_projects_path },
-      { group: "Review", label: "Reviewer payouts", glyph: "¢", href: admin_reviewer_payouts_path },
       { group: "Review", label: "Unified DB", glyph: "⇈", href: review_unified_reviews_path },
       { group: "People", label: "Users", glyph: "☗", href: admin_users_path },
       { group: "People", label: "Stats", glyph: "↗", href: admin_stats_path },
@@ -207,7 +215,7 @@ module ApplicationHelper
     label =
       case project.reward_state
       when :submitted then position ? "#{label}, #{position.ordinalize} in queue" : label
-      when :awaiting_release then "#{label}, payout on hold"
+      when :awaiting_release then "#{label}, awaiting fraud check"
       when :released then coins.positive? ? "#{label}, #{number_with_delimiter(coins)} coins paid" : label
       else label
       end

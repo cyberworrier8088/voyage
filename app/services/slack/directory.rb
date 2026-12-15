@@ -62,10 +62,17 @@ module Slack
     end
 
     def self.due_a_lookup?(user)
-      return false if user.email.blank?
+      user.email.present? && stale?(user)
+    end
 
+    def self.due_a_refresh?(user)
+      Client.configured? && user.slack_id.present? && stale?(user)
+    end
+
+    def self.stale?(user)
       user.slack_checked_at.blank? || user.slack_checked_at < RETRY_AFTER.ago
     end
+    private_class_method :stale?
 
     def self.look_up(user)
       client = Client.new

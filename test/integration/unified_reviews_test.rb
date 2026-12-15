@@ -285,7 +285,7 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     assert_equal 10.0, review.reload.approved_hours
   end
 
-  test "a plain admin can't correct, revert, submit or message on their own project's round" do
+  test "a plain admin can't correct, revert, submit, return or message on their own project's round" do
     review = corrected_project(user: @admin)
     stub_airtable(record_url, { id: "recExp", fields: {} })
 
@@ -298,6 +298,7 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
           assert_equal "You can't change the review of your own project.", flash[:alert]
           post revert_review_unified_review_path(review), params: { reason: "No." }
           post submit_review_unified_review_path(review)
+          post return_review_review_unified_review_path(review), params: { reason: "No." }
           post message_review_unified_review_path(review), params: { recipient: "submitter", text: "Hi." }
         end
       end
@@ -306,6 +307,7 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     assert_redirected_to review_unified_review_path(review)
     assert_equal "You can't change the review of your own project.", flash[:alert]
     review.reload
+    assert_nil review.open_return
     assert_equal 10.0, review.approved_hours
     assert_not review.reverted?
     assert_not review.unified_submitted?

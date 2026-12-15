@@ -4,6 +4,7 @@
       back_label: "Inventory",
       description: [ "#{number_with_delimiter(current_user.spendable_coins)} spendable",
                      ("#{number_with_delimiter(current_user.held_coins)} held" if current_user.held_coins.positive?),
+                     ("#{number_with_delimiter(current_user.coins_awaiting_check)} awaiting fraud check" if current_user.coins_awaiting_check.positive?),
                      "#{number_with_delimiter(current_user.spent_coins)} spent in the shop" ].compact.join(" · ")) do |header| %>
   <% if current_user.spent_coins.positive? %>
     <% header.with_action do %>
@@ -15,7 +16,7 @@
 
 <% if (held = current_user.held_coins).positive? %>
   <p class="mb-3 text-sm text-ink-700">
-    <%= held %> <%= held == 1 ? "coin is" : "coins are" %> held because drops, rainbows, weekly quests and circuits can only add up to <%= LedgerEntry::EXTRAS_PERCENT %>% of what you've earned from approved projects and devlogs. You can spend them once more of your work is approved.
+    <%= held %> <%= held == 1 ? "coin is" : "coins are" %> held because drops, rainbows, weekly quests and circuits can only add up to <%= LedgerEntry::EXTRAS_PERCENT %>% of what projects and devlogs have paid you. You can spend them once more work passes the fraud check.
   </p>
 <% end %>
 

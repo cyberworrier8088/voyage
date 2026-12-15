@@ -27,12 +27,16 @@ class ReviewPayout < ApplicationRecord
   scope :payable, -> { live.unpaid.where.not(released_at: nil).where.not(spot_check: :pending) }
   scope :held, -> { live.unpaid.where(released_at: nil).or(live.unpaid.spot_check_pending) }
 
-  def self.cents_for(devlogs:, seconds:, base_only: false)
-    return BASE_CENTS if base_only
+  def self.parts_for(devlogs:, seconds:, base_only: false)
+    return { base: BASE_CENTS, devlogs: 0, hours: 0 } if base_only
 
     over = [ seconds / 3600.0 - FREE_HOURS, 0 ].max
-    [ BASE_CENTS + devlogs * DEVLOG_CENTS + (over * HOUR_CENTS).floor, CAP_CENTS ].min
+    { base: BASE_CENTS, devlogs: devlogs * DEVLOG_CENTS, hours: (over * HOUR_CENTS).floor }
   end
+
+  def self.cents_for(...) = [ parts_for(...).values.sum, CAP_CENTS ].min
+
+  def parts = self.class.parts_for(devlogs: devlog_count, seconds: seconds, base_only: base_only)
 
   def self.owed_cents(reviewer) = payable.where(reviewer: reviewer).sum(:cents)
 
@@ -78,6 +82,16 @@ class ReviewPayout < ApplicationRecord
 
   def self.release_for!(project)
     approved.live.where(project: project, released_at: nil).update_all(released_at: Time.current, updated_at: Time.current)
+  end
+
+  # Takes the hours an approved fraud deduction cut off the round off the reviewer's priced hours too.
+  # Priced from the decision again, so a later deduction replaces an earlier one instead of stacking.
+  def self.deduct_for!(project, hour_review:, cut_seconds:)
+    approved.unpaid.where(project: project, hour_review: hour_review, voided_at: nil).find_each do |payout|
+      seconds = [ inputs(payout.project_event)[:seconds] - cut_seconds, 0 ].max
+      payout.update!(seconds: seconds,
+                     cents: cents_for(devlogs: payout.devlog_count, seconds: seconds, base_only: payout.base_only))
+    end
   end
 
   def self.void_for!(project, reason:, hour_review: nil, ship_snapshot: nil)
