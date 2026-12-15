@@ -77,6 +77,50 @@ class TbhSystemTest < ApplicationSystemTestCase
     assert_no_selector ".tbh-spot", visible: :visible
   end
 
+  test "the count doesn't drop while a sync that carries clicks is in flight" do
+    @clicker.create_tbh_game!(bank: 10, lifetime: 10, synced_at: Time.current)
+
+    visit "/map/tbh"
+    assert_selector ".tbh-board__row.is-me", visible: :all, text: "@clicker"
+    assert_selector ".tbh-spot__bank", exact_text: "10"
+
+    page.execute_script(<<~JS)
+      const realFetch = window.fetch
+      const released = new Promise((resolve) => { window.__release = resolve })
+      window.__held = false
+      window.fetch = async (url, init) => {
+        const response = await realFetch(url, init)
+        if (!String(url).includes("tbh/sync")) return response
+        window.__held = true
+        await released
+        return response
+      }
+      const bank = document.querySelector(".tbh-spot__bank")
+      window.__counts = []
+      new MutationObserver(() => window.__counts.push(Number(bank.textContent)))
+        .observe(bank, { childList: true, characterData: true, subtree: true })
+    JS
+
+    creature = find(".tbh-spot__creature")
+    3.times { creature.click }
+    assert_selector ".tbh-spot__bank", exact_text: "13"
+    page.execute_script('document.dispatchEvent(new Event("visibilitychange"))')
+    assert eventually { page.evaluate_script("window.__held") }, "the sync request was never sent"
+
+    2.times { creature.click }
+    assert_selector ".tbh-spot__bank", exact_text: "15"
+    page.evaluate_async_script("setTimeout(arguments[0], 300)")
+    screenshot "tbh-sync-in-flight"
+
+    page.execute_script("window.__release()")
+    assert_selector "[data-tbh-target=lifetime]", visible: :all, exact_text: "13"
+    page.evaluate_async_script("setTimeout(arguments[0], 300)")
+    assert_selector ".tbh-spot__bank", exact_text: "15"
+    counts = page.evaluate_script("window.__counts")
+    assert_equal counts.sort, counts, "the count went down during the sync"
+    assert_equal 15, counts.last
+  end
+
   test "a tab hidden for ten minutes shows what the server paid, not ten minutes at the full rate" do
     @clicker.create_tbh_game!(producers: { "pile" => 100 }, bank: 1_000, lifetime: 1_000, synced_at: Time.current)
 
