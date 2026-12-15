@@ -10,10 +10,7 @@ module Ui
         body: "Complete the villagers' campaigns solo or as a team. You'll be rewarded with accessories, merch and coins to spend in the shop!" },
 
       { target: ".home-book__cover, .journal-open", title: "Welcome to #{Keep::NAME}", place: "down", hold: true, await_journal: true, mirror: true,
-        body: "Open your Voyage journal to get started with your Voyage!" },
-
-      { target: "#home-book-spread", title: "Your journal", place: "right", pose: "right", mirror: true,
-        body: "Welcome to your journal! Here you can see your quests, campaigns, and more." },
+        body: "Click your Voyage journal to open it! Inside, you'll see all your quests, campaigns and more!" },
 
       { target: ".quests__task--first", title: "Your journal", place: "left", pose: "up", hold: true,
         body: "Start your first quest by making your first project here!" }
@@ -25,11 +22,8 @@ module Ui
     }.freeze
 
     PROJECTS_STEPS = [
-      { target: ".projects-page", title: "The projects page", place: "bottom", pose: "cheer",
-        body: "This is the projects page! Here you can manage all of your projects." },
-
       { target: "a[href='/projects/new']", title: "The projects page", place: "bottom", hold: true, mirror: "true",
-        body: "Let's make a new practice project by clicking the button up here!" }
+        body: "Welcome to your projects page! Let's start a new practice project by clicking the New project button up here!" }
     ].freeze
 
     FORM_STEPS = [
@@ -64,11 +58,8 @@ module Ui
     ].freeze
 
     TUTORIAL_SHOW_STEPS = [
-      { target: ".project-status", title: "Your project", place: "bottom", pose: "crouch-sparkle",
-        body: "This is your project's page!" },
-
       { target: ".project-ship", title: "Your project", place: "bottom", hold: true,
-        body: "Done building? Click Ship to finish your practice project." }
+        body: "This is your project's page! Click Ship to finish your practice project." }
     ].freeze
 
     TUTORIAL_DONE_STEPS = [
