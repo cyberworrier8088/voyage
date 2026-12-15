@@ -1,5 +1,6 @@
 import "@hotwired/turbo-rails"
 import "controllers"
+import "still_frames"
 
 // A form rendered with a 422 only fires turbo:render; a full page load only fires turbo:load.
 // Turbo scrolls to the top after turbo:render, so the scroll waits a frame.
