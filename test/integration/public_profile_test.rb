@@ -89,6 +89,7 @@ class PublicProfileTest < ActionDispatch::IntegrationTest
     create_devlog(mine, body: "Added a second feature and tidied up the first one a lot.", created_at: 2.days.ago)
     create_devlog(mine, body: "Shipped a third change that rounds out this week's work.", created_at: 1.day.ago)
     @user.profile_comments.create!(author: other, body: "Not yours.")
+    LedgerEntry.where(user: @user).update_all(created_at: 8.days.ago)
 
     get profile_path("bramric")
 
