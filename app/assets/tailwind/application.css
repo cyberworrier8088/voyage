@@ -11509,8 +11509,27 @@
   .arcade__intro {
     flex: 1 0 100%;
     display: grid;
+    grid-template-rows: minmax(13rem, 1fr);
+    grid-auto-rows: auto;
     justify-items: start;
     gap: 0.625rem;
+  }
+  @media (min-width: 64rem) {
+    .map-panel.is-playing .arcade-panel {
+      display: flex;
+      flex-direction: column;
+    }
+    .arcade__game:not([hidden]):has(> .arcade__intro:not([hidden])) {
+      flex: 1 1 auto;
+      display: grid;
+      grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr);
+      min-height: 0;
+    }
+    .arcade__intro {
+      grid-column: 1 / -1;
+      align-self: stretch;
+      min-height: 0;
+    }
   }
   .arcade__intro[hidden] {
     display: none;
@@ -11546,168 +11565,272 @@
   }
 
   .arcade-demo {
-    --demo-cell: 1.75rem;
-    --demo-loop: 3.6s;
-    --demo-dark: color-mix(in oklab, var(--color-ink-500) 35%, var(--color-soft-fill));
+    --demo-loop: 4.8s;
     justify-self: stretch;
-    position: relative;
     display: grid;
-    place-content: center;
-    height: 8.5rem;
+    padding: 0.375rem;
     border-radius: var(--radius-plate-sm);
     background-color: var(--color-soft-fill);
+  }
+  .arcade-demo__screen {
+    container-type: size;
+    display: grid;
+    place-items: center;
+    border-radius: calc(var(--radius-plate-sm) - 0.375rem);
+    background-color: var(--color-paper-50);
     overflow: hidden;
+  }
+  .arcade-demo__scene {
+    position: relative;
   }
   .arcade-demo__row {
     display: flex;
     justify-content: center;
-    gap: 0.25rem;
+  }
+  .arcade-demo__piece {
+    display: grid;
+    place-items: center;
+    width: var(--u);
+    aspect-ratio: 1;
+    border-radius: 18%;
+    background-color: var(--demo-fill);
+    color: var(--color-cream);
+  }
+  .arcade-demo__piece .sigil {
+    width: 72%;
+    height: auto;
+  }
+  .arcade-demo__piece[data-kind="0"] { --demo-fill: var(--color-green-500); --sigil: url("landing/quicksand-island.png"); }
+  .arcade-demo__piece[data-kind="1"] { --demo-fill: var(--color-blue-500); --sigil: url("landing/mount-blair.png"); }
+  .arcade-demo__piece[data-kind="2"] { --demo-fill: var(--color-gold-500); --sigil: url("landing/merino-fields.png"); color: var(--color-shade); }
+  .arcade-demo__piece[data-kind="3"] { --demo-fill: var(--color-red-500); --sigil: url("landing/pyrospokes.png"); }
+  .arcade-demo__piece[data-kind="4"] { --demo-fill: var(--color-grape-500); --sigil: url("landing/ferris-city.png"); }
+
+  .arcade-demo__scene--lights {
+    --u: min(100cqw / 5.2, 100cqh / 3.9, 4.5rem);
+    display: grid;
+    gap: calc(var(--u) * 0.15);
+  }
+  .arcade-demo__scene--lights .arcade-demo__row {
+    gap: calc(var(--u) * 0.15);
   }
   .arcade-demo__lantern {
-    width: var(--demo-cell);
+    display: grid;
+    place-items: center;
+    width: var(--u);
     aspect-ratio: 1;
     border-radius: 50%;
-    background-color: var(--demo-dark);
-    animation: demo-lantern var(--demo-loop) var(--ease-key) infinite;
-  }
-  .arcade-demo__tap {
-    position: absolute;
-    inset: 50% auto auto 50%;
-    width: var(--demo-cell);
-    aspect-ratio: 1;
-    border: 3px solid var(--color-ink-900);
-    border-radius: 50%;
-    translate: -50% -50%;
-    opacity: 0;
-    animation: demo-tap var(--demo-loop) var(--ease-key) infinite;
-  }
-  @keyframes demo-lantern {
-    0%, 28% { background-color: var(--demo-dark); }
-    36%, 88% { background-color: var(--color-gold-500); }
-    100% { background-color: var(--demo-dark); }
-  }
-  @keyframes demo-tap {
-    0%, 14% { opacity: 0; scale: 1.5; }
-    26% { opacity: 1; scale: 1; }
-    40%, 100% { opacity: 0; scale: 1; }
-  }
-
-  .arcade-demo__hold {
-    position: relative;
-    width: calc(var(--demo-cell) * 4);
-    height: calc(var(--demo-cell) * 4);
-    border-bottom: 3px solid var(--color-ink-900);
-  }
-  .arcade-demo__crate {
-    position: absolute;
-    bottom: 0;
-    width: var(--demo-cell);
-    height: var(--demo-cell);
-    border-radius: 0.25rem;
-    background-color: var(--color-wood-500);
-    box-shadow: inset 0 0 0 2px var(--color-soft-fill);
-    animation: demo-row var(--demo-loop) var(--ease-key) infinite;
-  }
-  .arcade-demo__crate--left { left: 0; }
-  .arcade-demo__crate--right { left: calc(var(--demo-cell) * 3); }
-  .arcade-demo__crate--stacked {
-    left: 0;
-    bottom: var(--demo-cell);
-    background-color: var(--color-blue-500);
-    animation-name: demo-settle;
-  }
-  .arcade-demo__crate--falling {
-    left: var(--demo-cell);
-    width: calc(var(--demo-cell) * 2);
     background-color: var(--color-gold-500);
-    animation-name: demo-fall;
   }
-  @keyframes demo-fall {
-    0% { translate: 0 calc(var(--demo-cell) * -4); opacity: 1; }
-    45%, 62% { translate: 0 0; opacity: 1; }
-    72%, 100% { translate: 0 0; opacity: 0; }
+  .arcade-demo__spiral {
+    width: 58%;
+    aspect-ratio: 7 / 5;
+    background-color: var(--color-shade);
+    mask: url("landing/voyager.png") center / contain no-repeat;
   }
-  @keyframes demo-row {
-    0%, 62% { opacity: 1; }
-    72%, 100% { opacity: 0; }
+  .arcade-demo__lantern--flips {
+    outline: 2px solid transparent;
+    outline-offset: 1px;
+    background-color: var(--color-paper-200);
+    animation: demo-light var(--demo-loop) var(--ease-key) infinite;
   }
-  @keyframes demo-settle {
-    0%, 72% { translate: 0 0; }
-    84%, 100% { translate: 0 var(--demo-cell); }
+  .arcade-demo__lantern--flips .arcade-demo__spiral {
+    background-color: var(--color-ink-500);
+    animation: demo-spiral var(--demo-loop) var(--ease-key) infinite;
+  }
+  .arcade-demo__lantern--tapped {
+    animation-name: demo-light-tapped;
+  }
+  @keyframes demo-light {
+    0%, 8% { background-color: var(--color-paper-200); outline-color: transparent; }
+    14%, 32% { background-color: var(--color-paper-200); outline-color: var(--color-ink-700); }
+    40%, 88% { background-color: var(--color-gold-500); outline-color: transparent; }
+    96%, 100% { background-color: var(--color-paper-200); outline-color: transparent; }
+  }
+  @keyframes demo-light-tapped {
+    0%, 8% { background-color: var(--color-paper-200); outline-color: transparent; scale: 1; }
+    14%, 30% { background-color: var(--color-paper-200); outline-color: var(--color-ink-700); scale: 1; }
+    34% { background-color: var(--color-paper-200); outline-color: var(--color-ink-700); scale: 0.88; }
+    40%, 88% { background-color: var(--color-gold-500); outline-color: transparent; scale: 1; }
+    96%, 100% { background-color: var(--color-paper-200); outline-color: transparent; scale: 1; }
+  }
+  @keyframes demo-spiral {
+    0%, 32% { background-color: var(--color-ink-500); }
+    40%, 88% { background-color: var(--color-shade); }
+    96%, 100% { background-color: var(--color-ink-500); }
   }
 
-  .arcade-demo__ceiling {
-    position: relative;
-    display: flex;
-    align-self: start;
-    height: calc(var(--demo-cell) * 4);
-    border-top: 3px solid var(--color-wood-500);
+  .arcade-demo__scene--tide {
+    --u: min(100cqw / 6.6, 100cqh / 6.4, 3rem);
+    box-sizing: content-box;
+    width: calc(var(--u) * 6);
+    height: calc(var(--u) * 6);
+    border-inline: 2px solid var(--color-wood-500);
   }
-  .arcade-demo__bubble {
-    width: var(--demo-cell);
-    height: var(--demo-cell);
+  .arcade-demo__scene--tide .arcade-demo__piece {
     border-radius: 50%;
-    background-color: var(--demo-fill);
   }
-  .arcade-demo__bubble--green { --demo-fill: var(--color-green-500); }
-  .arcade-demo__bubble--blue { --demo-fill: var(--color-blue-500); }
-  .arcade-demo__bubble--gold { --demo-fill: var(--color-gold-500); }
-  .arcade-demo__bubble--red {
-    --demo-fill: var(--color-red-500);
-    animation: demo-pop var(--demo-loop) var(--ease-key) infinite;
+  .arcade-demo__ceiling {
+    display: block;
+    height: calc(var(--u) * 0.5);
+    background-color: var(--color-wood-500);
   }
-  .arcade-demo__bubble--shot {
+  .arcade-demo__row--offset {
+    margin-top: calc(var(--u) * -0.13);
+  }
+  .arcade-demo__gap {
+    width: var(--u);
+  }
+  .arcade-demo__line {
     position: absolute;
-    top: calc(var(--demo-cell) * 0.9);
-    left: calc(var(--demo-cell) * 1.5);
-    animation-name: demo-shot;
+    inset: calc(var(--u) * 4.6) 0 auto;
+    border-top: 2px dashed var(--color-red-500);
   }
-  @keyframes demo-shot {
-    0% { translate: calc(var(--demo-cell) * 1.5) calc(var(--demo-cell) * 2.2); scale: 1; }
-    45%, 55% { translate: 0 0; scale: 1; }
-    66%, 100% { translate: 0 0; scale: 0; }
+  .arcade-demo__aim {
+    position: absolute;
+    top: calc(var(--u) * 2.5);
+    left: calc(50% - 2px);
+    width: 4px;
+    height: calc(var(--u) * 2.3);
+    background: radial-gradient(circle, var(--color-ink-900) 1.5px, transparent 2px) top / 4px calc(var(--u) * 0.3) repeat-y;
+    animation: demo-aim var(--demo-loop) var(--ease-key) infinite;
   }
-  @keyframes demo-pop {
-    0%, 55% { scale: 1; }
-    66%, 100% { scale: 0; }
+  .arcade-demo__piece--shot {
+    position: absolute;
+    top: calc(var(--u) * 4.9);
+    left: calc(50% - var(--u) / 2);
+    animation: demo-shot var(--demo-loop) var(--ease-key) infinite;
   }
-
-  .arcade-demo__stall {
-    display: flex;
-    gap: 0.25rem;
-  }
-  .arcade-demo__ware {
-    width: var(--demo-cell);
-    height: var(--demo-cell);
-    border-radius: 0.375rem;
-    background-color: var(--demo-fill);
+  .arcade-demo__piece--popped {
     animation: demo-sold var(--demo-loop) var(--ease-key) infinite;
   }
-  .arcade-demo__ware--gold { --demo-fill: var(--color-gold-500); }
-  .arcade-demo__ware--red { --demo-fill: var(--color-red-500); }
-  .arcade-demo__ware[data-slot="2"] {
-    --demo-shift: calc(var(--demo-cell) + 0.25rem);
-    animation-name: demo-swap;
+  @keyframes demo-aim {
+    0%, 20% { opacity: 1; }
+    26%, 94% { opacity: 0; }
   }
-  .arcade-demo__ware[data-slot="3"] {
-    --demo-shift: calc(var(--demo-cell) * -1 - 0.25rem);
-    animation-name: demo-swap-sold;
+  @keyframes demo-shot {
+    0%, 22% { translate: 0 0; scale: 1; }
+    40%, 50% { translate: 0 calc(var(--u) * -3.53); scale: 1; }
+    60%, 90% { translate: 0 calc(var(--u) * -3.53); scale: 0; }
+    91% { translate: 0 0; scale: 0; }
   }
-  @keyframes demo-swap {
-    0%, 20% { translate: 0 0; }
-    40%, 100% { translate: var(--demo-shift) 0; }
+
+  .arcade-demo__scene--crates {
+    --u: min(100cqw / 6.6, 100cqh / 6.6, 3.25rem);
+    display: grid;
+    grid-template-columns: repeat(6, var(--u));
   }
-  @keyframes demo-swap-sold {
-    0%, 20% { translate: 0 0; scale: 1; }
-    40%, 55% { translate: var(--demo-shift) 0; scale: 1; }
-    68%, 100% { translate: var(--demo-shift) 0; scale: 0; }
+  .arcade-demo__cell, .arcade-demo__crate {
+    width: var(--u);
+    aspect-ratio: 1;
+    border-radius: 18%;
+    scale: 0.92;
+  }
+  .arcade-demo__cell {
+    background-color: var(--color-paper-200);
+  }
+  .arcade-demo__crate {
+    --demo-mark: var(--color-shade);
+    position: absolute;
+    top: calc(var(--u) * var(--y));
+    left: calc(var(--u) * var(--x));
+    background-color: var(--demo-fill);
+  }
+  .arcade-demo__crate::after {
+    content: "";
+    position: absolute;
+    inset: 34%;
+    background-color: var(--demo-mark);
+  }
+  .arcade-demo__crate--gold { --demo-fill: var(--color-gold-500); }
+  .arcade-demo__crate--sky { --demo-fill: var(--color-sky-400); }
+  .arcade-demo__crate--sky::after { inset: 43% 22%; }
+  .arcade-demo__crate--grape { --demo-fill: var(--color-grape-500); --demo-mark: var(--color-cream); }
+  .arcade-demo__crate--grape::after {
+    inset: 24%;
+    background:
+      linear-gradient(var(--demo-mark), var(--demo-mark)) center / 100% 26% no-repeat,
+      linear-gradient(var(--demo-mark), var(--demo-mark)) center / 26% 100% no-repeat;
+  }
+  .arcade-demo__crate--blue { --demo-fill: var(--color-blue-500); --demo-mark: var(--color-cream); }
+  .arcade-demo__crate--blue::after {
+    inset: 28%;
+    border: solid var(--demo-mark);
+    border-width: 0 0 calc(var(--u) * 0.1) calc(var(--u) * 0.1);
+    background: none;
+  }
+  .arcade-demo__crate--cleared { animation: demo-cleared var(--demo-loop) var(--ease-key) infinite; }
+  .arcade-demo__crate--settles { animation: demo-settles var(--demo-loop) var(--ease-key) infinite; }
+  .arcade-demo__crate--falls.arcade-demo__crate--cleared { animation-name: demo-falls-cleared; }
+  .arcade-demo__crate--falls.arcade-demo__crate--settles { animation-name: demo-falls-settles; }
+  @keyframes demo-cleared {
+    0%, 46% { opacity: 1; }
+    50%, 54% { opacity: 0.45; }
+    60%, 94% { opacity: 0; }
+  }
+  @keyframes demo-settles {
+    0%, 60% { translate: 0 0; opacity: 1; }
+    68%, 92% { translate: 0 var(--u); opacity: 1; }
+    96% { translate: 0 var(--u); opacity: 0; }
+    97% { translate: 0 0; opacity: 0; }
+  }
+  @keyframes demo-falls-cleared {
+    0% { translate: 0 calc(var(--u) * -4); opacity: 1; animation-timing-function: steps(4, end); }
+    40%, 46% { translate: 0 0; opacity: 1; }
+    50%, 54% { translate: 0 0; opacity: 0.45; }
+    60%, 94% { translate: 0 0; opacity: 0; }
+    95% { translate: 0 calc(var(--u) * -4); opacity: 0; }
+    100% { translate: 0 calc(var(--u) * -4); opacity: 1; }
+  }
+  @keyframes demo-falls-settles {
+    0% { translate: 0 calc(var(--u) * -4); opacity: 1; animation-timing-function: steps(4, end); }
+    40%, 60% { translate: 0 0; opacity: 1; }
+    68%, 92% { translate: 0 var(--u); opacity: 1; }
+    96% { translate: 0 var(--u); opacity: 0; }
+    97% { translate: 0 calc(var(--u) * -4); opacity: 0; }
+    100% { translate: 0 calc(var(--u) * -4); opacity: 1; }
+  }
+
+  .arcade-demo__scene--market {
+    --u: min(100cqw / 5.8, 100cqh / 3.6, 5rem);
+    --demo-shift: calc(var(--u) * 1.08);
+    display: grid;
+    grid-template-columns: repeat(5, var(--u));
+    gap: calc(var(--u) * 0.08);
+  }
+  .arcade-demo__piece--sold {
+    animation: demo-sold var(--demo-loop) var(--ease-key) infinite;
+  }
+  .arcade-demo__piece--up {
+    animation: demo-swap-up var(--demo-loop) var(--ease-key) infinite;
+  }
+  .arcade-demo__piece--down {
+    outline: 3px solid transparent;
+    outline-offset: 1px;
+    animation-name: demo-swap-down;
   }
   @keyframes demo-sold {
-    0%, 55% { scale: 1; }
-    68%, 100% { scale: 0; }
+    0%, 50% { scale: 1; }
+    60%, 90% { scale: 0; }
+  }
+  @keyframes demo-swap-up {
+    0%, 22% { translate: 0 0; }
+    36%, 90% { translate: 0 calc(var(--demo-shift) * -1); }
+  }
+  @keyframes demo-swap-down {
+    0% { translate: 0 0; scale: 1; outline-color: transparent; }
+    8%, 22% { translate: 0 0; scale: 1; outline-color: var(--color-ink-900); }
+    36%, 50% { translate: 0 var(--demo-shift); scale: 1; outline-color: transparent; }
+    60%, 90% { translate: 0 var(--demo-shift); scale: 0; outline-color: transparent; }
+    91% { translate: 0 0; scale: 0; outline-color: transparent; }
   }
   :root[data-reduced-animation] .arcade-demo * {
     animation: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .arcade-demo * {
+      animation: none;
+    }
   }
 
   .arcade-stage {
