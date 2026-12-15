@@ -148,7 +148,8 @@
 
       <div id="ship-error" data-ship-dialog-target="error"></div>
 
-      <div class="gate__actions flex flex-wrap justify-end gap-3">
+      <div class="gate__actions flex flex-wrap items-center justify-end gap-3">
+        <%= guide_link "shipping-a-project", "Shipping guide", new_tab: true, class: "mr-auto text-sm" %>
         <%= render Ui::ButtonComponent.new(:ghost, type: :button, label: "Cancel",
               data: { action: "modal#close" }) %>
         <%= render Ui::ButtonComponent.new(:primary, type: :submit, burst: 2,
