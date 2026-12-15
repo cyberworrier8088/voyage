@@ -277,9 +277,13 @@ export default class extends Controller {
   }
 
   async mount(region) {
+    if (reducedMotion()) {
+      this.unavailable = true
+      return null
+    }
     const worker = import.meta.resolve("island_engine")
     const { mount, canRun } = await import("island_engine")
-    if (!canRun() || reducedMotion()) {
+    if (!canRun()) {
       this.unavailable = true
       return null
     }

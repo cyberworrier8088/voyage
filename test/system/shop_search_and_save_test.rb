@@ -33,6 +33,8 @@ class ShopSearchAndSaveTest < ApplicationSystemTestCase
     screenshot "shop_saved_tab"
 
     within("#category-panel-saved") { click_link "Pocket Lantern" }
+    # The shop page has the same button, so wait for the item page before clicking.
+    assert_selector "h1", text: "Pocket Lantern"
     click_on "Unsave Pocket Lantern"
     assert_button "Save Pocket Lantern"
     assert_empty @shopper.saved_shop_items.reload
