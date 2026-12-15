@@ -1,5 +1,5 @@
 import { Controller } from "@hotwired/stimulus"
-import { SIZES, start, apply, allLit } from "arcade/lights"
+import { SIZES, neighbours, start, apply, allLit, finished } from "arcade/lights"
 
 const ARROWS = { ArrowLeft: [0, -1], ArrowRight: [0, 1], ArrowUp: [-1, 0], ArrowDown: [1, 0] }
 
@@ -7,16 +7,19 @@ export default class extends Controller {
   connect() {
     this.element.addEventListener("click", this.click)
     this.element.addEventListener("keydown", this.keydown)
+    for (const type of ["pointerover", "pointerout", "focusin", "focusout"]) this.element.addEventListener(type, this.outline)
   }
 
   disconnect() {
     this.element.removeEventListener("click", this.click)
     this.element.removeEventListener("keydown", this.keydown)
+    for (const type of ["pointerover", "pointerout", "focusin", "focusout"]) this.element.removeEventListener(type, this.outline)
     this.element.replaceChildren()
   }
 
   mount({ record, variant }) {
     this.paused = false
+    this.hovered = null
     this.state = start(record.board, SIZES[variant] ? variant : "small")
     this.current = [0, 0]
     this.render()
@@ -35,6 +38,24 @@ export default class extends Controller {
     if (lantern) this.tap(Number(lantern.dataset.row), Number(lantern.dataset.col))
   }
 
+  // Outlines the lanterns a tap would flip, for a mouse over a lantern or keyboard focus on one.
+  outline = (event) => {
+    if (!this.state || (event.pointerType && event.pointerType !== "mouse")) return
+    if (event.type === "pointerover") this.hovered = event.target.closest(".lights__lantern")
+    if (event.type === "pointerout") this.hovered = null
+    this.showTargets()
+  }
+
+  showTargets() {
+    const lantern = finished(this.state.lit) ? null : this.hovered || this.element.querySelector(".lights__lantern:focus-visible")
+    const cells = lantern ? neighbours(SIZES[this.state.variant].rows, Number(lantern.dataset.row), Number(lantern.dataset.col)) : []
+    this.lanterns.forEach((other) => {
+      const row = Number(other.dataset.row)
+      const col = Number(other.dataset.col)
+      other.classList.toggle("is-target", cells.some(([r, c]) => r === row && c === col))
+    })
+  }
+
   keydown = (event) => {
     if (!this.state) return
     const onBoard = event.target === this.element
@@ -48,7 +69,7 @@ export default class extends Controller {
   }
 
   tap(row, col) {
-    if (this.paused || allLit(this.state.lit)) return
+    if (this.paused || finished(this.state.lit)) return
     const before = this.state.lit
     this.state = apply(this.state, [row, col])
     this.current = [row, col]
@@ -61,7 +82,8 @@ export default class extends Controller {
       lantern.style.setProperty("--lights-delay", r === row && c === col ? "0ms" : "60ms")
     })
     this.dispatch("change", { prefix: "arcade" })
-    if (allLit(this.state.lit)) {
+    this.showTargets()
+    if (finished(this.state.lit)) {
       const moves = this.state.moves
       this.dispatch("finished", { prefix: "arcade", detail: { moves, score: moves.length, won: true } })
     }
@@ -96,12 +118,13 @@ export default class extends Controller {
   }
 
   render() {
-    const { variant, par } = this.state
+    const { variant, par, darkPar } = this.state
     const root = this.build("div", "lights")
 
     const counts = this.build("dl", "lights__counts")
     this.taps = this.build("dd", "tally")
-    counts.append(this.count("Taps", this.taps), this.count("Par", this.build("dd", "tally", String(par))))
+    counts.append(this.count("Taps", this.taps), this.count("Lit par", this.build("dd", "tally", String(par))),
+                  this.count("Dark par", this.build("dd", "tally", String(darkPar))))
 
     const grid = this.build("div", "lights__grid")
     grid.style.setProperty("--lights-rows", SIZES[variant].rows.length)
@@ -138,7 +161,8 @@ export default class extends Controller {
       lantern.setAttribute("aria-label", `Row ${r + 1}, lantern ${c + 1}, ${lit[r][c] ? "lit" : "dark"}`)
     })
     this.taps.textContent = String(moves.length)
-    this.result.textContent = allLit(lit) ? `Lit in ${moves.length} ${moves.length === 1 ? "tap" : "taps"}.` : ""
+    const taps = `${moves.length} ${moves.length === 1 ? "tap" : "taps"}`
+    this.result.textContent = finished(lit) ? `${allLit(lit) ? "Lit" : "Dark"} in ${taps}.` : ""
   }
 
   count(label, value) {

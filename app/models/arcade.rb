@@ -3,18 +3,20 @@
 # The Fairgrounds games. Each engine responds to:
 #   opening(draws, variant)          the game as it starts, taking its draws from an Arcade::Draws
 #   play(game, moves, tick: nil)     the game after the moves, or nil when a move is refused
-#   finish(game, moves)              [score, won] once the game is over, or nil
+#   finish(game, moves)              [score, won] once the game is over, or nil; Harbor Lights adds the
+#                                    outcome, "lit" or "dark"
 # `steps` games send each move to the server as it's played (ArcadePlay#step!), so the browser only gets
 # draws already made. `shells` turns a finished run's score into silver shells, before the caps in ShellEntry.
 module Arcade
   LIGHTS_SHELLS = { "small" => 4, "large" => 8 }.freeze
 
   GAMES = {
-    # Every saved Harbor Lights run is solved. Each tap over the board's par costs a shell, down to 1.
+    # Every saved Harbor Lights run is finished. Each tap over the par of the outcome it reached costs a
+    # shell, down to 1.
     "lights" => { better: :lower, variants: %w[small large], engine: Lights, steps: false, min_move_ms: 0,
                   shells: ->(score, board, variant) {
                     most = LIGHTS_SHELLS.fetch(variant)
-                    (most - (score - board.par)).clamp(1, most)
+                    (most - (score - board.outcome_par)).clamp(1, most)
                   } },
     "tide" => { better: :higher, variants: [], engine: Tide, steps: true, min_move_ms: Tide::MIN_MOVE_MS,
                 shells: ->(score, *) { score / 100 } },

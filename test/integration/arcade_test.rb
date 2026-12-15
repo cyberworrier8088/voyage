@@ -98,23 +98,23 @@ class ArcadeTest < ActionDispatch::IntegrationTest
   test "a lower score is the best only on a won run" do
     Flipper.enable(:silver_shells)
     moves = LIGHTS["moves"]
-    # The fixture taps [2, 0] twice, and the two taps cancel out.
-    shortest = moves.excluding([ [ 2, 0 ] ])
+    # The fixture taps [3, 0] twice, and the two taps cancel out.
+    shortest = moves.excluding([ [ 3, 0 ] ])
     lights_run(moves)
     assert response.parsed_body["record"]
     assert_equal Arcade::LIGHTS_SHELLS["small"] - 2, response.parsed_body["shells"], "two taps over par"
 
-    lights_run(shortest.first(6), status: :unprocessable_content)
+    lights_run(shortest.first(4), status: :unprocessable_content)
     lights_run(shortest)
     assert response.parsed_body["record"]
-    assert_equal 7, response.parsed_body.dig("best", "score")
+    assert_equal 5, response.parsed_body.dig("best", "score")
     assert_equal Arcade::LIGHTS_SHELLS["small"], response.parsed_body["shells"], "solved at par"
     File.write(BODIES.join("finish-lights-record.json"), response.body)
 
     lights_run(moves)
     assert_not response.parsed_body["record"]
-    assert_equal 7, response.parsed_body.dig("best", "score")
-    assert_equal [ 9, 7, 9 ], @player.arcade_runs.order(:id).pluck(:score)
+    assert_equal 5, response.parsed_body.dig("best", "score")
+    assert_equal [ 7, 5, 7 ], @player.arcade_runs.order(:id).pluck(:score)
   end
 
   test "records hold the best run of each game and board size" do

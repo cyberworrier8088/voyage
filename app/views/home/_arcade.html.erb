@@ -29,6 +29,16 @@
         <%= render "home/arcade_demo", game: key %>
         <p><%= tile[:lore] %></p>
         <p class="arcade__how"><%= tile[:how] %></p>
+        <% if key == "lights" %>
+          <% outcomes = ArcadeRun.lights_outcomes %>
+          <p class="arcade__record arcade__outcomes">
+            All players' boards
+            <% { "lit" => "Lit", "dark" => "Dark" }.each do |outcome, label| %>
+              <% count = outcomes.fetch(outcome, 0) %>
+              <span><%= label %> <b class="tally" data-outcome="<%= outcome %>" data-count="<%= count %>"><%= number_with_delimiter(count) %></b></span>
+            <% end %>
+          </p>
+        <% end %>
         <% if game[:variants].present? %>
           <div class="tabs arcade__sizes" role="group" aria-label="Board size">
             <% game[:variants].each_with_index do |variant, index| %>

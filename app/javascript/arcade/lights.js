@@ -18,6 +18,14 @@ export function allLit(lit) {
   return lit.every((row) => row.every(Boolean))
 }
 
+export function allDark(lit) {
+  return lit.every((row) => !row.some(Boolean))
+}
+
+export function finished(lit) {
+  return allLit(lit) || allDark(lit)
+}
+
 function flip(rows, lit, row, col) {
   const next = lit.map((line) => [...line])
   for (const [r, c] of neighbours(rows, row, col)) next[r][c] = !next[r][c]
@@ -30,12 +38,12 @@ function validMove(rows, move) {
 }
 
 // The server scrambles the board (app/models/arcade/lights.rb) and sends it without the taps it used.
-export function start({ lit, par }, variant) {
-  return { variant, lit, par, moves: [] }
+export function start({ lit, par, dark_par: darkPar }, variant) {
+  return { variant, lit, par, darkPar, moves: [] }
 }
 
 export function apply(state, move) {
   const { rows } = SIZES[state.variant]
-  if (allLit(state.lit) || !validMove(rows, move)) return state
+  if (finished(state.lit) || !validMove(rows, move)) return state
   return { ...state, lit: flip(rows, state.lit, move[0], move[1]), moves: [...state.moves, [move[0], move[1]]] }
 }
