@@ -5537,6 +5537,10 @@
     .project-page__main {
       display: contents;
     }
+
+    .project-page__main > .outcome {
+      order: -1;
+    }
   }
 
   .project-sheet {
