@@ -6,7 +6,7 @@ const PLAYABLE = `${STILL}[role="button"]`
 // A still inside a link or button leaves the click to that control.
 const INSIDE_CONTROL = "a, button, [role='button'], label, summary"
 const drawnSources = new WeakMap()
-const observer = new MutationObserver(sync)
+const observer = new MutationObserver(syncChanged)
 let observing = false
 
 // After a src change, currentSrc and the decoded image stay on the old file until the new one loads.
@@ -86,19 +86,48 @@ function unfreeze(canvas) {
   }
 }
 
+function freezable(img) {
+  const playing = "stillFramePlaying" in img.dataset
+  return showsGif(img) && !img.hidden && !playing && !img.parentElement?.matches(STILL)
+}
+
+// A canvas missing from drawnSources is a clone from Turbo's page cache, which has no bitmap.
+function update(img) {
+  const canvas = img.parentElement?.matches(STILL) ? img.parentElement : null
+  if (canvas && !frozenCorrectly(canvas)) unfreeze(canvas)
+  if (freezable(img)) freeze(img)
+}
+
+// Only runs while the mode is on, and only looks at the nodes that changed: the map changes the page many times a second.
+function syncChanged(records) {
+  const imgs = new Set()
+  const canvases = new Set()
+
+  records.forEach((record) => {
+    if (record.type === "attributes") {
+      if (record.target instanceof HTMLImageElement) imgs.add(record.target)
+      return
+    }
+    record.addedNodes.forEach((node) => {
+      if (!(node instanceof Element)) return
+      if (node instanceof HTMLImageElement) imgs.add(node)
+      if (node.matches(STILL)) canvases.add(node)
+      node.querySelectorAll("img").forEach((img) => imgs.add(img))
+      node.querySelectorAll(STILL).forEach((canvas) => canvases.add(canvas))
+    })
+  })
+
+  canvases.forEach((canvas) => { if (canvas.isConnected && !frozenCorrectly(canvas)) unfreeze(canvas) })
+  imgs.forEach((img) => { if (img.isConnected) update(img) })
+}
+
 function sync() {
   const on = chosen(SETTINGS.reduced) || reducedMotion()
-  // A canvas missing from drawnSources is a clone from Turbo's page cache, which has no bitmap.
   document.querySelectorAll(STILL).forEach((canvas) => {
     if (!on || !frozenCorrectly(canvas)) unfreeze(canvas)
   })
 
-  if (on) {
-    Array.from(document.images).forEach((img) => {
-      const playing = "stillFramePlaying" in img.dataset
-      if (showsGif(img) && !img.hidden && !playing && !img.parentElement?.matches(STILL)) freeze(img)
-    })
-  }
+  if (on) Array.from(document.images).filter(freezable).forEach(freeze)
 
   if (on === observing) return
   observing = on
@@ -111,7 +140,7 @@ function sync() {
 
 // load does not bubble, so it is only seen in the capture phase.
 document.addEventListener("load", ({ target }) => {
-  if (observing && target instanceof HTMLImageElement) sync()
+  if (observing && target instanceof HTMLImageElement) update(target)
 }, true)
 document.addEventListener("click", ({ target }) => {
   if (target instanceof Element && target.matches(PLAYABLE)) play(target)
