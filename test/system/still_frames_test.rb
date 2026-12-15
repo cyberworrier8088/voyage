@@ -33,8 +33,11 @@ class StillFramesTest < ApplicationSystemTestCase
     add_image "from-query", "/emotes/yay.gif?v=2"
     add_image "not-a-gif", "/emotes/upvote.png"
     add_image "in-a-link", "/emotes/yay.gif?v=3", inside: "a"
-    assert_selector "canvas[data-still-frame][aria-label='Play GIF'] > #from-r2", visible: :all
+    # Both are 50px wide: too small for a play mark, like an emote or an avatar.
+    assert_selector "canvas[data-still-frame][aria-hidden='true']:not([tabindex]) > #from-r2", visible: :all
     assert_selector "a > canvas[data-still-frame][aria-hidden='true'] > #in-a-link", visible: :all
+    page.execute_script("document.getElementById('in-a-link').remove()")
+    assert_no_selector "a > canvas", visible: :all
     assert_selector "canvas[data-still-frame] > #from-query", visible: :all
     assert_selector "body > #not-a-gif"
     assert drawn?("canvas:has(> #from-r2)"), "the still frame of the R2-style URL is blank"
@@ -55,6 +58,11 @@ class StillFramesTest < ApplicationSystemTestCase
     assert_selector ".devlog-media > img[src$='yay.gif']"
     set_reduced_animation true
     assert_selector ".devlog-media > img[src$='yay.gif']"
+    assert_no_selector STILL
+    page.refresh
+    assert_selector STILL
+    find(STILL).send_keys(:enter)
+    assert_selector ".devlog-media > img[src$='yay.gif']:focus"
     assert_no_selector STILL
     page.refresh
     assert_selector STILL

@@ -3,8 +3,10 @@ import { SETTINGS, SETTINGS_CHANGED, chosen, reducedMotion } from "settings"
 const GIF_URL = /^data:image\/gif|\.gif(?:[?#]|$)/i
 const STILL = "canvas[data-still-frame]"
 const PLAYABLE = `${STILL}[role="button"]`
-// A still inside a link or button leaves the click to that control.
-const INSIDE_CONTROL = "a, button, [role='button'], label, summary"
+// A still inside a link, button or click handler leaves the click to that control.
+const INSIDE_CONTROL = "a, button, [role='button'], label, summary, [data-action*='click']"
+// Emotes, avatars and stickers are shown smaller than this and get no play mark.
+const PLAYABLE_SIDE = 120
 const drawnSources = new WeakMap()
 const observer = new MutationObserver(syncChanged)
 let observing = false
@@ -20,7 +22,15 @@ function frozenCorrectly(canvas) {
   return img !== null && !img.hidden && drawnSources.get(canvas) === img.src
 }
 
+// An img that is not laid out, such as one in a closed panel, is measured by its file size.
+function playable(img) {
+  const box = img.getBoundingClientRect()
+  const side = Math.min(box.width || img.naturalWidth, box.height || img.naturalHeight)
+  return side >= PLAYABLE_SIDE && !img.closest(INSIDE_CONTROL)
+}
+
 function freeze(img) {
+  const canPlay = playable(img)
   const canvas = document.createElement("canvas")
   canvas.width = img.naturalWidth
   canvas.height = img.naturalHeight
@@ -28,7 +38,7 @@ function freeze(img) {
   canvas.className = img.className
   canvas.style.cssText = img.style.cssText
   canvas.dataset.stillFrame = ""
-  if (!img.closest(INSIDE_CONTROL)) {
+  if (canPlay) {
     drawPlayMark(canvas)
     canvas.tabIndex = 0
     canvas.setAttribute("role", "button")
@@ -73,17 +83,18 @@ function play(canvas) {
   const img = canvas.querySelector("img")
   if (!img) return
 
+  const focused = document.activeElement === canvas
   img.dataset.stillFramePlaying = ""
   unfreeze(canvas)
+  if (focused) {
+    img.tabIndex = -1
+    img.focus({ preventScroll: true })
+  }
 }
 
+// Whatever the page has put inside the canvas since takes its place, so nothing stays hidden in it.
 function unfreeze(canvas) {
-  const img = canvas.querySelector("img")
-  if (img) {
-    canvas.replaceWith(img)
-  } else {
-    canvas.remove()
-  }
+  canvas.replaceWith(...canvas.childNodes)
 }
 
 function freezable(img) {
@@ -108,6 +119,8 @@ function syncChanged(records) {
       if (record.target instanceof HTMLImageElement) imgs.add(record.target)
       return
     }
+    // The page removed or replaced the img that sits inside a still.
+    if (record.target instanceof Element && record.target.matches(STILL)) canvases.add(record.target)
     record.addedNodes.forEach((node) => {
       if (!(node instanceof Element)) return
       if (node instanceof HTMLImageElement) imgs.add(node)
