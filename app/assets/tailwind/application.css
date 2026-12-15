@@ -13804,6 +13804,12 @@
     padding: 0.25rem 0;
   }
 
+  .circuit-members__nudge {
+    min-height: 1.75rem;
+    padding: 0.1rem 0.6rem;
+    font-size: var(--text-xs);
+  }
+
   .circuit-code {
     font-family: var(--font-mono);
     font-size: var(--text-lg);

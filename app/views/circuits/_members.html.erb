@@ -1,10 +1,17 @@
 <ul class="circuit-members" aria-label="Members this week">
   <% @members.each do |member| %>
-    <li class="circuit-members__row" data-state="<%= member.state %>">
+    <li class="circuit-members__row" data-state="<%= member.state %>" data-member="<%= member.user.username %>">
       <%= image_tag member.user.portrait_url, alt: "", loading: "lazy", class: "avatar h-7 w-7 shrink-0" %>
       <span class="min-w-0 flex-1 truncate text-sm font-semibold"><%= user_link(member.user) %></span>
       <span class="text-xs text-ink-500"><%= circuit_hours_line(member, @threshold_hours) %></span>
-      <%= circuit_member_badge(member) %>
+      <% if member.state == :grey && member.user_id != current_user.id %>
+        <% nudged = @nudged_ids.include?(member.user_id) %>
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: nudged ? "Nudged" : "Nudge",
+              href: circuit_nudges_path, method: :post, params: { recipient_id: member.user_id },
+              disabled: nudged, class: "circuit-members__nudge") %>
+      <% else %>
+        <%= circuit_member_badge(member) %>
+      <% end %>
     </li>
   <% end %>
 </ul>
