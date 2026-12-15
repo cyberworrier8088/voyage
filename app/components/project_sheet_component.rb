@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The owner's sheet carries the Hackatime rows and Refresh. Review state never appears here.
+# Review state never appears here.
 class ProjectSheetComponent < Ui::BaseComponent
   def initialize(project:, owner:)
     @project = project

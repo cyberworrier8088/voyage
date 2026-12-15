@@ -126,6 +126,17 @@
             line: (queue_line if @celebrate)) %>
     <% end %>
 
+    <details class="hours-detail">
+      <summary class="caps-label cursor-pointer hover:text-ink-900 focus-visible:text-ink-900">Hours detail</summary>
+      <div class="hours-detail__head mt-2">
+        <p class="caps-label">Hackatime</p>
+        <%= render Ui::ButtonComponent.new(:ghost, size: :sm,
+              href: refresh_project_path(@project), method: :post, label: "Refresh hours", icon: :arrow_path) %>
+      </div>
+      <%= render "projects/hackatime_hours", project: @project, tally: false,
+            empty: "No Hackatime projects linked yet." %>
+    </details>
+
     <% if !tutorial && Devlog.open_for?(@project) %>
       <%= render "projects/devlogs", project: @project, devlog: @devlog %>
     <% end %>
