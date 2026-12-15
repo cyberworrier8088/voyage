@@ -17,6 +17,8 @@ class SafeHttp
   end
 
   PORTS = [ 80, 443 ].freeze
+  CONNECT_ERRORS = [ Net::OpenTimeout, Errno::ENETUNREACH, Errno::EHOSTUNREACH, Errno::ECONNREFUSED,
+                     Errno::EADDRNOTAVAIL ].freeze
   MAX_REDIRECTS = 3
   OPEN_TIMEOUT = 5
   READ_TIMEOUT = 5
@@ -80,12 +82,27 @@ class SafeHttp
     raise Unresolvable, "#{host} does not resolve" if addresses.empty?
     raise Blocked, "#{host} points to a private network address" if addresses.any? { |a| self.class.blocked_address?(a) }
 
-    addresses.first
+    addresses.partition { |a| IPAddr.new(a).ipv4? }.flatten
   end
 
+  # Hosts often publish an IPv6 address first while the server running the check has no IPv6 route.
   def request(uri)
+    addresses = resolve(uri.host)
+    addresses.each_with_index do |address, index|
+      return request_from(uri, address)
+    rescue *CONNECT_ERRORS
+      raise if index == addresses.size - 1
+    end
+  rescue Net::OpenTimeout, Net::ReadTimeout => e
+    raise Timeout, "#{uri.host} timed out (#{e.class.name.demodulize})"
+  rescue SocketError, OpenSSL::SSL::SSLError, SystemCallError, IOError, EOFError,
+         Net::HTTPBadResponse, Net::ProtocolError, Zlib::Error => e
+    raise Error, "#{uri.host}: #{e.message}"
+  end
+
+  def request_from(uri, address)
     http = Net::HTTP.new(uri.host, uri.port)
-    http.ipaddr = resolve(uri.host)
+    http.ipaddr = address
     http.use_ssl = uri.scheme == "https"
     http.open_timeout = OPEN_TIMEOUT
     http.read_timeout = READ_TIMEOUT
@@ -102,11 +119,6 @@ class SafeHttp
                             headers: response.each_header.to_h)
       end
     end
-  rescue Net::OpenTimeout, Net::ReadTimeout => e
-    raise Timeout, "#{uri.host} timed out (#{e.class.name.demodulize})"
-  rescue SocketError, OpenSSL::SSL::SSLError, SystemCallError, IOError, EOFError,
-         Net::HTTPBadResponse, Net::ProtocolError, Zlib::Error => e
-    raise Error, "#{uri.host}: #{e.message}"
   end
 
   # Stops reading once the cap is hit; reachability only needs the first bytes.
