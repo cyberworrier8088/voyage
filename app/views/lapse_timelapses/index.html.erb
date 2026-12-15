@@ -1,9 +1,15 @@
 <%= turbo_frame_tag "lapse_timelapses" do %>
-  <% if @result.nil? %>
+  <% if !current_user.lapse_connected? %>
     <div class="flex flex-wrap items-center gap-3">
       <p class="text-sm text-ink-700">Connect Lapse to add your timelapses.</p>
       <%= render Ui::ButtonComponent.new(:sky, size: :sm, type: :submit, label: "Connect",
             form_id: "lapse_connect_devlog", data: { action: "connect-watch#start" }) %>
+    </div>
+  <% elsif @result.nil? %>
+    <div class="flex flex-wrap items-center gap-3">
+      <p class="text-sm text-ink-700">Link a Hackatime project to add timelapses.</p>
+      <%= render Ui::ButtonComponent.new(:sky, size: :sm, label: "Link", href: edit_project_path(@project),
+            target: "_blank", rel: "noopener") %>
     </div>
   <% elsif !@result.ok? %>
     <p class="text-sm text-red-700">Couldn't reach Lapse. Reload the page to try again.</p>
@@ -22,6 +28,20 @@
       <%= render Ui::DialogComponent.new(id: "lapse-picker", title: "Timelapses", wide: true, scrolls: true,
             data: { lapse_picker_target: "dialog", action: "close->lapse-picker#closed" }) do %>
         <div data-lapse-picker-target="choose" class="mt-3 space-y-4">
+          <% names = @project.hackatime_links.map(&:hackatime_project_name).to_sentence %>
+          <% start_on = current_user.counting_start_on %>
+          <p class="text-sm text-ink-700">
+            <% if start_on %>
+              Shows public timelapses synced to <%= names %> on Lapse and recorded since <%= short_date(start_on) %>.
+            <% else %>
+              Shows public timelapses synced to <%= names %> on Lapse.
+            <% end %>
+            <% if @result.synced_elsewhere == 1 %>
+              1 timelapse is synced to another Hackatime project.
+            <% elsif @result.synced_elsewhere > 1 %>
+              <%= @result.synced_elsewhere %> timelapses are synced to other Hackatime projects.
+            <% end %>
+          </p>
           <% if @result.entries.empty? %>
             <p class="text-sm text-ink-700">
               No timelapses for this project on Lapse yet.
@@ -32,24 +52,30 @@
               <% @result.entries.each do |entry| %>
                 <% timelapse = entry.timelapse %>
                 <li>
-                  <label class="lapse-pick__item <%= 'lapse-pick__item--blocked' unless entry.selectable? %>">
-                    <span class="lapse-pick__media">
-                      <%= render "lapse_timelapses/thumb", timelapse: timelapse %>
-                      <input type="checkbox" name="devlog[lapse_ids][]" value="<%= timelapse.id %>"
-                             class="lapse-pick__box" data-lapse-picker-target="box"
-                             <%= "checked" if entry.selectable? && @selected.include?(timelapse.id) %>
-                             <%= "disabled" unless entry.selectable? %>>
-                    </span>
-                    <span class="lapse-pick__name"><%= timelapse.name.presence || "Untitled timelapse" %></span>
-                    <% unless entry.selectable? %>
-                      <span class="lapse-pick__blocker">
-                        <%= { processing: "Still processing on Lapse.",
-                              not_synced: "Sync it to this project's Hackatime project on Lapse first.",
-                              unlisted: "Make it public on Lapse first." }.fetch(entry.blocker) %>
-                        <%= link_to "Open on Lapse", timelapse.url, target: "_blank", rel: "noopener", class: "link" %>
+                  <% if entry.selectable? %>
+                    <label class="lapse-pick__item">
+                      <span class="lapse-pick__media">
+                        <%= render "lapse_timelapses/thumb", timelapse: timelapse %>
+                        <input type="checkbox" name="devlog[lapse_ids][]" value="<%= timelapse.id %>"
+                               class="lapse-pick__box" data-lapse-picker-target="box"
+                               <%= "checked" if @selected.include?(timelapse.id) %>>
                       </span>
-                    <% end %>
-                  </label>
+                      <span class="lapse-pick__name"><%= timelapse.name.presence || "Untitled timelapse" %></span>
+                    </label>
+                  <% else %>
+                    <div class="lapse-pick__item lapse-pick__item--blocked">
+                      <span class="lapse-pick__media">
+                        <%= render "lapse_timelapses/thumb", timelapse: timelapse %>
+                        <span class="lapse-pick__blocker">
+                          <%= { processing: "Processing", not_synced: "Not synced",
+                                unlisted: "Not public" }.fetch(entry.blocker) %>
+                        </span>
+                      </span>
+                      <span class="lapse-pick__name"><%= timelapse.name.presence || "Untitled timelapse" %></span>
+                      <%= link_to "Open on Lapse", timelapse.url, target: "_blank", rel: "noopener",
+                            class: "link text-xs" %>
+                    </div>
+                  <% end %>
                 </li>
               <% end %>
             </ul>

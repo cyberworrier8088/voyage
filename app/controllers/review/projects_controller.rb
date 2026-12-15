@@ -10,7 +10,7 @@ module Review
     LISTS = %w[waiting flagged rejected approved reviewed].freeze
 
     def index
-      filtered = tag_filtered(scope)
+      filtered = tag_filtered(scope).without_default_tutorials
       waiting = filtered.awaiting_review
       # A tagged project someone else is reviewing stays in the queue, where its claim is shown.
       mine_ids = waiting.where(id: Project.assigned_to(current_user).claimable_by(current_user).select(:id))

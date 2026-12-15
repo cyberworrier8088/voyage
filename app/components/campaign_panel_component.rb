@@ -295,10 +295,21 @@ class CampaignPanelComponent < Ui::BaseComponent
   end
 
   def action_for(step)
+    return profile_action if step.comment_on_profile? && profile_action
     return [ "New project", helpers.new_project_path ] if step.kind.in?(PROJECT_STEPS) && needs_first_project?
 
     label, route = ACTIONS[step.kind]
     [ label, helpers.public_send(route) ] if label
+  end
+
+  # The step only counts a comment on someone else's profile, and the feed has no profile comments.
+  def profile_action
+    return @profile_action if defined?(@profile_action)
+
+    counted = step_actions.select(&:comment_on_profile?).map(&:subject_id)
+    username = User.publicly_visible.where.not(id: [ helpers.current_user&.id, *counted ])
+                   .order(Arel.sql("RANDOM()")).pick(:username)
+    @profile_action = ([ "Open member profile", helpers.profile_path(username) ] if username)
   end
 
   def needs_first_project?

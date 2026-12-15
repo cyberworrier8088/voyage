@@ -8,7 +8,7 @@ module Lapse
       def selectable? = blocker.nil?
     end
 
-    Result = Data.define(:entries, :error) do
+    Result = Data.define(:entries, :synced_elsewhere, :error) do
       def ok? = error.nil?
 
       def selectable = entries.select(&:selectable?).map(&:timelapse)
@@ -26,17 +26,24 @@ module Lapse
       found = Client.new(access_token: user.lapse_access_token).my_timelapses
       mine = devlog ? devlog.timelapses.pluck(:lapse_id).to_set : Set.new
       taken = DevlogTimelapse.where(lapse_id: found.map(&:id)).pluck(:lapse_id).to_set - mine
+      synced_elsewhere = 0
 
       entries = found.filter_map do |timelapse|
+        attached = mine.include?(timelapse.id)
         next if timelapse.visibility == "FAILED_PROCESSING" || taken.include?(timelapse.id)
-        next if timelapse.hackatime_project.present? && !names.include?(timelapse.hackatime_project)
+        next if !attached && counting_start && timelapse.created_at < counting_start
 
-        Entry.new(timelapse:, blocker: mine.include?(timelapse.id) ? nil : blocker_for(timelapse))
+        if timelapse.hackatime_project.present? && !names.include?(timelapse.hackatime_project)
+          synced_elsewhere += 1
+          next
+        end
+
+        Entry.new(timelapse:, blocker: attached ? nil : blocker_for(timelapse))
       end
-      Result.new(entries:, error: nil)
+      Result.new(entries:, synced_elsewhere:, error: nil)
     rescue Client::Error => e
       Rails.logger.warn("[lapse] no timelapses to attach for project #{project.id}: #{e.message}")
-      Result.new(entries: [], error: e.message)
+      Result.new(entries: [], synced_elsewhere: 0, error: e.message)
     end
 
     private
@@ -51,5 +58,7 @@ module Lapse
     end
 
     def names = @names ||= project.hackatime_links.map(&:hackatime_project_name).to_set
+
+    def counting_start = @counting_start ||= user.counting_start_on&.in_time_zone&.beginning_of_day
   end
 end
