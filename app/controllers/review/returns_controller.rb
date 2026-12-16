@@ -3,7 +3,7 @@
 module Review
   class ReturnsController < BaseController
     def update
-      review_return = ReviewReturn.open.find(params[:id])
+      review_return = ReviewReturn.open.joins(:project).find(params[:id])
       review = review_return.hour_review
       raise ActiveRecord::RecordNotFound unless admin? || review.reviewer_id == current_user.id
 

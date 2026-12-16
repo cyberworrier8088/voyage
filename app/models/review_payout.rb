@@ -11,7 +11,7 @@ class ReviewPayout < ApplicationRecord
   class_attribute :spot_check_rate, default: 0.1
 
   belongs_to :reviewer, class_name: "User"
-  belongs_to :project
+  belongs_to :project, -> { including_deleted }
   belongs_to :project_event
   belongs_to :ship_snapshot, optional: true
   belongs_to :hour_review, optional: true

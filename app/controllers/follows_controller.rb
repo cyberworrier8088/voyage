@@ -17,6 +17,8 @@ class FollowsController < ApplicationController
   def destroy
     follow = current_user.follows.find(params[:id])
     follow.destroy!
+    return redirect_back(fallback_location: overview_path) if follow.followable.nil?
+
     replace_or_back follow.followable
   end
 
