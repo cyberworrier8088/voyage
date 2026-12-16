@@ -188,7 +188,7 @@ module Ui
              "1-2.522 2.523h-6.313z"
     }.freeze
     IMAGES = %i[home menu notification admin shop docs].freeze
-    PICTURES = %i[coin gem].freeze
+    PICTURES = %i[coin gem streak].freeze
 
     def initialize(name, **options)
       @name = name

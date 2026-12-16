@@ -69,7 +69,7 @@
               <% end %>
               <div class="balance-popover__row">
                 <dt>Streak</dt>
-                <dd class="tally"><%= helpers.currency_icon(:sun) %> <%= streak_text %></dd>
+                <dd class="tally"><%= helpers.currency_icon(:streak) %> <%= streak_text %></dd>
               </div>
             </dl>
             <% if held_coins.positive? %>
@@ -89,7 +89,7 @@
         <% end %>
         <% if streak.positive? %>
           <%= render Ui::BadgeComponent.new(class: "chip--lg band__chip band__chip--streak") do %>
-            <%= helpers.currency_icon(:sun) %>
+            <%= helpers.currency_icon(:streak) %>
             <span class="tally"><%= streak_text %></span>
             <span class="sr-only">streak</span>
           <% end %>

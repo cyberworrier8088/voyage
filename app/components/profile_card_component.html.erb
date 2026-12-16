@@ -65,7 +65,7 @@
   <div class="profile-card__facts">
     <% if user.streak_days.positive? %>
       <span class="chip chip--red" aria-label="<%= helpers.pluralize(user.streak_days, 'day') %> streak">
-        <%= helpers.currency_icon(:sun) %> <%= helpers.pluralize(user.streak_days, "day") %>
+        <%= helpers.currency_icon(:streak) %> <%= helpers.pluralize(user.streak_days, "day") %>
       </span>
     <% end %>
     <span>Joined <%= helpers.short_date(user.created_at.to_date) %></span>
