@@ -157,4 +157,28 @@ class ProjectShipSystemTest < ApplicationSystemTestCase
     assert_selector "#project_demo_url"
     assert_equal "#project_demo_url", page.evaluate_script("location.hash")
   end
+
+  test "a YouTube playable URL shows the public video hint on the form and when the check couldn't run" do
+    user = connected_user
+    project = create_project(user: user, checks_passed: false, demo_url: "https://youtu.be/unlVideo001")
+    record_check_run(project, results: [
+      ProjectChecks::Result.error(:demo_video_public, :hard, "Couldn't run this check.")
+    ])
+    sign_in_as(user)
+    hint = "YouTube videos have to be public. You can't ship an unlisted or private one."
+
+    visit project_path(project)
+    click_on "Ship"
+    within("#project_checks") { assert_text "Couldn't check demo video" }
+    screenshot "project-ship/youtube-unchecked"
+
+    visit edit_project_path(project)
+    assert_text hint
+    fill_in "Playable URL", with: "https://notyoutube.com/watch"
+    assert_no_text hint
+    fill_in "Playable URL", with: "m.youtube.com/watch?v=unlVideo001"
+    assert_text hint
+    scroll_to find("#project_demo_url"), align: :center
+    screenshot "project-ship/youtube-hint"
+  end
 end
