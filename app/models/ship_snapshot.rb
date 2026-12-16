@@ -82,6 +82,9 @@ class ShipSnapshot < ApplicationRecord
     [ (lapse_seconds * Rational(art, total)).floor, art ].min
   end
 
+  # Hackatime counts time once when an editor and a timelapse both recorded it, so this is part of the tracked total.
+  def window_lapse_seconds = lapse_seconds.to_i.clamp(0, tracked_seconds)
+
   def tagged_lapse_seconds = tagged_lapses.sum(:duration_seconds)
 
   # Hackatime counted timelapse time that no tagged timelapse accounts for: unlisted ones Lapse didn't return,

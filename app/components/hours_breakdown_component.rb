@@ -26,6 +26,10 @@ class HoursBreakdownComponent < Ui::BaseComponent
     end
   end
 
+  def lapse_seconds = snapshot.window_lapse_seconds
+
+  def without_lapse_seconds = snapshot.tracked_seconds - lapse_seconds
+
   def filterable? = rows.size > 1
 
   def total_share = percent(review.ai_share)
