@@ -44,7 +44,7 @@ class HeaderBalancesTest < ApplicationSystemTestCase
     open_popover
     within ".balance-popover" do
       assert_row "Spendable", earned - total
-      assert_row "Earned all-time", earned
+      assert_no_text "Earned all-time"
       assert_row "Gems", 0
       assert_row "Streak", "0 days"
       assert_text "Each week with a counted day earns you one streak freeze."
@@ -79,8 +79,7 @@ class HeaderBalancesTest < ApplicationSystemTestCase
     place_order_as_buyer_then_reverse
     LedgerEntry.grant!(user: @buyer, kind: :high_quality)
     @buyer.update_columns(streak_days: 4, streak_freezes: 1)
-    gross = @buyer.reload.coins
-    owed = @buyer.debt_coins
+    owed = @buyer.reload.debt_coins
     assert_operator owed, :>, 0
 
     sign_in_as @buyer
@@ -94,7 +93,6 @@ class HeaderBalancesTest < ApplicationSystemTestCase
     within ".balance-popover" do
       assert_row "Spendable", 0
       assert_row DEBT_LABEL, owed
-      assert_row "Earned all-time", gross
       assert_row "Gems", 1
       assert_row "Streak", "4 days"
       assert_text "You have 1 streak freeze left."
