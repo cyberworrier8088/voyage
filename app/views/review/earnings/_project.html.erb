@@ -1,0 +1,6 @@
+<%# locals: (project:) %>
+<% if project.deleted? %>
+  <%= project.title %> <%= render Ui::BadgeComponent.new("Deleted", tone: :red) %>
+<% else %>
+  <%= link_to project.title, review_project_path(project), class: "link" %>
+<% end %>

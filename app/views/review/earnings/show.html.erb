@@ -76,7 +76,7 @@
           <tbody>
             <% @spot_checks.each do |payout| %>
               <tr>
-                <td class="table__primary"><%= link_to payout.project.title, review_project_path(payout.project), class: "link" %></td>
+                <td class="table__primary"><%= render "project", project: payout.project %></td>
                 <td class="text-sm"><%= payout.reviewer.display_name %></td>
                 <td class="text-sm"><%= payout.verdict.capitalize %>, <%= l payout.created_at.to_date, format: :long %></td>
                 <td class="text-sm tally"><%= money(payout.cents) %></td>
@@ -121,7 +121,7 @@
           <% @payouts.each do |payout| %>
             <tr>
               <td class="table__primary">
-                <%= link_to payout.project.title, review_project_path(payout.project), class: "link" %>
+                <%= render "project", project: payout.project %>
                 <p class="text-xs text-ink-500">#<%= payout.project_id %> · <%= l payout.created_at.to_date, format: :long %></p>
               </td>
               <td class="text-sm">

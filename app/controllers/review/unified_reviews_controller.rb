@@ -158,13 +158,15 @@ module Review
 
     def set_review
       rounds = action_name.in?(%w[reexport revert]) ? HourReview.all : HourReview.exported
-      @review = rounds.includes(:reviewer, project: :user).find(params[:id])
+      @review = rounds.joins(:project).includes(:reviewer, project: :user).find(params[:id])
     end
 
+    # The join leaves out rounds whose project was deleted.
     def scope_for(tab)
-      return HourReview.in_state(:not_exported) if tab == "not_exported"
+      rounds = HourReview.joins(:project)
+      return rounds.in_state(:not_exported) if tab == "not_exported"
 
-      HourReview.exported.in_state(tab == "awaiting" ? :awaiting_second_pass : tab)
+      rounds.exported.in_state(tab == "awaiting" ? :awaiting_second_pass : tab)
     end
 
     def tab_counts = TABS.index_with { |tab| scope_for(tab).count }

@@ -39,7 +39,7 @@ module Review
       @projects = paginate(arranged(lists[@list], after_group: claimed_last))
       @reship_ids = reship_ids(@projects, @mine.to_a)
       @returns_to_me = ReviewReturn.open.newest_first
-                                   .joins(:hour_review)
+                                   .joins(:project)
                                    .where(hour_reviews: { reviewer_id: current_user.id })
                                    .includes(hour_review: { project: :user })
     end
