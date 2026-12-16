@@ -44,7 +44,7 @@ module WorldMap
   ISLET_ART = {
     "fishing" => { x: 164, y: 924, width: 244, height: 157 },
     "tbh" => { x: -143, y: 162, width: 289, height: 145 },
-    "arcade" => { x: 1322, y: 66, width: 196, height: 136 }
+    "arcade" => { x: 1432, y: 336, width: 196, height: 136 }
   }.freeze
 
   # The jetty islet in public/map3/fishing-islet.svg, framed with room on its left for the reel.
@@ -57,12 +57,12 @@ module WorldMap
   TBH_BOUNDS = "-126 188 114 279"
   TBH_ART = { x: -21, y: 176, width: 71, height: 72 }.freeze
 
-  # The islet in public/map3/arcade-islet.svg sits in the open water above Merino Fields. The frame
-  # leaves the panel its left half. Below 64rem the panel stacks under the map, so the narrow frame
-  # holds only the islet.
-  ARCADE_FRAME = "495 -355 1000 750"
-  ARCADE_NARROW = "1220 -10 400 300"
-  ARCADE_BOUNDS = "1345 100 1495 180"
+  # The islet in public/map3/arcade-islet.svg is in the bay east of Merino Fields, below the menu
+  # bar, which covers the top of the map. The frame leaves the panel its left half. Below 64rem the panel stacks under the map, so the
+  # narrow frame holds only the islet.
+  ARCADE_FRAME = "605 -85 1000 750"
+  ARCADE_NARROW = "1330 260 400 300"
+  ARCADE_BOUNDS = "1455 370 1605 450"
 
   def self.region_id(sigil) = STATES.find { |state| state["sigil"] == sigil }&.fetch("id")
 

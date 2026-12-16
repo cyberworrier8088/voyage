@@ -77,7 +77,7 @@
           <% if fairgrounds? %>
             <%= render "home/islet_link", region: "arcade", title: "Fairgrounds", label: "Play games at the fairgrounds",
                   frame: WorldMap::ARCADE_FRAME, narrow: WorldMap::ARCADE_NARROW, bounds: WorldMap::ARCADE_BOUNDS, art: arcade_islet,
-                  hit: "M1338,140 a82,44 0 1,0 164,0 a82,44 0 1,0 -164,0 M1410,80 h20 v30 h-20 Z" %>
+                  hit: "M1448,410 a82,44 0 1,0 164,0 a82,44 0 1,0 -164,0 M1520,350 h20 v30 h-20 Z" %>
           <% end %>
         <% else %>
           <g aria-hidden="true"><%= tbh_islet %><%= fishing_islet %><%= arcade_islet if fairgrounds? %></g>
