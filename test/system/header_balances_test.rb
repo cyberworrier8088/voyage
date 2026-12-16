@@ -156,6 +156,8 @@ class HeaderBalancesTest < ApplicationSystemTestCase
     open_popover
 
     find(".band__chip--coins").send_keys(:tab)
+    assert_text "You've earned and can spend these coins!"
+    find("button[aria-label='About spendable coins']").send_keys(:tab)
 
     assert_no_selector ".balance-popover"
     assert_equal "false", find(".band__chip--coins")["aria-expanded"]
