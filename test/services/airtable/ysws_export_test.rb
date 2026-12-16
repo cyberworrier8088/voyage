@@ -23,8 +23,8 @@ module Airtable
 
     def ysws_url = airtable_url("/v0/appYsws/#{ERB::Util.url_encode('YSWS Project Submission')}")
 
-    def approve!
-      @project.approve!(reviewer: @reviewer, message: "Nice work.", justification: "Checked.",
+    def approve!(justification: "Checked.")
+      @project.approve!(reviewer: @reviewer, message: "Nice work.", justification: justification,
                         hours: @project.next_hour_review(reviewer: @reviewer))
       @project.reload.hour_reviews.newest_first.first
     end
@@ -87,6 +87,7 @@ module Airtable
           additional.include?("Submitter: #{@project.user.display_name} (U9)") &&
           additional.include?("Hackatime projects: alpha") &&
           additional.include?("[SHIP REVIEW]") &&
+          additional.include?("Hour justification: Checked.") &&
           deflation.include?("AI deflation: 3.0h tracked as AI coding reduced to 1.0h") &&
           deflation.include?("Reviewer adjustment: 8.0h of 10.0h reviewed approved (-2.0h): " \
                              "Two hours are unaccounted for.")
@@ -129,6 +130,25 @@ module Airtable
             "This is a reship (overall ship #2 of this project). Previous ships:\n" \
             "Ship 1: http://localhost:3000/review/unified_reviews/#{first.id} recUNI1"
       end
+    end
+
+    test "each round's row carries only the hour justification written for that round" do
+      first = approve!(justification: "Commits match the first ship.")
+      @project.events.create!(actor: @reviewer, kind: :justified, visibility: :internal,
+                              body: "Corrected after a return: rewritten features.")
+      @project.reload.ship!(actor: @project.user)
+      record_ship_hours(@project, seconds: 20 * 3600)
+      second = approve!(justification: "Ten more hours of commits since.")
+
+      first_row = YswsRow.for(first)["Justification - Additional Justification"]
+      second_row = YswsRow.for(second)["Justification - Additional Justification"]
+      File.write(Rails.root.join("tmp/ysws_hour_justification_rows.txt"), "#{first_row}\n\n---\n\n#{second_row}")
+
+      assert_includes first_row, "Hour justification: Commits match the first ship."
+      assert_not_includes first_row, "Ten more hours"
+      assert_not_includes first_row, "Corrected after a return"
+      assert_includes second_row, "Hour justification: Ten more hours of commits since."
+      assert_not_includes second_row, "Commits match the first ship."
     end
 
     test "a reship whose earlier round was never exported still says so" do

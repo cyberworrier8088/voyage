@@ -218,8 +218,23 @@ module Airtable
     def ship_review
       block("SHIP REVIEW", [
         "Decided: #{stamp(approval&.created_at)}",
-        "Reviewer: #{named(reviewer_name, review.reviewer&.slack_id)}"
+        "Reviewer: #{named(reviewer_name, review.reviewer&.slack_id)}",
+        hour_justification_line
       ])
+    end
+
+    # The justified event carries no round id: it is the reviewer's first one after this round's
+    # approval and before the next decision. Later ones are corrections or belong to a reship.
+    def hour_justification_line
+      return nil if approval.nil?
+
+      later = project.events.where("id > ?", approval.id)
+      next_decision_id = later.where(kind: %i[approved rejected]).minimum(:id)
+      justified = later.where(kind: :justified, actor_id: approval.actor_id)
+      justified = justified.where(id: ...next_decision_id) if next_decision_id
+      text = justified.reorder(:id).pick(:body).to_s.strip
+
+      "Hour justification: #{text}" if text.present?
     end
 
     def integrity_check
