@@ -139,5 +139,20 @@ module Hackatime
                                                      .to_return(status: 503)
       assert_nothing_raised { ShipSnapshotFetchJob.perform_now(project.reload.current_ship_snapshot.id) }
     end
+
+    test "the job still fetches when the project is deleted before it runs" do
+      user = connected_user(hackatime_user_id: "42")
+      project = create_shipped_project(user: user, hackatime_names: %w[alpha])
+      snapshot = project.current_ship_snapshot
+      assert project.delete_by!(actor: user)
+      stub_request(:get, %r{/api/v1/users/42/stats}).with(query: hash_including({}))
+        .to_return(status: 200, headers: { "Content-Type" => "application/json" },
+                   body: { total_seconds: 600, data: { languages: [] } }.to_json)
+
+      ShipSnapshotFetchJob.perform_now(snapshot.id)
+
+      assert snapshot.reload.fetched?
+      assert_equal 600, snapshot.tracked_seconds
+    end
   end
 end
