@@ -163,6 +163,19 @@ module Airtable
       assert_not fields.key?("Optional - Override Duplicate Justification")
     end
 
+    test "a ship after a reverted round whose row is still in the base is written as a reship" do
+      first = approve!
+      first.update_columns(airtable_record_id: "recOld", exported_at: Time.current, reverted_at: Time.current)
+      @project.reload.ship!(actor: @project.user)
+      record_ship_hours(@project, seconds: 20 * 3600)
+      stub_airtable("#{ysws_url}/recOld", { id: "recOld", fields: {} })
+
+      fields = with_ysws { YswsRow.for(approve!) }
+
+      assert_includes fields["Justification - Additional Justification"], "Reship: yes (ship #2)"
+      assert_includes fields["Optional - Override Duplicate Justification"], "recOld"
+    end
+
     test "a reship whose earlier round was never exported still says so" do
       approve!
       @project.reload.ship!(actor: @project.user)

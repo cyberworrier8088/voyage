@@ -204,8 +204,12 @@ module Airtable
                               .reorder(:created_at, :id).to_a
     end
 
-    # A ship that follows only rejected ships is the project's first row in the base.
-    def reship? = project.hour_reviews.live.where("id < ?", review.id).exists?
+    # A ship that follows only rejected ships is the project's first row in the base. A reverted
+    # round still counts while its row or its unified record exists.
+    def reship?
+      earlier = project.hour_reviews.where("id < ?", review.id)
+      earlier.live.or(earlier.exported).or(earlier.where.not(unified_submitted_at: nil)).exists?
+    end
 
     def this_ship = ship_events.last
 
