@@ -44,7 +44,7 @@ class HeaderBalancesTest < ApplicationSystemTestCase
     open_popover
     within ".balance-popover" do
       assert_row "Spendable", earned - total
-      assert_row "Earned all-time", earned
+      assert_no_text "Earned all-time"
       assert_row "Gems", 0
       assert_row "Streak", "0 days"
       assert_text "Each week with a counted day earns you one streak freeze."
@@ -79,8 +79,7 @@ class HeaderBalancesTest < ApplicationSystemTestCase
     place_order_as_buyer_then_reverse
     LedgerEntry.grant!(user: @buyer, kind: :high_quality)
     @buyer.update_columns(streak_days: 4, streak_freezes: 1)
-    gross = @buyer.reload.coins
-    owed = @buyer.debt_coins
+    owed = @buyer.reload.debt_coins
     assert_operator owed, :>, 0
 
     sign_in_as @buyer
@@ -94,7 +93,6 @@ class HeaderBalancesTest < ApplicationSystemTestCase
     within ".balance-popover" do
       assert_row "Spendable", 0
       assert_row DEBT_LABEL, owed
-      assert_row "Earned all-time", gross
       assert_row "Gems", 1
       assert_row "Streak", "4 days"
       assert_text "You have 1 streak freeze left."
@@ -120,6 +118,13 @@ class HeaderBalancesTest < ApplicationSystemTestCase
       assert_text "The rest is held until more work passes the fraud check."
     end
     screenshot "extras-hold/popover-390"
+
+    click_on "About held coins"
+    assert_text "they'll be released as spendable coins"
+    screenshot "extras-hold/held-hint-390"
+    click_on "About spendable coins"
+    assert_text "You've earned and can spend these coins!"
+    assert_no_text "they'll be released as spendable coins"
 
     visit coins_path
     assert_text "#{held} held"
@@ -151,6 +156,8 @@ class HeaderBalancesTest < ApplicationSystemTestCase
     open_popover
 
     find(".band__chip--coins").send_keys(:tab)
+    assert_text "You've earned and can spend these coins!"
+    find("button[aria-label='About spendable coins']").send_keys(:tab)
 
     assert_no_selector ".balance-popover"
     assert_equal "false", find(".band__chip--coins")["aria-expanded"]
