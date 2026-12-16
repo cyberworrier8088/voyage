@@ -151,6 +151,18 @@ module Airtable
       assert_not_includes second_row, "Commits match the first ship."
     end
 
+    test "a ship approved after an earlier rejected ship is not written as a reship" do
+      @project.reject!(reviewer: @reviewer, reason: "Add a demo.")
+      @project.reload.ship!(actor: @project.user)
+      record_ship_hours(@project, seconds: 20 * 3600)
+
+      fields = YswsRow.for(approve!)
+      File.write(Rails.root.join("tmp/ysws_rejected_then_approved_row.json"), JSON.pretty_generate(fields))
+
+      assert_includes fields["Justification - Additional Justification"], "Reship: no"
+      assert_not fields.key?("Optional - Override Duplicate Justification")
+    end
+
     test "a reship whose earlier round was never exported still says so" do
       approve!
       @project.reload.ship!(actor: @project.user)
