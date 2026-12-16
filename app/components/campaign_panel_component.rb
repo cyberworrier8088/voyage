@@ -267,7 +267,7 @@ class CampaignPanelComponent < Ui::BaseComponent
       when Project then action.subject.title
       when HourReview then action.subject.project&.title
       when User then ("@#{action.subject.username}" if action.subject.username.present?)
-      when Devlog then "a devlog on #{action.subject.project.title}"
+      when Devlog then action.subject.project&.then { "a devlog on #{it.title}" }
       when ShopItem then action.subject.name
       when FishCatch then action.subject.fish&.name
       end
