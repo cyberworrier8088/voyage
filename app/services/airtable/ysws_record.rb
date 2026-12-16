@@ -24,6 +24,24 @@ module Airtable
                              fields: { YswsRow::TECHNICAL_FIELD => row.technical_features })
       end
 
+      # Inserts the line into the cell as it stands in Airtable, so hand edits to the cell are kept.
+      def add_hour_justification!(review, dry_run: false)
+        line = YswsRow.new(review).hour_justification_line
+        return :no_text if line.nil?
+
+        cell = fetch(review).fields[YswsRow::ADDITIONAL_FIELD].to_s
+        return :already_present if cell.include?(YswsRow::HOUR_JUSTIFICATION_LABEL)
+
+        updated = cell.sub(/^Reviewer: .*$/) { |reviewer_line| "#{reviewer_line}\n#{line}" }
+        return :no_reviewer_line if updated == cell
+
+        unless dry_run
+          client.update_record(table: config.ysws_table, id: review.airtable_record_id,
+                               fields: { YswsRow::ADDITIONAL_FIELD => updated })
+        end
+        :added
+      end
+
       def patch_hours!(review)
         client.update_record(table: config.ysws_table, id: review.airtable_record_id,
                              fields: { YswsRow::HOURS_FIELD => review.approved_hours })
