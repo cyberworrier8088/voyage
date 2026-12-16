@@ -10,6 +10,7 @@ class FishingReel
   FISH_ROOM = 548.0
   FISH_MAX = 532.0
   SIZE_MS = 800.0
+  SPEED_DIFFICULTY_MAX = 50.0
   MOTIONS = { "mixed" => 0, "dart" => 1, "smooth" => 2, "sinker" => 3, "floater" => 4 }.freeze
 
   Result = Data.define(:outcome, :perfect, :shrinks, :ticks)
@@ -72,7 +73,7 @@ class FishingReel
     @floater_sinker = [ @floater_sinker + 0.01, 1.5 ].min if @motion == 3
 
     if (@fish_pos - @fish_target).abs > 3 && @fish_target != -1
-      acceleration = (@fish_target - @fish_pos) / (between(10, 30) + (100 - [ 100.0, d ].min))
+      acceleration = (@fish_target - @fish_pos) / (between(10, 30) + (100 - [ SPEED_DIFFICULTY_MAX, d ].min))
       @fish_speed += (acceleration - @fish_speed) / 5
     elsif @motion != 2 && random < d / 2000
       @fish_target = @fish_pos + (random < 0.5 ? between(-100, -51) : between(50, 101))
