@@ -119,6 +119,13 @@ class HeaderBalancesTest < ApplicationSystemTestCase
     end
     screenshot "extras-hold/popover-390"
 
+    click_on "About held coins"
+    assert_text "they'll be released as spendable coins"
+    screenshot "extras-hold/held-hint-390"
+    click_on "About spendable coins"
+    assert_text "You've earned and can spend these coins!"
+    assert_no_text "they'll be released as spendable coins"
+
     visit coins_path
     assert_text "#{held} held"
     assert_text "#{held} coins are held because"

@@ -26,12 +26,22 @@
                data-balance-popover-target="panel" hidden>
             <dl class="balance-popover__list">
               <div class="balance-popover__row">
-                <dt>Spendable</dt>
+                <dt>
+                  Spendable
+                  <%= render Ui::HintComponent.new(label: "About spendable coins", id: "hint-spendable-coins", inline: false) do %>
+                    You've earned and can spend these coins!
+                  <% end %>
+                </dt>
                 <dd class="tally"><%= helpers.currency_icon(:coin) %> <%= number_with_delimiter(spendable_coins) %></dd>
               </div>
               <% if held_coins.positive? %>
                 <div class="balance-popover__row">
-                  <dt>Held</dt>
+                  <dt>
+                    Held
+                    <%= render Ui::HintComponent.new(label: "About held coins", id: "hint-held-coins", inline: false) do %>
+                      You've earned these coins, but they're currently in your vault! As you ship your projects, they'll be released as spendable coins.
+                    <% end %>
+                  </dt>
                   <dd class="tally"><%= helpers.currency_icon(:coin) %> <%= number_with_delimiter(held_coins) %></dd>
                 </div>
               <% end %>

@@ -2262,6 +2262,7 @@
   }
 
   .balance-popover__row {
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -2270,7 +2271,20 @@
   }
 
   .balance-popover__row dt {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.15rem;
     color: var(--color-ink-700);
+  }
+
+  .balance-popover__row .hint__button {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .balance-popover__row .hint__bubble {
+    top: calc(100% + 0.25rem);
+    bottom: auto;
   }
 
   .balance-popover__row dd {
