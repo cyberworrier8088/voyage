@@ -13,9 +13,13 @@
     </thead>
     <tbody>
       <% reviews.each do |review| %>
+        <% project = review.project_including_deleted %>
         <tr>
-          <td class="table__primary font-bold"><%= review.project.title %></td>
-          <td data-label="Submitter"><%= user_link(review.project.user) %></td>
+          <td class="table__primary font-bold">
+            <%= project.title %>
+            <%= render Ui::BadgeComponent.new("Deleted", tone: :red) if project.deleted? %>
+          </td>
+          <td data-label="Submitter"><%= user_link(project.user) %></td>
           <td data-label="Reviewer"><%= review.reviewer&.display_name || "unattributed" %></td>
           <td class="tally sm:text-right" data-label="Hours"><%= review.approved_hours %>h</td>
           <td class="text-xs text-ink-500" data-label="Approved">
@@ -23,13 +27,14 @@
           </td>
           <td>
             <div class="flex flex-wrap items-center justify-end gap-2">
-              <% if current_round_ids.include?(review.id) && review.project.awaiting_release? %>
+              <% current = current_round_ids.include?(review.id) && !project.deleted? %>
+              <% if current && project.awaiting_release? %>
                 <span class="text-xs font-semibold text-ink-500">Payout held</span>
-              <% else %>
+              <% elsif !project.deleted? %>
                 <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Re-export", method: :post,
                       href: reexport_review_unified_review_path(review)) %>
               <% end %>
-              <% if current_round_ids.include?(review.id) %>
+              <% if current %>
                 <%= form_with url: revert_review_unified_review_path(review), class: "flex items-center gap-2",
                       data: { turbo_confirm: "Revert this approval and remove the reward?" } do %>
                   <%= label_tag "reason_#{review.id}", "Revert reason", class: "sr-only" %>

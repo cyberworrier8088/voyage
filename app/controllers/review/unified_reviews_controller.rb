@@ -11,7 +11,7 @@ module Review
     def index
       @tab = params[:tab].presence_in(TABS) || "awaiting"
       @counts = tab_counts
-      @reviews = paginate(scope_for(@tab).newest_first.includes(:reviewer, project: :user))
+      @reviews = paginate(scope_for(@tab).newest_first.includes(:reviewer, project_including_deleted: :user))
       @stats = reviewer_stats if params[:stats].present?
       @current_round_ids = current_round_ids(@reviews) if @tab == "not_exported"
     end
@@ -163,7 +163,7 @@ module Review
 
     # The join leaves out rounds whose project was deleted.
     def scope_for(tab)
-      rounds = HourReview.joins(:project)
+      rounds = params[:deleted].present? ? HourReview.all : HourReview.joins(:project)
       return rounds.in_state(:not_exported) if tab == "not_exported"
 
       rounds.exported.in_state(tab == "awaiting" ? :awaiting_second_pass : tab)

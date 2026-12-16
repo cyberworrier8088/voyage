@@ -14,9 +14,13 @@
     </thead>
     <tbody>
       <% reviews.each do |review| %>
+        <% project = review.project_including_deleted %>
         <tr class="lift">
-          <td class="table__primary font-bold"><%= review.project.title %></td>
-          <td data-label="Submitter"><%= user_link(review.project.user) %></td>
+          <td class="table__primary font-bold">
+            <%= project.title %>
+            <%= render Ui::BadgeComponent.new("Deleted", tone: :red) if project.deleted? %>
+          </td>
+          <td data-label="Submitter"><%= user_link(project.user) %></td>
           <td data-label="Reviewer"><%= review.reviewer&.display_name || "unattributed" %></td>
           <td class="tally sm:text-right" data-label="Hours"><%= review.approved_hours %>h</td>
           <td class="text-xs text-ink-500" data-label="Approved">
@@ -25,8 +29,10 @@
           <% state, tone = unified_review_state(review) %>
           <td data-label="State"><%= render Ui::BadgeComponent.new(state, tone: tone) %></td>
           <td class="text-right">
-            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Open",
-                  href: review_unified_review_path(review)) %>
+            <% unless project.deleted? %>
+              <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Open",
+                    href: review_unified_review_path(review)) %>
+            <% end %>
           </td>
         </tr>
       <% end %>

@@ -10,8 +10,15 @@
   <% end %>
   <% header.with_action do %>
     <%= render Ui::ButtonComponent.new(:secondary,
-          href: review_unified_reviews_path(tab: @tab, stats: params[:stats].present? ? nil : "1"),
+          href: review_unified_reviews_path(tab: @tab, deleted: params[:deleted].presence,
+                                            stats: params[:stats].present? ? nil : "1"),
           label: params[:stats].present? ? "Hide stats" : "Stats") %>
+  <% end %>
+  <% header.with_action do %>
+    <%= render Ui::ButtonComponent.new(:secondary,
+          href: review_unified_reviews_path(tab: @tab, stats: params[:stats].presence,
+                                            deleted: params[:deleted].present? ? nil : "1"),
+          label: params[:deleted].present? ? "Hide deleted" : "Show deleted") %>
   <% end %>
 <% end %>
 
@@ -51,7 +58,7 @@
   <% { "awaiting" => "Awaiting second pass", "submitted" => "Submitted",
        "returned" => "Returned", "reverted" => "Reverted", "not_exported" => "Not exported" }.each do |key, label| %>
     <%= link_to "#{label} (#{@counts[key]})",
-          review_unified_reviews_path(tab: key, stats: params[:stats].presence),
+          review_unified_reviews_path(tab: key, stats: params[:stats].presence, deleted: params[:deleted].presence),
           class: class_names("tab", "is-current" => @tab == key),
           aria: { current: (@tab == key ? "page" : nil) } %>
   <% end %>

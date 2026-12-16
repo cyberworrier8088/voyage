@@ -48,16 +48,29 @@
 
 <% labels = { "waiting" => "Waiting", "flagged" => "Flagged",
               "rejected" => "Rejected", "approved" => "Approved", "reviewed" => "Reviewed by you" } %>
-<% if @returns_to_me.any? %>
+<% if @returns_to_me.any? || @deleted_returns.positive? %>
   <%= render Ui::PanelComponent.new(title: "Returned to you", class: "mt-4", accent: :red,
         subtitle: "The approval stands. Rewrite the justification.",
         padded: true) do %>
     <ul class="space-y-3">
       <% @returns_to_me.each do |review_return| %>
+        <% project = review_return.hour_review.project_including_deleted %>
         <li class="text-sm">
-          <%= link_to review_return.hour_review.project.title,
-                review_project_path(review_return.hour_review.project), class: "link" %>
+          <% if project.deleted? %>
+            <%= project.title %> <%= render Ui::BadgeComponent.new("Deleted", tone: :red) %>
+          <% else %>
+            <%= link_to project.title, review_project_path(project), class: "link" %>
+          <% end %>
           <span class="text-ink-500">· <%= review_return.reason %></span>
+        </li>
+      <% end %>
+      <% if @deleted_returns.positive? %>
+        <li class="text-sm">
+          <% if params[:deleted].present? %>
+            <%= link_to "Hide deleted", review_root_path(review_queue_params), class: "link" %>
+          <% else %>
+            <%= link_to "Show #{@deleted_returns} deleted", review_root_path(review_queue_params.merge(deleted: 1)), class: "link" %>
+          <% end %>
         </li>
       <% end %>
     </ul>
