@@ -42,6 +42,39 @@ module Airtable
       end
     end
 
+    test "add_hour_justification! inserts the line under the reviewer and keeps the rest of the cell" do
+      @project.events.create!(actor: @reviewer, kind: :justified, visibility: :internal, body: "Commits match.")
+      cell = "[SHIP REVIEW]\nDecided: 2026-10-01T00:00:00Z\nReviewer: Maker (UR1)\n\n[LINKS]\nhand-edited note"
+      stub_airtable(record_url, { id: "recExp", fields: { YswsRow::ADDITIONAL_FIELD => cell } })
+
+      dry = with_ysws { YswsRecord.add_hour_justification!(@review, dry_run: true) }
+      assert_equal :added, dry
+      assert_not_requested :patch, record_url
+
+      assert_equal :added, with_ysws { YswsRecord.add_hour_justification!(@review) }
+      assert_requested(:patch, record_url) do |request|
+        written = JSON.parse(request.body)["fields"]
+        File.write(Rails.root.join("tmp/ysws_hour_justification_backfill.json"), JSON.pretty_generate(written))
+        written == { YswsRow::ADDITIONAL_FIELD =>
+          "[SHIP REVIEW]\nDecided: 2026-10-01T00:00:00Z\nReviewer: Maker (UR1)\n" \
+          "Hour justification: Commits match.\n\n[LINKS]\nhand-edited note" }
+      end
+    end
+
+    test "add_hour_justification! writes nothing when the cell has the line, has no reviewer line, or no text exists" do
+      assert_equal :no_text, with_ysws { YswsRecord.add_hour_justification!(@review) }
+
+      @project.events.create!(actor: @reviewer, kind: :justified, visibility: :internal, body: "Commits match.")
+      stub_airtable(record_url, { id: "recExp", fields: {
+        YswsRow::ADDITIONAL_FIELD => "Reviewer: Maker (UR1)\nHour justification: Commits match." } })
+      assert_equal :already_present, with_ysws { YswsRecord.add_hour_justification!(@review) }
+
+      stub_airtable(record_url, { id: "recExp", fields: { YswsRow::ADDITIONAL_FIELD => "written by hand" } })
+      assert_equal :no_reviewer_line, with_ysws { YswsRecord.add_hour_justification!(@review) }
+
+      assert_not_requested :patch, record_url
+    end
+
     test "the unified record field renders as a link via the prefix" do
       record = YswsRecord.new({ "id" => "recExp",
                                 "fields" => { YswsRecord::UNIFIED_RECORD_FIELD => "recU1" } })

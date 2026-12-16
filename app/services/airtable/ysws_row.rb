@@ -19,6 +19,7 @@ module Airtable
     ALTERNATE_TRACKING_FIELD = "Justification - Alternate Tracking Method"
     DUPLICATE_FIELD = "Optional - Override Duplicate Justification"
     GITHUB_FIELD = "GitHub Username"
+    HOUR_JUSTIFICATION_LABEL = "Hour justification:"
 
     SUBMISSION_FIELDS = {
       "Code URL" => :repo_url,
@@ -93,6 +94,22 @@ module Airtable
     def technical_features
       text = (@reviewer_reasoning || review.technical_features).to_s.strip
       text.presence || "Nothing written by the reviewer."
+    end
+
+    # The justified event carries no round id: it is the reviewer's first one after this round's
+    # approval and before the next decision. Nothing is written when the approval can't be tied
+    # to this round.
+    def hour_justification_line
+      return nil unless approval&.details&.dig("hour_review_id") == review.id
+
+      later = project.events.where("id > ?", approval.id)
+      next_decision_id = later.where(kind: %i[approved rejected]).minimum(:id)
+      justified = later.where(kind: :justified, actor_id: approval.actor_id)
+                       .where.not("body LIKE ?", "#{ReviewReturn::CORRECTION_PREFIX}%")
+      justified = justified.where(id: ...next_decision_id) if next_decision_id
+      text = justified.reorder(:id).pick(:body).to_s.strip
+
+      "#{HOUR_JUSTIFICATION_LABEL} #{text}" if text.present?
     end
 
     private
@@ -218,7 +235,8 @@ module Airtable
     def ship_review
       block("SHIP REVIEW", [
         "Decided: #{stamp(approval&.created_at)}",
-        "Reviewer: #{named(reviewer_name, review.reviewer&.slack_id)}"
+        "Reviewer: #{named(reviewer_name, review.reviewer&.slack_id)}",
+        hour_justification_line
       ])
     end
 

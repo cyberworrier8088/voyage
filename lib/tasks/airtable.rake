@@ -59,6 +59,36 @@ namespace :airtable do
     puts "checked #{templates.length} email templates" if unknown.empty?
   end
 
+  desc "Add the reviewer's hour justification to YSWS rows exported without it (WRITE=1 to write)"
+  task backfill_hour_justifications: :environment do
+    abort "The YSWS base isn't configured." unless Airtable::YswsExport.configured?
+
+    write = ENV["WRITE"] == "1"
+    tally = Hash.new(0)
+
+    HourReview.exported.live.includes(:project).find_each do |review|
+      outcome =
+        if review.project.nil?
+          :project_deleted
+        else
+          begin
+            Airtable::YswsRecord.add_hour_justification!(review, dry_run: !write)
+          rescue Airtable::Client::RateLimited => e
+            sleep e.retry_after
+            retry
+          rescue Airtable::Client::Error => e
+            "error: #{e.message}"
+          end
+        end
+
+      tally[outcome.is_a?(Symbol) ? outcome : :error] += 1
+      puts "#{review.airtable_record_id} round #{review.id}: #{outcome}"
+      sleep AirtableSyncJob::PAUSE_BETWEEN_BATCHES
+    end
+
+    puts "#{write ? 'written' : 'dry run, nothing written'}: #{tally.to_a.map { |k, v| "#{k} #{v}" }.join(', ')}"
+  end
+
   desc "Push every shop order to the Transactions table again"
   task resync_orders: :environment do
     abort "Airtable is not configured." unless Airtable::Client.configured?

@@ -8,6 +8,8 @@ class ReviewReturn < ApplicationRecord
   has_one :project, through: :hour_review
 
   validates :reason, presence: true, length: { maximum: 2_000 }
+  CORRECTION_PREFIX = "Corrected after a return:"
+
   validates :corrected_justification, length: { maximum: 5_000 }, allow_blank: true
 
   scope :open, -> { where(resolved_at: nil) }
@@ -30,7 +32,7 @@ class ReviewReturn < ApplicationRecord
       hour_review.update_column(:technical_features, text)
       hour_review.project.events.create!(
         actor: by, kind: :justified, visibility: :internal,
-        body: "Corrected after a return: #{text}"
+        body: "#{CORRECTION_PREFIX} #{text}"
       )
     end
     true
