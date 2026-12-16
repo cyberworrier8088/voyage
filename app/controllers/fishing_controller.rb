@@ -13,6 +13,8 @@ class FishingController < ApplicationController
   MAX_TICKS = CAST_TTL.to_i * 60
   # Covers clock jitter between the browser's frames and the server's timestamps.
   SLACK_MS = 250
+  # A tab opened before the fish speed rule changed plays the old rule (100) until it reloads.
+  SPEED_RULES = [ FishingReel::SPEED_DIFFICULTY_MAX, 100.0 ].freeze
 
   throttle to: 30, within: 1.minute, only: :cast, by: -> { current_user.id }, with: -> { head :too_many_requests }
   throttle to: 30, within: 1.minute, only: :reel, name: "fishing-reel", by: -> { current_user.id },
@@ -57,9 +59,11 @@ class FishingController < ApplicationController
     return head :unprocessable_content unless max_ticks.positive?
 
     fish = Fish.find(cast["species"])
-    result = FishingReel.new(difficulty: cast.fetch("difficulty", fish.difficulty), motion: fish.motion, seed: cast["seed"])
-                        .play(toggles, max_ticks: max_ticks)
-    return head :unprocessable_content unless result.outcome == :caught
+    result = SPEED_RULES.lazy.map do |speed_difficulty_max|
+      FishingReel.new(difficulty: cast.fetch("difficulty", fish.difficulty), motion: fish.motion, seed: cast["seed"],
+                      speed_difficulty_max:).play(toggles, max_ticks: max_ticks)
+    end.find { |replay| replay.outcome == :caught }
+    return head :unprocessable_content unless result
 
     record = current_user.fish_catches.where(species: fish.key).maximum(:weight_grams)
     before = catch_counts

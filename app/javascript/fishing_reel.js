@@ -1,12 +1,15 @@
 // Stardew Valley's BobberBar rules: positions are in the game's 568-unit track and every constant is the
-// game's own at fishing level 0. app/models/fishing_reel.rb replays this tick for tick from the same seed
-// to decide the catch, so any change here must be made there too.
+// game's own at fishing level 0, except SPEED_DIFFICULTY_MAX. app/models/fishing_reel.rb replays this tick
+// for tick from the same seed to decide the catch, so any change here must be made there too.
 export const TRACK = 568
 export const BAR_HEIGHT = 136
 export const TICK = 1000 / 60
 const FISH_ROOM = 548
 const FISH_MAX = 532
 const SIZE_MS = 800
+// Stardew lets difficulty up to 100 shorten the fish's acceleration; past 50 the fish crosses the track
+// faster than the bar can follow.
+const SPEED_DIFFICULTY_MAX = 50
 const MOTIONS = { mixed: 0, dart: 1, smooth: 2, sinker: 3, floater: 4 }
 
 // xorshift32; the seed is a non-zero unsigned 32-bit integer.
@@ -46,7 +49,7 @@ export function stepReel(g, holding) {
   if (g.motion === 3) g.floaterSinker = Math.min(g.floaterSinker + 0.01, 1.5)
 
   if (Math.abs(g.fishPos - g.fishTarget) > 3 && g.fishTarget !== -1) {
-    g.fishAcceleration = (g.fishTarget - g.fishPos) / (between(10, 30) + (100 - Math.min(100, d)))
+    g.fishAcceleration = (g.fishTarget - g.fishPos) / (between(10, 30) + (100 - Math.min(SPEED_DIFFICULTY_MAX, d)))
     g.fishSpeed += (g.fishAcceleration - g.fishSpeed) / 5
   } else if (g.motion !== 2 && random() < d / 2000) {
     g.fishTarget = g.fishPos + (random() < 0.5 ? between(-100, -51) : between(50, 101))
