@@ -38,10 +38,12 @@ module Review
       end
       @projects = paginate(arranged(lists[@list], after_group: claimed_last))
       @reship_ids = reship_ids(@projects, @mine.to_a)
-      @returns_to_me = ReviewReturn.open.newest_first
-                                   .joins(:project)
-                                   .where(hour_reviews: { reviewer_id: current_user.id })
-                                   .includes(hour_review: { project: :user })
+      returns = ReviewReturn.open.newest_first.joins(:hour_review)
+                            .where(hour_reviews: { reviewer_id: current_user.id })
+                            .includes(hour_review: :project_including_deleted).to_a
+      deleted, kept = returns.partition { it.hour_review.project_including_deleted.deleted? }
+      @deleted_returns = deleted.size
+      @returns_to_me = params[:deleted].present? ? returns : kept
     end
 
     def show

@@ -10,6 +10,8 @@ class HourReview < ApplicationRecord
   ART_SHARE = Rational(3, 10)
 
   belongs_to :project
+  belongs_to :project_including_deleted, -> { including_deleted }, class_name: "Project",
+                                                                  foreign_key: :project_id, optional: true
   belongs_to :reviewer, class_name: "User", optional: true
   belongs_to :ship_snapshot, optional: true
   belongs_to :corrected_by, class_name: "User", optional: true

@@ -44,7 +44,7 @@ class DeletedProjectReferencesTest < ActionDispatch::IntegrationTest
     save_page("earnings_deleted_project")
   end
 
-  test "unified reviews leave out a round whose project was deleted" do
+  test "unified reviews list a round on a deleted project only with the deleted filter off" do
     review = approve_and_export
     revert_and_delete(review)
 
@@ -52,7 +52,18 @@ class DeletedProjectReferencesTest < ActionDispatch::IntegrationTest
     get review_unified_reviews_path(tab: "reverted")
     assert_response :success
     assert_no_match "Pantheon Timer", response.body
-    save_page("unified_reviews_deleted_project")
+    assert_select "a[href=?]", review_unified_reviews_path(tab: "reverted", deleted: 1), text: "Show deleted"
+
+    %w[list gallery].each do |view|
+      get review_unified_reviews_path(tab: "reverted", deleted: 1, view: view)
+      assert_response :success
+      assert_match "Pantheon Timer", response.body
+      assert_select "a[href=?]", review_unified_review_path(review), count: 0
+      assert_select "a[href=?]", review_unified_reviews_path(tab: "reverted"), text: "Hide deleted"
+      save_page("unified_reviews_deleted_project_#{view}")
+    end
+    get review_unified_reviews_path(tab: "not_exported", deleted: 1)
+    assert_response :success
 
     get review_unified_review_path(review)
     assert_response :not_found
@@ -60,7 +71,7 @@ class DeletedProjectReferencesTest < ActionDispatch::IntegrationTest
     assert_response :not_found
   end
 
-  test "an open return on a deleted project is not listed and can't be answered" do
+  test "an open return on a deleted project is listed only with the deleted filter off and can't be answered" do
     review = approve_and_export
     review_return = ReviewReturn.create!(hour_review: review, requested_by: @admin, reason: "Say what the demo showed.")
     revert_and_delete(review)
@@ -69,6 +80,13 @@ class DeletedProjectReferencesTest < ActionDispatch::IntegrationTest
     get review_root_path
     assert_response :success
     assert_no_match "Say what the demo showed.", response.body
+    assert_select "a[href=?]", review_root_path(deleted: 1), text: "Show 1 deleted"
+
+    get review_root_path(deleted: 1)
+    assert_response :success
+    assert_match "Say what the demo showed.", response.body
+    assert_select "a[href=?]", review_project_path(@project), count: 0
+    assert_select "a[href=?]", review_root_path, text: "Hide deleted"
     save_page("review_queue_return_deleted_project")
 
     patch review_return_path(review_return), params: { corrected_justification: "The demo ran a full timer." }
