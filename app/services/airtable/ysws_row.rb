@@ -152,7 +152,7 @@ module Airtable
     # A reship names every ship before it, with the round's admin page and the unified record the
     # earlier row was submitted as, so the duplicate check can be answered without a hunt.
     def duplicate_justification
-      return nil unless ship_events.size > 1
+      return nil unless reship?
 
       lines = ship_events[0...-1].each_with_index.map do |event, index|
         "Ship #{index + 1}: #{earlier_ship_reference(event, ship_events[index + 1])}"
@@ -204,6 +204,13 @@ module Airtable
                               .reorder(:created_at, :id).to_a
     end
 
+    # A ship that follows only rejected ships is the project's first row in the base. A reverted
+    # round still counts while its row or its unified record exists.
+    def reship?
+      earlier = project.hour_reviews.where("id < ?", review.id)
+      earlier.live.or(earlier.exported).or(earlier.where.not(unified_submitted_at: nil)).exists?
+    end
+
     def this_ship = ship_events.last
 
     def previous_ship = ship_events[-2]
@@ -213,7 +220,7 @@ module Airtable
     def submission
       block("SUBMISSION", [
         "Submitted: #{stamp(this_ship&.created_at || project.shipped_at)}",
-        "Reship: #{ship_events.size > 1 ? "yes (ship ##{ship_events.size})" : "no"}",
+        "Reship: #{reship? ? "yes (ship ##{ship_events.size})" : "no"}",
         previous_line,
         "Submitter: #{named(user.display_name, user.slack_id)}",
         last_name_line,
