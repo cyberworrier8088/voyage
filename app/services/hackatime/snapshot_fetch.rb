@@ -12,7 +12,8 @@ module Hackatime
 
     def initialize(snapshot)
       @snapshot = snapshot
-      @user = snapshot.project.user
+      # A deleted project can be restored still submitted, so its ship is fetched all the same.
+      @user = Project.including_deleted.find(snapshot.project_id).user
     end
 
     def call
