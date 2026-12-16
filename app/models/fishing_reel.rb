@@ -17,8 +17,9 @@ class FishingReel
 
   def self.new_seed = SecureRandom.random_number(1...(2**32))
 
-  def initialize(difficulty:, motion:, seed:)
+  def initialize(difficulty:, motion:, seed:, speed_difficulty_max: SPEED_DIFFICULTY_MAX)
     @d = difficulty.to_f
+    @speed_d = [ speed_difficulty_max.to_f, @d ].min
     @motion = MOTIONS.fetch(motion, 0)
     @state = seed & 0xFFFFFFFF
     @bar_pos = TRACK - BAR_HEIGHT
@@ -73,7 +74,7 @@ class FishingReel
     @floater_sinker = [ @floater_sinker + 0.01, 1.5 ].min if @motion == 3
 
     if (@fish_pos - @fish_target).abs > 3 && @fish_target != -1
-      acceleration = (@fish_target - @fish_pos) / (between(10, 30) + (100 - [ SPEED_DIFFICULTY_MAX, d ].min))
+      acceleration = (@fish_target - @fish_pos) / (between(10, 30) + (100 - @speed_d))
       @fish_speed += (acceleration - @fish_speed) / 5
     elsif @motion != 2 && random < d / 2000
       @fish_target = @fish_pos + (random < 0.5 ? between(-100, -51) : between(50, 101))
