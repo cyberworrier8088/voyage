@@ -165,6 +165,44 @@ class DevlogReviewTest < ActionDispatch::IntegrationTest
     assert_nil @devlog.review_note
   end
 
+  test "a Turbo request answers a devlog without a redirect" do
+    turbo = { "Accept" => "text/vnd.turbo-stream.html" }
+    second = create_devlog(@project)
+
+    patch review_project_devlog_path(@project, @devlog), params: { verdict: "reject" }, headers: turbo
+    assert_response :unprocessable_entity
+    assert_match "A reason is required for a devlog rejection.", response.body
+    assert_select "turbo-stream[target=?]", @devlog.event.anchor, count: 0
+    assert @devlog.reload.pending?
+
+    patch review_project_devlog_path(@project, @devlog), params: { verdict: "approve" }, headers: turbo
+    assert_response :success
+    assert @devlog.reload.approved?
+    assert_select "turbo-stream[action=replace][target=?]", @devlog.event.anchor
+    assert_select "turbo-stream[target=?]", second.event.anchor, count: 0
+    assert_select("turbo-stream[action=update][target=?] template", "timeline-pending-devlogs") { assert_select "a", text: /1 devlog waiting/ }
+    assert_select("turbo-stream[action=update][target=?] template", "review-devlog-wait") { assert_select "p", text: /1 update waiting/ }
+    assert_select "turbo-stream[action=replace][target=?] template", "review-devlog-coins" do
+      assert_select "#review-devlog-coins", text: @project.unpaid_devlog_coins.to_s
+    end
+    assert_match undo_review_project_devlog_path(@project, @devlog), response.body
+
+    patch review_project_devlog_path(@project, second), params: { verdict: "approve" }, headers: turbo
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/review_devlog_turbo_stream.html"), response.body)
+    assert_select "turbo-stream[action=replace][target=?]", @devlog.event.anchor
+    assert_select "turbo-stream[action=replace][target=?]", second.event.anchor
+    assert_no_match undo_review_project_devlog_path(@project, @devlog), response.body
+    assert_match undo_review_project_devlog_path(@project, second), response.body
+    assert_select("turbo-stream[action=update][target=?] template", "review-devlog-wait") { assert_select "p", count: 0 }
+
+    delete undo_review_project_devlog_path(@project, second), headers: turbo
+    assert_response :success
+    assert second.reload.pending?
+    assert_match review_project_devlog_path(@project, second), response.body
+    assert_match undo_review_project_devlog_path(@project, @devlog), response.body
+  end
+
   test "only the last answer can be undone" do
     second = create_devlog(@project)
     [ @devlog, second ].each do |devlog|

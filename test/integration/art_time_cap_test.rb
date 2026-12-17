@@ -70,6 +70,33 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
                  Airtable::YswsRow.new(review).fields[Airtable::YswsRow::DEFLATION_FIELD])
   end
 
+  test "a Turbo request tags a timelapse without a redirect and updates the hours" do
+    turbo = { "Accept" => "text/vnd.turbo-stream.html" }
+    stub_lapse_project_timelapses([ lapse_row("tl-art", "Drawing the tiles", duration: 6 * 3600),
+                                    lapse_row("tl-hw", "Soldering", duration: 3600) ])
+    sign_in_as @reviewer
+
+    post review_project_lapse_classifications_path(@project), params: { lapse_id: "tl-hw", kind: "hardware", list: "flagged" },
+                                                              headers: turbo
+    assert_response :success
+    assert_select "turbo-stream[action=replace][target=?] template", "lapse_tags_tl-hw" do
+      assert_select "button[aria-pressed=true]", text: "Hardware"
+      assert_select "input[name=list][value=flagged]"
+    end
+    assert_select("turbo-stream[action=update][target=?] template", "review-lapses-untagged") { assert_select "p", text: /Tag 1 timelapse/ }
+    assert_select "turbo-stream[action=replace][target=?]", "review-summary"
+    assert_select "turbo-stream[target=review-form]", count: 0
+
+    post review_project_lapse_classifications_path(@project), params: { lapse_id: "tl-art", kind: "art" }, headers: turbo
+    save_artifact("review_lapse_tag_turbo_stream")
+    assert_response :success
+    assert_select("turbo-stream[action=update][target=?] template", "review-lapses-untagged") { assert_select "p", count: 0 }
+    assert_select("turbo-stream[action=replace][target=?] template", "review-summary") { assert_select "dd", text: /1\.7h counted, 30% cap/ }
+    assert_select "turbo-stream[action=update][target=?] template", "review-form" do
+      assert_select "[data-review-form-default-hours-value=?]", "5.7"
+    end
+  end
+
   test "hardware timelapses and art under the cap count in full" do
     stub_lapse_project_timelapses([ lapse_row("tl-hw", "Soldering", duration: 5 * 3600),
                                     lapse_row("tl-sketch", "Sketch", duration: 3600) ])

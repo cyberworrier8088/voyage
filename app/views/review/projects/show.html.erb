@@ -60,7 +60,7 @@
 
       <div role="tabpanel" data-pane="lapses" id="pane-panel-lapses" aria-labelledby="pane-tab-lapses"
            data-tabs-target="panel" <%= "hidden" unless pane == "lapses" %>>
-        <%= turbo_frame_tag "review_lapses", src: review_project_lapses_path(@project), loading: "lazy",
+        <%= turbo_frame_tag "review_lapses", src: review_project_lapses_path(@project, review_queue_params), loading: "lazy",
               aria: { live: "polite" } do %>
           <p class="text-sm text-ink-500">Looking on Lapse…</p>
         <% end %>
@@ -105,9 +105,7 @@
     <% elsif @project.claimed_by_id == current_user.id && @project.claimed_until&.future? %>
       <p class="mb-3 text-xs text-ink-500">Yours for <%= @project.claim_time_left %>.</p>
     <% end %>
-    <% if (waiting = devlog_wait(@project)) %>
-      <p class="mb-3 text-sm font-semibold text-ink-700"><%= waiting %></p>
-    <% end %>
+    <div id="review-devlog-wait"><%= render "review/projects/devlog_wait", project: @project %></div>
 
     <% unless @project.decidable_by?(current_user) || @project.claimed_by_other?(current_user) %>
       <p class="mb-3 text-sm font-semibold text-ink-700">
@@ -124,7 +122,9 @@
       </p>
     <% end %>
 
-    <%= render "review/projects/review_form", project: @project, decision: @decision,
-          active_kind: @active_kind %>
+    <div id="review-form">
+      <%= render "review/projects/review_form", project: @project, decision: @decision,
+            active_kind: @active_kind %>
+    </div>
   <% end %>
 </div>

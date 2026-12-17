@@ -1,0 +1,10 @@
+<%= turbo_stream.replace "lapse_tags_#{@timelapse.id}", partial: "review/lapses/tags",
+      locals: { project: @project, timelapse: @timelapse, classification: @classification,
+                window: @project.current_ship_snapshot&.window } %>
+<%= turbo_stream.update "review-lapses-untagged", partial: "review/lapses/untagged", locals: { count: @untagged } %>
+<%= turbo_stream.replace "review-summary", partial: "review/projects/summary",
+      locals: { project: @project, review: @decision.hour_review } %>
+<% if @hours_changed %>
+  <%= turbo_stream.update "review-form", partial: "review/projects/review_form",
+        locals: { project: @project, decision: @decision, active_kind: "approve" } %>
+<% end %>
