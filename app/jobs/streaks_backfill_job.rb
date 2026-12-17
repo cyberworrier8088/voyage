@@ -6,7 +6,12 @@ class StreaksBackfillJob < ApplicationJob
 
   discard_on ActiveRecord::RecordNotFound
 
-  def perform(user_id)
-    Streaks::Backfill.call(User.find(user_id))
+  REFETCH_DAYS = 7
+
+  # `refetch` rewrites the stored days of the last week: a newly linked project adds time to days Backfill skips.
+  def perform(user_id, refetch: false)
+    user = User.find(user_id)
+    Streaks::Refetch.call(user, days: REFETCH_DAYS) if refetch
+    Streaks::Backfill.call(user)
   end
 end

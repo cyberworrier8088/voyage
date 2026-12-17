@@ -109,8 +109,9 @@ class ProjectsController < ApplicationController
   end
 
   def update
+    linked_before = @project.hackatime_links.map(&:hackatime_project_name)
     if @project.update(project_params)
-      refresh_hackatime_after_save
+      refresh_hackatime_after_save(linked_before: linked_before)
       redirect_to @project, notice: "#{@project.title.truncate(60)} was updated."
     else
       flash.now[:alert] = errors_without_a_field(@project)
@@ -203,11 +204,12 @@ class ProjectsController < ApplicationController
   end
 
   # A member with no linked project has no activity days, so a new link needs the earlier days fetched.
-  def refresh_hackatime_after_save
+  def refresh_hackatime_after_save(linked_before: [])
     return unless current_user.hackatime_connected?
 
     HackatimeRefreshJob.perform_later(@project.id)
-    StreaksBackfillJob.perform_later(current_user.id)
+    added = @project.hackatime_links.map(&:hackatime_project_name) - linked_before
+    StreaksBackfillJob.perform_later(current_user.id, refetch: added.any?)
   end
 
   # HackatimeRefreshJob needs a live token, so a ship without one would carry stale hours.

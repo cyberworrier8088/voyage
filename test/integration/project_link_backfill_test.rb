@@ -28,6 +28,45 @@ class ProjectLinkBackfillTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "linking a second Hackatime project refetches days that are already stored" do
+    travel_to Time.utc(2026, 12, 16, 12) do
+      user = connected_user(hackatime_start_on: Date.new(2026, 12, 9))
+      create_project(user: user, hackatime_names: %w[alpha])
+      project = create_project(user: user, hackatime_names: [])
+      monday = Quests::Weekly.week_of(user.today)
+      ActivityDay.record!(user: user, on: monday, seconds: 1.hour.to_i)
+      stub_hackatime_projects([ { name: "alpha", total_seconds: 3600 }, { name: "boat", total_seconds: 3600 } ])
+      stub_hackatime_ai_seconds(2.hours.to_i, account: user.hackatime_user_id)
+      sign_in_as(user)
+
+      perform_enqueued_jobs(only: StreaksBackfillJob) do
+        patch project_path(project), params: { project: { hackatime_project_names: [ "boat" ] } }
+      end
+
+      assert_equal 2.hours.to_i, user.activity_days.find_by(on: monday).seconds
+      File.write(Rails.root.join("tmp/screenshots/project_link_refetch_days.json"),
+                 user.activity_days.order(:on).pluck(:on, :seconds).to_json)
+    end
+  end
+
+  test "saving a project without a new link leaves stored days alone" do
+    travel_to Time.utc(2026, 12, 16, 12) do
+      user = connected_user(hackatime_start_on: Date.new(2026, 12, 9))
+      project = create_project(user: user, hackatime_names: %w[alpha])
+      monday = Quests::Weekly.week_of(user.today)
+      ActivityDay.record!(user: user, on: monday, seconds: 3.hours.to_i)
+      stub_hackatime_ai_seconds(1.hour.to_i, account: user.hackatime_user_id)
+      sign_in_as(user)
+
+      perform_enqueued_jobs(only: StreaksBackfillJob) do
+        patch project_path(project), params: { project: { title: "A Boat", hackatime_project_names: [ "alpha" ] } }
+      end
+      assert_redirected_to project_path(project)
+
+      assert_equal 3.hours.to_i, user.activity_days.find_by(on: monday).seconds
+    end
+  end
+
   test "saving a project without Hackatime connected doesn't queue a streak fetch" do
     user = create_user
     project = create_project(user: user, hackatime_names: [])
