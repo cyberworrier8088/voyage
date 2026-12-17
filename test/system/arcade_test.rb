@@ -193,7 +193,38 @@ class ArcadeSystemTest < ApplicationSystemTestCase
     assert_includes page.evaluate_script("window.arcadeCalls.map(([call]) => call)"), "pause"
   end
 
+  # Ways it could fail: Play or the size tabs are cut off by the panel in a short window, the intro needs
+  # scrolling, the demo shrinks to nothing, or the wider panel leaves the window.
+  test "every game's intro fits the panel without scrolling at 1440x900, 1366x650 and 1024x640" do
+    visit "/home"
+    [ [ 1440, 900 ], [ 1366, 650 ], [ 1024, 640 ] ].each do |width, height|
+      resize_viewport(width, height)
+      visit "/map/arcade"
+      assert_framed WorldMap::ARCADE_FRAME
+      Arcade::GAMES.each_key do |game|
+        find(".arcade__tile[data-game=#{game}]").click
+        assert_selector ".arcade__game[data-game=#{game}] [data-arcade-target=start]", visible: :visible
+        assert_intro_in_panel(game, width)
+        screenshot "arcade/intro-#{game}-#{width}x#{height}"
+        click_on "Games"
+        assert_selector ".arcade__tile", count: 4
+      end
+    end
+  end
+
   private
+
+  def assert_intro_in_panel(game, width)
+    section = ".arcade__game[data-game=#{game}]"
+    card = rect(".map-panel[data-region=arcade] .map-panel__card")
+    play = rect("#{section} [data-arcade-target=start]")
+    demo = rect("#{section} .arcade-demo__screen")
+    assert card["left"] >= 0 && card["right"] <= width, "the panel stays inside the window"
+    assert play["bottom"] <= card["bottom"] && play["right"] <= card["right"], "#{game}: Play is inside the panel"
+    assert_operator demo["height"], :>=, 150, "#{game}: the demo keeps a readable height"
+    overflow = page.evaluate_script("(() => { const intro = document.querySelector(#{"#{section} .arcade__intro".to_json}); return intro.scrollHeight - intro.clientHeight })()")
+    assert_operator overflow, :<=, 1, "#{game}: the intro needs no scrolling"
+  end
 
   def resize_viewport(width, height)
     chrome = page.evaluate_script("[window.outerWidth - window.innerWidth, window.outerHeight - window.innerHeight]")
