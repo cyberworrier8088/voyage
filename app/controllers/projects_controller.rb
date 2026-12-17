@@ -209,7 +209,7 @@ class ProjectsController < ApplicationController
 
     HackatimeRefreshJob.perform_later(@project.id)
     added = @project.hackatime_links.map(&:hackatime_project_name) - linked_before
-    StreaksBackfillJob.perform_later(current_user.id, refetch: added.any?)
+    StreaksBackfillJob.perform_later(current_user.id, recheck: added.any?)
   end
 
   # HackatimeRefreshJob needs a live token, so a ship without one would carry stale hours.

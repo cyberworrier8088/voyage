@@ -25,9 +25,11 @@ module Streaks
       total
     end
 
-    def initialize(user, limit: DEFAULT_LIMIT)
+    # `recheck_days` fetches that many recent days again even when stored: a newly linked project adds time to them.
+    def initialize(user, limit: DEFAULT_LIMIT, recheck_days: 0)
       @user = user
       @limit = limit
+      @recheck_days = recheck_days
     end
 
     def call
@@ -53,6 +55,7 @@ module Streaks
       return 0 if project_names.empty? || @user.hackatime_user_id.blank?
 
       known = @user.activity_days.pluck(:on).to_set
+      known.subtract((@user.today - @recheck_days + 1)..@user.today)
       fetched = 0
       yesterday = @user.today - 1
       # Yesterday recorded while it was still today holds only part of the day.

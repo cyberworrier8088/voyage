@@ -49,6 +49,27 @@ class ProjectLinkBackfillTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "linking a project never lowers a stored day, and a frozen day that now reaches the threshold counts as tracked" do
+    travel_to Time.utc(2026, 12, 16, 12) do
+      user = connected_user(hackatime_start_on: Date.new(2026, 12, 9))
+      project = create_project(user: user, hackatime_names: [])
+      monday = Quests::Weekly.week_of(user.today)
+      ActivityDay.record!(user: user, on: monday, seconds: 3.hours.to_i)
+      ActivityDay.record!(user: user, on: monday + 1, source: :frozen)
+      stub_hackatime_projects([ { name: "boat", total_seconds: 3600 } ])
+      stub_hackatime_ai_seconds(2.hours.to_i, account: user.hackatime_user_id)
+      sign_in_as(user)
+
+      perform_enqueued_jobs(only: StreaksBackfillJob) do
+        patch project_path(project), params: { project: { hackatime_project_names: [ "boat" ] } }
+      end
+
+      assert_equal 3.hours.to_i, user.activity_days.find_by(on: monday).seconds
+      tuesday = user.activity_days.find_by(on: monday + 1)
+      assert_equal [ 2.hours.to_i, "tracked" ], [ tuesday.seconds, tuesday.source ]
+    end
+  end
+
   test "saving a project without a new link leaves stored days alone" do
     travel_to Time.utc(2026, 12, 16, 12) do
       user = connected_user(hackatime_start_on: Date.new(2026, 12, 9))
