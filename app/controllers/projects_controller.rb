@@ -80,7 +80,7 @@ class ProjectsController < ApplicationController
     end
 
     if @project.save
-      HackatimeRefreshJob.perform_later(@project.id) if current_user.hackatime_connected?
+      refresh_hackatime_after_save
       if tutorial
         redirect_to @project, notice: "Saved. Press Ship to finish the tutorial."
       elsif first
@@ -110,7 +110,7 @@ class ProjectsController < ApplicationController
 
   def update
     if @project.update(project_params)
-      HackatimeRefreshJob.perform_later(@project.id) if current_user.hackatime_connected?
+      refresh_hackatime_after_save
       redirect_to @project, notice: "#{@project.title.truncate(60)} was updated."
     else
       flash.now[:alert] = errors_without_a_field(@project)
@@ -200,6 +200,14 @@ class ProjectsController < ApplicationController
       tags["elsewhere_programs"] = [ programs, tags["elsewhere_programs"].to_s.strip ].compact_blank.uniq.join(", ")
     end
     tags
+  end
+
+  # A member with no linked project has no activity days, so a new link needs the earlier days fetched.
+  def refresh_hackatime_after_save
+    return unless current_user.hackatime_connected?
+
+    HackatimeRefreshJob.perform_later(@project.id)
+    StreaksBackfillJob.perform_later(current_user.id)
   end
 
   # HackatimeRefreshJob needs a live token, so a ship without one would carry stale hours.
