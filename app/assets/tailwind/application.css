@@ -11560,6 +11560,21 @@
       grid-column: 1 / -1;
       align-self: stretch;
       min-height: 0;
+      overflow-y: auto;
+    }
+  }
+  @media (min-width: 64rem) and (max-height: 52rem) {
+    .arcade__intro {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: repeat(4, auto) minmax(0, 1fr);
+      column-gap: 1rem;
+    }
+    .arcade__intro > .arcade-demo {
+      grid-row: 1 / -1;
+    }
+    .arcade__intro > :not(.arcade-demo) {
+      grid-column: 2;
+      align-self: start;
     }
   }
   .arcade__intro[hidden] {
@@ -11897,6 +11912,11 @@
       flex: 1 1 auto;
       height: auto;
       min-height: 0;
+    }
+  }
+  @media (min-width: 64rem) and (max-height: 52rem) {
+    .overview .map-panel.is-playing {
+      width: min(52rem, calc(100vw - 3rem));
     }
   }
   .arcade-board {
