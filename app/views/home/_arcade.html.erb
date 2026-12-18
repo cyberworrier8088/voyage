@@ -3,7 +3,6 @@
 <%= render layout: "map/panel", locals: { region: "arcade", title: "Fairgrounds",
       root: { data: { arcade_target: "panel" } }, scroll: { class: "arcade-panel" } } do %>
   <div class="arcade__list" data-arcade-target="list">
-    <%= image_tag "fairgrounds-keeper.webp", alt: "", class: "arcade__keeper", width: 469, height: 494 %>
     <div class="arcade__well">
       <% Arcade::GAMES.each do |key, game| %>
         <% variants = game[:variants].presence || [ nil ] %>
@@ -16,6 +15,7 @@
         </button>
       <% end %>
     </div>
+    <%= image_tag "fairgrounds-keeper.webp", alt: "", class: "arcade__keeper", width: 600, height: 632 %>
   </div>
 
   <% Arcade::GAMES.each do |key, game| %>
