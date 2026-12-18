@@ -2718,6 +2718,14 @@
     width: 16rem;
   }
 
+  .hint--reset .hint__bubble {
+    top: calc(100% + 0.25rem);
+    bottom: auto;
+    width: max-content;
+    font-family: var(--font-sans);
+    white-space: nowrap;
+  }
+
   .hint--below .hint__bubble {
     top: calc(100% + 0.25rem);
     bottom: auto;
@@ -11616,6 +11624,25 @@
   }
   .map-panel.is-playing .map-panel__head {
     display: none;
+  }
+  .arcade__keeper {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    .overview .map-panel[data-region="arcade"]:not(.is-playing) {
+      width: min(44rem, calc(100vw - 3rem));
+    }
+    .arcade__list:not([hidden]) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 0.75rem;
+    }
+    .arcade__keeper {
+      display: block;
+      width: auto;
+      height: 19rem;
+    }
   }
   .arcade__well {
     display: grid;
