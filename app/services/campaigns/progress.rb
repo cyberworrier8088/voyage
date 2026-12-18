@@ -3,6 +3,7 @@
 module Campaigns
   module Progress
     # `approved_seconds:` is this review round's approved time, checked against a ship step's min_hours.
+    # `kind:` is a list when one event can count for several kinds of step.
     # A ship approved before the member reached the step never counts toward it (`approved_at:`).
     def self.record!(user:, kind:, subject:, approved_seconds: nil, approved_at: nil)
       return unless user.can_earn?
@@ -15,8 +16,9 @@ module Campaigns
 
       enrollment.with_lock do
         step = enrollment.current_step
-        break unless step && step.kind == kind.to_s
+        break unless step && Array(kind).map(&:to_s).include?(step.kind)
         break if step.ship_project? && !step.counts_ship?(approved_seconds)
+        break if step.arcade? && !step.counts_run?(subject)
         break if step.ship_project? && approved_at && approved_at < enrollment.step_opened_at(step)
 
         if step.circuit_streak?

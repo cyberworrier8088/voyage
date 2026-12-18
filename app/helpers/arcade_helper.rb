@@ -22,7 +22,26 @@ module ArcadeHelper
                        "Reach the target score before your moves run out." }
   }.freeze
 
+  ARCADE_TARGET_LABELS = { "lights" => "Max taps", "tide" => "Bubbles cleared", "crates" => "Rows cleared",
+                           "market" => "Points" }.freeze
+  ARCADE_TARGET_UNITS = { "lights" => "tap", "tide" => "bubble", "crates" => "row", "market" => "point" }.freeze
+
   def arcade_tile(game) = ARCADE_TILES.fetch(game)
+
+  # The game, board size and target of a Fairgrounds campaign step, such as "Tide Pop, 40+ bubbles".
+  # Nil for a step that takes any game.
+  def arcade_step_detail(step)
+    return unless step.arcade_game
+
+    game = arcade_tile(step.arcade_game)[:name]
+    game = "#{game} (#{step.arcade_variant})" if step.arcade_variant
+    return game unless step.reach_arcade_target?
+
+    units = ARCADE_TARGET_UNITS.fetch(step.arcade_game).pluralize(step.arcade_target)
+    count = number_with_delimiter(step.arcade_target)
+    lower = Arcade.game(step.arcade_game)[:better] == :lower
+    "#{game}, #{lower ? "#{count} #{units} max" : "#{count}+ #{units}"}"
+  end
 
   def arcade_score(game, score)
     [ number_with_delimiter(score), arcade_tile(game)[:unit]&.pluralize(score) ].compact.join(" ")

@@ -35,7 +35,7 @@ module Arcade
       game if moves.all? { |angle| angle.is_a?(Integer) && angle.between?(MIN_ANGLE, MAX_ANGLE) && !game.over? && game.shoot(angle) }
     end
 
-    def self.finish(game, _moves) = game.over? ? [ game.score, game.over == :won ] : nil
+    def self.finish(game, _moves) = game.over? ? [ game.score, game.over == :won, nil, game.removed ] : nil
 
     attr_reader :grid, :score, :removed, :shots, :drops, :over, :current, :following
 

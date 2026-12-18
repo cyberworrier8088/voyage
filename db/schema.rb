@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_113020) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_012000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -109,6 +109,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_113020) do
     t.integer "duration_ms", null: false
     t.datetime "created_at", null: false
     t.string "outcome"
+    t.integer "cleared"
     t.index ["run_id"], name: "index_arcade_runs_on_run_id", unique: true
     t.index ["user_id", "game", "score"], name: "index_arcade_runs_on_user_id_and_game_and_score"
   end
@@ -197,6 +198,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_113020) do
     t.bigint "prize_item_id"
     t.integer "requirement", default: 1, null: false
     t.datetime "updated_at", null: false
+    t.string "arcade_game"
+    t.string "arcade_variant"
+    t.integer "arcade_target"
     t.index ["campaign_id", "position"], name: "index_campaign_steps_on_campaign_id_and_position"
     t.index ["campaign_id"], name: "index_campaign_steps_on_campaign_id"
     t.index ["campaign_path_id"], name: "index_campaign_steps_on_campaign_path_id"

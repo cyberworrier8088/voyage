@@ -117,6 +117,23 @@ class CampaignPanelSystemTest < ApplicationSystemTestCase
     end
   end
 
+  test "a Fairgrounds step shows its game and target and links to the Fairgrounds" do
+    Flipper.enable(:fairgrounds)
+    @campaign.steps.find_by!(position: 3).update!(kind: :reach_arcade_target, descriptor: "Pop the tide",
+                                                  arcade_game: "tide", arcade_target: 40)
+    sign_in_as @user
+    visit "/map/1"
+
+    within(".map-panel__card .campaign-scene__card", text: "Pop the tide") do
+      assert_text "Tide Pop, 40+ bubbles"
+      assert_no_text "Reach a target"
+      assert_link "Open Fairgrounds", href: "/map/arcade"
+    end
+    screenshot "campaign_panel_arcade_step"
+  ensure
+    Flipper.disable(:fairgrounds)
+  end
+
   test "the route numbers the longest path, and the cards show who else is on a step or at the fork" do
     page.driver.browser.manage.window.resize_to(1280, 800)
     2.times { |n| CampaignEnrollment.start!(user: create_user(username: "crowd#{n}"), campaign: @campaign) }

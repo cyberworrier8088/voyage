@@ -7,7 +7,8 @@ class CampaignTrailComponent < Ui::BaseComponent
                  "comment_on_project" => :bottle, "follow_user" => :spyglass, "follow_project" => :compass,
                  "mutual_follow" => :arrow_path, "leave_guestbook_sticker" => :star, "find_rainbow_pot" => :sun,
                  "circuit_streak" => :circuit, "like_devlog" => :heart, "save_shop_item" => :shopping_bag,
-                 "catch_fish" => :map_pin }.freeze
+                 "catch_fish" => :map_pin, "play_arcade_game" => :ticket, "beat_arcade_game" => :trophy,
+                 "reach_arcade_target" => :flag }.freeze
 
   CROWD_SHOWN = 3
 

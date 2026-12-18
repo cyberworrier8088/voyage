@@ -24,7 +24,10 @@ class CampaignPanelComponent < Ui::BaseComponent
     "circuit_streak" => [ "Open circuit", :circuit_path ],
     "like_devlog" => [ "Open feed", :feed_path ],
     "save_shop_item" => [ "Open shop", :shop_path ],
-    "catch_fish" => [ "Open map", :overview_path ]
+    "catch_fish" => [ "Open map", :overview_path ],
+    "play_arcade_game" => [ "Open Fairgrounds", :map_region_path, "arcade" ],
+    "beat_arcade_game" => [ "Open Fairgrounds", :map_region_path, "arcade" ],
+    "reach_arcade_target" => [ "Open Fairgrounds", :map_region_path, "arcade" ]
   }.freeze
 
   FINISH_STATUS = { ahead: "Finish to earn", held: "Awaiting fraud check", review: "Reward on hold",
@@ -280,7 +283,8 @@ class CampaignPanelComponent < Ui::BaseComponent
     end
     size = "#{step.min_members}+ people" if step.circuit_streak?
     size = "#{step.min_hours}h+ each" if step.min_hours
-    hint = kind_hint(step) unless state == :current && counted?(step)
+    size = helpers.arcade_step_detail(step) if step.arcade?
+    hint = kind_hint(step) unless (state == :current && counted?(step)) || step.reach_arcade_target?
     [ hint, size, count ].compact.join(", ")
   end
 
@@ -298,8 +302,8 @@ class CampaignPanelComponent < Ui::BaseComponent
     return profile_action if step.comment_on_profile? && profile_action
     return [ "New project", helpers.new_project_path ] if step.kind.in?(PROJECT_STEPS) && needs_first_project?
 
-    label, route = ACTIONS[step.kind]
-    [ label, helpers.public_send(route) ] if label
+    label, route, *args = ACTIONS[step.kind]
+    [ label, helpers.public_send(route, *args) ] if label
   end
 
   # The step only counts a comment on someone else's profile, and the feed has no profile comments.

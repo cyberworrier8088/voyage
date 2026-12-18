@@ -39,7 +39,8 @@ class ArcadeController < ApplicationController
       finished = @play.finish!(params[:moves])
       saved = current_user.arcade_runs.create!(
         run_id: @play.run_id, game: @play.game, variant: @play.variant, score: finished.score,
-        moves: finished.moves, won: finished.won, outcome: finished.outcome, duration_ms: finished.duration_ms
+        moves: finished.moves, won: finished.won, outcome: finished.outcome, cleared: finished.cleared,
+        duration_ms: finished.duration_ms
       )
       [ saved, finished.shells && silver_shells? ? ShellEntry.reward!(saved, finished.shells) : nil ]
     end
