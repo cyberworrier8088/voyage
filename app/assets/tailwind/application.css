@@ -2718,6 +2718,14 @@
     width: 16rem;
   }
 
+  .hint--reset .hint__bubble {
+    top: calc(100% + 0.25rem);
+    bottom: auto;
+    width: max-content;
+    font-family: var(--font-sans);
+    white-space: nowrap;
+  }
+
   .hint--below .hint__bubble {
     top: calc(100% + 0.25rem);
     bottom: auto;
