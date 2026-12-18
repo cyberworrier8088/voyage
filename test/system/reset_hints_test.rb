@@ -22,6 +22,12 @@ class ResetHintsTest < ApplicationSystemTestCase
     find("#home-book-page-weekly .quests__head .hint__button").hover
     assert_selector "#home-book-page-weekly #hint-weekly-reset", text: /#{TIME_LEFT} \(UTC-[78]\)/, visible: :visible
     screenshot "reset-hint-weekly"
+
+    page.execute_script(<<~JS)
+      document.querySelector("#home-book-page-weekly #hint-weekly-reset time")
+        .setAttribute("data-countdown-at-value", new Date(Date.now() + 90 * 60_000 - 5_000).toISOString())
+    JS
+    assert_selector "#home-book-page-weekly #hint-weekly-reset", text: "Resets in 1h 30m", visible: :visible
   end
 
   test "the circuit hint shows the time left in UTC" do

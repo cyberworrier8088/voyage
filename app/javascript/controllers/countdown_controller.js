@@ -5,12 +5,15 @@ export default class extends Controller {
   static values = { at: String }
 
   connect() {
-    this.render()
     this.timer = setInterval(() => this.render(), 30_000)
   }
 
   disconnect() {
     clearInterval(this.timer)
+  }
+
+  atValueChanged() {
+    this.render()
   }
 
   render() {
