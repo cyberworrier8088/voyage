@@ -1,6 +1,6 @@
 <div class="quests">
   <div class="quests__head">
-    <h2 class="quests__title">Weekly quests</h2>
+    <h2 class="quests__title">Weekly quests <%= reset_hint %></h2>
     <span class="quests__count"><%= tasks.count(&:complete?) %> / <%= tasks.length %></span>
   </div>
 

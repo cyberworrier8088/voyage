@@ -33,6 +33,8 @@ module Quests
 
     def self.week_of(on) = on.to_date.beginning_of_week(:monday)
 
+    def self.resets_at(user, on: user.today) = (week_of(on) + 7).in_time_zone(user.time_zone_or_default)
+
     def self.board(user, on: user.today)
       monday = week_of(on)
       days = monday..(monday + 6)
