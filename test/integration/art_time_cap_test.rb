@@ -188,6 +188,26 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
     assert_select "dd", text: /Lapse account isn't connected, or the connection expired/
   end
 
+  test "many short tagged timelapses don't raise the unaccounted warning for Hackatime's two minutes per gap" do
+    durations = [ 357, 1510, 705, 610, 2214, 196, 640, 1852, 407 ]
+    record_ship_hours(@project, seconds: 10 * 3600, lapse_seconds: 9816)
+    @project.current_ship_snapshot.update!(window_start_at: 3.days.ago)
+    durations.each_with_index do |duration, i|
+      LapseClassification.create!(project: @project, lapse_id: "tl-#{i}", kind: :art, duration_seconds: duration,
+                                  recorded_at: 1.day.ago + i.minutes)
+    end
+    sign_in_as @reviewer
+
+    get review_project_path(@project)
+    save_artifact("review_lapse_warnings_many_short")
+    assert_select "dd", text: /Hackatime counted/, count: 0
+
+    record_ship_hours(@project, seconds: 10 * 3600, lapse_seconds: 9816 + 1800)
+    @project.current_ship_snapshot.update!(window_start_at: 3.days.ago)
+    get review_project_path(@project)
+    assert_select "dd", text: /Hackatime counted 3.2h of timelapse time, but the tagged timelapses only add up to 2.4h/
+  end
+
   test "a staff correction after retagging an art timelapse as hardware can raise the hours past the old cap" do
     record_ship_hours(@project, seconds: 10 * 3600, lapse_seconds: 6 * 3600)
     @project.current_ship_snapshot.update!(window_start_at: 3.days.ago)
