@@ -94,6 +94,20 @@ class ArcadeLightsTest < ActionDispatch::IntegrationTest
     assert_empty @player.arcade_runs
   end
 
+  test "a board finished faster than its taps can be made is refused" do
+    taps = FIXTURE["moves"]
+    quick = (taps.size * Arcade::Lights::MIN_MOVE_MS - 100) / 1000.0
+    run_id = play_arcade("lights", [], seed: FIXTURE["seed"], variant: FIXTURE["variant"], played: quick.seconds)
+    finish_arcade(run_id, taps, score: taps.size, won: true)
+    assert_response :unprocessable_content
+    assert_empty @player.arcade_runs
+
+    travel 1.second
+    finish_arcade(run_id, taps, score: taps.size, won: true)
+    assert_response :success
+    File.write(BODIES.join("lights-finish-after-wait.json"), response.body)
+  end
+
   private
 
   def start_run = play_arcade("lights", [], seed: FIXTURE["seed"], variant: FIXTURE["variant"], played: 1.minute)

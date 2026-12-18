@@ -53,6 +53,9 @@ module ArcadeLightsSteps
     assert_selector ".arcade-lights .lights__lantern", minimum: 24
   end
 
+  # The server refuses a board finished faster than Arcade::Lights::MIN_MOVE_MS a tap.
+  def wait_out(taps) = sleep(taps * Arcade::Lights::MIN_MOVE_MS / 1000.0)
+
   def lantern(row, col)
     find(".lights__lantern[data-row='#{row}'][data-col='#{col}']")
   end
@@ -107,6 +110,7 @@ class ArcadeLightsSystemTest < ApplicationSystemTestCase
 
     lantern(3, 0).click
     assert_equal 5, outlined.size, "the outline stays after a click"
+    wait_out(7)
     FIXTURE["moves"].drop(2).each { |row, col| lantern(row, col).click }
     assert_selector ".lights__result", text: "Lit in 7 taps."
     assert_no_selector ".lights__lantern:not(.is-lit)"
@@ -144,6 +148,7 @@ class ArcadeLightsSystemTest < ApplicationSystemTestCase
     assert_equal %w[1 0], all(".arcade__outcomes [data-outcome]").map(&:text)
     click_on "Play"
 
+    wait_out(5)
     FIXTURE["dark_moves"].each { |row, col| lantern(row, col).click }
     assert_selector ".lights__result", text: "Dark in 5 taps."
     assert_no_selector ".lights__lantern.is-lit"

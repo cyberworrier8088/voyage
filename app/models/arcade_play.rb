@@ -75,7 +75,8 @@ class ArcadePlay < ApplicationRecord
       raise Conflict if finished_at
       raise Refused if expired? || !submitted.is_a?(Array) || submitted.size > MAX_MOVES
       raise Refused if spec[:steps] && submitted != moves
-      raise Refused if submitted.size * spec[:min_move_ms] > elapsed_ms + SLACK_MS
+      # A game without steps is timed by the server at both ends, so it gets no slack.
+      raise Refused if submitted.size * spec[:min_move_ms] > elapsed_ms + (spec[:steps] ? SLACK_MS : 0)
 
       recorder = Arcade::Draws.new(draws)
       game = replay(recorder, submitted) or raise Refused
