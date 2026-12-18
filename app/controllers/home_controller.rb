@@ -34,6 +34,7 @@ class HomeController < ApplicationController
     @fish_records = FishCatch.records_for(current_user)
     @fish_counts = FishCatch.counts_for(current_user)
     @arcade_records = ArcadeRun.records_for(current_user) if fairgrounds?
+    @message_boats = MessageBoat.by_area if fairgrounds?
     load_tbh_game
   end
 

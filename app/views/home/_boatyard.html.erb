@@ -1,0 +1,61 @@
+<%# locals: () %>
+<% own = current_user.message_boats.afloat.first %>
+<% wait_until = MessageBoat.next_launch_at(current_user) %>
+<% balance = current_user.shells %>
+<% status = capture do %>
+  <span class="tally boatyard__balance" title="Silver shells"><%= currency_icon(:shell) %> <%= number_with_delimiter(balance) %><span class="sr-only"> silver shells</span></span>
+<% end %>
+<%= render layout: "map/panel", locals: { region: "boatyard", title: "The boatyard", status: status,
+      scroll: { class: "boatyard-panel" } } do %>
+  <div class="boatyard__npc">
+    <%= image_tag "boatwright_placeholder.svg", alt: "", class: "boatyard__portrait" %>
+    <div class="boatyard__speech">
+      <span class="boatyard__speaker">Boatwright</span>
+      <p>
+        <% if own %>
+          Your boat's still afloat. I'll fold you another once it's gone.
+        <% else %>
+          Got something to say? I'll fold it into a boat for <%= MessageBoat::PRICE %> silver shells.
+          It floats for <%= MessageBoat::LIFETIME.in_days.to_i %> days and holds <%= MessageBoat::MAX_LENGTH %> characters.
+        <% end %>
+      </p>
+    </div>
+  </div>
+
+  <% if own %>
+    <blockquote class="boatyard__own"><%= own.body %></blockquote>
+    <div class="boatyard__row">
+      <p class="text-sm text-ink-600">Your boat sails until <%= short_date(own.expires_at) %>.</p>
+      <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Remove", method: :delete, href: message_boat_path(own),
+            form: { data: { turbo_confirm: "Remove your boat? You won't get the shells back." } }) %>
+    </div>
+  <% elsif !silver_shells? %>
+    <p class="text-sm text-ink-600">Boats aren't for sale yet.</p>
+  <% elsif wait_until %>
+    <p class="text-sm text-ink-600">You can launch another boat in <%= distance_of_time_in_words(Time.current, wait_until) %>.</p>
+  <% elsif balance < MessageBoat::PRICE %>
+    <p class="text-sm text-ink-600">You need <%= MessageBoat::PRICE %> silver shells. You have <%= balance %>.</p>
+  <% else %>
+    <% full = MessageBoat.full_areas %>
+    <%= form_with url: message_boats_path, class: "boatyard__form", data: { controller: "char-count" } do |f| %>
+      <div>
+        <div class="boatyard__row">
+          <%= f.label :body, "Message", class: "caps-label mb-1 block" %>
+          <span class="tally text-xs text-ink-500" data-char-count-target="count" aria-live="polite">0 / <%= MessageBoat::MAX_LENGTH %></span>
+        </div>
+        <%= f.text_area :body, rows: 4, required: true, maxlength: MessageBoat::MAX_LENGTH, class: "field",
+              data: { char_count_target: "input", action: "input->char-count#update" } %>
+      </div>
+      <div>
+        <%= f.label :area, "Area", class: "caps-label mb-1 block" %>
+        <%= f.select :area,
+              WorldMap::BOAT_AREAS.map { |key, area| [ full.include?(key) ? "#{area[:name]} (full)" : area[:name], key ] },
+              { disabled: full }, class: "field" %>
+      </div>
+      <div class="boatyard__row">
+        <p class="text-xs text-ink-500">Removed boats aren't refunded.</p>
+        <button type="submit" class="key key--primary key--sm tap-target whitespace-nowrap">Launch <span class="tally boatyard__balance"><%= currency_icon(:shell) %> <%= MessageBoat::PRICE %></span></button>
+      </div>
+    <% end %>
+  <% end %>
+<% end %>

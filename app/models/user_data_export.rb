@@ -66,6 +66,8 @@ class UserDataExport
       fish_catches: rows(user.fish_catches.order(:id), CATCH_FIELDS),
       arcade_runs: rows(user.arcade_runs.order(:id), ARCADE_RUN_FIELDS),
       shell_history: rows(user.shell_entries.order(:id), SHELL_FIELDS),
+      message_boats: rows(user.message_boats.order(:id), %w[id body area created_at expires_at removed_at]),
+      message_boat_likes: rows(user.message_boat_likes.order(:id), %w[message_boat_id created_at]),
       campaign_enrollments: rows(user.campaign_enrollments.order(:id), ENROLLMENT_FIELDS),
       circuit_memberships: rows(user.circuit_memberships.order(:id), CIRCUIT_FIELDS),
       notifications: rows(user.notifications.order(:id).includes(:subject).select(&:showable?), NOTIFICATION_FIELDS),

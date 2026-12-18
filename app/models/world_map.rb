@@ -37,14 +37,17 @@ module WorldMap
   private_class_method :digest_url
 
   # Map pages that open an islet instead of a region in map_states.json.
-  ISLETS = %w[fishing tbh arcade].freeze
+  ISLETS = %w[fishing tbh arcade boatyard].freeze
+  # Islets only members with the fairgrounds flag can open.
+  FAIRGROUNDS_ISLETS = %w[arcade boatyard].freeze
 
   # Each islet SVG's viewBox, in map units. Matching it keeps the image only as big as its art, so
   # the hover outline filter runs over that area rather than the whole map.
   ISLET_ART = {
     "fishing" => { x: 164, y: 924, width: 244, height: 157 },
     "tbh" => { x: -143, y: 162, width: 289, height: 145 },
-    "arcade" => { x: 1432, y: 336, width: 196, height: 136 }
+    "arcade" => { x: 1432, y: 336, width: 196, height: 136 },
+    "boatyard" => { x: -170, y: 530, width: 196, height: 136 }
   }.freeze
 
   # The jetty islet in public/map3/fishing-islet.svg, framed with room on its left for the reel.
@@ -64,6 +67,21 @@ module WorldMap
   ARCADE_NARROW = "1330 260 400 300"
   ARCADE_BOUNDS = "1455 370 1605 450"
 
+  # The islet in public/map3/boatyard-islet.svg is in the water west of Quicksand Island. The frame
+  # leaves the panel its left half.
+  BOATYARD_FRAME = "-560 370 640 480"
+  BOATYARD_NARROW = "-240 480 340 255"
+  BOATYARD_BOUNDS = "-150 565 5 640"
+
+  # Open water where message boats float. Each place is a boat's centre, in map units, clear of the
+  # regions, the islets, the rainbow pot, the menu bar over the top of the map, and the Cecil prompt
+  # and the journal in its bottom corners.
+  BOAT_AREAS = {
+    "south" => { name: "South water", places: [ [ 560, 1040 ], [ 680, 1100 ], [ 800, 1040 ], [ 920, 1100 ], [ 1040, 1050 ] ] },
+    "southwest" => { name: "Southwest water", places: [ [ 60, 830 ],[ -120, 720 ], [ -40, 790 ], [ 320, 1160 ], [ 460, 1030 ] ] },
+    "southeast" => { name: "Southeast water", places: [ [ 1140, 1090 ], [ 1240, 1130 ], [ 1150, 1150 ] ] }
+  }.freeze
+
   def self.region_id(sigil) = STATES.find { |state| state["sigil"] == sigil }&.fetch("id")
 
   # Campaigns open one region at a time, in this order.
@@ -74,7 +92,7 @@ module WorldMap
 
   def self.image_hrefs(arcade:)
     paths = %w[/map3/islets.svg /map3/tbh-islet.svg /map3/tbh.webp /map3/fishing-islet.svg /map3/shore.png]
-    paths << "/map3/arcade-islet.svg" if arcade
+    paths.push("/map3/arcade-islet.svg", "/map3/boatyard-islet.svg") if arcade
     paths.map { |path| versioned(path) } + layers.map { |art, _| art["href"] }
   end
 

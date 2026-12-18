@@ -139,6 +139,13 @@ Rails.application.routes.draw do
   get "arcade/run", to: "arcade#show", as: :arcade_run
   post "arcade/step", to: "arcade#step", as: :arcade_step
   post "arcade/finish", to: "arcade#finish", as: :arcade_finish
+  resources :message_boats, only: %i[create destroy] do
+    member do
+      post :like
+      delete :like, action: :unlike
+      post :report
+    end
+  end
   post "rainbow/claim", to: "rainbows#claim", as: :rainbow_claim
   post "tbh/sync", to: "tbh#sync", as: :tbh_sync
   post "tbh/buy", to: "tbh#buy", as: :tbh_buy
@@ -259,6 +266,7 @@ Rails.application.routes.draw do
     get "stats" => "stats#show"
     get "audit_log" => "audit_log#index"
     resources :rsvps, only: :index
+    resources :message_boats, only: %i[index destroy]
     resources :reviewer_payouts, only: [] do
       post :pay, on: :collection
       post :spot_check, on: :member

@@ -1,0 +1,25 @@
+<%# locals: () %>
+<%= render Ui::DialogComponent.new(id: "message-boat-dialog", close: true, panel_class: "message-boat",
+      data: { message_boats_target: "dialog" }) do |dialog| %>
+  <% dialog.with_heading do %>
+    <a class="link" data-message-boats-target="author"></a>
+  <% end %>
+  <p class="message-boat__body" data-message-boats-target="body"></p>
+  <div class="message-boat__row">
+    <button type="button" class="key key--secondary key--sm tap-target" data-message-boats-target="like"
+            data-action="message-boats#like" aria-pressed="false">
+      <%= render Ui::IconComponent.new(:heart, class: "key__icon") %>
+      <span class="sr-only">Like</span>
+      <span class="tally" data-message-boats-target="likes">0</span>
+    </button>
+    <span class="text-xs text-ink-500" data-message-boats-target="expires"></span>
+    <span class="message-boat__spacer"></span>
+    <button type="button" class="key key--ghost key--sm tap-target" data-message-boats-target="report"
+            data-action="message-boats#report">Report</button>
+    <span class="text-xs text-ink-500" data-message-boats-target="reported" role="status" hidden>Reported to staff.</span>
+    <%= form_with url: "#", method: :delete, data: { message_boats_target: "remove",
+          turbo_confirm: "Remove this boat? The shells aren't refunded." }, hidden: true do %>
+      <button type="submit" class="key key--danger key--sm tap-target">Remove</button>
+    <% end %>
+  </div>
+<% end %>

@@ -8,7 +8,7 @@ class ShellEntry < ApplicationRecord
   belongs_to :user
   belongs_to :source, polymorphic: true, optional: true
 
-  enum :kind, { arcade_reward: 0 }, validate: true
+  enum :kind, { arcade_reward: 0, message_boat: 1 }, validate: true
 
   validates :amount, numericality: { only_integer: true, other_than: 0 }
 
@@ -25,6 +25,11 @@ class ShellEntry < ApplicationRecord
       create!(user: run.user, kind: :arcade_reward, source: run, amount: paid, week: week)
       paid
     end
+  end
+
+  # The caller holds the user row lock and has checked the balance.
+  def self.spend!(user:, amount:, source:)
+    create!(user: user, kind: :message_boat, source: source, amount: -amount, week: Quests::Weekly.week_of(Time.current))
   end
 
   def self.earned_this_week(user, at: Time.current)
