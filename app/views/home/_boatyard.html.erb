@@ -34,7 +34,10 @@
   <% elsif wait_until %>
     <p class="text-sm text-ink-600">You can launch another boat in <%= distance_of_time_in_words(Time.current, wait_until) %>.</p>
   <% elsif balance < MessageBoat::PRICE %>
-    <p class="text-sm text-ink-600">You need <%= MessageBoat::PRICE %> silver shells. You have <%= balance %>.</p>
+    <div class="boatyard__row">
+      <p class="text-sm text-ink-600">You need <%= MessageBoat::PRICE %> silver shells. You have <%= balance %>.</p>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Fairgrounds", href: map_region_path("arcade")) %>
+    </div>
   <% else %>
     <% full = MessageBoat.full_areas %>
     <%= form_with url: message_boats_path, class: "boatyard__form", data: { controller: "char-count" } do |f| %>
@@ -43,14 +46,14 @@
           <%= f.label :body, "Message", class: "caps-label mb-1 block" %>
           <span class="tally text-xs text-ink-500" data-char-count-target="count" aria-live="polite">0 / <%= MessageBoat::MAX_LENGTH %></span>
         </div>
-        <%= f.text_area :body, rows: 4, required: true, maxlength: MessageBoat::MAX_LENGTH, class: "field",
+        <%= f.text_area :body, value: flash[:boat_body], rows: 4, required: true, maxlength: MessageBoat::MAX_LENGTH, class: "field",
               data: { char_count_target: "input", action: "input->char-count#update" } %>
       </div>
       <div>
         <%= f.label :area, "Area", class: "caps-label mb-1 block" %>
         <%= f.select :area,
               WorldMap::BOAT_AREAS.map { |key, area| [ full.include?(key) ? "#{area[:name]} (full)" : area[:name], key ] },
-              { disabled: full }, class: "field" %>
+              { disabled: full, selected: flash[:boat_area] }, class: "field" %>
       </div>
       <div class="boatyard__row">
         <p class="text-xs text-ink-500">Removed boats aren't refunded.</p>

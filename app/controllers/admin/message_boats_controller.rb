@@ -13,6 +13,8 @@ module Admin
 
     def destroy
       boat = MessageBoat.find(params[:id])
+      return redirect_to admin_message_boats_path, status: :see_other, alert: "That boat is already off the map." unless boat.afloat?
+
       boat.remove!(by: current_user)
       AdminAction.record(actor: current_user, target: boat, action: "message_boat.removed", changes: { body: boat.body })
       redirect_to admin_message_boats_path, status: :see_other, notice: "Boat removed."

@@ -136,8 +136,9 @@ class MessageBoatsTest < ActionDispatch::IntegrationTest
       assert_equal "That area is full. Pick another one.", flash[:alert]
       assert_equal 100, @author.shells
 
-      get map_region_path("boatyard")
+      follow_redirect!
       assert_select "select[name=area] option[value=southeast][disabled]"
+      assert_select "textarea[name=body]", text: "hello"
     end
   end
 

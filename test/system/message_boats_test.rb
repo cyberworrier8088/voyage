@@ -71,6 +71,16 @@ class MessageBoatsSystemTest < ApplicationSystemTestCase
       screenshot "message-boats/dialog-1440"
     end
     assert_equal [ 1, 1 ], [ boat.reload.likes_count, boat.reports.count ]
+
+    visit "/home"
+    assert_selector ".map-boat", count: MessageBoat.count, visible: :all
+    settle_the_screen
+    click_boat("@south0")
+    within "#message-boat-dialog" do
+      assert_selector "[data-message-boats-target=like][aria-pressed=true]", text: "1"
+      assert_text "Reported to staff."
+      assert_no_button "Report"
+    end
   end
 
   test "a reviewer removes a boat from its dialog and the removal is logged" do

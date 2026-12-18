@@ -15,7 +15,8 @@ class MessageBoatsController < ApplicationController
     MessageBoat.launch!(user: current_user, body: params[:body].to_s, area: params[:area])
     redirect_to overview_path, notice: "Your boat is on the water."
   rescue MessageBoat::Refused => refusal
-    redirect_to map_region_path("boatyard"), alert: refusal.message
+    redirect_to map_region_path("boatyard"), alert: refusal.message,
+                flash: { boat_body: params[:body].to_s.first(MessageBoat::MAX_LENGTH), boat_area: params[:area].to_s.first(20) }
   end
 
   def destroy

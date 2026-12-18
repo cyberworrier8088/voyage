@@ -9,6 +9,8 @@ export default class extends Controller {
   static values = { boats: Object, places: Object, every: Number }
 
   connect() {
+    // Parsed once: a like or report changes these objects, and a redraw must keep the change.
+    this.boats = this.boatsValue
     this.draw()
   }
 
@@ -22,7 +24,7 @@ export default class extends Controller {
     const turn = Math.floor(Date.now() / period)
     const marks = []
     let rotating = false
-    for (const [area, boats] of Object.entries(this.boatsValue)) {
+    for (const [area, boats] of Object.entries(this.boats)) {
       const places = this.placesValue[area] || []
       const over = boats.length > places.length
       rotating ||= over
@@ -42,7 +44,9 @@ export default class extends Controller {
     group.setAttribute("aria-label", `Message boat from ${boat.author}`)
     const use = document.createElementNS(SVG, "use")
     use.setAttribute("href", "#message-boat")
-    group.append(use)
+    const title = document.createElementNS(SVG, "title")
+    title.textContent = boat.author
+    group.append(title, use)
     group.addEventListener("click", () => this.open(boat))
     group.addEventListener("keydown", (event) => {
       if (event.key !== "Enter" && event.key !== " ") return
@@ -53,6 +57,8 @@ export default class extends Controller {
   }
 
   open(boat) {
+    // A region panel is open: the boats take no clicks there, so they take no keys either.
+    if (this.element.classList.contains("overview--region")) return
     this.boat = boat
     this.authorTarget.textContent = boat.author
     this.authorTarget.href = boat.profile

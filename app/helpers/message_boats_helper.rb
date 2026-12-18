@@ -5,10 +5,11 @@ module MessageBoatsHelper
   def message_boats_payload(by_area)
     boats = by_area.values.flatten
     liked = current_user.message_boat_likes.where(message_boat_id: boats.map(&:id)).pluck(:message_boat_id).to_set
+    reported = current_user.message_boat_reports.where(message_boat_id: boats.map(&:id)).pluck(:message_boat_id).to_set
     by_area.transform_values do |list|
       list.map do |boat|
         { id: boat.id, body: boat.body, author: "@#{boat.user.username}", profile: profile_path(boat.user.username),
-          url: message_boat_path(boat), likes: boat.likes_count, liked: liked.include?(boat.id),
+          url: message_boat_path(boat), likes: boat.likes_count, liked: liked.include?(boat.id), reported: reported.include?(boat.id),
           mine: boat.user_id == current_user.id, removable: boat.removable_by?(current_user),
           sails_until: short_date(boat.expires_at) }
       end

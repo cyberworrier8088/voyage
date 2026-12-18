@@ -11569,6 +11569,9 @@
     background-color: var(--color-paper-50);
     font-size: var(--text-sm);
   }
+  .message-boat__body {
+    font-size: var(--text-lg);
+  }
   .message-boat {
     display: grid;
     gap: 0.75rem;
