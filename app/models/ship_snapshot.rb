@@ -55,8 +55,9 @@ class ShipSnapshot < ApplicationRecord
   def window_ai_seconds = [ ai_seconds.to_i, tracked_seconds ].min
 
   UNACCOUNTED_LAPSE_MARGIN = 15.minutes.to_i
-  # Hackatime counts a gap between heartbeats longer than this as this long, and Lapse's own length leaves it out.
-  # Every timelapse starts after one such gap.
+  # Hackatime counts a gap between heartbeats longer than this as this long. Lapse leaves it out of a Lookout
+  # recording's length, and every recording starts after one such gap. Lapse measures recordings from before Lookout
+  # by video length instead, but all of their heartbeats are from before 2026-06-27, earlier than any ship window.
   HACKATIME_GAP_SECONDS = 2.minutes.to_i
 
   def window = window_start_at...window_end_at
