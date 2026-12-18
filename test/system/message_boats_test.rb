@@ -129,9 +129,13 @@ class MessageBoatsSystemTest < ApplicationSystemTestCase
     assert_selector ".map-panel[data-region=boatyard]", text: "The boatyard"
     fill_in "Message", with: "first boat out"
     assert_text "14 / 280"
+    assert_selector ".boatyard__area.is-picked[data-area=south]", visible: :all
     select "Southeast water", from: "Area"
+    assert_selector ".boatyard__area.is-picked[data-area=southeast]", visible: :all, count: 1
     screenshot "message-boats/boatyard-1440"
-    click_on "Launch"
+    dismiss_confirm("Launch this boat for 60 silver shells? They can't be refunded.") { click_on "Launch" }
+    assert_equal 100, @member.shells
+    accept_confirm { click_on "Launch" }
 
     assert_current_path "/home"
     assert_selector ".map-boat--mine", count: 1
