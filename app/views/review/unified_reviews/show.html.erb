@@ -103,7 +103,8 @@
     <% if @review.correctable? %>
       <%= render Ui::PanelComponent.new(title: "Correct the hours", padded: true, accent: :gold,
             subtitle: "Changes the approved hours here and in Airtable, up to the " \
-                      "#{@review.tracked_hours}h tracked this ship. Coins already paid are re-paid at the new figure.") do %>
+                      "#{@review.tracked_hours}h tracked this ship. Coins already paid are re-paid at the new figure." \
+                      "#{" The round was already submitted, so the Unified DB record won't change. Edit it by hand." if @review.unified_submitted?}") do %>
         <%= form_with url: correct_hours_review_unified_review_path(@review), namespace: "correct",
                       class: "space-y-3" do |f| %>
           <%= render Ui::FieldComponent.new(form: f, name: :approved_hours, as: :number_field,

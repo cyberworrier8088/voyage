@@ -70,6 +70,29 @@ class TelescreenDeflateTest < ActionDispatch::IntegrationTest
     assert_equal ShopItem.coins_for_hours(6.0), paid_coins
   end
 
+  test "a deduction on a round already submitted to Unified is approved, with a note to change the Unified record" do
+    approve!
+    @project.deduction_round.update_columns(airtable_record_id: "rec1", exported_at: Time.current,
+                                            unified_submitted_at: Time.current)
+    post_outcome(hours: 4)
+    config = Rails.application.config.airtable
+    was_base = config.ysws_base_id
+    config.ysws_base_id = "appYsws"
+    record_url = airtable_url("/v0/appYsws/#{ERB::Util.url_encode(config.ysws_table)}/rec1")
+    stub_airtable(record_url, { "id" => "rec1" })
+
+    sign_in_as(@admin)
+    with_airtable { approve_deduction("6.0") }
+
+    assert @project.integrity_passed?
+    assert @project.reward_released?
+    assert_equal 6.0, @project.approved_hours
+    assert_match(/Unified DB record/, flash[:notice])
+    assert_requested :patch, record_url
+  ensure
+    config.ysws_base_id = was_base
+  end
+
   test "the hold doesn't depend on Telescreen being configured" do
     approve!
     post_outcome(hours: 4)

@@ -99,7 +99,10 @@ class HourReview < ApplicationRecord
     end
   end
 
-  def correctable? = !reverted? && !unified_submitted? && current_round?
+  UNIFIED_NOTE = "The round was already submitted, so the Unified DB record needs a manual update."
+
+  # A round submitted to Unified is still correctable: the Unified record is out of reach, so staff are told to change it.
+  def correctable? = !reverted? && current_round?
 
   # The latest standing round; an older round's grant can't be told apart from a newer one's.
   def current_round? = project.hour_reviews.live.newest_first.pick(:id) == id
@@ -134,10 +137,12 @@ class HourReview < ApplicationRecord
       transaction do
         save!
         project.events.create!(actor: by, kind: :hours, visibility: :internal,
-                               body: "Corrected from #{hours(was)}h to #{approved_hours}h: #{reason}")
+                               body: [ "Corrected from #{hours(was)}h to #{approved_hours}h: #{reason}",
+                                       (UNIFIED_NOTE if unified_submitted?) ].compact.join("\n"))
         AdminAction.record(actor: by, target: project, action: "hour_review.correct",
                            changes: { "hour_review_id" => id, "reason" => reason, "member_reason" => member_reason,
-                                      "approved_seconds" => { "from" => was, "to" => seconds } })
+                                      "approved_seconds" => { "from" => was, "to" => seconds },
+                                      "unified_submitted" => unified_submitted?.presence }.compact)
         repaid = project.repay_round!(self, actor: by, reason: member_reason)
         Airtable::YswsRecord.patch_hours!(self) if exported?
       end

@@ -12,7 +12,8 @@ module Review
       if error
         redirect_to review_project_path(project), alert: error
       else
-        redirect_to review_project_path(project), notice: "Deduction approved. Payout released."
+        note = " #{HourReview::UNIFIED_NOTE}" if project.deduction_round&.unified_submitted?
+        redirect_to review_project_path(project), notice: "Deduction approved. Payout released.#{note}"
       end
     end
   end
