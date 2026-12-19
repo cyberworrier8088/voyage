@@ -1,6 +1,4 @@
 <%# locals: () %>
-<% balance = current_user.shells %>
-<% affordable = [ balance / MessageBoat::PRICE, MessageBoat::MAX_PURCHASE ].min %>
 <div class="booth__item" data-controller="dialog">
   <svg class="booth__art" viewBox="-24 -17 48 34" aria-hidden="true"><use href="#message-boat" /></svg>
   <div class="booth__body">
@@ -10,24 +8,21 @@
   </div>
   <div class="booth__buy">
     <span class="tally boatyard__balance" title="Silver shells"><%= currency_icon(:shell) %> <%= MessageBoat::PRICE %><span class="sr-only"> silver shells</span></span>
-    <% if silver_shells? && affordable.positive? %>
+    <% if silver_shells? %>
       <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Buy", type: :button,
             aria: { haspopup: "dialog" }, data: { action: "dialog#open" }) %>
     <% end %>
   </div>
 
-  <% if !silver_shells? %>
-    <p class="booth__note text-sm text-ink-600">The prize booth is closed right now.</p>
-  <% elsif affordable.zero? %>
-    <p class="booth__note text-sm text-ink-600">You need <%= MessageBoat::PRICE %> silver shells for a boat. You have <%= balance %>.</p>
-  <% else %>
+  <% if silver_shells? %>
+    <%# Shells earned in a game reach the page without a reload, so the balance is checked on submit, not here. %>
     <%= render Ui::DialogComponent.new(id: "boat-purchase", title: "Buy message boats", panel_class: "space-y-4",
           data: { dialog_target: "panel" }) do %>
       <%= form_with url: boat_purchases_path, class: "space-y-4",
             data: { controller: "quantity-total", quantity_total_price_value: MessageBoat::PRICE } do |f| %>
         <div>
           <%= f.label :quantity, "Quantity", class: "caps-label mb-1 block" %>
-          <%= f.number_field :quantity, value: 1, min: 1, max: affordable, step: 1, required: true, class: "field",
+          <%= f.number_field :quantity, value: 1, min: 1, max: MessageBoat::MAX_PURCHASE, step: 1, required: true, class: "field",
                 data: { quantity_total_target: "quantity", action: "input->quantity-total#update" } %>
         </div>
         <p class="boatyard__row">
@@ -40,5 +35,7 @@
         </div>
       <% end %>
     <% end %>
+  <% else %>
+    <p class="booth__note text-sm text-ink-600">The prize booth is closed right now.</p>
   <% end %>
 </div>

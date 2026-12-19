@@ -1,9 +1,8 @@
 <%# locals: () %>
 <% own = current_user.message_boats.afloat.first %>
 <% wait_until = MessageBoat.next_launch_at(current_user) %>
-<% balance = current_user.shells %>
 <% status = capture do %>
-  <span class="tally boatyard__balance" title="Silver shells"><%= currency_icon(:shell) %> <%= number_with_delimiter(balance) %><span class="sr-only"> silver shells</span></span>
+  <span class="tally text-sm text-ink-600">Owned: <%= current_user.message_boats_owned %></span>
 <% end %>
 <%= render layout: "map/panel", locals: { region: "boatyard", title: "The boatyard", status: status,
       scroll: { class: "boatyard-panel" } } do %>

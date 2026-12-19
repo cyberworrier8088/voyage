@@ -1,7 +1,7 @@
 <%# locals: (records:) %>
 <% best = records.index_by { |run| [ run.game, run.variant ] } %>
 <% status = capture do %>
-  <span class="tally boatyard__balance map-panel__status" title="Silver shells"><%= currency_icon(:shell) %> <%= number_with_delimiter(current_user.shells) %><span class="sr-only"> silver shells</span></span>
+  <span class="tally boatyard__balance map-panel__status" title="Silver shells"><%= currency_icon(:shell) %> <span data-arcade-target="balance"><%= number_with_delimiter(current_user.shells) %></span><span class="sr-only"> silver shells</span></span>
 <% end %>
 <%= render layout: "map/panel", locals: { region: "arcade", title: "Fairgrounds", status: (status if silver_shells?),
       root: { data: { arcade_target: "panel" } }, scroll: { class: "arcade-panel" } } do %>

@@ -2,7 +2,7 @@
 
 class BoatPurchasesController < ApplicationController
   before_action { head :not_found unless silver_shells? }
-  throttle to: 10, within: 1.minute, only: :create, by: -> { current_user.id }, with: -> { throttled_form }
+  throttle to: 5, within: 1.minute, only: :create, by: -> { current_user.id }, with: -> { throttled_form }
 
   def create
     quantity = Integer(params[:quantity].to_s, 10, exception: false)

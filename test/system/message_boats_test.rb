@@ -126,17 +126,23 @@ class MessageBoatsSystemTest < ApplicationSystemTestCase
       click_on "Buy"
     end
     within("#boat-purchase") do
-      assert_selector "input[name=quantity][max='1']"
-      assert_text "Total"
+      fill_in "Quantity", with: 2
+      assert_selector "[data-quantity-total-target=total]", text: "120"
       screenshot "message-boats/prize-booth-dialog-1440"
       click_on "Buy"
     end
+    assert_text "You don't have enough silver shells. It costs 120."
+    assert_selector "#arcade-panel-booth", text: "Owned: 0"
 
+    within("#arcade-panel-booth") { click_on "Buy" }
+    within("#boat-purchase") { click_on "Buy" }
     assert_text "You bought a message boat."
     assert_selector "#arcade-panel-booth", text: "Owned: 1"
-    assert_text "You need 60 silver shells for a boat. You have 40."
+    assert_selector ".map-panel[data-region=arcade] [data-arcade-target=balance]", text: "40"
     assert_equal [ 40, 1 ], [ @member.shells, @member.reload.message_boats_owned ]
     screenshot "message-boats/prize-booth-1440"
+    resize_viewport(MobileViewport::WIDTH, MobileViewport::HEIGHT)
+    screenshot "message-boats/prize-booth-390"
   end
 
   test "the boatyard launches an owned boat and marks it on the map" do

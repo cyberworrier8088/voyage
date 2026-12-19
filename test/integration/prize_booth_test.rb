@@ -25,7 +25,8 @@ class PrizeBoothTest < ActionDispatch::IntegrationTest
   test "a purchase charges the shells once and adds the boats" do
     get map_region_path("arcade")
     assert_response :success
-    assert_select "#arcade-panel-booth form[action=?] input[name=quantity][max='2']", boat_purchases_path
+    assert_select "#arcade-panel-booth form[action=?] input[name=quantity][max='10']", boat_purchases_path
+    assert_select "[data-arcade-target=balance]", text: "150"
     File.write(BODIES.join("booth.html"), response.body)
 
     post boat_purchases_path, params: { quantity: "2" }
@@ -37,18 +38,18 @@ class PrizeBoothTest < ActionDispatch::IntegrationTest
 
     follow_redirect!
     assert_select "#arcade-panel-booth", text: /Owned: 2/
-    assert_select "#arcade-panel-booth form[action=?]", boat_purchases_path, count: 0
-    assert_select "#arcade-panel-booth", text: /You need 60 silver shells for a boat. You have 30./
+    assert_select "[data-arcade-target=balance]", text: "30"
     File.write(BODIES.join("booth-after.html"), response.body)
   end
 
   test "a bad quantity or a cost above the balance is refused and charges nothing" do
-    [ "0", "-1", "11", "1.5", "two", "" ].each do |quantity|
-      post boat_purchases_path, params: { quantity: quantity }
+    [ "-1", "1.5", "two", nil ].each do |quantity|
+      post boat_purchases_path, params: { quantity: quantity }.compact
       assert_equal "Pick a whole number from 1 to 10.", flash[:alert], quantity.inspect
     end
-    post boat_purchases_path
-    assert_equal "Pick a whole number from 1 to 10.", flash[:alert]
+    [ 0, 11, 1.5, "1" ].each do |quantity|
+      assert_raises(MessageBoat::Refused, quantity.inspect) { MessageBoat.buy!(user: @member, quantity: quantity) }
+    end
 
     post boat_purchases_path, params: { quantity: "3" }
     assert_equal "You don't have enough silver shells. It costs 180.", flash[:alert]
