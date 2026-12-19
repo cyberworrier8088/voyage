@@ -7,21 +7,21 @@ module Review
       review = review_return.hour_review
       raise ActiveRecord::RecordNotFound unless admin? || review.reviewer_id == current_user.id
 
-      text = params[:corrected_justification].to_s.strip
-      return reject_form("Write the corrected justification first.", review_project_path(review.project)) if text.blank?
+      corrections = review_return.corrections_from(params[:review_return] || {})
       # Checked before resolve! so Airtable is never patched with text the model would then refuse to save.
-      return reject_form("That justification is too long.", review_project_path(review.project)) if text.length > 5_000
+      error = review_return.correction_error(corrections)
+      return reject_form(error, review_project_path(review.project)) if error
 
-      if review_return.resolve!(text, by: current_user)
+      if (changed = review_return.resolve!(corrections, by: current_user))
         Notification.record!(user: review_return.requested_by, actor: current_user, kind: :review,
-                             subject: review.project, body: text.truncate(140),
+                             subject: review.project, body: changed.values.first.truncate(140),
                              title: "#{current_user.display_name} rewrote the justification for #{review.project.title}",
                              path: review_unified_review_path(review))
       end
       redirect_to review_project_path(review.project),
-                  notice: "Corrected justification saved and written to Airtable."
+                  notice: "Saved. The changed fields were updated in Airtable and the return is closed."
     rescue Airtable::Client::Error
-      reject_form("Airtable couldn't be updated, so the return stays open. Try again.",
+      reject_form("Airtable couldn't be updated, so the return is still open. Try saving again.",
                   review_project_path(review.project))
     end
   end

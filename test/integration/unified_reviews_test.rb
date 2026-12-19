@@ -352,45 +352,144 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     assert @project.reload.approved?, "a return never touches the verdict"
   end
 
-  test "the reviewer sees and resolves their return" do
-    ReviewReturn.create!(hour_review: @review, requested_by: @admin, reason: "Too thin.")
-    @review.update_column(:technical_features, "Built a thing.")
+  # A round the reviewer approved at 8h of 10h, with every written field filled in, returned by the admin.
+  def returned_review(approved_seconds: 8 * 3600)
+    project = create_shipped_project(hackatime_names: %w[alpha])
+    record_ship_hours(project, seconds: 10 * 3600)
+    round = project.next_hour_review(reviewer: @reviewer)
+    round.assign_attributes(approved_seconds: approved_seconds, technical_features: "Canvas redraw.",
+                            justification: ("Two hours were idle." if approved_seconds != 10 * 3600))
+    project.approve!(reviewer: @reviewer, message: "Good.", justification: "Commits match the hours.", hours: round)
+    review = project.reload.hour_reviews.sole
+    review.update!(airtable_record_id: "recExp", exported_at: Time.current)
+    ReviewReturn.create!(hour_review: review, requested_by: @admin, reason: "Too thin.")
+    review
+  end
+
+  def written(review, **changes)
+    { technical_features: "Canvas redraw.", approval_justification: "Commits match the hours.",
+      adjustment_reason: review.justification, alternate_tracking: "" }.merge(changes)
+  end
+
+  def resolve_return(review, **changes)
+    with_ysws { patch review_return_path(review.open_return), params: { review_return: written(review, **changes) } }
+  end
+
+  def assert_patched_fields(expected)
+    assert_requested(:patch, record_url) { |request| JSON.parse(request.body)["fields"] == expected }
+  end
+
+  test "the reviewer sees every field they wrote and saves a change to one of them" do
+    review = returned_review
     stub_airtable(record_url, { id: "recExp", fields: {} })
 
     sign_in_as(@reviewer)
     get review_root_path
+    assert_select "a", text: review.project.title
 
-    assert_select "a", text: @project.title
-
-    get review_project_path(@project)
+    get review_project_path(review.project)
 
     assert_select "blockquote", text: /Too thin\./
-    assert_select "textarea[name=corrected_justification]", text: @review.technical_features
+    assert_select "textarea[name='review_return[technical_features]']", text: "Canvas redraw."
+    assert_select "textarea[name='review_return[approval_justification]']", text: "Commits match the hours."
+    assert_select "textarea[name='review_return[adjustment_reason]']", text: "Two hours were idle."
+    assert_select "textarea[name='review_return[alternate_tracking]']", text: ""
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
     File.write(Rails.root.join("tmp/screenshots/review_return_form.html"), response.body)
 
-    with_ysws do
-      patch review_return_path(@review.open_return),
-            params: { corrected_justification: "The hours match the commit history." }
-    end
+    resolve_return(review, technical_features: "Incremental canvas redraw with dirty rectangles.")
 
-    assert_redirected_to review_project_path(@project)
-    assert_nil @review.reload.open_return
-    assert_requested(:patch, record_url)
+    assert_redirected_to review_project_path(review.project)
+    assert_nil review.reload.open_return
+    assert_equal "Incremental canvas redraw with dirty rectangles.", review.technical_features
+    assert_patched_fields(Airtable::YswsRow::TECHNICAL_FIELD => "Incremental canvas redraw with dirty rectangles.")
 
     note = @admin.notifications.sole
-    assert_equal "#{@reviewer.display_name} rewrote the justification for #{@project.title}", note.title
-    assert_equal review_unified_review_path(@review), note.path
+    assert_equal "#{@reviewer.display_name} rewrote the justification for #{review.project.title}", note.title
+    assert_equal review_unified_review_path(review), note.path
+  end
+
+  test "a corrected adjustment reason rewrites the deflation cell" do
+    review = returned_review
+    stub_airtable(record_url, { id: "recExp", fields: {} })
+
+    sign_in_as(@reviewer)
+    resolve_return(review, adjustment_reason: "Two hours were spent on an unrelated repo.")
+
+    assert_equal "Two hours were spent on an unrelated repo.", review.reload.justification
+    assert_requested(:patch, record_url) do |request|
+      fields = JSON.parse(request.body)["fields"]
+      fields.keys == [ Airtable::YswsRow::DEFLATION_FIELD ] &&
+        fields.values.sole.include?("Reviewer adjustment: 8.0h of 10.0h reviewed approved (-2.0h): " \
+                                    "Two hours were spent on an unrelated repo.")
+    end
+  end
+
+  test "a round approved at the computed hours has no adjustment reason to edit" do
+    review = returned_review(approved_seconds: 10 * 3600)
+
+    sign_in_as(@reviewer)
+    get review_project_path(review.project)
+
+    assert_select "textarea[name='review_return[technical_features]']"
+    assert_select "textarea[name='review_return[adjustment_reason]']", count: 0
+  end
+
+  test "an admin's corrected hour justification replaces the line in the additional cell and keeps the rest" do
+    review = returned_review
+    cell = "[SHIP REVIEW]\nDecided: 2026-10-01T00:00:00Z\nReviewer: Maker (UR1)\n" \
+           "Hour justification: Commits match the hours.\nSecond line.\n\n" \
+           "[INTEGRITY CHECK]\nOutcome: passed\n\n[LINKS]\nhand-edited note"
+    stub_airtable(record_url, { id: "recExp", fields: { Airtable::YswsRow::ADDITIONAL_FIELD => cell } })
+
+    sign_in_as(@admin)
+    resolve_return(review, approval_justification: "Commits and the timelapse match.\r\nDemo checked.")
+
+    assert_nil review.reload.open_return
+    assert_patched_fields(
+      Airtable::YswsRow::ADDITIONAL_FIELD =>
+        "[SHIP REVIEW]\nDecided: 2026-10-01T00:00:00Z\nReviewer: Maker (UR1)\n" \
+        "Hour justification: Commits and the timelapse match.\nDemo checked.\n\n" \
+        "[INTEGRITY CHECK]\nOutcome: passed\n\n[LINKS]\nhand-edited note"
+    )
+    assert_equal "Hour justification: Commits and the timelapse match.\nDemo checked.",
+                 Airtable::YswsRow.new(review).hour_justification_line
+  end
+
+  test "a corrected alternate tracking method is written to its own cell" do
+    review = returned_review
+    stub_airtable(record_url, { id: "recExp", fields: {} })
+
+    sign_in_as(@reviewer)
+    resolve_return(review, alternate_tracking: "Timelapses cover the soldering.")
+
+    assert_equal "Timelapses cover the soldering.", review.reload.alternate_tracking
+    assert_patched_fields(Airtable::YswsRow::ALTERNATE_TRACKING_FIELD => "Timelapses cover the soldering.")
+  end
+
+  test "a return isn't resolved by a blank required field or by no change at all" do
+    review = returned_review
+
+    sign_in_as(@reviewer)
+    resolve_return(review, technical_features: " ")
+    assert_equal "Technical features can't be blank.", flash[:alert]
+    resolve_return(review, adjustment_reason: "")
+    assert_equal "Adjustment reason can't be blank.", flash[:alert]
+    resolve_return(review)
+    assert_equal "You haven't changed anything. Edit at least one field before saving.", flash[:alert]
+
+    assert review.reload.open_return
+    assert_not_requested :patch, record_url
   end
 
   test "another reviewer cannot resolve someone else's return" do
-    review_return = ReviewReturn.create!(hour_review: @review, requested_by: @admin,
-                                         reason: "Too thin.")
+    review = returned_review
 
     sign_in_as(create_reviewer)
-    patch review_return_path(review_return), params: { corrected_justification: "Mine now." }
+    resolve_return(review, technical_features: "Mine now.")
 
     assert_response :not_found
-    assert @review.reload.open_return
+    assert review.reload.open_return
   end
 
   test "a message to the submitter shows on their project page; one to the reviewer stays internal" do

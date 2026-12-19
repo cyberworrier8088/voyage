@@ -41,11 +41,21 @@ module Airtable
 
     def self.for(review) = new(review).fields
 
-    def initialize(review, reviewer_reasoning: nil)
+    # Replaces the line, which can run over several rows of the cell, and leaves every other part of the cell as it stands.
+    def self.with_hour_justification(cell, text)
+      line = "#{HOUR_JUSTIFICATION_LABEL} #{text}"
+      if cell.include?(HOUR_JUSTIFICATION_LABEL)
+        return cell.sub(/^#{Regexp.escape(HOUR_JUSTIFICATION_LABEL)}.*?(?=\n+\[[A-Z ]+\]\n|\z)/m) { line }
+      end
+
+      inserted = cell.sub(/^Reviewer: .*$/) { |reviewer_line| "#{reviewer_line}\n#{line}" }
+      inserted == cell ? [ cell.presence, line ].compact.join("\n\n") : inserted
+    end
+
+    def initialize(review)
       @review = review
       @project = review.project
       @user = review.project.user
-      @reviewer_reasoning = reviewer_reasoning
     end
 
     def fields
@@ -90,16 +100,23 @@ module Airtable
       { "Screenshot" => [ { url: url(routes.rails_blob_path(screenshot, only_path: true)) } ] }
     end
 
-    # Corrected text from a returned review replaces it.
     def technical_features
-      text = (@reviewer_reasoning || review.technical_features).to_s.strip
-      text.presence || "Nothing written by the reviewer."
+      review.technical_features.to_s.strip.presence || "Nothing written by the reviewer."
     end
 
-    # The justified event carries no round id: it is the reviewer's first one after this round's
-    # approval and before the next decision. Nothing is written when the approval can't be tied
-    # to this round.
     def hour_justification_line
+      text = hour_justification
+      "#{HOUR_JUSTIFICATION_LABEL} #{text}" if text
+    end
+
+    # A correction saved from a returned review names its round. The original justified event carries
+    # no round id: it is the reviewer's first one after this round's approval and before the next
+    # decision, and nothing is read when the approval can't be tied to this round.
+    def hour_justification
+      corrected = project.events.where(kind: :justified).reorder(id: :desc).find do |event|
+        event.details&.values_at("hour_review_id", "field") == [ review.id, "approval_justification" ]
+      end
+      return corrected.details["text"].presence if corrected
       return nil unless approval&.details&.dig("hour_review_id") == review.id
 
       later = project.events.where("id > ?", approval.id)
@@ -107,10 +124,12 @@ module Airtable
       justified = later.where(kind: :justified, actor_id: approval.actor_id)
                        .where.not("body LIKE ?", "#{ReviewReturn::CORRECTION_PREFIX}%")
       justified = justified.where(id: ...next_decision_id) if next_decision_id
-      text = justified.reorder(:id).pick(:body).to_s.strip
-
-      "#{HOUR_JUSTIFICATION_LABEL} #{text}" if text.present?
+      justified.reorder(:id).pick(:body).to_s.strip.presence
     end
+
+    def reviewer_adjusted? = reviewer_seconds != review.computed_seconds
+
+    def hackatime_linked? = linked_names.any?
 
     def deflation
       [ "Tracked: #{review.tracked_hours}h this ship",
@@ -280,7 +299,7 @@ module Airtable
     end
 
     def adjustment_line
-      if reviewer_seconds == review.computed_seconds
+      unless reviewer_adjusted?
         return "Reviewer adjustment: none, approved for the full " \
                "#{review.computed_hours}h reviewed"
       end
