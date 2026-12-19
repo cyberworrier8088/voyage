@@ -139,6 +139,7 @@ Rails.application.routes.draw do
   get "arcade/run", to: "arcade#show", as: :arcade_run
   post "arcade/step", to: "arcade#step", as: :arcade_step
   post "arcade/finish", to: "arcade#finish", as: :arcade_finish
+  resources :boat_purchases, only: :create
   resources :message_boats, only: %i[create destroy] do
     member do
       post :like

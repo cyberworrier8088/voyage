@@ -1,9 +1,11 @@
 # frozen_string_literal: true
 
-# A short message a member pays silver shells to float on the map for a few days. The body is never
-# edited after launch, and likes change neither where nor how long a boat is shown.
+# A short message a member floats on the map for a few days. Boats are bought with silver shells into
+# users.message_boats_owned, and a launch uses one. The body is never edited after launch, and likes
+# change neither where nor how long a boat is shown.
 class MessageBoat < ApplicationRecord
   PRICE = 60
+  MAX_PURCHASE = 10
   LIFETIME = 5.days
   COOLDOWN = 24.hours
   MAX_LENGTH = 280
@@ -19,7 +21,6 @@ class MessageBoat < ApplicationRecord
   belongs_to :removed_by, class_name: "User", optional: true
   has_many :likes, class_name: "MessageBoatLike", dependent: :delete_all
   has_many :reports, class_name: "MessageBoatReport", dependent: :delete_all
-  has_one :shell_entry, as: :source, dependent: nil
 
   normalizes :body, with: ->(body) { StyledText.plain(body).gsub(/\p{Cf}/, "").gsub(/[\p{Cc}\p{Zl}\p{Zp}]+/, " ").squish }
 
@@ -31,8 +32,27 @@ class MessageBoat < ApplicationRecord
   scope :shown, -> { afloat.joins(:user).merge(User.publicly_visible) }
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
 
-  # Charges the shells and launches the boat, or raises Refused with the reason. The user row lock
-  # stops a double spend; the area lock stops two members taking an area's last place.
+  # Charges the shells and adds the boats, or raises Refused with the reason.
+  def self.buy!(user:, quantity:)
+    unless quantity.is_a?(Integer) && quantity.between?(1, MAX_PURCHASE)
+      raise Refused, "Pick a whole number from 1 to #{MAX_PURCHASE}."
+    end
+
+    cost = quantity * PRICE
+    transaction do
+      user.lock!
+      unless user.can_earn? && User.publicly_visible.exists?(id: user.id)
+        raise Refused, "Your account can't buy boats right now."
+      end
+      raise Refused, "You don't have enough silver shells. It costs #{cost}." if user.shells < cost
+
+      ShellEntry.spend!(user: user, amount: cost)
+      user.increment!(:message_boats_owned, quantity)
+    end
+  end
+
+  # Uses one owned boat and launches it, or raises Refused with the reason. The user row lock stops
+  # one boat being used twice; the area lock stops two members taking an area's last place.
   def self.launch!(user:, body:, area:)
     boat = new(user: user, body: body, area: area.to_s)
     transaction do
@@ -42,7 +62,7 @@ class MessageBoat < ApplicationRecord
       end
       raise Refused, "You already have a boat on the water." if user.message_boats.afloat.exists?
       raise Refused, "You can launch one boat every 24 hours." if user.message_boats.exists?(created_at: COOLDOWN.ago..)
-      raise Refused, "You need #{PRICE} silver shells." if user.shells < PRICE
+      raise Refused, "You don't have a message boat to launch." if user.message_boats_owned < 1
       raise Refused, boat.errors.full_messages.to_sentence unless boat.valid?
 
       connection.execute("SELECT pg_advisory_xact_lock(#{connection.quote(area_lock_key(boat.area))})")
@@ -50,7 +70,7 @@ class MessageBoat < ApplicationRecord
 
       boat.expires_at = LIFETIME.from_now
       boat.save!
-      ShellEntry.spend!(user: user, amount: PRICE, source: boat)
+      user.decrement!(:message_boats_owned)
     end
     boat
   end

@@ -28,8 +28,8 @@ class ShellEntry < ApplicationRecord
   end
 
   # The caller holds the user row lock and has checked the balance.
-  def self.spend!(user:, amount:, source:)
-    create!(user: user, kind: :message_boat, source: source, amount: -amount, week: Quests::Weekly.week_of(Time.current))
+  def self.spend!(user:, amount:)
+    create!(user: user, kind: :message_boat, amount: -amount, week: Quests::Weekly.week_of(Time.current))
   end
 
   def self.earned_this_week(user, at: Time.current)

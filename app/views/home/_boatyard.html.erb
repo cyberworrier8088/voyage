@@ -15,7 +15,7 @@
         <% if own %>
           Your boat's still afloat. I'll fold you another once it's gone.
         <% else %>
-          Got something to say? I'll fold it into a boat for <%= MessageBoat::PRICE %> silver shells.
+          Got something to say? I'll fold it into one of your boats.
           It floats for <%= MessageBoat::LIFETIME.in_days.to_i %> days and holds <%= MessageBoat::MAX_LENGTH %> characters.
         <% end %>
       </p>
@@ -27,22 +27,23 @@
     <div class="boatyard__row">
       <p class="text-sm text-ink-600">Your boat sails until <%= short_date(own.expires_at) %>.</p>
       <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Remove", method: :delete, href: message_boat_path(own),
-            form: { data: { turbo_confirm: "Remove your boat? You won't get the shells back." } }) %>
+            form: { data: { turbo_confirm: "Remove your boat? You won't get it back." } }) %>
     </div>
   <% elsif !silver_shells? %>
     <p class="text-sm text-ink-600">Boats aren't for sale yet.</p>
   <% elsif wait_until %>
     <p class="text-sm text-ink-600">You can launch another boat in <%= distance_of_time_in_words(Time.current, wait_until) %>.</p>
-  <% elsif balance < MessageBoat::PRICE %>
+  <% elsif current_user.message_boats_owned < 1 %>
     <div class="boatyard__row">
-      <p class="text-sm text-ink-600">You need <%= MessageBoat::PRICE %> silver shells. You have <%= balance %>.</p>
-      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Fairgrounds", href: map_region_path("arcade")) %>
+      <p class="text-sm text-ink-600">You don't have a message boat. You can buy one at the prize booth.</p>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Prize booth",
+            href: map_region_path("arcade", show: "arcade-panel-booth")) %>
     </div>
   <% else %>
     <% full = MessageBoat.full_areas %>
     <%= form_with url: message_boats_path, class: "boatyard__form",
           data: { controller: "char-count",
-                  turbo_confirm: "Launch this boat for #{MessageBoat::PRICE} silver shells? They can't be refunded." } do |f| %>
+                  turbo_confirm: "Launch this boat? It can't be refunded." } do |f| %>
       <div>
         <div class="boatyard__row">
           <%= f.label :body, "Message", class: "caps-label mb-1 block" %>
@@ -70,8 +71,8 @@
         </svg>
       </div>
       <div class="boatyard__row">
-        <p class="text-xs text-ink-500">Removed boats aren't refunded.</p>
-        <button type="submit" class="key key--primary key--sm tap-target whitespace-nowrap">Launch <span class="tally boatyard__balance"><%= currency_icon(:shell) %> <%= MessageBoat::PRICE %></span></button>
+        <p class="text-xs text-ink-500">Removed boats aren't given back.</p>
+        <button type="submit" class="key key--primary key--sm tap-target whitespace-nowrap">Launch</button>
       </div>
     <% end %>
   <% end %>

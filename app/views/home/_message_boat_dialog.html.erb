@@ -18,7 +18,7 @@
             data-action="message-boats#report">Report</button>
     <span class="text-xs text-ink-500" data-message-boats-target="reported" role="status" hidden>Reported to staff.</span>
     <%= form_with url: "#", method: :delete, data: { message_boats_target: "remove",
-          turbo_confirm: "Remove this boat? The shells aren't refunded." }, hidden: true do %>
+          turbo_confirm: "Remove this boat? It won't be given back." }, hidden: true do %>
       <button type="submit" class="key key--danger key--sm tap-target">Remove</button>
     <% end %>
   </div>

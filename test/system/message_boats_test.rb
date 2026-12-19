@@ -96,7 +96,7 @@ class MessageBoatsSystemTest < ApplicationSystemTestCase
     assert_no_selector ".map-boat", visible: :all
     assert_equal reviewer, boat.reload.removed_by
     assert_equal [ "message_boat.removed", boat ], AdminAction.last.then { [ it.action, it.target ] }
-    assert_equal 0, boat.user.shells
+    assert_equal 0, boat.user.reload.message_boats_owned
   end
 
   test "an area with more boats than places shows them in turn" do
@@ -116,7 +116,31 @@ class MessageBoatsSystemTest < ApplicationSystemTestCase
     end
   end
 
-  test "the boatyard sells a boat for shells and marks it on the map" do
+  test "the prize booth sells boats for shells in a quantity dialog" do
+    sign_in_as(@member)
+    visit "/map/arcade"
+    resize_viewport(1440, 900)
+    within(".map-panel[data-region=arcade]") do
+      click_on "Prize booth"
+      assert_text "Owned: 0"
+      click_on "Buy"
+    end
+    within("#boat-purchase") do
+      assert_selector "input[name=quantity][max='1']"
+      assert_text "Total"
+      screenshot "message-boats/prize-booth-dialog-1440"
+      click_on "Buy"
+    end
+
+    assert_text "You bought a message boat."
+    assert_selector "#arcade-panel-booth", text: "Owned: 1"
+    assert_text "You need 60 silver shells for a boat. You have 40."
+    assert_equal [ 40, 1 ], [ @member.shells, @member.reload.message_boats_owned ]
+    screenshot "message-boats/prize-booth-1440"
+  end
+
+  test "the boatyard launches an owned boat and marks it on the map" do
+    @member.increment!(:message_boats_owned)
     sign_in_as(@member)
     visit "/home"
     resize_viewport(1440, 900)
@@ -133,13 +157,13 @@ class MessageBoatsSystemTest < ApplicationSystemTestCase
     select "Southeast water", from: "Area"
     assert_selector ".boatyard__area.is-picked[data-area=southeast]", visible: :all, count: 1
     screenshot "message-boats/boatyard-1440"
-    dismiss_confirm("Launch this boat for 60 silver shells? They can't be refunded.") { click_on "Launch" }
-    assert_equal 100, @member.shells
+    dismiss_confirm("Launch this boat? It can't be refunded.") { click_on "Launch" }
+    assert_equal 1, @member.reload.message_boats_owned
     accept_confirm { click_on "Launch" }
 
     assert_current_path "/home"
     assert_selector ".map-boat--mine", count: 1
-    assert_equal 40, @member.shells
+    assert_equal [ 0, 100 ], [ @member.reload.message_boats_owned, @member.shells ]
     screenshot "message-boats/launched-1440"
 
     visit "/map/boatyard"
@@ -149,7 +173,7 @@ class MessageBoatsSystemTest < ApplicationSystemTestCase
     accept_confirm { click_on "Remove" }
     assert_selector ".map-panel[data-region=boatyard]", text: "You can launch another boat in 1 day."
     assert_no_selector ".map-boat", visible: :all
-    assert_equal 40, @member.shells
+    assert_equal 0, @member.reload.message_boats_owned
   end
 
   private
@@ -160,7 +184,7 @@ class MessageBoatsSystemTest < ApplicationSystemTestCase
 
   def launch(username, area, body)
     user = create_user(username: username)
-    give_shells(user, MessageBoat::PRICE)
+    user.increment!(:message_boats_owned)
     MessageBoat.launch!(user: user, body: body, area: area)
   end
 
