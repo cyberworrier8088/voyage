@@ -654,6 +654,8 @@ class Project < ApplicationRecord
   end
 
   DEDUCTION_MEMBER_REASON = "The fraud review counted fewer hours than were tracked."
+  # Airtable::YswsRow matches stored corrections on this text, so changing it stops earlier deductions being recognized.
+  DEDUCTION_REASON = "Fraud review deduction approved."
   DEDUCTION_FLAG = "deduction"
 
   def deduction_approvable? = integrity_deduction_pending? && awaiting_release? && !deleted?
@@ -692,7 +694,7 @@ class Project < ApplicationRecord
       was = round.approved_seconds
       base = deduction_base_seconds(round)
       seconds = seconds.to_i.clamp(0, base)
-      if seconds != was && !round.correct_hours!(seconds: seconds, by: actor, reason: "Fraud review deduction approved.",
+      if seconds != was && !round.correct_hours!(seconds: seconds, by: actor, reason: DEDUCTION_REASON,
                                                  member_reason: DEDUCTION_MEMBER_REASON)
         next "The hours couldn't be corrected."
       end

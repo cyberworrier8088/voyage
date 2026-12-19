@@ -112,6 +112,11 @@ module Airtable
       "#{HOUR_JUSTIFICATION_LABEL} #{text}" if text.present?
     end
 
+    def deflation
+      [ "Tracked: #{review.tracked_hours}h this ship",
+        deflation_line, art_line, adjustment_line, *correction_lines, "Approved: #{review.approved_hours}h" ].join("\n")
+    end
+
     private
 
     attr_reader :review, :project, :user
@@ -125,11 +130,6 @@ module Airtable
 
       range = "#{short(window_start)}-#{short(window_end)}"
       names.map { |name| "#{name} #{range}" }.join(", ")
-    end
-
-    def deflation
-      [ "Tracked: #{review.tracked_hours}h this ship",
-        deflation_line, art_line, adjustment_line, "Approved: #{review.approved_hours}h" ].join("\n")
     end
 
     def art_line
@@ -280,14 +280,49 @@ module Airtable
     end
 
     def adjustment_line
-      unless review.adjusted?
+      if reviewer_seconds == review.computed_seconds
         return "Reviewer adjustment: none, approved for the full " \
                "#{review.computed_hours}h reviewed"
       end
 
-      "Reviewer adjustment: #{review.approved_hours}h of #{review.computed_hours}h reviewed " \
-      "approved (#{format("%+.1f", review.manual_adjustment_seconds / 3600.0)}h)" \
+      "Reviewer adjustment: #{hours(reviewer_seconds)}h of #{review.computed_hours}h reviewed " \
+      "approved (#{format("%+.1f", (reviewer_seconds - review.computed_seconds) / 3600.0)}h)" \
       "#{": #{review.justification.strip}" if review.justification.present?}"
+    end
+
+    # What the reviewer approved, before any correction changed the round's hours.
+    def reviewer_seconds
+      corrections.first&.details&.dig("approved_seconds", "from") || review.approved_seconds
+    end
+
+    def corrections
+      @corrections ||= AdminAction.where(target: project, action: "hour_review.correct").order(:id)
+                                  .select { |action| action.details&.dig("hour_review_id") == review.id }
+    end
+
+    def correction_lines
+      proposed = proposed_deduction
+      # An earlier outcome's deduction must not be quoted next to the hours a later outcome proposed.
+      answer = corrections.reverse.find { deduction?(it) && it.created_at >= project.integrity_checked_at } if proposed
+      lines = corrections.map do |action|
+        from, to = action.details["approved_seconds"].values_at("from", "to")
+        change = "approved hours changed from #{hours(from)}h to #{hours(to)}h"
+        next "Correction: #{change}: #{action.details["reason"]}" unless deduction?(action)
+
+        "Fraud review deduction: #{"#{proposed}, " if action == answer}#{change}"
+      end
+      if proposed && answer.nil? && project.integrity_passed?
+        lines << "Fraud review deduction: #{proposed}, approved hours not changed"
+      end
+      lines
+    end
+
+    def deduction?(action) = action.details["reason"] == Project::DEDUCTION_REASON
+
+    # A reship clears the proposed hours, and they only ever describe the latest round.
+    def proposed_deduction
+      seconds = project.integrity_deflate_seconds.to_i
+      "Telescreen proposed removing #{hours(seconds)}h" if seconds.positive? && review.current_round?
     end
 
     def approval

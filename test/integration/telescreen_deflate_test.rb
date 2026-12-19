@@ -297,6 +297,101 @@ class TelescreenDeflateTest < ActionDispatch::IntegrationTest
     assert_not @project.reload.reward_released?
   end
 
+  def with_ysws
+    config = Rails.application.config.airtable
+    was = config.ysws_base_id
+    config.ysws_base_id = "appYsws"
+    with_airtable { yield }
+  ensure
+    config.ysws_base_id = was
+  end
+
+  def deflation_cell
+    Airtable::YswsRow.for(@project.deduction_round)[Airtable::YswsRow::DEFLATION_FIELD]
+  end
+
+  test "the row written after an approved deduction names the fraud review and leaves the reviewer's adjustment alone" do
+    approve!
+    post_outcome(hours: 4)
+    sign_in_as(@admin)
+    approve_deduction("6.0")
+
+    cell = deflation_cell
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/telescreen_deduction_row.txt"), cell)
+
+    assert_includes cell, "Reviewer adjustment: none, approved for the full 10.0h reviewed"
+    assert_includes cell, "Fraud review deduction: Telescreen proposed removing 4.0h, " \
+                          "approved hours changed from 10.0h to 6.0h"
+    assert cell.end_with?("Approved: 6.0h")
+  end
+
+  test "the row keeps the reviewer's own adjustment and reason apart from the deduction" do
+    record_ship_hours(@project, seconds: 10 * 3600)
+    review = @project.next_hour_review(reviewer: @admin)
+    review.assign_attributes(approved_seconds: 9 * 3600, justification: "One hour was idle.")
+    @project.approve!(reviewer: @admin, message: "Good.", justification: nil, hours: review)
+    post_outcome(hours: 4)
+    sign_in_as(@admin)
+    approve_deduction("5.0")
+
+    cell = deflation_cell
+
+    assert_includes cell, "Reviewer adjustment: 9.0h of 10.0h reviewed approved (-1.0h): One hour was idle."
+    assert_includes cell, "approved hours changed from 9.0h to 5.0h"
+  end
+
+  test "the row says when a proposed deduction was approved at the full hours" do
+    approve!
+    post_outcome(hours: 4)
+    sign_in_as(@admin)
+    approve_deduction("10.0")
+
+    assert_includes deflation_cell, "Fraud review deduction: Telescreen proposed removing 4.0h, " \
+                                    "approved hours not changed"
+    assert_includes deflation_cell, "Approved: 10.0h"
+  end
+
+  test "the row lists each deduction when the outcome was decided again" do
+    approve!
+    post_outcome(hours: 4)
+    sign_in_as(@admin)
+    approve_deduction("6.0")
+    post_cleared(at: "2026-12-11T10:00:00Z")
+    post_outcome(hours: 2, at: "2026-12-11T11:00:00Z")
+    approve_deduction("8.0")
+
+    cell = deflation_cell
+
+    assert_includes cell, "Fraud review deduction: approved hours changed from 10.0h to 6.0h\n" \
+                          "Fraud review deduction: Telescreen proposed removing 2.0h, " \
+                          "approved hours changed from 6.0h to 8.0h"
+    assert_includes cell, "Reviewer adjustment: none, approved for the full 10.0h reviewed"
+  end
+
+  test "a deduction approved after the row was exported rewrites the hours and the deflation cell" do
+    approve!
+    post_outcome
+    @project.deduction_round.update_columns(airtable_record_id: "rec1", exported_at: Time.current)
+    post_cleared(at: "2026-12-11T10:00:00Z")
+    post_outcome(hours: 4, at: "2026-12-11T11:00:00Z")
+    record_url = airtable_url("/v0/appYsws/#{ERB::Util.url_encode(Rails.application.config.airtable.ysws_table)}/rec1")
+    stub_airtable(record_url, { "id" => "rec1" })
+
+    sign_in_as(@admin)
+    with_ysws { approve_deduction("6.0") }
+
+    assert_equal 6.0, @project.approved_hours
+    assert_requested(:patch, record_url) do |request|
+      fields = JSON.parse(request.body)["fields"]
+      fields["Optional - Override Hours Spent"] == 6.0 &&
+        fields[Airtable::YswsRow::DEFLATION_FIELD].include?(
+          "Fraud review deduction: Telescreen proposed removing 4.0h, approved hours changed from 10.0h to 6.0h"
+        ) &&
+        fields[Airtable::YswsRow::DEFLATION_FIELD].end_with?("Approved: 6.0h")
+    end
+  end
+
   test "a reship drops the proposed deduction" do
     approve!
     post_outcome(hours: 4)
