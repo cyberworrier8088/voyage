@@ -5,7 +5,7 @@ class BoatPurchasesController < ApplicationController
   throttle to: 5, within: 1.minute, only: :create, by: -> { current_user.id }, with: -> { throttled_form }
 
   def create
-    quantity = Integer(params[:quantity].to_s, 10, exception: false)
+    quantity = Integer(params[:quantity].to_s.first(4), 10, exception: false)
     MessageBoat.buy!(user: current_user, quantity: quantity)
     redirect_to booth_path, notice: quantity == 1 ? "You bought a message boat." : "You bought #{quantity} message boats."
   rescue MessageBoat::Refused => refusal

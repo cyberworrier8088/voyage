@@ -5,7 +5,8 @@
 # change neither where nor how long a boat is shown.
 class MessageBoat < ApplicationRecord
   PRICE = 60
-  MAX_PURCHASE = 10
+  # The most unlaunched boats a member can hold, so shells can't be turned into a stockpile.
+  MAX_OWNED = 10
   LIFETIME = 5.days
   COOLDOWN = 24.hours
   MAX_LENGTH = 280
@@ -34,8 +35,8 @@ class MessageBoat < ApplicationRecord
 
   # Charges the shells and adds the boats, or raises Refused with the reason.
   def self.buy!(user:, quantity:)
-    unless quantity.is_a?(Integer) && quantity.between?(1, MAX_PURCHASE)
-      raise Refused, "Pick a whole number from 1 to #{MAX_PURCHASE}."
+    unless quantity.is_a?(Integer) && quantity.between?(1, MAX_OWNED)
+      raise Refused, "Pick a whole number from 1 to #{MAX_OWNED}."
     end
 
     cost = quantity * PRICE
@@ -43,6 +44,9 @@ class MessageBoat < ApplicationRecord
       user.lock!
       unless user.can_earn? && User.publicly_visible.exists?(id: user.id)
         raise Refused, "Your account can't buy boats right now."
+      end
+      if user.message_boats_owned + quantity > MAX_OWNED
+        raise Refused, "You can only hold #{MAX_OWNED} unlaunched boats at once. You have #{user.message_boats_owned} now."
       end
       raise Refused, "You don't have enough silver shells. It costs #{cost}." if user.shells < cost
 

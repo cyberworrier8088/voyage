@@ -4,7 +4,8 @@ require "test_helper"
 
 # Ways a purchase could go wrong: made with either flag off; a quantity that is zero, negative (which
 # would add shells), over the limit, fractional, text or missing; a cost above the balance; a member who
-# can't earn rewards; two purchases at once from one balance; a charge without boats or boats without a charge.
+# can't earn rewards; two purchases at once from one balance; a charge without boats or boats without a charge;
+# a stockpile past ten unlaunched boats; a quantity string long enough to be slow to parse.
 class PrizeBoothTest < ActionDispatch::IntegrationTest
   BODIES = Rails.root.join("tmp/screenshots/prize-booth")
 
@@ -54,6 +55,24 @@ class PrizeBoothTest < ActionDispatch::IntegrationTest
     post boat_purchases_path, params: { quantity: "3" }
     assert_equal "You don't have enough silver shells. It costs 180.", flash[:alert]
     assert_equal [ 150, 0, 1 ], [ @member.shells, @member.reload.message_boats_owned, @member.shell_entries.count ]
+  end
+
+  test "purchases stop at ten unlaunched boats" do
+    give_shells(@member, 600)
+    @member.update_column(:message_boats_owned, 8)
+    get map_region_path("arcade")
+    assert_select "#arcade-panel-booth input[name=quantity][max='2']"
+
+    post boat_purchases_path, params: { quantity: "3" }
+    assert_equal "You can only hold 10 unlaunched boats at once. You have 8 now.", flash[:alert]
+    2.times { post boat_purchases_path, params: { quantity: "1" } }
+    assert_equal [ 630, 10 ], [ @member.shells, @member.reload.message_boats_owned ]
+
+    post boat_purchases_path, params: { quantity: "1" + "0" * 5000 }
+    assert_equal [ 630, 10 ], [ @member.shells, @member.reload.message_boats_owned ]
+    follow_redirect!
+    assert_select "#arcade-panel-booth form", count: 0
+    assert_select "#arcade-panel-booth", text: /You're holding 10 unlaunched boats. Launch one to buy more./
   end
 
   test "with either flag off nothing is sold" do
