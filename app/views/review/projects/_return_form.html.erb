@@ -11,7 +11,7 @@
 
   <%= form_with url: review_return_path(review_return), method: :patch, scope: :review_return, class: "space-y-3" do |f| %>
     <% review_return.written.each do |field, text| %>
-      <%= render Ui::FieldComponent.new(form: f, name: field, as: :text_area, rows: 3,
+      <%= render Ui::FieldComponent.new(form: f, name: field, as: :text_area, rows: 2,
             label: ReviewReturn::LABELS.fetch(field), value: text,
             required: review_return.required?(field)) %>
     <% end %>
