@@ -482,6 +482,34 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     assert_not_requested :patch, record_url
   end
 
+  test "stored text with CRLF line endings that is submitted untouched isn't a change" do
+    review = returned_review
+    review.update_columns(technical_features: "Line one.\r\nLine two.", justification: "Idle.\r\nTwo hours.")
+
+    sign_in_as(@reviewer)
+    resolve_return(review, technical_features: "Line one.\r\nLine two.", adjustment_reason: "Idle.\r\nTwo hours.")
+
+    assert_equal "You haven't changed anything. Edit at least one field before saving.", flash[:alert]
+    assert review.reload.open_return
+    assert_not_requested :patch, record_url
+  end
+
+  test "clearing an optional alternate tracking method empties its cell" do
+    review = returned_review
+    review.update_columns(alternate_tracking: "Timelapses cover the soldering.")
+    stub_airtable(record_url, { id: "recExp", fields: {} })
+
+    sign_in_as(@reviewer)
+    resolve_return(review, alternate_tracking: "")
+
+    assert_redirected_to review_project_path(review.project)
+    assert_nil review.reload.alternate_tracking
+    assert_nil review.open_return
+    assert_patched_fields(Airtable::YswsRow::ALTERNATE_TRACKING_FIELD => nil)
+    assert review.project.events.where(kind: :justified)
+                 .exists?(body: "Corrected after a return: Alternate tracking: removed")
+  end
+
   test "another reviewer cannot resolve someone else's return" do
     review = returned_review
 

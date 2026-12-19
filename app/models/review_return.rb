@@ -32,12 +32,12 @@ class ReviewReturn < ApplicationRecord
       fields = { technical_features: hour_review.technical_features, approval_justification: row.hour_justification }
       fields[:adjustment_reason] = hour_review.justification if row.reviewer_adjusted?
       fields[:alternate_tracking] = hour_review.alternate_tracking
-      fields.transform_values { it.to_s.strip }
+      fields.transform_values { normalized(it) }
     end
   end
 
   def corrections_from(params)
-    written.keys.index_with { params[it].to_s.gsub("\r\n", "\n").strip }
+    written.keys.index_with { normalized(params[it]) }
   end
 
   def required?(field) = field != :alternate_tracking || !row.hackatime_linked?
@@ -80,6 +80,9 @@ class ReviewReturn < ApplicationRecord
   private
 
   def row = @row ||= Airtable::YswsRow.new(hour_review)
+
+  # A textarea submits CRLF, and the stored text can hold either, so both sides are compared with LF.
+  def normalized(text) = text.to_s.gsub("\r\n", "\n").strip
 
   def changed_from_written(corrections) = corrections.reject { |field, text| text == written[field] }
 
