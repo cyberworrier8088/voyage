@@ -684,6 +684,7 @@ class Project < ApplicationRecord
   # The correction and the status change commit together, so a failure can't leave the hours cut with the deduction still open.
   # Returns nil when done, otherwise the reason it wasn't.
   def approve_deduction!(actor:, seconds:)
+    unchanged_round = nil
     error = with_lock do
       next "There's no deduction waiting for approval." unless deduction_approvable?
       next "Only an admin, or a reviewer an admin tagged, can approve this deduction." unless deduction_approvable_by?(actor)
@@ -708,12 +709,21 @@ class Project < ApplicationRecord
                          changes: { "deflate_seconds" => integrity_deflate_seconds,
                                     "approved_seconds" => { "from" => was, "to" => seconds } })
       ReviewPayout.deduct_for!(self, hour_review: round, cut_seconds: base - seconds)
+      unchanged_round = round if seconds == was
       nil
     end
     return error if error
 
     release_reward!
+    patch_deflation_cell(unchanged_round) if unchanged_round&.exported? && !unchanged_round.unified_submitted?
     nil
+  end
+
+  # No correction ran, so nothing else rewrites the row. The payout is already out, so a failed patch is reported, not raised.
+  private def patch_deflation_cell(round)
+    Airtable::YswsRecord.patch_deflation!(round)
+  rescue Airtable::Client::Error => e
+    Sentry.capture_exception(e, extra: { project_id: id, hour_review_id: round.id })
   end
 
   # A revert also leaves the project rejected, but its ship reads `reverted`; reopening that would pay the round again.

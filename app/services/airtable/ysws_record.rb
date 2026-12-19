@@ -49,6 +49,11 @@ module Airtable
                                        YswsRow::DEFLATION_FIELD => YswsRow.new(review).deflation })
       end
 
+      def patch_deflation!(review)
+        client.update_record(table: config.ysws_table, id: review.airtable_record_id,
+                             fields: { YswsRow::DEFLATION_FIELD => YswsRow.new(review).deflation })
+      end
+
       def delete!(review)
         client.delete_record(table: config.ysws_table, id: review.airtable_record_id)
       end

@@ -392,6 +392,44 @@ class TelescreenDeflateTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a deduction approved at the standing hours after the row was exported rewrites the deflation cell only" do
+    approve!
+    post_outcome
+    @project.deduction_round.update_columns(airtable_record_id: "rec1", exported_at: Time.current)
+    post_cleared(at: "2026-12-11T10:00:00Z")
+    post_outcome(hours: 4, at: "2026-12-11T11:00:00Z")
+    record_url = airtable_url("/v0/appYsws/#{ERB::Util.url_encode(Rails.application.config.airtable.ysws_table)}/rec1")
+    stub_airtable(record_url, { "id" => "rec1" })
+
+    sign_in_as(@admin)
+    with_ysws { approve_deduction("10.0") }
+
+    assert @project.reward_released?
+    assert_requested(:patch, record_url) do |request|
+      fields = JSON.parse(request.body)["fields"]
+      fields.keys == [ Airtable::YswsRow::DEFLATION_FIELD ] &&
+        fields[Airtable::YswsRow::DEFLATION_FIELD].include?(
+          "Fraud review deduction: Telescreen proposed removing 4.0h, approved hours not changed"
+        )
+    end
+  end
+
+  test "Airtable being down doesn't stop a deduction approved at the standing hours from paying out" do
+    approve!
+    post_outcome
+    @project.deduction_round.update_columns(airtable_record_id: "rec1", exported_at: Time.current)
+    post_cleared(at: "2026-12-11T10:00:00Z")
+    post_outcome(hours: 4, at: "2026-12-11T11:00:00Z")
+    stub_airtable(airtable_url("/v0/appYsws/#{ERB::Util.url_encode(Rails.application.config.airtable.ysws_table)}/rec1"),
+                  {}, status: 500)
+
+    sign_in_as(@admin)
+    with_ysws { approve_deduction("10.0") }
+
+    assert @project.integrity_passed?
+    assert @project.reward_released?
+  end
+
   test "a reship drops the proposed deduction" do
     approve!
     post_outcome(hours: 4)
