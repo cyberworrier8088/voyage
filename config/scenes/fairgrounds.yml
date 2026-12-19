@@ -39,7 +39,7 @@ scenes:
       - say: Where do I launch one?
         reply: >-
           You launch boats at the boatyard, which is another islet on the map. You can
-          send off one every 24 hours, and only one can be afloat at a time.
+          send off one every 24 hours. Only one can be afloat at a time.
       - say: Just here to play.
         reply: >-
           Love that, go for it! Just know there's a weekly limit on silver shells, plus
