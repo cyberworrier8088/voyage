@@ -322,16 +322,17 @@ module Airtable
     def correction_lines
       proposed = proposed_deduction
       # An earlier outcome's deduction must not be quoted next to the hours a later outcome proposed.
-      answer = corrections.reverse.find { deduction?(it) && it.created_at >= project.integrity_checked_at } if proposed
+      checked_at = project.integrity_checked_at
+      answer = corrections.reverse.find { deduction?(it) && (checked_at.nil? || it.created_at >= checked_at) } if proposed
       lines = corrections.map do |action|
         from, to = action.details["approved_seconds"].values_at("from", "to")
         change = "approved hours changed from #{hours(from)}h to #{hours(to)}h"
         next "Correction: #{change}: #{action.details["reason"]}" unless deduction?(action)
 
-        "Fraud review deduction: #{"#{proposed}, " if action == answer}#{change}"
+        "Fraud review:#{"#{proposed}, " if action == answer}#{change}"
       end
       if proposed && answer.nil? && project.integrity_passed?
-        lines << "Fraud review deduction: #{proposed}, approved hours not changed"
+        lines << "Fraud review:#{proposed}, approved hours not changed"
       end
       lines
     end

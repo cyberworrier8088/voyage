@@ -715,7 +715,7 @@ class Project < ApplicationRecord
     return error if error
 
     release_reward!
-    patch_deflation_cell(unchanged_round) if unchanged_round&.exported? && !unchanged_round.unified_submitted?
+    patch_deflation_cell(unchanged_round) if unchanged_round&.exported?
     nil
   end
 

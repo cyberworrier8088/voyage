@@ -321,7 +321,7 @@ class TelescreenDeflateTest < ActionDispatch::IntegrationTest
     File.write(Rails.root.join("tmp/screenshots/telescreen_deduction_row.txt"), cell)
 
     assert_includes cell, "Reviewer adjustment: none, approved for the full 10.0h reviewed"
-    assert_includes cell, "Fraud review deduction: Telescreen proposed removing 4.0h, " \
+    assert_includes cell, "Fraud review:Telescreen proposed removing 4.0h, " \
                           "approved hours changed from 10.0h to 6.0h"
     assert cell.end_with?("Approved: 6.0h")
   end
@@ -347,7 +347,7 @@ class TelescreenDeflateTest < ActionDispatch::IntegrationTest
     sign_in_as(@admin)
     approve_deduction("10.0")
 
-    assert_includes deflation_cell, "Fraud review deduction: Telescreen proposed removing 4.0h, " \
+    assert_includes deflation_cell, "Fraud review:Telescreen proposed removing 4.0h, " \
                                     "approved hours not changed"
     assert_includes deflation_cell, "Approved: 10.0h"
   end
@@ -363,8 +363,8 @@ class TelescreenDeflateTest < ActionDispatch::IntegrationTest
 
     cell = deflation_cell
 
-    assert_includes cell, "Fraud review deduction: approved hours changed from 10.0h to 6.0h\n" \
-                          "Fraud review deduction: Telescreen proposed removing 2.0h, " \
+    assert_includes cell, "Fraud review:approved hours changed from 10.0h to 6.0h\n" \
+                          "Fraud review:Telescreen proposed removing 2.0h, " \
                           "approved hours changed from 6.0h to 8.0h"
     assert_includes cell, "Reviewer adjustment: none, approved for the full 10.0h reviewed"
   end
@@ -386,7 +386,7 @@ class TelescreenDeflateTest < ActionDispatch::IntegrationTest
       fields = JSON.parse(request.body)["fields"]
       fields["Optional - Override Hours Spent"] == 6.0 &&
         fields[Airtable::YswsRow::DEFLATION_FIELD].include?(
-          "Fraud review deduction: Telescreen proposed removing 4.0h, approved hours changed from 10.0h to 6.0h"
+          "Fraud review:Telescreen proposed removing 4.0h, approved hours changed from 10.0h to 6.0h"
         ) &&
         fields[Airtable::YswsRow::DEFLATION_FIELD].end_with?("Approved: 6.0h")
     end
@@ -395,7 +395,9 @@ class TelescreenDeflateTest < ActionDispatch::IntegrationTest
   test "a deduction approved at the standing hours after the row was exported rewrites the deflation cell only" do
     approve!
     post_outcome
-    @project.deduction_round.update_columns(airtable_record_id: "rec1", exported_at: Time.current)
+    # Submitted to Unified as well: the row in the YSWS table is still rewritten.
+    @project.deduction_round.update_columns(airtable_record_id: "rec1", exported_at: Time.current,
+                                            unified_submitted_at: Time.current)
     post_cleared(at: "2026-12-11T10:00:00Z")
     post_outcome(hours: 4, at: "2026-12-11T11:00:00Z")
     record_url = airtable_url("/v0/appYsws/#{ERB::Util.url_encode(Rails.application.config.airtable.ysws_table)}/rec1")
@@ -409,7 +411,7 @@ class TelescreenDeflateTest < ActionDispatch::IntegrationTest
       fields = JSON.parse(request.body)["fields"]
       fields.keys == [ Airtable::YswsRow::DEFLATION_FIELD ] &&
         fields[Airtable::YswsRow::DEFLATION_FIELD].include?(
-          "Fraud review deduction: Telescreen proposed removing 4.0h, approved hours not changed"
+          "Fraud review:Telescreen proposed removing 4.0h, approved hours not changed"
         )
     end
   end
