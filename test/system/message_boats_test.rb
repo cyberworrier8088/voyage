@@ -116,6 +116,34 @@ class MessageBoatsSystemTest < ApplicationSystemTestCase
     end
   end
 
+  test "Valencia talks only after a click and answers a question" do
+    sign_in_as(@member)
+    visit "/map/arcade"
+    resize_viewport(1440, 900)
+    panel = ".map-panel[data-region=arcade]"
+    assert_selector panel, text: "Fairgrounds"
+    assert_no_selector "#{panel} .scene"
+    screenshot "message-boats/valencia-quiet-1440"
+
+    click_on "Talk to Valencia"
+    assert_selector "#{panel} .scene__name", text: "Valencia"
+    assert_selector "#{panel} .scene", text: "Hey @member, I'm Valencia!"
+    6.times do
+      break if page.has_selector?("#{panel} .choice", text: "What's a message boat?", wait: 1)
+
+      find("#{panel} .scene__box").click
+    end
+    screenshot "message-boats/valencia-choices-1440"
+    find("#{panel} .choice", text: "What's a message boat?").click
+    3.times do
+      break if page.has_selector?("#{panel} .scene", text: "carries a message", wait: 1)
+
+      find("#{panel} .scene__box").click
+    end
+    assert_selector "#{panel} .scene", text: "carries a message of up to 280 characters"
+    screenshot "message-boats/valencia-reply-1440"
+  end
+
   test "the prize booth sells boats for shells in a quantity dialog" do
     sign_in_as(@member)
     visit "/map/arcade"

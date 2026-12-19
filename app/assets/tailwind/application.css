@@ -11642,6 +11642,24 @@
       display: block;
       width: auto;
       height: 19rem;
+      margin-left: auto;
+    }
+    .arcade__talk {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      width: 18rem;
+    }
+    .arcade__talk .shop-stage__keeper {
+      margin: 0;
+    }
+    .arcade__talk .shop-stage__bubble {
+      top: 0;
+      right: 0.5rem;
+      width: 3rem;
+    }
+    .arcade__talk:not([data-quiet]) .arcade__keeper {
+      height: 7rem;
     }
   }
   .arcade__main {

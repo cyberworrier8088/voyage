@@ -1,0 +1,46 @@
+# `{{ name }}` is filled in from the bindings, escaped, the same as onboarding.
+title: The Fairgrounds
+
+cast:
+  valencia:
+    name: Valencia
+    portrait: /portraits/unknown.svg
+    alt: "{{ name }} at the booth"
+    side: npc
+  you:
+    name: You
+    portrait: /portraits/unknown.svg
+    side: you
+    voice: talk
+
+backgrounds:
+  booth: /backgrounds/workbench.svg
+
+scenes:
+  welcome:
+    background: booth
+    lines:
+      - speaker: valencia
+        text: >-
+          Hey {{ name }}, I'm Valencia! I run the booth here at the Fairgrounds, so you'll be seeing a lot of me.
+      - speaker: valencia
+        text: >-
+          The games tab has Harbor Lights, Tide Pop, Crate Hold, and Market Swap.
+          The prize booth tab is where you spend whatever you win.
+    choices:
+      - say: What are silver shells?
+        reply: >-
+          Silver shells are what you earn by playing the games here. They're separate
+          from coins, so they can't buy anything in the shop.
+      - say: What's a message boat?
+        reply: >-
+          It's a little boat that carries a message of up to 280 characters. Once it's
+          launched, it floats on the map for 5 days so other members can read and like it.
+      - say: Where do I launch one?
+        reply: >-
+          You launch boats at the boatyard, which is another islet on the map. You can
+          send off one every 24 hours, and only one can be afloat at a time.
+      - say: Just here to play.
+        reply: >-
+          Love that, go for it! Just know there's a weekly limit on silver shells, plus
+          a daily limit on each game, so you can't camp at one game all day.

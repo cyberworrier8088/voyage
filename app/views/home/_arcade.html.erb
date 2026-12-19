@@ -27,7 +27,23 @@
         <%= render "home/prize_booth" %>
       </section>
     </div>
-    <%= image_tag "fairgrounds-keeper.webp", alt: "", class: "arcade__keeper", width: 600, height: 632 %>
+    <% script = Dialogue.scenario("fairgrounds") %>
+    <div class="shop-stage arcade__talk" data-controller="shop-talk">
+      <template data-shop-talk-target="template">
+        <%= render Ui::SceneComponent.new(background_url: script.background_url("booth"), npc: script.character(:valencia),
+              you: script.character(:you), repeat: true) do |stage| %>
+          <% stage.play script.scene("welcome"), name: current_user.display_name %>
+        <% end %>
+      </template>
+      <button type="button" class="shop-stage__keeper" aria-label="Talk to Valencia" aria-expanded="false"
+              data-shop-talk-target="keeper" data-action="shop-talk#open">
+        <svg class="shop-stage__bubble" viewBox="0 0 64 60" aria-hidden="true">
+          <path d="M32 4C16.5 4 4 13.4 4 25c0 6.4 3.8 12.1 9.8 16V56l14-9.2c1.4.2 2.8.2 4.2.2 15.5 0 28-9.4 28-21S47.5 4 32 4Z"/>
+          <circle cx="19" cy="25" r="4"/><circle cx="32" cy="25" r="4"/><circle cx="45" cy="25" r="4"/>
+        </svg>
+        <%= image_tag "fairgrounds-keeper.webp", alt: "", class: "arcade__keeper", width: 600, height: 632 %>
+      </button>
+    </div>
   </div>
 
   <% Arcade::GAMES.each do |key, game| %>

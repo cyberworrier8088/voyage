@@ -136,6 +136,7 @@ export default class extends Controller {
 
   // The Continue button is hidden while a line types, which drops focus to the body.
   onKeydown = (event) => {
+    if (!this.element.checkVisibility()) return
     if (this.opening) {
       const shortcut = event.ctrlKey || event.metaKey || event.altKey
       if (event.repeat || shortcut || this.constructor.PASSIVE_KEYS.includes(event.key)) return
