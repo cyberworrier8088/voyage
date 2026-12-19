@@ -1,0 +1,55 @@
+<% content_for :title, "Message boats" %>
+
+<%= render Ui::PageHeaderComponent.new(title: "Message boats",
+      description: "Reported boats come first. Removed boats aren't refunded.") %>
+
+<%= render Ui::PanelComponent.new(padded: @boats.empty?) do %>
+  <% if @boats.any? %>
+    <div class="overflow-x-auto" tabindex="0">
+      <table class="table table--stack">
+        <thead class="caps-label">
+          <tr>
+            <th>Message</th>
+            <th>Author</th>
+            <th>State</th>
+            <th class="text-right">Reports</th>
+            <th class="text-right">Likes</th>
+            <th class="text-right">Launched</th>
+            <th><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          <% @boats.each do |boat| %>
+            <tr>
+              <td class="table__primary max-w-md break-words"><%= boat.body %></td>
+              <td data-label="Author"><%= link_to "@#{boat.user.username}", admin_user_path(boat.user), class: "link" %></td>
+              <td data-label="State">
+                <% if boat.removed_at %>
+                  <%= render Ui::BadgeComponent.new("Removed", tone: :red) %>
+                  <% if boat.removed_by %><span class="block text-xs text-ink-500">by <%= boat.removed_by.display_name %></span><% end %>
+                <% elsif boat.afloat? %>
+                  <%= render Ui::BadgeComponent.new(boat.area.humanize, tone: :green) %>
+                <% else %>
+                  <%= render Ui::BadgeComponent.new("Expired", tone: :neutral) %>
+                <% end %>
+              </td>
+              <td class="sm:text-right tally" data-label="Reports"><%= boat.reports_count %></td>
+              <td class="sm:text-right tally" data-label="Likes"><%= boat.likes_count %></td>
+              <td class="sm:text-right text-xs text-ink-500" data-label="Launched"><%= short_date(boat.created_at) %></td>
+              <td class="sm:text-right">
+                <% if boat.afloat? %>
+                  <%= render Ui::ButtonComponent.new(:danger, size: :sm, label: "Remove", method: :delete,
+                        href: admin_message_boat_path(boat), aria: { label: "Remove @#{boat.user.username}'s boat" },
+                        form: { data: { turbo_confirm: "Remove this boat? The author won't be refunded." } }) %>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+    <%= render Ui::PagerComponent.new(paged: @boats, noun: "boat") %>
+  <% else %>
+    <%= render Ui::EmptyStateComponent.new(title: "No boats yet") %>
+  <% end %>
+<% end %>

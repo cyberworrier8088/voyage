@@ -11467,11 +11467,231 @@
     pointer-events: none;
   }
 
+  .map-boatyard {
+    cursor: var(--cursor-pointer);
+    outline: none;
+  }
+  .map-boatyard__hit {
+    fill: transparent;
+  }
+  .overview:not(.overview--region) .map-boatyard:focus-visible .map-islets {
+    filter: var(--map-night) drop-shadow(5px 0 0 var(--color-map-ring)) drop-shadow(-5px 0 0 var(--color-map-ring))
+      drop-shadow(0 5px 0 var(--color-map-ring)) drop-shadow(0 -5px 0 var(--color-map-ring));
+  }
+  @media (hover: hover) {
+    .overview:not(.overview--region) .map-boatyard:hover .map-islets {
+      filter: var(--map-night) drop-shadow(5px 0 0 var(--color-map-ring)) drop-shadow(-5px 0 0 var(--color-map-ring))
+        drop-shadow(0 5px 0 var(--color-map-ring)) drop-shadow(0 -5px 0 var(--color-map-ring));
+    }
+  }
+  .overview--region .map-boatyard,
+  .overview--region .map-boat {
+    pointer-events: none;
+  }
+
+  .map-boat {
+    cursor: var(--cursor-pointer);
+    outline: none;
+    filter: var(--map-night);
+    --boat-paper: var(--color-cream);
+    --boat-fold: color-mix(in oklab, var(--boat-paper) 80%, var(--color-ink-900));
+  }
+  .map-boat--mine {
+    --boat-paper: var(--color-gold-500);
+  }
+  .map-boat:focus-visible {
+    filter: var(--map-night) drop-shadow(3px 0 0 var(--color-map-ring)) drop-shadow(-3px 0 0 var(--color-map-ring))
+      drop-shadow(0 3px 0 var(--color-map-ring)) drop-shadow(0 -3px 0 var(--color-map-ring));
+  }
+  @media (hover: hover) {
+    .map-boat:hover {
+      filter: var(--map-night) drop-shadow(3px 0 0 var(--color-map-ring)) drop-shadow(-3px 0 0 var(--color-map-ring))
+        drop-shadow(0 3px 0 var(--color-map-ring)) drop-shadow(0 -3px 0 var(--color-map-ring));
+    }
+  }
+
+  .map-panel__scroll.boatyard-panel {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    overflow-y: auto;
+  }
+  .boatyard__balance {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  .boatyard__npc {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.625rem;
+  }
+  .boatyard__portrait {
+    flex: none;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: var(--radius-field);
+  }
+  .boatyard__speech {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    padding: 1rem 0.875rem 0.625rem;
+    margin-top: 0.75rem;
+    border-radius: var(--radius-field);
+    background-color: var(--color-paper-50);
+    font-size: var(--text-sm);
+  }
+  .boatyard__speaker {
+    position: absolute;
+    top: 0;
+    left: 0.75rem;
+    translate: 0 -50%;
+    padding: 0.125rem 0.625rem;
+    border-radius: 999px;
+    background-color: var(--color-sky-600);
+    color: var(--color-cream);
+    font-family: var(--font-heading);
+    font-size: var(--text-xs);
+    font-weight: 700;
+  }
+  @media (width < 64rem) {
+    .map-boat use {
+      transform: scale(1.5);
+    }
+  }
+  .boatyard__map {
+    display: block;
+    width: 100%;
+    margin-top: 0.5rem;
+    border-radius: var(--radius-field);
+    background-color: var(--color-sky-600);
+  }
+  .boatyard__area {
+    fill: color-mix(in oklab, var(--color-cream) 25%, transparent);
+    stroke: var(--color-cream);
+    stroke-width: 10;
+    stroke-dasharray: 28 20;
+    cursor: var(--cursor-pointer);
+  }
+  .boatyard__area.is-picked {
+    fill: var(--color-gold-500);
+    stroke: var(--color-ink-900);
+    stroke-dasharray: none;
+  }
+  .boatyard__area.is-full {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .boatyard__form {
+    display: grid;
+    gap: 0.625rem;
+  }
+  .boatyard__row,
+  .message-boat__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .boatyard__own,
+  .message-boat__body {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .boatyard__own {
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius-field);
+    background-color: var(--color-paper-50);
+    font-size: var(--text-sm);
+  }
+  .message-boat__body {
+    font-size: var(--text-lg);
+  }
+  .message-boat {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .message-boat__row {
+    justify-content: flex-start;
+  }
+  .message-boat__spacer {
+    flex: 1;
+  }
+
   .map-panel__scroll.arcade-panel {
     overflow-y: auto;
   }
   .map-panel.is-playing .map-panel__head {
     display: none;
+  }
+  .arcade__keeper {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    .overview .map-panel[data-region="arcade"]:not(.is-playing) {
+      width: min(44rem, calc(100vw - 3rem));
+    }
+    .arcade__list:not([hidden]) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 0.75rem;
+    }
+    .arcade__keeper {
+      display: block;
+      width: auto;
+      height: 19rem;
+      margin-left: auto;
+    }
+    .arcade__talk {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      width: 18rem;
+    }
+    .arcade__talk .shop-stage__keeper {
+      margin: 0;
+    }
+    .arcade__talk .shop-stage__bubble {
+      top: 0;
+      right: 0.5rem;
+      width: 3rem;
+    }
+    .arcade__talk:not([data-quiet]) .arcade__keeper {
+      height: 7rem;
+    }
+  }
+  .arcade__main {
+    display: grid;
+    align-content: start;
+    align-self: stretch;
+    gap: 0.5rem;
+  }
+  .booth__item {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.75rem;
+    border-radius: var(--radius-plate-sm);
+    background-color: var(--color-soft-fill);
+  }
+  .booth__art {
+    --boat-paper: var(--color-cream);
+    --boat-fold: color-mix(in oklab, var(--boat-paper) 80%, var(--color-ink-900));
+    width: 100%;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    background-color: var(--color-blue-500);
+  }
+  .booth__buy {
+    display: grid;
+    justify-items: end;
+    gap: 0.375rem;
+  }
+  .booth__note {
+    grid-column: 1 / -1;
   }
   .arcade__well {
     display: grid;

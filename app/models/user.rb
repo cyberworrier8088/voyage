@@ -34,6 +34,11 @@ class User < ApplicationRecord
   has_many :arcade_runs, dependent: :delete_all
   has_many :arcade_plays, dependent: :delete_all
   has_many :shell_entries, dependent: :delete_all
+  has_many :message_boats, dependent: :destroy
+  has_many :message_boat_likes, dependent: :destroy
+  has_many :removed_message_boats, class_name: "MessageBoat", foreign_key: :removed_by_id, inverse_of: :removed_by,
+                                   dependent: :nullify
+  has_many :message_boat_reports, dependent: :delete_all
   has_many :map_chat_messages, dependent: :delete_all
   has_one :tbh_game, dependent: :destroy
   acts_as_follower

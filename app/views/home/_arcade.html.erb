@@ -1,19 +1,48 @@
 <%# locals: (records:) %>
 <% best = records.index_by { |run| [ run.game, run.variant ] } %>
-<%= render layout: "map/panel", locals: { region: "arcade", title: "Fairgrounds",
+<% status = capture do %>
+  <span class="tally boatyard__balance map-panel__status" title="Silver shells"><%= currency_icon(:shell) %> <span data-arcade-target="balance"><%= number_with_delimiter(current_user.shells) %></span><span class="sr-only"> silver shells</span></span>
+<% end %>
+<%= render layout: "map/panel", locals: { region: "arcade", title: "Fairgrounds", status: (status if silver_shells?),
       root: { data: { arcade_target: "panel" } }, scroll: { class: "arcade-panel" } } do %>
   <div class="arcade__list" data-arcade-target="list">
-    <div class="arcade__well">
-      <% Arcade::GAMES.each do |key, game| %>
-        <% variants = game[:variants].presence || [ nil ] %>
-        <% shown = variants.map { |variant| best[[ key, variant ]] }.compact.first %>
-        <button type="button" class="arcade__tile" data-arcade-target="tile" data-game="<%= key %>"
-                data-variant="<%= shown&.variant %>" data-action="arcade#open" data-arcade-game-param="<%= key %>">
-          <span class="arcade__art arcade__art--<%= key %>"><%= arcade_sigil(key) %></span>
-          <span class="arcade__name"><%= arcade_tile(key)[:name] %></span>
-          <span class="arcade__best tally" data-field="best"><%= shown ? "Best #{arcade_score(key, shown.score)}" : "Not played" %></span>
-        </button>
-      <% end %>
+    <div class="arcade__main" data-controller="tabs" data-tabs-key-value="tab">
+      <%= render Ui::TabsComponent.new(tabs: { games: "Games", booth: "Prize booth" }, current: "games", key: "tab",
+            id: "arcade", label: "Fairgrounds", size: :sm) %>
+      <div class="arcade__well" role="tabpanel" data-tabs-target="panel" data-tab="games" id="arcade-panel-games"
+           aria-labelledby="arcade-tab-games">
+        <% Arcade::GAMES.each do |key, game| %>
+          <% variants = game[:variants].presence || [ nil ] %>
+          <% shown = variants.map { |variant| best[[ key, variant ]] }.compact.first %>
+          <button type="button" class="arcade__tile" data-arcade-target="tile" data-game="<%= key %>"
+                  data-variant="<%= shown&.variant %>" data-action="arcade#open" data-arcade-game-param="<%= key %>">
+            <span class="arcade__art arcade__art--<%= key %>"><%= arcade_sigil(key) %></span>
+            <span class="arcade__name"><%= arcade_tile(key)[:name] %></span>
+            <span class="arcade__best tally" data-field="best"><%= shown ? "Best #{arcade_score(key, shown.score)}" : "Not played" %></span>
+          </button>
+        <% end %>
+      </div>
+      <section role="tabpanel" data-tabs-target="panel" data-tab="booth" id="arcade-panel-booth"
+               aria-labelledby="arcade-tab-booth" hidden>
+        <%= render "home/prize_booth" %>
+      </section>
+    </div>
+    <% script = Dialogue.scenario("fairgrounds") %>
+    <div class="shop-stage arcade__talk" data-controller="shop-talk">
+      <template data-shop-talk-target="template">
+        <%= render Ui::SceneComponent.new(background_url: script.background_url("booth"), npc: script.character(:valencia),
+              you: script.character(:you), repeat: true) do |stage| %>
+          <% stage.play script.scene("welcome"), name: current_user.display_name %>
+        <% end %>
+      </template>
+      <button type="button" class="shop-stage__keeper" aria-label="Talk to Valencia" aria-expanded="false"
+              data-shop-talk-target="keeper" data-action="shop-talk#open">
+        <svg class="shop-stage__bubble" viewBox="0 0 64 60" aria-hidden="true">
+          <path d="M32 4C16.5 4 4 13.4 4 25c0 6.4 3.8 12.1 9.8 16V56l14-9.2c1.4.2 2.8.2 4.2.2 15.5 0 28-9.4 28-21S47.5 4 32 4Z"/>
+          <circle cx="19" cy="25" r="4"/><circle cx="32" cy="25" r="4"/><circle cx="45" cy="25" r="4"/>
+        </svg>
+        <%= image_tag "fairgrounds-keeper.webp", alt: "", class: "arcade__keeper", width: 600, height: 632 %>
+      </button>
     </div>
   </div>
 

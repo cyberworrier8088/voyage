@@ -1,13 +1,15 @@
 import { Controller } from "@hotwired/stimulus"
 
 export default class extends Controller {
-  static targets = ["keeper", "met"]
+  static targets = ["keeper", "met", "template"]
 
   connect() {
     this.element.dataset.quiet = ""
   }
 
+  // A scene kept in a <template> starts only once it is opened.
   open() {
+    if (this.hasTemplateTarget) this.templateTarget.replaceWith(this.templateTarget.content)
     delete this.element.dataset.quiet
     this.keeperTarget.setAttribute("aria-expanded", "true")
   }

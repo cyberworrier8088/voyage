@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_15_113020) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_19_010000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -585,6 +585,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_113020) do
     t.index ["mentioner_type", "mentioner_id"], name: "index_mentions_on_mentioner"
   end
 
+  create_table "message_boat_likes", force: :cascade do |t|
+    t.bigint "message_boat_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["message_boat_id", "user_id"], name: "index_message_boat_likes_on_message_boat_id_and_user_id", unique: true
+    t.index ["message_boat_id"], name: "index_message_boat_likes_on_message_boat_id"
+    t.index ["user_id"], name: "index_message_boat_likes_on_user_id"
+  end
+
+  create_table "message_boat_reports", force: :cascade do |t|
+    t.bigint "message_boat_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["message_boat_id", "user_id"], name: "index_message_boat_reports_on_message_boat_id_and_user_id", unique: true
+    t.index ["message_boat_id"], name: "index_message_boat_reports_on_message_boat_id"
+    t.index ["user_id"], name: "index_message_boat_reports_on_user_id"
+  end
+
+  create_table "message_boats", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "body", null: false
+    t.string "area", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "removed_at"
+    t.bigint "removed_by_id"
+    t.integer "likes_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["area", "expires_at"], name: "index_message_boats_on_area_and_expires_at"
+    t.index ["removed_by_id"], name: "index_message_boats_on_removed_by_id"
+    t.index ["user_id"], name: "index_message_boats_on_user_id"
+  end
+
   create_table "notifications", force: :cascade do |t|
     t.string "body"
     t.datetime "created_at", null: false
@@ -827,6 +860,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_113020) do
     t.bigint "source_id"
     t.date "week", null: false
     t.datetime "created_at", null: false
+    t.index ["source_type", "source_id"], name: "index_shell_entries_on_message_boat_source", unique: true, where: "(kind = 1)"
     t.index ["source_type", "source_id"], name: "index_shell_entries_on_reward_source", unique: true, where: "(kind = 0)"
     t.index ["user_id", "week"], name: "index_shell_entries_on_user_id_and_week"
   end
@@ -1245,6 +1279,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_113020) do
     t.string "last_name"
     t.boolean "last_name_override", default: false, null: false
     t.integer "longest_streak_days", default: 0, null: false
+    t.integer "message_boats_owned", default: 0, null: false
     t.json "muted_notices", default: [], null: false
     t.string "name"
     t.datetime "onboarded_at"
@@ -1387,6 +1422,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_15_113020) do
   add_foreign_key "ledger_entries", "users", column: "actor_id"
   add_foreign_key "loops_events", "users"
   add_foreign_key "map_chat_messages", "users"
+  add_foreign_key "message_boat_likes", "message_boats"
+  add_foreign_key "message_boat_likes", "users"
+  add_foreign_key "message_boat_reports", "message_boats"
+  add_foreign_key "message_boat_reports", "users"
+  add_foreign_key "message_boats", "users"
+  add_foreign_key "message_boats", "users", column: "removed_by_id"
   add_foreign_key "notifications", "users"
   add_foreign_key "page_activities", "users", on_delete: :cascade
   add_foreign_key "profile_comments", "users"
