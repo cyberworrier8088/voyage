@@ -7,7 +7,8 @@ module Review
       review = review_return.hour_review
       raise ActiveRecord::RecordNotFound unless admin? || review.reviewer_id == current_user.id
 
-      corrections = review_return.corrections_from(params[:review_return] || {})
+      submitted = params[:review_return]
+      corrections = review_return.corrections_from(submitted.respond_to?(:to_unsafe_h) ? submitted : {})
       # Checked before resolve! so Airtable is never patched with text the model would then refuse to save.
       error = review_return.correction_error(corrections)
       return reject_form(error, review_project_path(review.project)) if error
