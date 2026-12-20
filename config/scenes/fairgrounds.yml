@@ -38,8 +38,9 @@ scenes:
           launched, it floats on the map for 5 days so other members can read and like it.
       - say: Where do I launch one?
         reply: >-
-          You launch boats at the boatyard, which is another islet on the map. You can
-          send off one every 24 hours. Only one can be afloat at a time.
+          Head to the Boats tab right here. You can launch one boat every 24 hours. Only one
+          can be afloat at a time, so you'll need to wait for your last one to finish floating
+          before you send another.
       - say: Just here to play.
         reply: >-
           Love that, go for it! Just know there's a weekly limit on silver shells, plus

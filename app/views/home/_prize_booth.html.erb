@@ -8,7 +8,7 @@
     <p class="tally text-xs text-ink-500">Owned: <%= current_user.message_boats_owned %></p>
   </div>
   <div class="booth__buy">
-    <span class="tally boatyard__balance" title="Silver shells"><%= currency_icon(:shell) %> <%= MessageBoat::PRICE %><span class="sr-only"> silver shells</span></span>
+    <span class="tally boat__balance" title="Silver shells"><%= currency_icon(:shell) %> <%= MessageBoat::PRICE %><span class="sr-only"> silver shells</span></span>
     <% if silver_shells? && room.positive? %>
       <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Buy", type: :button,
             aria: { haspopup: "dialog" }, data: { action: "dialog#open" }) %>
@@ -30,9 +30,9 @@
           <%= f.number_field :quantity, value: 1, min: 1, max: room, step: 1, required: true, class: "field",
                 data: { quantity_total_target: "quantity", action: "input->quantity-total#update" } %>
         </div>
-        <p class="boatyard__row">
+        <p class="boat__row">
           <span class="caps-label">Total</span>
-          <span class="tally boatyard__balance"><%= currency_icon(:shell) %> <span data-quantity-total-target="total"><%= MessageBoat::PRICE %></span><span class="sr-only"> silver shells</span></span>
+          <span class="tally boat__balance"><%= currency_icon(:shell) %> <span data-quantity-total-target="total"><%= MessageBoat::PRICE %></span><span class="sr-only"> silver shells</span></span>
         </p>
         <div class="flex flex-wrap gap-3">
           <%= render Ui::ButtonComponent.new(:primary, label: "Buy", type: :submit) %>

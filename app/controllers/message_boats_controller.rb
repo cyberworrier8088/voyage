@@ -15,7 +15,7 @@ class MessageBoatsController < ApplicationController
     MessageBoat.launch!(user: current_user, body: params[:body].to_s, area: params[:area])
     redirect_to overview_path, notice: "Your boat is on the water."
   rescue MessageBoat::Refused => refusal
-    redirect_to map_region_path("boatyard"), alert: refusal.message,
+    redirect_to boats_tab_path, alert: refusal.message,
                 flash: { boat_body: params[:body].to_s.first(MessageBoat::MAX_LENGTH), boat_area: params[:area].to_s.first(20) }
   end
 
@@ -26,6 +26,8 @@ class MessageBoatsController < ApplicationController
     if current_user != @boat.user
       AdminAction.record(actor: current_user, target: @boat, action: "message_boat.removed", changes: { body: @boat.body })
     end
+    return redirect_to boats_tab_path, status: :see_other, notice: "Boat removed." if params[:tab] == "boats"
+
     redirect_back_or_to overview_path, status: :see_other, notice: "Boat removed."
   end
 
@@ -53,6 +55,9 @@ class MessageBoatsController < ApplicationController
   def set_boat
     @boat = MessageBoat.shown.find_by(id: params[:id]) or head :not_found
   end
+
+  # tabs_controller.js opens the panel that holds the element named in ?show=.
+  def boats_tab_path = map_region_path("arcade", show: "arcade-panel-boats")
 
   def liked(state) = { liked: state, likes: @boat.reload.likes_count }
 end

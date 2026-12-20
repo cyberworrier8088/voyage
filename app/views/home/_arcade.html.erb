@@ -1,13 +1,13 @@
 <%# locals: (records:) %>
 <% best = records.index_by { |run| [ run.game, run.variant ] } %>
 <% status = capture do %>
-  <span class="tally boatyard__balance map-panel__status" title="Silver shells"><%= currency_icon(:shell) %> <span data-arcade-target="balance"><%= number_with_delimiter(current_user.shells) %></span><span class="sr-only"> silver shells</span></span>
+  <span class="tally boat__balance map-panel__status" title="Silver shells"><%= currency_icon(:shell) %> <span data-arcade-target="balance"><%= number_with_delimiter(current_user.shells) %></span><span class="sr-only"> silver shells</span></span>
 <% end %>
 <%= render layout: "map/panel", locals: { region: "arcade", title: "Fairgrounds", status: (status if silver_shells?),
       root: { data: { arcade_target: "panel" } }, scroll: { class: "arcade-panel" } } do %>
   <div class="arcade__list" data-arcade-target="list">
     <div class="arcade__main" data-controller="tabs" data-tabs-key-value="tab">
-      <%= render Ui::TabsComponent.new(tabs: { games: "Games", booth: "Prize booth" }, current: "games", key: "tab",
+      <%= render Ui::TabsComponent.new(tabs: { games: "Games", booth: "Prize booth", boats: "Boats" }, current: "games", key: "tab",
             id: "arcade", label: "Fairgrounds", size: :sm) %>
       <div class="arcade__well" role="tabpanel" data-tabs-target="panel" data-tab="games" id="arcade-panel-games"
            aria-labelledby="arcade-tab-games">
@@ -25,6 +25,10 @@
       <section role="tabpanel" data-tabs-target="panel" data-tab="booth" id="arcade-panel-booth"
                aria-labelledby="arcade-tab-booth" hidden>
         <%= render "home/prize_booth" %>
+      </section>
+      <section role="tabpanel" data-tabs-target="panel" data-tab="boats" id="arcade-panel-boats"
+               aria-labelledby="arcade-tab-boats" hidden>
+        <%= render "home/boat_launch" %>
       </section>
     </div>
     <% script = Dialogue.scenario("fairgrounds") %>

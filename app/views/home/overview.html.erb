@@ -70,9 +70,6 @@
         <% arcade_islet = capture do %>
           <%= tag.image class: "map-islets", href: WorldMap.versioned("/map3/arcade-islet.svg"), **WorldMap::ISLET_ART["arcade"] %>
         <% end %>
-        <% boatyard_islet = capture do %>
-          <%= tag.image class: "map-islets", href: WorldMap.versioned("/map3/boatyard-islet.svg"), **WorldMap::ISLET_ART["boatyard"] %>
-        <% end %>
         <% if signed_in? %>
           <%= render "home/islet_link", region: "tbh", title: "The tbh islet", label: "Visit the tbh creature on the islet",
                 frame: WorldMap::TBH_FRAME, bounds: WorldMap::TBH_BOUNDS, art: tbh_islet,
@@ -83,13 +80,9 @@
           <% if fairgrounds? %>
             <%= render "home/islet_link", region: "arcade", title: "Fairgrounds", label: "Play games at the fairgrounds",
                   frame: WorldMap::ARCADE_FRAME, narrow: WorldMap::ARCADE_NARROW, bounds: WorldMap::ARCADE_BOUNDS, art: arcade_islet,
-                  hit: "M1448,410 a82,44 0 1,0 164,0 a82,44 0 1,0 -164,0 M1520,350 h20 v30 h-20 Z" %>
-            <%= render "home/islet_link", region: "boatyard", title: "The boatyard", label: "Buy a message boat at the boatyard",
-                  frame: WorldMap::BOATYARD_FRAME, narrow: WorldMap::BOATYARD_NARROW, bounds: WorldMap::BOATYARD_BOUNDS, art: boatyard_islet,
-                  hit: "M-154,610 a82,44 0 1,0 164,0 a82,44 0 1,0 -164,0 M-102,540 h56 v40 h-56 Z" %>
-          <% end %>
+                  hit: "M1448,410 a82,44 0 1,0 164,0 a82,44 0 1,0 -164,0 M1520,350 h20 v30 h-20 Z" %>          <% end %>
         <% else %>
-          <g aria-hidden="true"><%= tbh_islet %><%= fishing_islet %><%= arcade_islet if fairgrounds? %><%= boatyard_islet if fairgrounds? %></g>
+          <g aria-hidden="true"><%= tbh_islet %><%= fishing_islet %><%= arcade_islet if fairgrounds? %></g>
         <% end %>
         <% WorldMap.layers.each do |art, region| %>
           <% art_tag = tag.image(class: "map-art", href: art["href"], x: art["x"], y: art["y"], width: art["width"], height: art["height"]) %>
@@ -192,7 +185,6 @@
     <%= render "home/tbh", game: @tbh_game %>
     <% if fairgrounds? %>
       <%= render "home/arcade", records: @arcade_records %>
-      <%= render "home/boatyard" %>
       <%= render "home/message_boat_dialog" %>
     <% end %>
   <% end %>
