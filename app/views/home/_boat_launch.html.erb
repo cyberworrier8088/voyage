@@ -5,7 +5,7 @@
   <% if own %>
     <blockquote class="boat__own"><%= own.body %></blockquote>
     <div class="boat__row">
-      <p class="text-sm text-ink-600">Your boat sails until <%= short_date(own.expires_at) %>.</p>
+      <p class="text-sm text-ink-600"><%= message_boat_posted(own) %></p>
       <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Remove", method: :delete, href: message_boat_path(own, tab: "boats"),
             form: { data: { turbo_confirm: "Remove your boat? You won't get it back." } }) %>
     </div>
