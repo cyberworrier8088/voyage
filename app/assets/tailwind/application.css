@@ -11623,12 +11623,14 @@
       --keeper-height: clamp(12rem, 32dvh, 19rem);
       /* 600 / 632 is the image's aspect ratio. */
       --keeper-width: calc(var(--keeper-height) * 600 / 632);
+      --talk-width: max(var(--keeper-width), 16rem);
+      --choices-width: 15.5rem;
     }
     .overview .map-panel[data-region="arcade"]:not(.is-playing) {
-      width: min(44rem, calc(100vw - 3rem));
+      width: min(calc(26rem + var(--talk-width)), calc(100vw - 3rem));
     }
-    .overview .map-panel[data-region="arcade"]:not(.is-playing):has(.arcade__talk .scene) {
-      width: min(calc(44.5rem + var(--keeper-width)), calc(100vw - 3rem));
+    .overview .map-panel[data-region="arcade"]:not(.is-playing):has(.arcade__talk .scene__choices:not([hidden])) {
+      width: min(calc(26rem + var(--talk-width) + var(--choices-width)), calc(100vw - 7rem));
     }
     .arcade__list:not([hidden]) {
       display: grid;
@@ -11645,21 +11647,30 @@
     }
     .arcade__talk {
       display: flex;
-      align-items: flex-end;
+      flex-direction: column;
       justify-content: flex-end;
-      width: var(--keeper-width);
+      width: var(--talk-width);
     }
-    /* The scene is a size container, so it adds nothing to an automatic width. */
-    .arcade__talk:has(.scene) {
-      width: calc(17.5rem + var(--keeper-width));
+    .arcade__talk:has(.scene__choices:not([hidden])) {
+      box-sizing: content-box;
+      padding-left: var(--choices-width);
     }
+    /* The dialogue covers the roof of the tent, which is the top 40% of the image. */
     .arcade__talk .scene {
-      flex: 0 0 17rem;
+      position: relative;
+      z-index: 1;
+      flex: 0 0 auto;
       height: auto;
+      margin-bottom: calc(var(--keeper-height) * -0.4);
+    }
+    /* The scene is a size container, so the choices are placed from its edges: left of the image, on its bottom line. */
+    .arcade__talk .scene__choices {
+      position: absolute;
+      right: calc(100% + 0.5rem);
+      bottom: calc(var(--keeper-height) * -0.6);
+      width: calc(var(--choices-width) - 0.5rem);
     }
     .arcade__talk .shop-stage__keeper {
-      position: sticky;
-      bottom: 0;
       margin: 0;
     }
     .arcade__talk .scene__line-body {
