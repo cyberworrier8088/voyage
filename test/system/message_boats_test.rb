@@ -229,7 +229,7 @@ class MessageBoatsSystemTest < ApplicationSystemTestCase
 
     visit "/map/arcade"
     click_on "Boats"
-    assert_selector tab, text: "Your boat sails until"
+    assert_selector tab, text: "days remaining"
     resize_viewport(MobileViewport::WIDTH, MobileViewport::HEIGHT)
     screenshot "message-boats/boats-tab-390"
     accept_confirm { within(tab) { click_on "Remove" } }
