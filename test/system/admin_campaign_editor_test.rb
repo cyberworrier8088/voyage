@@ -89,4 +89,33 @@ class AdminCampaignEditorTest < ApplicationSystemTestCase
     assert step.circuit_streak?
     assert_equal 3, step.min_members
   end
+
+  test "the game, board size and target show only where a Fairgrounds step uses them" do
+    visit edit_admin_campaign_path(@campaign)
+    find(".trail-node", text: "Write it up").click
+    assert_no_field "Game"
+
+    select "Beat a Fairgrounds game", from: "Action"
+    assert_select "Game", selected: "Any game"
+    assert_selector "option[disabled]", text: "Crate Hold"
+    assert_no_field "Max taps"
+
+    select "Reach a target in a Fairgrounds game", from: "Action"
+    assert_selector "option[disabled]", text: "Any game"
+    select "Tide Pop", from: "Game"
+    assert_no_field "Board size"
+    select "Harbor Lights", from: "Game"
+    select "Large", from: "Board size"
+    fill_in "Max taps", with: "12"
+    screenshot "admin_campaign_arcade_step"
+
+    click_on "Save campaign"
+    assert_text "Campaign saved."
+    step = @campaign.steps.find_by!(descriptor: "Write it up")
+    assert_equal [ "reach_arcade_target", "lights", "large", 12 ],
+                 [ step.kind, step.arcade_game, step.arcade_variant, step.arcade_target ]
+
+    visit admin_campaign_path(@campaign)
+    assert_text "Harbor Lights (large), 12 taps max"
+  end
 end

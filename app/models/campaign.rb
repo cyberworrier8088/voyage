@@ -132,6 +132,10 @@ class Campaign < ApplicationRecord
     problems << "Every path needs at least one step." if kept_paths.any? { |path| on.(path).empty? }
     problems << "It needs a badge name and glyph." if badge_name.blank? || badge_glyph.blank?
     problems << "It needs a merch reward with a picture." if reward_item.nil? || !reward_item.pictured?
+    # A member without the flag could never finish the step, and a step with people on it can't be removed.
+    if kept_steps.any?(&:arcade?) && !Flipper.enabled?(:fairgrounds)
+      problems << "Its Fairgrounds steps need the fairgrounds flag turned on for everyone."
+    end
     problems
   end
   private :publish_problems

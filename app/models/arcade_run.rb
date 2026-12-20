@@ -21,6 +21,7 @@ class ArcadeRun < ApplicationRecord
   LIGHTS_OUTCOMES_KEY = "arcade_runs/lights_outcomes"
 
   after_create_commit { Rails.cache.delete(LIGHTS_OUTCOMES_KEY) if outcome }
+  after_create_commit -> { Campaigns::Progress.record!(user: user, kind: CampaignStep::ARCADE_KINDS, subject: self) }
 
   # How many Harbor Lights boards every player together has finished lit and finished dark.
   def self.lights_outcomes

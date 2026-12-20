@@ -121,7 +121,8 @@ module Admin
     end
 
     def step_fields
-      fields = %i[id position kind requirement min_members min_hours descriptor lore_after path_key prize prize_item_id _destroy]
+      fields = %i[id position kind requirement min_members min_hours arcade_game arcade_variant arcade_target
+                  descriptor lore_after path_key prize prize_item_id _destroy]
       current_user.super_admin? ? fields + %i[gems] : fields
     end
   end

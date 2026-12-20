@@ -6,6 +6,7 @@ const REQUIREMENTS = {
   circuit_streak: [1, 4]
 }
 const SHIP_MIN_HOURS = 5
+const ARCADE_KINDS = ["play_arcade_game", "beat_arcade_game", "reach_arcade_target"]
 
 // A step's column decides its path and its place in the trail, so positions and path keys are rewritten
 // from the DOM after every drag, move, add or remove. The selected node's fields are moved into the
@@ -115,7 +116,7 @@ export default class extends Controller {
     this.refresh()
 
     const extras = [...this.stepTemplateTarget.content.querySelector("select[name$='[kind]']").options]
-      .map((option) => option.value).filter((kind) => kind && kind !== "ship_project")
+      .map((option) => option.value).filter((kind) => kind && kind !== "ship_project" && !ARCADE_KINDS.includes(kind))
     const [before, ...rest] = this.lists()
     if (pathCount) {
       this.fillList(before, 1, this.between(0, 2), extras)
@@ -264,6 +265,28 @@ export default class extends Controller {
     const shipHours = fields.querySelector("[data-trail-editor-ship-hours]")
     shipHours.hidden = kind.value !== "ship_project"
     shipHours.querySelectorAll("input").forEach((input) => { input.disabled = shipHours.hidden })
+    this.showArcadeFields(fields, kind.value)
+  }
+
+  // "Any game" stays out of a target step, whose target only means something in one game, and a beat
+  // step offers only the games that can be won.
+  showArcadeFields(fields, kind) {
+    const arcade = fields.querySelector("[data-trail-editor-arcade]")
+    const game = arcade.querySelector("select[name$='[arcade_game]']")
+    const beatable = arcade.dataset.beatable.split(" ")
+    arcade.hidden = !ARCADE_KINDS.includes(kind)
+    for (const option of game.options) {
+      option.disabled = option.value ? kind === "beat_arcade_game" && !beatable.includes(option.value) : kind === "reach_arcade_target"
+    }
+    if (!arcade.hidden && game.selectedOptions[0].disabled) game.value = [...game.options].find((option) => !option.disabled).value
+    const variant = arcade.querySelector("[data-trail-editor-arcade-variant]")
+    variant.hidden = game.value !== "lights"
+    const target = arcade.querySelector("[data-trail-editor-arcade-target]")
+    target.hidden = kind !== "reach_arcade_target"
+    target.querySelector("label").textContent = JSON.parse(arcade.dataset.targetLabels)[game.value] ?? "Target"
+    for (const part of [arcade, variant, target]) {
+      part.querySelectorAll("input, select").forEach((input) => { input.disabled = arcade.hidden || part.hidden })
+    }
   }
 
   showProblems(paths) {

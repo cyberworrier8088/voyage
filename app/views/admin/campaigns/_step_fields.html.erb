@@ -40,6 +40,21 @@
         <%= render Ui::FieldComponent.new(form: sf, name: :min_hours, as: :number_field, min: 1, max: 100,
               label: "Minimum hours per ship", note: "optional") %>
       </div>
+      <div class="grid gap-3" data-trail-editor-arcade data-beatable="<%= Arcade.beatable_keys.join(" ") %>"
+           data-target-labels="<%= ArcadeHelper::ARCADE_TARGET_LABELS.to_json %>"
+           <%= "hidden" unless step.arcade? %>>
+        <%= render Ui::FieldComponent.new(form: sf, name: :arcade_game, as: :select, label: "Game",
+              choices: Arcade::GAMES.keys.map { |key| [ arcade_tile(key)[:name], key ] }, include_blank: "Any game") %>
+        <div data-trail-editor-arcade-variant <%= "hidden" unless step.arcade_game == "lights" %>>
+          <%= render Ui::FieldComponent.new(form: sf, name: :arcade_variant, as: :select, label: "Board size",
+                choices: Arcade::GAMES.fetch("lights")[:variants].map { |variant| [ variant.humanize, variant ] },
+                include_blank: "Any size") %>
+        </div>
+        <div data-trail-editor-arcade-target <%= "hidden" unless step.reach_arcade_target? %>>
+          <%= render Ui::FieldComponent.new(form: sf, name: :arcade_target, as: :number_field, min: 1,
+                label: ArcadeHelper::ARCADE_TARGET_LABELS.fetch(step.arcade_game, "Target")) %>
+        </div>
+      </div>
       <%= render Ui::FieldComponent.new(form: sf, name: :descriptor, maxlength: 200, required: true,
             label: "Title", placeholder: "Ship your first game") %>
       <%= render Ui::FieldComponent.new(form: sf, name: :lore_after, as: :text_area, rows: 3,
