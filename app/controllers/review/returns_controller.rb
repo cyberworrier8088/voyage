@@ -15,8 +15,9 @@ module Review
 
       if (changed = review_return.resolve!(corrections, by: current_user))
         Notification.record!(user: review_return.requested_by, actor: current_user, kind: :review,
-                             subject: review.project, body: changed.values.first.truncate(140),
-                             title: "#{current_user.display_name} rewrote the justification for #{review.project.title}",
+                             subject: review.project,
+                             body: "Updated: #{changed.keys.map { ReviewReturn::LABELS.fetch(it) }.join(", ")}",
+                             title: "#{current_user.display_name} answered the return on #{review.project.title}",
                              path: review_unified_review_path(review))
       end
       redirect_to review_project_path(review.project),

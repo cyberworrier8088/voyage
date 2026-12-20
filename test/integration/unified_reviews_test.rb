@@ -451,7 +451,8 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     assert_patched_fields(Airtable::YswsRow::TECHNICAL_FIELD => "Incremental canvas redraw with dirty rectangles.")
 
     note = @admin.notifications.sole
-    assert_equal "#{@reviewer.display_name} rewrote the justification for #{review.project.title}", note.title
+    assert_equal "#{@reviewer.display_name} answered the return on #{review.project.title}", note.title
+    assert_equal "Updated: Technical features", note.body
     assert_equal review_unified_review_path(review), note.path
   end
 
@@ -580,6 +581,7 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     assert_patched_fields(Airtable::YswsRow::ALTERNATE_TRACKING_FIELD => nil)
     assert review.project.events.where(kind: :justified)
                  .exists?(body: "Corrected after a return: Alternate tracking: removed")
+    assert_equal "Updated: Alternate tracking", @admin.notifications.sole.body
   end
 
   test "another reviewer cannot resolve someone else's return" do
