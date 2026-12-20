@@ -218,6 +218,18 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
     assert_equal [ "20 Sep", "21 Sep" ], chart_points.fetch("labels")
   end
 
+  test "every tab renders for a one-day range and for one older than the kept online history" do
+    Admin::StatsController::TABS.each_key do |tab|
+      get admin_stats_path(tab: tab, range: "yesterday")
+      assert_response :success
+      save_body("#{tab}_yesterday")
+    end
+
+    get admin_stats_path(tab: "online", range: "custom", from: "2026-06-01", to: "2026-06-02")
+    assert_response :success
+    assert_empty chart_points.fetch("labels")
+  end
+
   private
 
   def stat(label) = css_select(".stat").find { |stat| stat.at(".stat__label").text == label }
