@@ -3,7 +3,9 @@
 # How many signed-out browsers reached each step before signup, per New York day and utm_source.
 # Only totals are kept: nothing here identifies a visitor.
 class SignupStepCount < ApplicationRecord
-  KEYS = %w[landing_viewed email_entered username_claimed experience_answered quest_accepted sign_in_shown].freeze
+  KEYS = %w[
+    landing_viewed email_entered story_skipped username_claimed experience_answered quest_accepted sign_in_shown
+  ].freeze
 
   def self.increment!(key, utm_source:)
     raise ArgumentError, "unknown signup step #{key}" unless KEYS.include?(key)

@@ -42,6 +42,7 @@ module Stats
     BEFORE_SIGNUP = {
       "landing_viewed" => "Visited the landing page",
       "email_entered" => "Entered an email",
+      "story_skipped" => "Skipped the story",
       "username_claimed" => "Picked a username",
       "experience_answered" => "Answered the experience question",
       "quest_accepted" => "Accepted the first quest",

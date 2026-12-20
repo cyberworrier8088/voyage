@@ -5,7 +5,8 @@ class LandingVisitsController < ApplicationController
   include SignupStepCounting
 
   skip_before_action :require_authentication!, :require_launch!, :require_hackatime_standing!, :require_onboarding!
-  throttle to: 10, within: 1.minute, by: -> { request.remote_ip }, with: -> { head :too_many_requests }
+  # The session already stops double counting, and many visitors can share one address behind a proxy.
+  throttle to: 300, within: 1.minute, with: -> { head :too_many_requests }
 
   def create
     count_signup_step("landing_viewed")

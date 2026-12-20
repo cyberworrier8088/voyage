@@ -122,6 +122,9 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
     assert_select "p", text: /Each browser is counted once per step. Counting began 1 Aug./
     assert_equal [ "20 100%", "4 20%", "0 0%", "2 10%", "2 10%" ],
                  bar_rows.values_at("Visited the landing page", "Entered an email", "Picked a username", "Saw the sign-in form", "Created an account")
+    assert_equal [ "Visited the landing page", "Entered an email", "Skipped the story", "Picked a username",
+                   "Answered the experience question", "Accepted the first quest", "Saw the sign-in form", "Created an account" ],
+                 css_select(".bar-list__label").map(&:text).first(8)
 
     get admin_stats_path(tab: "funnel", range: "30d", source: "hcannounce")
     assert_equal [ "10 100%", "1 10%" ], bar_rows.values_at("Visited the landing page", "Created an account")
