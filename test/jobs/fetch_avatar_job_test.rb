@@ -27,6 +27,23 @@ class FetchAvatarJobTest < ActiveJob::TestCase
     assert_equal "image/png", @user.avatar.content_type
   end
 
+  test "a custom avatar saved while the Slack photo downloads is kept" do
+    url = "https://avatars.slack-edge.com/x_512.png"
+    @user.update!(avatar_url: url)
+    custom_checksum = nil
+    stub_request(:get, url).to_return do
+      member = User.find(@user.id)
+      member.save_avatar!(Avatar.random)
+      custom_checksum = member.avatar.checksum
+      { status: 200, body: @png, headers: { "Content-Type" => "image/png" } }
+    end
+
+    FetchAvatarJob.perform_now(user_id: @user.id)
+
+    assert_predicate @user.reload, :custom_avatar?
+    assert_equal custom_checksum, @user.avatar.checksum
+  end
+
   test "a host that is not Slack is never requested" do
     @user.update!(avatar_url: "https://example.com/definitely-a-face.png")
 
