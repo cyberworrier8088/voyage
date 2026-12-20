@@ -20,10 +20,9 @@ module Hackatime
       return failure("no linked Hackatime projects") if @project.hackatime_links.empty?
 
       data = client.windowed(start_date: @user.counting_start_on)
-      by_name = data[:projects].index_by { |p| p.name.downcase }
 
       @project.hackatime_links.each do |link|
-        match = by_name[link.hackatime_project_name.downcase]
+        match = matching_project(data[:projects], link.hackatime_project_name)
         link.update!(counted_seconds: match&.total_seconds.to_i, counted_at: Time.current)
         refresh_ai_split(link)
       end
@@ -39,6 +38,15 @@ module Hackatime
     end
 
     private
+
+    # Names that differ only by case are separate Hackatime projects.
+    def matching_project(projects, name)
+      exact = projects.find { |p| p.name == name }
+      return exact if exact
+
+      loose = projects.select { |p| p.name.casecmp?(name) }
+      loose.first if loose.one?
+    end
 
     def refresh_ai_split(link)
       return if @user.hackatime_user_id.blank?

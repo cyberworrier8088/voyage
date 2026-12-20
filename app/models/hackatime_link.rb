@@ -60,7 +60,7 @@ class HackatimeLink < ApplicationRecord
     other = HackatimeLink.joins(:project)
                          .where(projects: { user_id: project.user_id, deleted_at: nil })
                          .where.not(project_id: project.id)
-                         .where("LOWER(hackatime_project_name) = ?", hackatime_project_name.downcase)
+                         .where(hackatime_project_name: hackatime_project_name)
                          .includes(:project).first
     return if other.nil?
 
