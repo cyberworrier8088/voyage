@@ -1,6 +1,6 @@
 import { Controller } from "@hotwired/stimulus"
 
-// Marks the chosen water area on the boatyard's small map. Clicking an area chooses it.
+// Marks the chosen water area on the launch form's small map. Clicking an area chooses it.
 export default class extends Controller {
   static targets = ["select", "area"]
 

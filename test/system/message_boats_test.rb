@@ -2,10 +2,11 @@
 
 require "application_system_test_case"
 
-# Ways it could fail: the boatyard islet is covered or opens the wrong frame; a boat is drawn over land,
-# an islet or a control, so it can't be clicked; a message with markup runs as HTML; a like or report
-# doesn't show; a stranger is offered Remove; an area with more boats than places never shows the rest;
-# the buy form doesn't launch a boat or the member's own boat isn't marked.
+# Ways it could fail: a boat is drawn over land, an islet or a control, so it can't be clicked; a message
+# with markup runs as HTML; a like or report doesn't show; a stranger is offered Remove; an area with more
+# boats than places never shows the rest; the Boats tab doesn't open from the prize booth link, after a
+# refused launch or after a removal; the launch form doesn't fit beside Valencia; the launch form doesn't
+# launch a boat or the member's own boat isn't marked.
 class MessageBoatsSystemTest < ApplicationSystemTestCase
   COVERED = <<~JS
     [...document.querySelectorAll(".map-boat")].filter((boat) => {
@@ -17,15 +18,6 @@ class MessageBoatsSystemTest < ApplicationSystemTestCase
       const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)
       return `${boat.getAttribute("aria-label")} under ${top?.tagName}.${top?.className?.baseVal ?? top?.className}`
     })
-  JS
-
-  HIT_POINT = <<~JS
-    (() => {
-      const hit = document.querySelector(".map-boatyard__hit")
-      const box = hit.getBBox()
-      const p = new DOMPoint(box.x + box.width * 0.5, box.y + box.height * 0.6).matrixTransform(hit.getScreenCTM())
-      return [Math.round(p.x), Math.round(p.y), document.elementFromPoint(p.x, p.y)?.closest("a")?.className?.baseVal]
-    })()
   JS
 
   setup { [ :fairgrounds, :silver_shells ].each { Flipper.enable(it) } }
@@ -200,24 +192,32 @@ class MessageBoatsSystemTest < ApplicationSystemTestCase
     screenshot "message-boats/prize-booth-390"
   end
 
-  test "the boatyard launches an owned boat and marks it on the map" do
-    @member.increment!(:message_boats_owned)
+  test "the Boats tab launches an owned boat and marks it on the map" do
     sign_in_as(@member)
-    visit "/home"
+    visit "/map/arcade"
     resize_viewport(1440, 900)
-    assert_selector ".overview--explored"
-    x, y, hit = page.evaluate_script(HIT_POINT)
-    assert_equal "map-boatyard", hit, "the islet is covered at its click point"
-    page.driver.browser.action.move_to_location(x, y).click.perform
+    tab = "#arcade-panel-boats"
+    click_on "Boats"
+    within(tab) { click_on "Prize booth" }
+    assert_selector "#arcade-panel-booth", text: "Owned: 0"
 
-    assert_current_path "/map/boatyard"
-    assert_selector ".map-panel[data-region=boatyard]", text: "The boatyard"
+    @member.increment!(:message_boats_owned)
+    visit "/map/arcade"
+    click_on "Boats"
+    fill_in "Message", with: "you #{MessageBoat::BLOCKED_WORDS.first}"
+    accept_confirm { click_on "Launch" }
+    assert_text "Message has a word that isn't allowed."
+    assert_field "Message", with: "you #{MessageBoat::BLOCKED_WORDS.first}"
+
     fill_in "Message", with: "first boat out"
     assert_text "14 / 280"
-    assert_selector ".boatyard__area.is-picked[data-area=south]", visible: :all
+    assert_selector ".boat__area.is-picked[data-area=south]", visible: :all
     select "Southeast water", from: "Area"
-    assert_selector ".boatyard__area.is-picked[data-area=southeast]", visible: :all, count: 1
-    screenshot "message-boats/boatyard-1440"
+    assert_selector ".boat__area.is-picked[data-area=southeast]", visible: :all, count: 1
+    [ [ 1024, 640 ], [ 1440, 900 ] ].each do |width, height|
+      resize_viewport(width, height)
+      screenshot "message-boats/boats-tab-#{width}"
+    end
     dismiss_confirm("Launch this boat? It can't be refunded.") { click_on "Launch" }
     assert_equal 1, @member.reload.message_boats_owned
     accept_confirm { click_on "Launch" }
@@ -227,12 +227,13 @@ class MessageBoatsSystemTest < ApplicationSystemTestCase
     assert_equal [ 0, 100 ], [ @member.reload.message_boats_owned, @member.shells ]
     screenshot "message-boats/launched-1440"
 
-    visit "/map/boatyard"
-    assert_selector ".map-panel[data-region=boatyard]", text: "Your boat sails until"
+    visit "/map/arcade"
+    click_on "Boats"
+    assert_selector tab, text: "Your boat sails until"
     resize_viewport(MobileViewport::WIDTH, MobileViewport::HEIGHT)
-    screenshot "message-boats/boatyard-390"
-    accept_confirm { click_on "Remove" }
-    assert_selector ".map-panel[data-region=boatyard]", text: "You can launch another boat in 1 day."
+    screenshot "message-boats/boats-tab-390"
+    accept_confirm { within(tab) { click_on "Remove" } }
+    assert_selector tab, text: "You can launch another boat in 1 day."
     assert_no_selector ".map-boat", visible: :all
     assert_equal 0, @member.reload.message_boats_owned
   end

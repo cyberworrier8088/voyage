@@ -25,17 +25,17 @@ class MessageBoatsTest < ActionDispatch::IntegrationTest
     Flipper.disable(:silver_shells)
   end
 
-  test "with the fairgrounds flag off, the islet, the boats and the endpoints are hidden" do
+  test "with the fairgrounds flag off, the launch form, the boats and the endpoints are hidden" do
     boat = launch_as(create_user(username: "other"))
     Flipper.disable(:fairgrounds)
 
     get overview_path
     assert_response :success
-    assert_select "a[href=?]", map_region_path("boatyard"), count: 0
+    assert_select "form[action=?]", message_boats_path, count: 0
     assert_select "[data-controller~=message-boats]", count: 0
     assert_not_includes response.body, boat.body
 
-    get map_region_path("boatyard")
+    get map_region_path("arcade")
     assert_response :not_found
     post message_boats_path, params: { body: "hello", area: "south" }
     assert_response :not_found
@@ -47,7 +47,7 @@ class MessageBoatsTest < ActionDispatch::IntegrationTest
   test "without the silver shells flag, boats show but can't be bought" do
     Flipper.disable(:silver_shells)
 
-    get map_region_path("boatyard")
+    get map_region_path("arcade")
     assert_response :success
     assert_select "form[action=?]", message_boats_path, count: 0
 
@@ -58,8 +58,10 @@ class MessageBoatsTest < ActionDispatch::IntegrationTest
 
   test "a launch uses one owned boat, charges no shells and puts the boat on the map for five days" do
     get map_region_path("boatyard")
-    assert_select "form[action=?]", message_boats_path
-    File.write(BODIES.join("boatyard.html"), response.body)
+    assert_response :not_found
+    get map_region_path("arcade")
+    assert_select "#arcade-panel-boats form[action=?]", message_boats_path
+    File.write(BODIES.join("boats-tab.html"), response.body)
 
     freeze_time do
       post message_boats_path, params: { body: "  <b>hel\u200blo</b>\nworld  ", area: "south" }
@@ -73,7 +75,7 @@ class MessageBoatsTest < ActionDispatch::IntegrationTest
     end
 
     post message_boats_path, params: { body: "again", area: "south" }
-    assert_redirected_to map_region_path("boatyard")
+    assert_redirected_to map_region_path("arcade", show: "arcade-panel-boats")
     assert_equal "You already have a boat on the water.", flash[:alert]
     assert_equal 0, @author.reload.message_boats_owned
 
