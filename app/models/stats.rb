@@ -31,6 +31,13 @@ module Stats
     "referred" => "Came from a referral"
   }.freeze
 
+  NO_SOURCE = "none"
+  SOURCE_LIMIT = 20
+
+  def self.sources
+    User.where.not(utm_source: nil).group(:utm_source).order(Arel.sql("COUNT(*) DESC"), :utm_source).limit(SOURCE_LIMIT).count.keys
+  end
+
   # Targets the page marks each figure against; ratios are 0..1.
   TARGETS = {
     next_day: 0.30,

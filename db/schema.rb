@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_053947) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -448,6 +448,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_010000) do
     t.string "username", null: false
     t.index ["user_id"], name: "index_former_usernames_on_user_id", unique: true
     t.index ["username"], name: "index_former_usernames_on_username", unique: true
+  end
+
+  create_table "funnel_events", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "key", null: false
+    t.jsonb "data", default: {}, null: false
+    t.datetime "occurred_at", null: false
+    t.index ["key", "occurred_at"], name: "index_funnel_events_on_key_and_occurred_at"
+    t.index ["user_id", "key"], name: "index_funnel_events_on_user_id_and_key", unique: true
   end
 
   create_table "guestbook_stickers", force: :cascade do |t|
@@ -1412,6 +1421,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_010000) do
   add_foreign_key "docs", "users", column: "updated_by_id"
   add_foreign_key "fish_catches", "users"
   add_foreign_key "former_usernames", "users"
+  add_foreign_key "funnel_events", "users", on_delete: :cascade
   add_foreign_key "guestbook_stickers", "users"
   add_foreign_key "guestbook_stickers", "users", column: "placer_id"
   add_foreign_key "hackatime_links", "projects"
