@@ -45,7 +45,7 @@ class ContextHelpTest < ActionDispatch::IntegrationTest
     assert_select "[data-help='coins'] .context-help__tip", text: "Spend coins in the Voyage shop."
     assert_select "[data-help='streak'] .context-help__tip", text: /consecutive days/
     assert_select "[data-weather-chip][data-help='weather'] .context-help__tip", text: /weather on Treasure Island/
-    assert_select "#balance-popover a[href=?]", help_topic_path("coins")
+    assert_select "#balance-popover .balance-popover__rule", text: /balance shows what you can spend/
   end
 
   test "topic pages offer a path to the guides index" do

@@ -91,11 +91,10 @@
             <% end %>
             <p class="balance-popover__rule">
               <%= streak_rule %>
-              <%= link_to "More about streaks", helpers.help_guide_path("streak"), class: "link mt-1 block" %>
             </p>
             <p class="balance-popover__rule">
               <%= helpers.help_detail("coins") %>
-              <%= link_to "More about coins", helpers.help_guide_path("coins"), class: "link mt-1 block" %>
+              <%= helpers.guide_link "currency", "Currency guide", class: "mt-1 block" %>
             </p>
           </div>
         </div>
@@ -172,33 +171,34 @@
 
         <% if signed_in_chrome? %>
           <span class="band__divider" aria-hidden="true"></span>
-          <% if named? %>
-            <div class="band__account">
+          <div class="band__account <%= "band__account--waiting" unless named? %>">
+            <% if named? %>
               <%= link_to account_href, aria: { label: "#{account_name}, your profile" }, data: { controller: "press" } do %>
                 <%= image_tag current_user.portrait_url, class: "band__portrait", alt: "" %>
               <% end %>
-              <div class="band__level">
+            <% else %>
+              <%= image_tag current_user.portrait_url, class: "band__portrait", alt: "", title: "Your page is being set up." %>
+            <% end %>
+            <div class="band__level">
+              <% if named? %>
                 <%= link_to account_name, account_href, class: "band__name" %>
-                <details class="help-disclosure">
-                  <summary data-help="level" aria-label="About level <%= current_user.level %>">
-                    <span class="band__level-number">Lv <%= current_user.level %></span>
-                    <%= render Ui::MeterComponent.new(value: rung.progress, max: rung.span, tone: :gold, label: level_label) %>
-                    <%= helpers.help_tip("level") %>
-                  </summary>
-                  <div class="plate chrome-help__panel">
-                    <p><%= level_label %></p>
-                    <p><%= helpers.help_detail("level") %></p>
-                    <%= link_to "More about levels", helpers.help_guide_path("level"), class: "link" %>
-                  </div>
-                </details>
-              </div>
+              <% else %>
+                <span class="band__name"><%= account_name %></span>
+              <% end %>
+              <details class="help-disclosure">
+                <summary data-help="level" aria-label="About level <%= current_user.level %>">
+                  <span class="band__level-number">Lv <%= current_user.level %></span>
+                  <%= render Ui::MeterComponent.new(value: rung.progress, max: rung.span, tone: :gold, label: level_label) %>
+                  <%= helpers.help_tip("level") %>
+                </summary>
+                <div class="plate chrome-help__panel">
+                  <p><%= level_label %></p>
+                  <p><%= helpers.help_detail("level") %></p>
+                  <%= link_to "More about levels", helpers.help_guide_path("level"), class: "link" %>
+                </div>
+              </details>
             </div>
-          <% else %>
-            <span class="band__account band__account--waiting" title="Your page is being set up.">
-              <%= image_tag current_user.portrait_url, class: "band__portrait", alt: "" %>
-              <span class="band__name"><%= account_name %></span>
-            </span>
-          <% end %>
+          </div>
         <% elsif chrome? %>
           <span class="band__divider" aria-hidden="true"></span>
           <%= render Ui::ButtonComponent.new(:primary, size: :sm, label: "Sign up", icon: :play,
