@@ -15425,4 +15425,60 @@
   .settings-help p {
     margin-block: 0.4rem;
   }
+
+  .help-disclosure {
+    position: relative;
+    display: inline-block;
+  }
+
+  .help-disclosure > summary {
+    list-style: none;
+    cursor: var(--cursor-help);
+    color: var(--color-ink-700);
+  }
+
+  .help-disclosure > summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .help-disclosure[open] > summary > .context-help__tip {
+    display: none;
+  }
+
+  .band__level {
+    position: relative;
+  }
+
+  .band__level .help-disclosure,
+  .band__level .help-disclosure > summary {
+    position: static;
+    display: block;
+  }
+
+  .band__level .band__name {
+    padding-right: 3rem;
+  }
+
+  .band__level .band__level-number {
+    position: absolute;
+    top: 0;
+    right: 0;
+  }
+
+  .band__level .meter {
+    width: 100%;
+  }
+
+  .band__level .chrome-help__panel,
+  .band__level .context-help__tip {
+    right: 0;
+    left: auto;
+  }
+
+  .emote-bar .context-help__tip {
+    top: 50%;
+    right: calc(100% + 0.5rem);
+    left: auto;
+    transform: translateY(-50%);
+  }
 }

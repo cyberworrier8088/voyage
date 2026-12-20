@@ -1,23 +1,28 @@
 # frozen_string_literal: true
 
 module ContextHelpHelper
-  def help_summary(topic)
-    help_doc(topic)&.help_summary.presence || HelpTopic::TOPICS.fetch(topic)[1]
-  end
+  def help_summary(topic) = HelpTopic::TOPICS.fetch(topic).fetch("summary")
 
-  def help_detail(topic)
-    help_doc(topic)&.help_detail.presence || HelpTopic::TOPICS.fetch(topic)[2]
-  end
+  def help_detail(topic) = HelpTopic::TOPICS.fetch(topic).fetch("detail")
 
   def help_tip(topic)
     tag.span(help_summary(topic), class: "context-help__tip", aria: { hidden: true })
   end
 
-  def help_guide_path(topic)
-    return doc_path(help_doc(topic)) if help_doc(topic)
+  def help_guide_path(topic) = help_topic_path(topic)
 
-    slug = HelpTopic::TOPICS.fetch(topic)[3]
-    slug && guide_slugs.include?(slug) ? doc_path(slug) : help_topic_path(topic)
+  def help_disclosure(topic, label:)
+    tag.details(class: "help-disclosure") do
+      safe_join([
+        tag.summary(aria: { label: label }, data: { help: topic }) do
+          safe_join([ render(Ui::IconComponent.new(:info)), help_tip(topic) ])
+        end,
+        tag.div(class: "plate chrome-help__panel") do
+          safe_join([ tag.p(help_detail(topic)), link_to("More about #{HelpTopic::TOPICS.fetch(topic).fetch('label').downcase}",
+                                                        help_guide_path(topic), class: "link") ])
+        end
+      ])
+    end
   end
 
   def help_action(topic)
@@ -39,15 +44,5 @@ module ContextHelpHelper
       "notifications" => [ "Notifications", :notifications_path ]
     }[topic]
     link_to destination.first, public_send(destination.last), class: "link" if destination
-  end
-
-  def help_doc(topic) = context_help_docs[topic]
-
-  private
-
-  def context_help_docs
-    @context_help_docs ||= Doc.visible_to(current_user).published.where.not(help_topic: nil)
-                              .select(:slug, :help_topic, :help_summary, :help_detail)
-                              .index_by(&:help_topic)
   end
 end

@@ -139,8 +139,9 @@
       <div class="plate band__menu">
         <% if Ui::PaletteComponent.available_to?(current_user) %>
           <button type="button" class="band__button" aria-label="Search" aria-haspopup="dialog"
-                  aria-keyshortcuts="Control+K Meta+K" data-palette-open>
+                  aria-keyshortcuts="Control+K Meta+K" data-palette-open data-help="search">
             <%= render Ui::IconComponent.new(:magnifying_glass, class: "band__button-icon") %>
+            <%= helpers.help_tip("search") %>
           </button>
         <% end %>
         <% if current_user %>
@@ -171,25 +172,31 @@
 
         <% if signed_in_chrome? %>
           <span class="band__divider" aria-hidden="true"></span>
-          <% account_body = capture do %>
-            <%= image_tag current_user.portrait_url, class: "band__portrait", alt: "" %>
-            <span class="band__level">
-              <span class="band__level-line">
-                <span class="band__name"><%= account_name %></span>
-                <span class="band__level-number">Lv <%= current_user.level %></span>
-              </span>
-              <%= render Ui::MeterComponent.new(value: rung.progress, max: rung.span, tone: :gold, label: level_label) %>
-            </span>
-          <% end %>
           <% if named? %>
-            <%= link_to account_href, class: "band__account", aria: { label: "#{account_name}, your profile" },
-                  data: { controller: "press", help: "level" } do %>
-              <%= account_body %>
-              <%= helpers.help_tip("level") %>
-            <% end %>
+            <div class="band__account">
+              <%= link_to account_href, aria: { label: "#{account_name}, your profile" }, data: { controller: "press" } do %>
+                <%= image_tag current_user.portrait_url, class: "band__portrait", alt: "" %>
+              <% end %>
+              <div class="band__level">
+                <%= link_to account_name, account_href, class: "band__name" %>
+                <details class="help-disclosure">
+                  <summary data-help="level" aria-label="About level <%= current_user.level %>">
+                    <span class="band__level-number">Lv <%= current_user.level %></span>
+                    <%= render Ui::MeterComponent.new(value: rung.progress, max: rung.span, tone: :gold, label: level_label) %>
+                    <%= helpers.help_tip("level") %>
+                  </summary>
+                  <div class="plate chrome-help__panel">
+                    <p><%= level_label %></p>
+                    <p><%= helpers.help_detail("level") %></p>
+                    <%= link_to "More about levels", helpers.help_guide_path("level"), class: "link" %>
+                  </div>
+                </details>
+              </div>
+            </div>
           <% else %>
             <span class="band__account band__account--waiting" title="Your page is being set up.">
-              <%= account_body %>
+              <%= image_tag current_user.portrait_url, class: "band__portrait", alt: "" %>
+              <span class="band__name"><%= account_name %></span>
             </span>
           <% end %>
         <% elsif chrome? %>

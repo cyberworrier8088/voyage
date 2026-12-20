@@ -29,18 +29,6 @@
     </div>
   <% end %>
 
-  <%= render Ui::PanelComponent.new(title: "Contextual help", accent: :sky) do %>
-    <div class="space-y-5">
-      <%= render Ui::FieldComponent.new(form: f, name: :help_topic, as: :select,
-            choices: [ [ "None", "" ], *HelpTopic.choices ],
-            hint: "Connect this published guide to a control. Each topic can have one guide.") %>
-      <%= render Ui::FieldComponent.new(form: f, name: :help_summary, maxlength: 160,
-            hint: "One short sentence shown on hover or keyboard focus. Leave blank for the default.") %>
-      <%= render Ui::FieldComponent.new(form: f, name: :help_detail, as: :text_area, rows: 3,
-            hint: "Shown when the explanation is opened. The guide provides the full instructions.") %>
-    </div>
-  <% end %>
-
   <%= render Ui::PanelComponent.new(title: "Visibility", accent: :gold) do %>
     <div class="space-y-5">
       <div class="grid gap-5 sm:grid-cols-2">

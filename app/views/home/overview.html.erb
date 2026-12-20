@@ -208,16 +208,18 @@
        data-cursors-target="emotes" hidden>
     <% if signed_in? %>
       <% MapParty.emotes.each_with_index do |emote, i| %>
-        <button type="button" class="key key--secondary emote-bar__key" data-action="cursors#emote"
-                data-cursors-index-param="<%= i %>" aria-label="React with <%= emote[:name].tr('_', ' ') %>, key <%= i + 1 %>">
+        <button type="button" class="key key--secondary emote-bar__key" data-action="cursors#emote" data-help="<%= emote[:name] %>"
+                data-cursors-index-param="<%= i %>" aria-label="<%= HelpTopic::TOPICS.fetch(emote[:name]).fetch('label') %>, key <%= i + 1 %>">
           <%= image_tag emote[:url], alt: "", class: "emote-bar__img", loading: "lazy", skip_pipeline: true %>
           <kbd class="emote-bar__digit" aria-hidden="true"><%= i + 1 %></kbd>
+          <%= help_tip(emote[:name]) %>
         </button>
       <% end %>
-      <button type="button" class="key key--gold emote-bar__key emote-bar__key--chat" data-action="cursors#chat"
+      <button type="button" class="key key--gold emote-bar__key emote-bar__key--chat" data-action="cursors#chat" data-help="map_chat"
               aria-label="Chat, key T">
         <%= render Ui::IconComponent.new(:chat_bubble, class: "emote-bar__icon") %>
         <kbd class="emote-bar__digit" aria-hidden="true">T</kbd>
+        <%= help_tip("map_chat") %>
       </button>
     <% end %>
   </div>

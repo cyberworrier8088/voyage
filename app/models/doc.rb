@@ -16,8 +16,6 @@ class Doc < ApplicationRecord
 
   belongs_to :updated_by, class_name: "User", optional: true
 
-  normalizes :help_topic, :help_summary, :help_detail, with: ->(value) { value.strip.presence }
-
   before_validation :normalize_slug_and_cover
 
   validates :title, presence: true, length: { maximum: 120 }
@@ -27,9 +25,6 @@ class Doc < ApplicationRecord
   validates :body, presence: true
   validates :cover, length: { maximum: 255 }
   validates :position, numericality: { only_integer: true }
-  validates :help_topic, inclusion: { in: HelpTopic::TOPICS.keys }, uniqueness: true, allow_nil: true
-  validates :help_summary, length: { maximum: 160 }
-  validates :help_detail, length: { maximum: 500 }
   validate :public_docs_are_for_everyone
 
   scope :published, -> { where(published: true) }

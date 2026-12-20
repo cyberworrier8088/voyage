@@ -1,6 +1,6 @@
-<% content_for :title, "#{@help.first} · Guides · #{Keep::NAME}" %>
+<% content_for :title, "#{@help.fetch('label')} · Guides · #{Keep::NAME}" %>
 
-<%= render "docs/header", title: @help.first %>
+<%= render "docs/header", title: @help.fetch("label") %>
 
 <article class="plate doc help-topic">
   <div class="doc__meta">
