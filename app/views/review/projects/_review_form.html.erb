@@ -12,7 +12,6 @@
 <% review = decision.hour_review if decidable %>
 <div class="flex flex-col gap-3" data-controller="review-form"
      <%= tag.attributes(data: { review_form_default_hours_value: review.computed_hours,
-                                review_form_devlog_coins_value: project.unpaid_devlog_coins,
                                 review_form_exact_seconds_value: [ review.computed_seconds, review.max_approvable_seconds, review.tracked_seconds ],
                                 review_form_coins_per_hour_value: ShopItem::COINS_PER_HOUR }) if decidable %>>
   <div class="flex flex-wrap items-end gap-3">

@@ -11,11 +11,7 @@
     </p>
   <% else %>
     <% untagged = @result.timelapses.count { |t| @window&.cover?(t.created_at) && !@classifications.key?(t.id) } %>
-    <% if untagged.positive? %>
-      <p class="mb-3 text-sm font-semibold text-red-700">
-        Tag <%= pluralize(untagged, "timelapse") %> from this ship before approving.
-      </p>
-    <% end %>
+    <div id="review-lapses-untagged"><%= render "review/lapses/untagged", count: untagged %></div>
     <ol class="review-lapses">
       <% @result.timelapses.each do |timelapse| %>
         <li class="review-lapses__item plate plate--sunken">
@@ -42,23 +38,8 @@
               <p class="text-xs text-ink-500">Not on a devlog</p>
             <% end %>
             <%= link_to "Open on Lapse ↗", timelapse.url, target: "_blank", rel: "noopener", class: "link text-xs" %>
-            <% classification = @classifications[timelapse.id] %>
-            <div class="review-lapses__tags">
-              <% LapseClassification.kind_names.each do |kind| %>
-                <% current = classification&.kind == kind %>
-                <%= render Ui::ButtonComponent.new(current ? :sky : :ghost, size: :sm, label: kind.capitalize,
-                      href: review_project_lapse_classifications_path(@project), method: :post,
-                      params: { lapse_id: timelapse.id, kind: kind }, aria: { pressed: current },
-                      form: { data: { turbo_frame: "_top" } }) %>
-              <% end %>
-              <span class="text-xs text-ink-500">
-                <% if classification.nil? %>
-                  <%= @window&.cover?(timelapse.created_at) ? "Untagged in this ship" : "Untagged" %>
-                <% else %>
-                  Tagged by <%= classification.set_by_staff? ? (classification.classified_by&.display_name || "staff") : "the member" %>
-                <% end %>
-              </span>
-            </div>
+            <%= render "review/lapses/tags", project: @project, timelapse: timelapse,
+                  classification: @classifications[timelapse.id], window: @window %>
           </div>
         </li>
       <% end %>

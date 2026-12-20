@@ -34,6 +34,7 @@ module Review
     def set_devlog
       @project = review_project
       @devlog = @project.devlogs.find(params[:id])
+      @latest_answered_before = Devlog.latest_answered_id_for(@project)
     end
 
     def approving? = params[:verdict] == "approve"
@@ -56,9 +57,35 @@ module Review
       done("Rejected.")
     end
 
-    def done(message) = redirect_to back_to_the_row, notice: message
+    def done(message)
+      respond_to do |format|
+        format.turbo_stream do
+          # Loading the page renews the reviewer's claim, so a verdict without a page load has to as well.
+          @project.claim!(current_user) if @project.can_claim?(current_user)
+          render_entries [ @devlog.id, @latest_answered_before, Devlog.latest_answered_id_for(@project) ]
+        end
+        format.html { redirect_to back_to_the_row, notice: message }
+      end
+    end
 
-    def refuse(message) = redirect_to back_to_the_row, alert: message
+    def refuse(message)
+      respond_to do |format|
+        format.turbo_stream do
+          @alert = message
+          # A pending devlog keeps its form, and the note typed into it.
+          render_entries @devlog.pending? ? [] : [ @devlog.id ], status: :unprocessable_entity
+        end
+        format.html { redirect_to back_to_the_row, alert: message }
+      end
+    end
+
+    def render_entries(devlog_ids, status: :ok)
+      events = @project.events.where(kind: :devlogged).index_by { |event| event.details&.dig("devlog_id") }
+      @changed_events = events.values_at(*devlog_ids.compact.uniq).compact
+      @pending_events = events.values_at(*@project.devlogs.pending.ids).compact.sort_by { |event| [ event.created_at, event.id ] }
+      @last_event_id = @project.events.where(kind: Ui::TimelineComponent::KEPT_KINDS).last&.id
+      render :update, status: status
+    end
 
     def back_to_the_row
       review_project_path(@project, anchor: @devlog&.event&.anchor)

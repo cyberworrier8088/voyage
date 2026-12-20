@@ -1,0 +1,7 @@
+<%# locals: (count:, anchor:) %>
+<% if count.positive? && anchor %>
+  <p class="timeline-pending mb-4">
+    <%= render Ui::ButtonComponent.new(:gold, size: :sm, href: "##{anchor}",
+          label: "#{pluralize(count, 'devlog')} waiting for a review") %>
+  </p>
+<% end %>

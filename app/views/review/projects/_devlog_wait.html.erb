@@ -1,0 +1,4 @@
+<%# locals: (project:) %>
+<% if (waiting = devlog_wait(project)) %>
+  <p class="mb-3 text-sm font-semibold text-ink-700"><%= waiting %></p>
+<% end %>

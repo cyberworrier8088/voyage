@@ -7,9 +7,9 @@ export default class extends Controller {
     "hardware", "hardwareItem", "hardwareComponent", "hardwareOverride", "hardwareError",
     "rejectionTemplates", "message", "was", "openNext", "total", "totalLabel", "hoursLabel", "hourCoins",
     "preview", "previewVerdict", "previewHours", "previewWas", "previewMessage", "previewJustification",
-    "previewApproveOnly", "previewCoins"
+    "previewApproveOnly", "previewCoins", "devlogCoins"
   ]
-  static values = { defaultHours: Number, devlogCoins: Number, coinsPerHour: Number, exactSeconds: Array }
+  static values = { defaultHours: Number, coinsPerHour: Number, exactSeconds: Array }
 
   connect() {
     this.show()
@@ -72,8 +72,14 @@ export default class extends Controller {
   }
 
   coinsLabel(hours) {
-    const coins = this.hourCoins(hours) + this.devlogCoinsValue
+    const devlogCoins = this.hasDevlogCoinsTarget ? Number(this.devlogCoinsTarget.textContent) : 0
+    const coins = this.hourCoins(hours) + devlogCoins
     return `${coins} ${coins === 1 ? "coin" : "coins"}`
+  }
+
+  // A devlog verdict replaces the figure through a Turbo Stream.
+  devlogCoinsTargetConnected() {
+    this.updateTotal()
   }
 
   updateTotal() {

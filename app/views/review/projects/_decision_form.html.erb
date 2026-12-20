@@ -182,7 +182,7 @@
           <span data-review-form-target="hoursLabel"><%= format("%.1fh", hours) %> × <%= ShopItem::COINS_PER_HOUR %></span>
           <span class="tally" data-review-form-target="hourCoins"><%= hour_coins %></span>
           <span>Devlogs</span>
-          <span class="tally"><%= devlog_coins %></span>
+          <%= render "review/projects/devlog_coins", coins: devlog_coins %>
         </span>
       </span>
       <div data-review-form-target="button" data-verdict="reject" <%= "hidden" if verdict == "approve" %>>

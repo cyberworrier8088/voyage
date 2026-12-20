@@ -1,0 +1,6 @@
+<%# locals: (count:) %>
+<% if count.positive? %>
+  <p class="mb-3 text-sm font-semibold text-red-700">
+    Tag <%= pluralize(count, "timelapse") %> from this ship before approving.
+  </p>
+<% end %>

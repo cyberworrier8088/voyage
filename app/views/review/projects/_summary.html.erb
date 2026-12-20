@@ -3,7 +3,7 @@
    snapshot = review.ship_snapshot
    linked = snapshot ? snapshot.link_names.any? : project.hackatime_links.any?
    run = project.current_ship_snapshot&.check_run %>
-<%= render Ui::PanelComponent.new(title: "Submission", class: "review-card review-summary", dense: true) do |panel| %>
+<%= render Ui::PanelComponent.new(title: "Submission", id: "review-summary", class: "review-card review-summary", dense: true) do |panel| %>
   <%# Rows saved before URL validation existed can hold javascript: hrefs. %>
   <% if Ui::ExternalLinkComponent.safe_url?(project.demo_url) %>
     <% panel.with_action do %>

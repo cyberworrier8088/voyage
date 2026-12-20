@@ -1,0 +1,10 @@
+<% @changed_events.each do |event| %>
+  <%= turbo_stream.replace event.anchor, partial: "review/devlogs/entry",
+        locals: { event: event, connected: event.id != @last_event_id } %>
+<% end %>
+<%= turbo_stream.update "timeline-pending-devlogs", partial: "review/projects/devlogs_pending",
+      locals: { count: @pending_events.size, anchor: @pending_events.first&.anchor } %>
+<%= turbo_stream.update "review-devlog-wait", partial: "review/projects/devlog_wait", locals: { project: @project } %>
+<%= turbo_stream.replace "review-devlog-coins", partial: "review/projects/devlog_coins",
+      locals: { coins: @project.unpaid_devlog_coins } %>
+<%= turbo_stream.append_all "body", Ui::FlashComponent.new({ alert: @alert }) if @alert %>
