@@ -19,7 +19,9 @@ class CircuitWeek < ApplicationRecord
 
   def self.current_starts_on = monday_of
 
-  def self.days_left_now = ((monday_of + 7).in_time_zone("UTC").beginning_of_day - Time.current).fdiv(1.day).ceil
+  def self.current_ends_at = (monday_of + 7).in_time_zone("UTC")
+
+  def self.days_left_now = (current_ends_at - Time.current).fdiv(1.day).ceil
 
   def starts_at = starts_on.in_time_zone("UTC").beginning_of_day
 

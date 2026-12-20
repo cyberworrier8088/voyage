@@ -26,7 +26,7 @@ module Stats
 
     def starts_at = [ filter.window.begin, PageActivity::KEEP_FOR.ago.beginning_of_hour ].max
 
-    def ends_at = Time.current.beginning_of_hour
+    def ends_at = [ Time.current, filter.window.end ].min.beginning_of_hour
 
     def activity
       PageActivity.where(user_id: filter.users.select(:id), bucket_at: starts_at..filter.window.end)

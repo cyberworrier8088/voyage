@@ -44,9 +44,10 @@ class SessionsController < ApplicationController
     end
     sign_in(user)
     Rsvp.claim!(user)
-    SlackProfileRefreshJob.perform_later(user_id: user.id) if Slack::Directory.due_a_refresh?(user)
     session[Onboarding::Applicant::KEY] = applicant if applicant.present?
     lost_username = Onboarding::Applicant.apply(session, user)
+    # After apply: the refresh fetches the Slack photo unless a custom avatar is already saved.
+    SlackProfileRefreshJob.perform_later(user_id: user.id) if Slack::Directory.due_a_refresh?(user)
 
     flash[:alert] = "@#{lost_username} isn't available any more. Pick another username." if lost_username
     redirect_to(destination || after_sign_in_path(user), notice: welcome_notice(user))

@@ -11,7 +11,7 @@
 <% content_for :module_preloads do %>
   <% map_controllers = %w[explore map_zoom water weather] %>
   <% map_controllers += %w[cursors fishing tbh region_unlock walk sky book] if signed_in? %>
-  <% map_controllers << "arcade" if signed_in? && fairgrounds? %>
+  <% map_controllers.push("arcade", "message_boats") if signed_in? && fairgrounds? %>
   <%# weather_controller.js imports cable, which imports actioncable. %>
   <%= javascript_module_preload_tag(*map_controllers.map { |name| asset_path("controllers/#{name}_controller.js") },
         asset_path("cable.js"), asset_path("actioncable.esm.js")) %>
@@ -31,10 +31,13 @@
                 cursors_tone_value: MapParty.tone_for(current_user),
                 region_unlock_user_value: current_user.id, region_unlock_regions_value: @progress_unlocked_region_ids.to_json } %>
   <% player.merge!(arcade_start_url_value: arcade_start_path, arcade_run_url_value: arcade_run_path,
-                                     arcade_step_url_value: arcade_step_path, arcade_finish_url_value: arcade_finish_path) if fairgrounds? %>
+                                     arcade_step_url_value: arcade_step_path, arcade_finish_url_value: arcade_finish_path,
+                                     message_boats_boats_value: message_boats_payload(@message_boats).to_json,
+                                     message_boats_places_value: message_boat_places.to_json,
+                                     message_boats_every_value: MessageBoat::ROTATE_EVERY.to_i) if fairgrounds? %>
 <% end %>
 <div class="overview overview--explored <%= "overview--region" if @focus_region %>"
-     data-controller="<%= signed_in? ? "explore cursors fishing tbh #{"arcade" if fairgrounds?} region-unlock".squish : "explore" %>"
+     data-controller="<%= signed_in? ? "explore cursors fishing tbh #{"arcade message-boats" if fairgrounds?} region-unlock".squish : "explore" %>"
      data-action="explore:enter->cursors#start book:toggle->cursors#journal island-view:toggle->cursors#island fishing:reel->cursors#reel explore:depth->fishing#depth explore:depth->tbh#depth <%= "explore:depth->arcade#depth" if fairgrounds? %> pagehide@window->tbh#flush keydown@window->fishing#keyPress keyup@window->fishing#keyRelease keydown.esc@window->explore#escape keydown@window->cursors#key tour:finished@window->region-unlock#openAfterTour turbo:before-cache@document->explore#reset"
      data-explore-map-zoom-outlet=".map-stage__zoom"
      data-explore-focus-value="<%= @focus_region&.dig("id") %>"
@@ -77,8 +80,7 @@
           <% if fairgrounds? %>
             <%= render "home/islet_link", region: "arcade", title: "Fairgrounds", label: "Play games at the fairgrounds",
                   frame: WorldMap::ARCADE_FRAME, narrow: WorldMap::ARCADE_NARROW, bounds: WorldMap::ARCADE_BOUNDS, art: arcade_islet,
-                  hit: "M1448,410 a82,44 0 1,0 164,0 a82,44 0 1,0 -164,0 M1520,350 h20 v30 h-20 Z" %>
-          <% end %>
+                  hit: "M1448,410 a82,44 0 1,0 164,0 a82,44 0 1,0 -164,0 M1520,350 h20 v30 h-20 Z" %>          <% end %>
         <% else %>
           <g aria-hidden="true"><%= tbh_islet %><%= fishing_islet %><%= arcade_islet if fairgrounds? %></g>
         <% end %>
@@ -141,6 +143,18 @@
             <%= art_tag %>
           <% end %>
         <% end %>
+        <% if signed_in? && fairgrounds? %>
+          <defs>
+            <g id="message-boat" transform="translate(-24 -17)">
+              <rect x="-14" y="-14" width="76" height="62" fill="transparent" />
+              <path d="M3,19H45L36,31H12Z" fill="var(--boat-paper)" stroke="#231339" stroke-width="2.4" stroke-linejoin="round" />
+              <path d="M24,3L36,19H12Z" fill="var(--boat-paper)" stroke="#231339" stroke-width="2.4" stroke-linejoin="round" />
+              <path d="M24,3V19L12,19Z" fill="var(--boat-fold)" />
+              <path d="M24,3L36,19H12ZM24,3V31" fill="none" stroke="#231339" stroke-width="1.6" stroke-linejoin="round" />
+            </g>
+          </defs>
+          <g class="map-boats" data-message-boats-target="layer"></g>
+        <% end %>
         <%= render "home/rainbow_pot", emptied: @rainbow_emptied %>
       </svg>
 
@@ -169,7 +183,10 @@
     <% end %>
     <%= render "home/fishing", records: @fish_records, counts: @fish_counts %>
     <%= render "home/tbh", game: @tbh_game %>
-    <%= render "home/arcade", records: @arcade_records if fairgrounds? %>
+    <% if fairgrounds? %>
+      <%= render "home/arcade", records: @arcade_records %>
+      <%= render "home/message_boat_dialog" %>
+    <% end %>
   <% end %>
 
   <%# The explore controller reads both targets on every depth change, so a signed-out page keeps them empty. %>

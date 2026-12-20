@@ -19,6 +19,14 @@
         of the tracked time.
       </p>
 
+      <% if lapse_seconds.positive? %>
+        <p class="text-xs leading-relaxed text-ink-500" id="hours-lapse-split">
+          Timelapse <span class="font-semibold text-ink-900" data-lapse-split="with"><%= hours(lapse_seconds) %>h</span>
+          · no timelapse <span class="font-semibold text-ink-900" data-lapse-split="without"><%= hours(without_lapse_seconds) %>h</span>
+          of the tracked time. Time recorded by both the editor and a timelapse is already counted once, so don't subtract it.
+        </p>
+      <% end %>
+
       <% if review.window_art_seconds.positive? %>
         <% overlap = snapshot.art_seconds.to_i + snapshot.lapse_art_seconds - snapshot.window_art_seconds %>
         <p class="text-xs leading-relaxed text-ink-500">

@@ -3,11 +3,12 @@
 module AuditLogHelper
   GROUPS = { "user" => "People", "order" => "Orders", "project" => "Projects", "hour_review" => "Hour reviews",
              "unified_review" => "Unified reviews", "shop_item" => "Shop items", "campaign" => "Campaigns",
-             "doc" => "Docs", "announcement" => "Announcements" }.freeze
+             "doc" => "Docs", "announcement" => "Announcements", "message_boat" => "Message boats" }.freeze
 
   TARGET_TYPES = %w[User Project ShopOrder ShopItem Campaign Doc Announcement HourReview].freeze
 
   LABELS = {
+    "message_boat.removed" => "Removed a message boat",
     "user.suspended" => "Suspended a user", "user.unsuspended" => "Lifted a suspension",
     "user.updated" => "Edited a user", "user.coins_adjusted" => "Adjusted coins",
     "user.impersonated" => "Viewed the site as a user", "user.impersonation_expired" => "Stopped viewing as a user",

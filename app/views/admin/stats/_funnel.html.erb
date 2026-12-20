@@ -5,6 +5,67 @@
           note: step.median_days && "median #{step.median_days}d" } }) %>
 <% end %>
 
+<%= render Ui::PanelComponent.new(title: "Step timing", class: "mt-4", padded: false, dense: true) do %>
+  <div class="overflow-x-auto" tabindex="0">
+    <table class="table table--tight">
+      <thead class="caps-label">
+        <tr>
+          <th>Step</th>
+          <% Stats::Funnel::TIMED_HOURS.each do |hours| %>
+            <th class="text-right"><%= pluralize(hours, "hour") %></th>
+            <th class="text-right">Previous <%= pluralize(hours, "hour") %></th>
+          <% end %>
+        </tr>
+      </thead>
+      <tbody>
+        <% @funnel[:timing].each do |row| %>
+          <tr>
+            <td class="text-sm font-semibold"><%= row[:label] %></td>
+            <% Stats::Funnel::TIMED_HOURS.each do |hours| %>
+              <% [ row[:current][hours], row[:previous][hours] ].each do |cell| %>
+                <td class="text-right">
+                  <span class="tally"><%= stat_percent(cell[:ratio]) %></span>
+                  <span class="text-xs text-ink-500"><%= cell[:hits] %>/<%= cell[:eligible] %></span>
+                </td>
+              <% end %>
+            <% end %>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+  <p class="px-5 py-3 text-xs text-ink-500">
+    Each figure only counts members who signed up at least that long ago. Steps with no recorded time are left out.
+  </p>
+<% end %>
+
+<% if (before_signup = @funnel[:before_signup]) %>
+  <%= render Ui::PanelComponent.new(title: "Before signup", accent: :sky, class: "mt-4", dense: true) do %>
+    <% if before_signup[:any] %>
+      <p class="mb-3 text-xs text-ink-500">
+        Each browser is counted once per step. Counting began <%= before_signup[:since].strftime("%-d %b") %>.
+      </p>
+      <%= render Ui::BarListComponent.new(tone: :sky, rows: before_signup[:rows].map { |row|
+            { label: row[:label], value: row[:count], note: stat_percent(row[:share]) } }) %>
+    <% else %>
+      <%= render Ui::EmptyStateComponent.new(title: "No visitor counts for this range yet") %>
+    <% end %>
+  <% end %>
+<% end %>
+
+<% first_project = @funnel[:first_project] %>
+<%= render Ui::PanelComponent.new(title: "First project page", class: "mt-4", dense: true) do %>
+  <% if first_project[:members].positive? %>
+    <p class="mb-3 text-xs text-ink-500">
+      Only counts members who signed up on or after <%= first_project[:since].in_time_zone(Stats::TIME_ZONE).strftime("%-d %b") %>.
+    </p>
+    <%= render Ui::BarListComponent.new(rows: first_project[:rows].map { |row|
+          { label: row[:label], value: row[:count], note: stat_percent(row[:share]) } }) %>
+  <% else %>
+    <%= render Ui::EmptyStateComponent.new(title: "No signups since tracking began") %>
+  <% end %>
+<% end %>
+
 <div class="mt-4 grid gap-4 lg:grid-cols-2">
   <%= render Ui::PanelComponent.new(title: "Onboarding", accent: :gold, dense: true) do %>
     <%= render Ui::BarListComponent.new(tone: :gold, rows: Stats::Funnel::ONBOARDING.map { |key, label|

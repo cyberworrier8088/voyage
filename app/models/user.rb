@@ -34,6 +34,11 @@ class User < ApplicationRecord
   has_many :arcade_runs, dependent: :delete_all
   has_many :arcade_plays, dependent: :delete_all
   has_many :shell_entries, dependent: :delete_all
+  has_many :message_boats, dependent: :destroy
+  has_many :message_boat_likes, dependent: :destroy
+  has_many :removed_message_boats, class_name: "MessageBoat", foreign_key: :removed_by_id, inverse_of: :removed_by,
+                                   dependent: :nullify
+  has_many :message_boat_reports, dependent: :delete_all
   has_many :map_chat_messages, dependent: :delete_all
   has_one :tbh_game, dependent: :destroy
   acts_as_follower
@@ -47,6 +52,7 @@ class User < ApplicationRecord
   has_many :profile_comments, dependent: :destroy
   has_many :notifications, dependent: :destroy
   has_many :loops_events, dependent: :delete_all
+  has_many :funnel_events, dependent: :delete_all
   has_many :circuit_memberships, dependent: :restrict_with_error
   has_many :circuit_invitations, foreign_key: :invitee_id, dependent: :destroy, inverse_of: :invitee
   has_many :sent_circuit_nudges, class_name: "CircuitNudge", foreign_key: :sender_id, dependent: :delete_all,
@@ -175,9 +181,8 @@ class User < ApplicationRecord
     user.email = auth.dig(:info, :email).presence || raw["email"].presence || user.email
     user.name  = auth.dig(:info, :name).presence  || raw["name"].presence  || user.name
 
-    if raw.key?("slack_id")
-      slack_id = raw["slack_id"].presence
-      if slack_id && where(slack_id: slack_id).where.not(id: user.id).exists?
+    if (slack_id = raw["slack_id"].presence)
+      if where(slack_id: slack_id).where.not(id: user.id).exists?
         Rails.logger.warn("[auth] slack_id #{slack_id} already belongs to another user")
       else
         user.slack_id = slack_id

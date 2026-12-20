@@ -112,6 +112,7 @@ module ApplicationHelper
       { group: "Content", label: "Docs", glyph: "☰", href: admin_docs_path },
       { group: "Content", label: "Announcements", glyph: "✎", href: admin_announcements_path },
       { group: "Content", label: "Slack drops", glyph: "✚", href: admin_slack_drops_path },
+      { group: "Content", label: "Message boats", glyph: "⛵", href: admin_message_boats_path },
       { group: "Settings", label: "Config", glyph: "⚙", href: admin_config_path }
     ]
   end

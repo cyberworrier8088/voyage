@@ -1821,6 +1821,11 @@
     visibility: visible;
   }
 
+  .line-chart {
+    position: relative;
+    touch-action: pan-y;
+  }
+
   .line-chart__svg {
     display: block;
     width: 100%;
@@ -1851,11 +1856,97 @@
   .line-chart__line--green { stroke: var(--color-green-600); }
   .line-chart__line--red { stroke: var(--color-red-600); }
 
-  .line-chart__label--grape { fill: var(--color-grape-700); }
-  .line-chart__label--sky { fill: var(--color-sky-600); }
-  .line-chart__label--gold { fill: var(--color-gold-600); }
-  .line-chart__label--green { fill: var(--color-green-600); }
-  .line-chart__label--red { fill: var(--color-red-600); }
+  .line-chart__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-bottom: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-ink-700);
+  }
+
+  .line-chart__legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .line-chart__tone--grape { color: var(--color-grape-700); }
+  .line-chart__tone--sky { color: var(--color-sky-600); }
+  .line-chart__tone--gold { color: var(--color-gold-600); }
+  .line-chart__tone--green { color: var(--color-green-600); }
+  .line-chart__tone--red { color: var(--color-red-600); }
+
+  .line-chart__point,
+  .line-chart__dot {
+    fill: currentColor;
+  }
+
+  .line-chart__dot {
+    stroke: var(--color-paper-50);
+    stroke-width: 2;
+  }
+
+  .line-chart__guide {
+    stroke: var(--color-ink-300);
+    stroke-width: 1;
+  }
+
+  .line-chart__cursor,
+  .line-chart__tip {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .line-chart.is-active .line-chart__cursor,
+  .line-chart.is-active .line-chart__tip {
+    visibility: visible;
+  }
+
+  .line-chart__tip {
+    position: absolute;
+    z-index: 5;
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: 0.875rem;
+    background-color: var(--color-paper-50);
+    box-shadow: var(--shadow-soft-sm);
+    font-size: 0.875rem;
+    color: var(--color-ink-700);
+    white-space: nowrap;
+    transform: translate(0.75rem, -50%);
+  }
+
+  .line-chart__tip--flipped {
+    transform: translate(calc(-100% - 0.75rem), -50%);
+  }
+
+  .line-chart__tip-title {
+    font-weight: 600;
+    color: var(--color-ink-900);
+  }
+
+  .line-chart__tip-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .line-chart__tip-row strong {
+    margin-left: auto;
+    padding-left: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-900);
+  }
+
+  .line-chart__swatch {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 999px;
+    background-color: currentColor;
+  }
 
   .bar-list {
     display: grid;
@@ -2718,6 +2809,14 @@
     width: 16rem;
   }
 
+  .hint--reset .hint__bubble {
+    top: calc(100% + 0.25rem);
+    bottom: auto;
+    width: max-content;
+    font-family: var(--font-sans);
+    white-space: nowrap;
+  }
+
   .hint--below .hint__bubble {
     top: calc(100% + 0.25rem);
     bottom: auto;
@@ -3187,13 +3286,11 @@
   }
 
   /* The strip stays out of a stacking context so the last-name dialog inside it keeps z-index 60.
-     Its background and banners sit above the band (40) so the message is never hidden by the chips. */
+     It has no z-index of its own, so the band (40) and its menus (41) stay above it. */
   .site-banners {
     position: relative;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    min-height: var(--top-bar);
     padding: var(--top-bar) var(--gutter-x) 0;
   }
 
@@ -3201,15 +3298,8 @@
     content: "";
     position: absolute;
     inset: 0;
-    z-index: 42;
     background-color: var(--color-paper-100);
     box-shadow: var(--shadow-soft-sm);
-  }
-
-  @media (width >= 64rem) {
-    .site-banners {
-      padding: 0 16rem 0 12.5rem;
-    }
   }
 
   .site-banners:has(.verify-banner) + main.page-column {
@@ -3218,7 +3308,6 @@
 
   .verify-banner {
     position: relative;
-    z-index: 42;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
@@ -11459,11 +11548,226 @@
     pointer-events: none;
   }
 
+  .overview--region .map-boat {
+    pointer-events: none;
+  }
+
+  .map-boat {
+    cursor: var(--cursor-pointer);
+    outline: none;
+    filter: var(--map-night);
+    --boat-paper: var(--color-cream);
+    --boat-fold: color-mix(in oklab, var(--boat-paper) 80%, var(--color-ink-900));
+  }
+  .map-boat--mine {
+    --boat-paper: var(--color-gold-500);
+  }
+  .map-boat:focus-visible {
+    filter: var(--map-night) drop-shadow(3px 0 0 var(--color-map-ring)) drop-shadow(-3px 0 0 var(--color-map-ring))
+      drop-shadow(0 3px 0 var(--color-map-ring)) drop-shadow(0 -3px 0 var(--color-map-ring));
+  }
+  @media (hover: hover) {
+    .map-boat:hover {
+      filter: var(--map-night) drop-shadow(3px 0 0 var(--color-map-ring)) drop-shadow(-3px 0 0 var(--color-map-ring))
+        drop-shadow(0 3px 0 var(--color-map-ring)) drop-shadow(0 -3px 0 var(--color-map-ring));
+    }
+  }
+
+  .boat__launch {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+  }
+  .boat__balance {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  @media (width < 64rem) {
+    .map-boat use {
+      transform: scale(1.5);
+    }
+  }
+  .boat__map {
+    display: block;
+    width: 100%;
+    margin-top: 0.5rem;
+    border-radius: var(--radius-field);
+    background-color: var(--color-sky-600);
+  }
+  .boat__area {
+    fill: color-mix(in oklab, var(--color-cream) 25%, transparent);
+    stroke: var(--color-cream);
+    stroke-width: 10;
+    stroke-dasharray: 28 20;
+    cursor: var(--cursor-pointer);
+  }
+  .boat__area.is-picked {
+    fill: var(--color-gold-500);
+    stroke: var(--color-ink-900);
+    stroke-dasharray: none;
+  }
+  .boat__area.is-full {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+  .boat__form {
+    display: grid;
+    gap: 0.625rem;
+  }
+  .boat__row,
+  .message-boat__row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .boat__own,
+  .message-boat__body {
+    overflow-wrap: anywhere;
+    white-space: pre-wrap;
+  }
+  .boat__own {
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--radius-field);
+    background-color: var(--color-paper-50);
+    font-size: var(--text-sm);
+  }
+  .message-boat__body {
+    font-size: var(--text-lg);
+  }
+  .message-boat {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .message-boat__row {
+    justify-content: flex-start;
+  }
+  .message-boat__spacer {
+    flex: 1;
+  }
+
   .map-panel__scroll.arcade-panel {
     overflow-y: auto;
   }
   .map-panel.is-playing .map-panel__head {
     display: none;
+  }
+  .arcade__keeper {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    .map-panel[data-region="arcade"] {
+      --keeper-height: clamp(16rem, 44dvh, 26rem);
+      /* 600 / 632 is the image's aspect ratio. */
+      --keeper-width: calc(var(--keeper-height) * 600 / 632);
+    }
+    .overview .map-panel[data-region="arcade"]:not(.is-playing) {
+      width: min(calc(26rem + var(--keeper-width)), calc(100vw - 7rem));
+    }
+    .arcade__list:not([hidden]) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: end;
+      gap: 0.75rem;
+    }
+    .arcade__keeper {
+      display: block;
+      width: auto;
+      max-width: 100%;
+      height: var(--keeper-height);
+      margin-left: auto;
+    }
+    .arcade__talk {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      width: var(--keeper-width);
+    }
+    /* The dialogue covers the roof of the tent, which is the top 40% of the image. */
+    .arcade__talk .scene {
+      position: relative;
+      z-index: 1;
+      flex: 0 0 auto;
+      height: auto;
+      margin-bottom: calc(var(--keeper-height) * -0.4);
+    }
+    /* The scene is a size container, so the choices are placed from its edges: over the table, in the image's bottom right corner. */
+    .arcade__talk .scene__choices {
+      position: absolute;
+      right: 0.25rem;
+      bottom: calc(var(--keeper-height) * -0.6 + 0.25rem);
+      width: 13.25rem;
+    }
+    .arcade__talk .scene__choices-list {
+      padding: 0;
+      mask-image: none;
+    }
+    .arcade__talk .choice {
+      --press-border: 2px;
+      border: 2px solid var(--color-ink-900);
+    }
+    /* --color-well-100 is see-through in dark mode, and these choices are drawn over the image. */
+    .arcade__talk .choice.is-said {
+      background-color: var(--color-paper-100);
+      color: var(--color-ink-500);
+    }
+    .arcade__talk .shop-stage__keeper {
+      margin: 0;
+    }
+    .arcade__talk .scene__line-body {
+      font-size: var(--text-sm);
+    }
+    .arcade__talk .shop-stage__bubble {
+      top: 0;
+      right: 0.5rem;
+      width: 3rem;
+    }
+  }
+  /* A short window makes the image too small to hold the choices, so they go to its left and the panel widens. */
+  @media (min-width: 64rem) and (height < 50rem) {
+    .overview .map-panel[data-region="arcade"]:not(.is-playing):has(.arcade__talk .scene__choices:not([hidden])) {
+      width: min(calc(40rem + var(--keeper-width)), calc(100vw - 7rem));
+    }
+    .arcade__talk:has(.scene__choices:not([hidden])) {
+      box-sizing: content-box;
+      padding-left: 14rem;
+    }
+    .arcade__talk .scene__choices {
+      right: calc(100% + 0.5rem);
+      bottom: calc(var(--keeper-height) * -0.6);
+    }
+  }
+  .arcade__main {
+    display: grid;
+    align-content: start;
+    align-self: stretch;
+    gap: 0.5rem;
+  }
+  .booth__item {
+    display: grid;
+    grid-template-columns: 4rem minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.75rem;
+    border-radius: var(--radius-plate-sm);
+    background-color: var(--color-soft-fill);
+  }
+  .booth__art {
+    --boat-paper: var(--color-cream);
+    --boat-fold: color-mix(in oklab, var(--boat-paper) 80%, var(--color-ink-900));
+    width: 100%;
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    background-color: var(--color-blue-500);
+  }
+  .booth__buy {
+    display: grid;
+    justify-items: end;
+    gap: 0.375rem;
+  }
+  .booth__note {
+    grid-column: 1 / -1;
   }
   .arcade__well {
     display: grid;

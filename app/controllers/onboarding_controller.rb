@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 class OnboardingController < ApplicationController
+  include SignupStepCounting
+
   skip_before_action :require_authentication!
 
   before_action :set_step, except: :start
@@ -22,6 +24,7 @@ class OnboardingController < ApplicationController
     email = params[:email].to_s.strip
     if email.match?(URI::MailTo::EMAIL_REGEXP)
       applicant.start!(email)
+      count_signup_step("email_entered")
       redirect_to onboarding_path(step: Onboarding::FIRST_STEP)
     elsif email.empty?
       redirect_to root_path, alert: "Add your email to start."
@@ -31,6 +34,7 @@ class OnboardingController < ApplicationController
   end
 
   def show
+    count_signup_step("sign_in_shown") if sign_in_form?
     render @step
   end
 
@@ -40,6 +44,7 @@ class OnboardingController < ApplicationController
     applicant.assign(step_params)
 
     if applicant.save(claiming ? Onboarding::LAST_STEP : @step)
+      count_signup_step(claiming ? "username_claimed" : "experience_answered")
       applicant.advance! unless claiming || @step == Onboarding::LAST_STEP
       redirect_to onboarding_path(applicant.step)
     else
@@ -49,6 +54,7 @@ class OnboardingController < ApplicationController
 
   def accept
     applicant.accept!
+    count_signup_step("quest_accepted")
     redirect_to onboarding_path(@step)
   end
 
@@ -76,6 +82,11 @@ class OnboardingController < ApplicationController
     return if @step == applicant.step
 
     redirect_to onboarding_path(applicant.step)
+  end
+
+  # Mirrors the branch of onboarding/first_project that renders the Hack Club Auth form.
+  def sign_in_form?
+    @step == Onboarding::LAST_STEP && applicant.accepted? && applicant.record.username.present?
   end
 
   def require_account!

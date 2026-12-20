@@ -1,0 +1,59 @@
+<%# locals: () %>
+<% own = current_user.message_boats.afloat.first %>
+<% wait_until = MessageBoat.next_launch_at(current_user) %>
+<div class="boat__launch">
+  <% if own %>
+    <blockquote class="boat__own"><%= own.body %></blockquote>
+    <div class="boat__row">
+      <p class="text-sm text-ink-600">Your boat sails until <%= short_date(own.expires_at) %>.</p>
+      <%= render Ui::ButtonComponent.new(:ghost, size: :sm, label: "Remove", method: :delete, href: message_boat_path(own, tab: "boats"),
+            form: { data: { turbo_confirm: "Remove your boat? You won't get it back." } }) %>
+    </div>
+  <% elsif !silver_shells? %>
+    <p class="text-sm text-ink-600">Boats aren't for sale yet.</p>
+  <% elsif wait_until %>
+    <p class="text-sm text-ink-600">You can launch another boat in <%= distance_of_time_in_words(Time.current, wait_until) %>.</p>
+  <% elsif current_user.message_boats_owned < 1 %>
+    <div class="boat__row">
+      <p class="text-sm text-ink-600">You don't have a message boat. You can buy one at the prize booth.</p>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, label: "Prize booth", type: :button,
+            data: { action: "tabs#select", tab: "booth" }) %>
+    </div>
+  <% else %>
+    <% full = MessageBoat.full_areas %>
+    <%= form_with url: message_boats_path, class: "boat__form",
+          data: { controller: "char-count",
+                  turbo_confirm: "Launch this boat? It can't be refunded." } do |f| %>
+      <div>
+        <div class="boat__row">
+          <%= f.label :body, "Message", class: "caps-label mb-1 block" %>
+          <span class="tally text-xs text-ink-500" data-char-count-target="count" aria-live="polite">0 / <%= MessageBoat::MAX_LENGTH %></span>
+        </div>
+        <%= f.text_area :body, value: flash[:boat_body], rows: 3, required: true, maxlength: MessageBoat::MAX_LENGTH, class: "field",
+              data: { char_count_target: "input", action: "input->char-count#update" } %>
+      </div>
+      <div data-controller="boat-area">
+        <%= f.label :area, "Area", class: "caps-label mb-1 block" %>
+        <%= f.select :area,
+              WorldMap::BOAT_AREAS.map { |key, area| [ full.include?(key) ? "#{area[:name]} (full)" : area[:name], key ] },
+              { disabled: full, selected: flash[:boat_area] },
+              class: "field", data: { boat_area_target: "select", action: "boat-area#show" } %>
+        <svg class="boat__map" viewBox="-200 600 2000 640" aria-hidden="true">
+          <% WorldMap.layers.each do |art, _| %>
+            <%= tag.image href: art["href"], x: art["x"], y: art["y"], width: art["width"], height: art["height"] %>
+          <% end %>
+          <% WorldMap::BOAT_AREAS.each do |key, area| %>
+            <% xs, ys = area[:places].transpose %>
+            <%= tag.ellipse class: "boat__area", cx: xs.sum / xs.size, cy: ys.sum / ys.size,
+                  rx: (xs.max - xs.min) / 2 + 70, ry: (ys.max - ys.min) / 2 + 60,
+                  data: { boat_area_target: "area", area: key, action: "click->boat-area#pick" } %>
+          <% end %>
+        </svg>
+      </div>
+      <div class="boat__row">
+        <p class="text-xs text-ink-500">Removed boats aren't given back.</p>
+        <button type="submit" class="key key--primary key--sm tap-target whitespace-nowrap">Launch</button>
+      </div>
+    <% end %>
+  <% end %>
+</div>

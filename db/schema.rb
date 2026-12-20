@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_012000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_062731) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -454,6 +454,15 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_012000) do
     t.index ["username"], name: "index_former_usernames_on_username", unique: true
   end
 
+  create_table "funnel_events", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "key", null: false
+    t.jsonb "data", default: {}, null: false
+    t.datetime "occurred_at", null: false
+    t.index ["key", "occurred_at"], name: "index_funnel_events_on_key_and_occurred_at"
+    t.index ["user_id", "key"], name: "index_funnel_events_on_user_id_and_key", unique: true
+  end
+
   create_table "guestbook_stickers", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "kind", null: false
@@ -587,6 +596,39 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_012000) do
     t.index ["mentionable_type", "mentionable_id"], name: "index_mentions_on_mentionable"
     t.index ["mentioner_type", "mentioner_id", "mentionable_type", "mentionable_id"], name: "index_mentions_on_mentioner_and_mentionable", unique: true
     t.index ["mentioner_type", "mentioner_id"], name: "index_mentions_on_mentioner"
+  end
+
+  create_table "message_boat_likes", force: :cascade do |t|
+    t.bigint "message_boat_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["message_boat_id", "user_id"], name: "index_message_boat_likes_on_message_boat_id_and_user_id", unique: true
+    t.index ["message_boat_id"], name: "index_message_boat_likes_on_message_boat_id"
+    t.index ["user_id"], name: "index_message_boat_likes_on_user_id"
+  end
+
+  create_table "message_boat_reports", force: :cascade do |t|
+    t.bigint "message_boat_id", null: false
+    t.bigint "user_id", null: false
+    t.datetime "created_at", null: false
+    t.index ["message_boat_id", "user_id"], name: "index_message_boat_reports_on_message_boat_id_and_user_id", unique: true
+    t.index ["message_boat_id"], name: "index_message_boat_reports_on_message_boat_id"
+    t.index ["user_id"], name: "index_message_boat_reports_on_user_id"
+  end
+
+  create_table "message_boats", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.string "body", null: false
+    t.string "area", null: false
+    t.datetime "expires_at", null: false
+    t.datetime "removed_at"
+    t.bigint "removed_by_id"
+    t.integer "likes_count", default: 0, null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["area", "expires_at"], name: "index_message_boats_on_area_and_expires_at"
+    t.index ["removed_by_id"], name: "index_message_boats_on_removed_by_id"
+    t.index ["user_id"], name: "index_message_boats_on_user_id"
   end
 
   create_table "notifications", force: :cascade do |t|
@@ -831,6 +873,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_012000) do
     t.bigint "source_id"
     t.date "week", null: false
     t.datetime "created_at", null: false
+    t.index ["source_type", "source_id"], name: "index_shell_entries_on_message_boat_source", unique: true, where: "(kind = 1)"
     t.index ["source_type", "source_id"], name: "index_shell_entries_on_reward_source", unique: true, where: "(kind = 0)"
     t.index ["user_id", "week"], name: "index_shell_entries_on_user_id_and_week"
   end
@@ -984,6 +1027,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_012000) do
     t.datetime "starts_at", null: false
     t.datetime "updated_at", null: false
     t.index ["shop_item_id"], name: "index_shop_sales_on_shop_item_id"
+  end
+
+  create_table "signup_step_counts", force: :cascade do |t|
+    t.date "on", null: false
+    t.string "key", null: false
+    t.string "utm_source", default: "", null: false
+    t.integer "visitors", default: 0, null: false
+    t.index ["on", "key", "utm_source"], name: "index_signup_step_counts_on_on_and_key_and_utm_source", unique: true
   end
 
   create_table "slack_drops", force: :cascade do |t|
@@ -1249,6 +1300,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_012000) do
     t.string "last_name"
     t.boolean "last_name_override", default: false, null: false
     t.integer "longest_streak_days", default: 0, null: false
+    t.integer "message_boats_owned", default: 0, null: false
     t.json "muted_notices", default: [], null: false
     t.string "name"
     t.datetime "onboarded_at"
@@ -1268,6 +1320,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_012000) do
     t.datetime "slack_checked_at"
     t.datetime "slack_drops_disabled_at"
     t.string "slack_id"
+    t.datetime "slack_join_refused_at"
     t.text "slack_user_token"
     t.text "staff_note"
     t.string "state"
@@ -1380,6 +1433,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_012000) do
   add_foreign_key "docs", "users", column: "updated_by_id"
   add_foreign_key "fish_catches", "users"
   add_foreign_key "former_usernames", "users"
+  add_foreign_key "funnel_events", "users", on_delete: :cascade
   add_foreign_key "guestbook_stickers", "users"
   add_foreign_key "guestbook_stickers", "users", column: "placer_id"
   add_foreign_key "hackatime_links", "projects"
@@ -1391,6 +1445,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_012000) do
   add_foreign_key "ledger_entries", "users", column: "actor_id"
   add_foreign_key "loops_events", "users"
   add_foreign_key "map_chat_messages", "users"
+  add_foreign_key "message_boat_likes", "message_boats"
+  add_foreign_key "message_boat_likes", "users"
+  add_foreign_key "message_boat_reports", "message_boats"
+  add_foreign_key "message_boat_reports", "users"
+  add_foreign_key "message_boats", "users"
+  add_foreign_key "message_boats", "users", column: "removed_by_id"
   add_foreign_key "notifications", "users"
   add_foreign_key "page_activities", "users", on_delete: :cascade
   add_foreign_key "profile_comments", "users"

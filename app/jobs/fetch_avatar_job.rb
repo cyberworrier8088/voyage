@@ -25,8 +25,13 @@ class FetchAvatarJob < ApplicationJob
     body, type = fetch(user.avatar_url)
     return if body.blank?
 
-    user.avatar.attach(io: StringIO.new(body), filename: "#{user.id}-avatar#{extension(type)}",
-                       content_type: type)
+    # A custom avatar can be saved while the download runs; the row lock makes this check see it.
+    user.with_lock do
+      next if user.custom_avatar?
+
+      user.avatar.attach(io: StringIO.new(body), filename: "#{user.id}-avatar#{extension(type)}",
+                         content_type: type)
+    end
   rescue Error => e
     Rails.logger.warn("[avatar] user #{user_id}: #{e.message}")
   end

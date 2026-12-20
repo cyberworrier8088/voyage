@@ -31,10 +31,11 @@ module Airtable
       assert_raises(ArgumentError) { with_ysws { YswsRecord.fetch(@review) } }
     end
 
-    test "patch_justification! replaces only the technical features field" do
+    test "patch_corrections! writes only the cell behind the corrected field" do
       stub_airtable(record_url, { id: "recExp", fields: {} })
+      @review.technical_features = "Corrected reasoning."
 
-      with_ysws { YswsRecord.patch_justification!(@review, reasoning: "Corrected reasoning.") }
+      with_ysws { YswsRecord.patch_corrections!(@review, { technical_features: "Corrected reasoning." }) }
 
       assert_requested(:patch, record_url) do |request|
         fields = JSON.parse(request.body)["fields"]

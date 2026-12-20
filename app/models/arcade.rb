@@ -14,8 +14,8 @@ module Arcade
   GAMES = {
     # Every saved Harbor Lights run is finished. Each tap over the par of the outcome it reached costs a
     # shell, down to 1.
-    "lights" => { better: :lower, variants: %w[small large], engine: Lights, steps: false, min_move_ms: 0,
-                  beatable: true, target: :score,
+    "lights" => { better: :lower, variants: %w[small large], engine: Lights, steps: false,
+                  min_move_ms: Lights::MIN_MOVE_MS, beatable: true, target: :score,
                   shells: ->(score, board, variant) {
                     most = LIGHTS_SHELLS.fetch(variant)
                     (most - (score - board.outcome_par)).clamp(1, most)

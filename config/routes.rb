@@ -29,6 +29,7 @@ Rails.application.routes.draw do
   get "/lapse/status", to: "lapse_connections#status", as: :lapse_status
   get "/lapse/link", to: "lapse_connections#link", as: :lapse_link
 
+  resource :landing_visit, only: :create
   post "/onboarding/start", to: "onboarding#start", as: :start_onboarding
   resource :rsvp, only: :create do
     get :avatar
@@ -139,6 +140,14 @@ Rails.application.routes.draw do
   get "arcade/run", to: "arcade#show", as: :arcade_run
   post "arcade/step", to: "arcade#step", as: :arcade_step
   post "arcade/finish", to: "arcade#finish", as: :arcade_finish
+  resources :boat_purchases, only: :create
+  resources :message_boats, only: %i[create destroy] do
+    member do
+      post :like
+      delete :like, action: :unlike
+      post :report
+    end
+  end
   post "rainbow/claim", to: "rainbows#claim", as: :rainbow_claim
   post "tbh/sync", to: "tbh#sync", as: :tbh_sync
   post "tbh/buy", to: "tbh#buy", as: :tbh_buy
@@ -156,6 +165,7 @@ Rails.application.routes.draw do
   end
 
   resource :tour, only: :create
+  resource :identity_check, only: :create
   resource :announcements_read, only: :create, path: "announcements/read"
   resource :quest_board, only: :show, controller: "quests"
 
@@ -259,6 +269,7 @@ Rails.application.routes.draw do
     get "stats" => "stats#show"
     get "audit_log" => "audit_log#index"
     resources :rsvps, only: :index
+    resources :message_boats, only: %i[index destroy]
     resources :reviewer_payouts, only: [] do
       post :pay, on: :collection
       post :spot_check, on: :member
