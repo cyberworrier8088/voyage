@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_19_010000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_010000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1299,6 +1299,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_19_010000) do
     t.datetime "slack_checked_at"
     t.datetime "slack_drops_disabled_at"
     t.string "slack_id"
+    t.datetime "slack_join_refused_at"
     t.text "slack_user_token"
     t.text "staff_note"
     t.string "state"
