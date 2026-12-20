@@ -8,8 +8,8 @@ module Stats
     def self.call(filter) = Stats.fetch(:engagement, filter) { new(filter).to_h }
 
     # Review wait for everyone, unaffected by the page's segment; also shown to members on their project page.
-    def self.review_turnaround(since: 30.days.ago)
-      hours = ShipSnapshot.where(decided_at: since..).pluck(:created_at, :decided_at)
+    def self.review_turnaround(since: 30.days.ago, through: nil)
+      hours = ShipSnapshot.where(decided_at: since..through).pluck(:created_at, :decided_at)
                           .map { |shipped, decided| (decided - shipped) / 1.hour }
       { median_hours: Stats.median(hours)&.round, p90_hours: Stats.percentile(hours, 0.9)&.round,
         decided: hours.size }
@@ -32,7 +32,7 @@ module Stats
     def ids = filter.users.select(:id)
 
     def active
-      @active ||= VisitDay.where(user_id: ids, on: filter.starts_on..filter.today).distinct.count(:user_id)
+      @active ||= VisitDay.where(user_id: ids, on: filter.starts_on..filter.ends_on).distinct.count(:user_id)
     end
 
     def per_active(count) = Stats.ratio(count, active)&.round(2)
@@ -50,7 +50,7 @@ module Stats
     def review
       queue = Project.kept.awaiting_review
       oldest = queue.minimum(:shipped_at)
-      self.class.review_turnaround(since: window.begin).merge(
+      self.class.review_turnaround(since: window.begin, through: window.end).merge(
         waiting: queue.count, oldest_wait_hours: oldest && ((Time.current - oldest) / 1.hour).round
       )
     end
@@ -61,7 +61,7 @@ module Stats
     end
 
     def circuits
-      weeks = CircuitWeek.where(starts_on: filter.starts_on..filter.today, status: %i[completed missed])
+      weeks = CircuitWeek.where(starts_on: filter.starts_on..filter.ends_on, status: %i[completed missed])
                          .group(:status).count
       { members: CircuitMembership.active.where(user_id: ids).distinct.count(:user_id),
         weeks_completed: weeks.fetch("completed", 0), weeks_missed: weeks.fetch("missed", 0),

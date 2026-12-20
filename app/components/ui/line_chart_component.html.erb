@@ -1,5 +1,5 @@
-<figure <%= tag.attributes(merge_attrs("line-chart", @options)) %>>
-  <svg viewBox="0 0 <%= WIDTH %> <%= HEIGHT %>" role="img" aria-label="<%= title %>" class="line-chart__svg">
+<figure <%= tag.attributes(figure_attrs) %>>
+  <svg viewBox="0 0 <%= WIDTH %> <%= HEIGHT %>" role="img" aria-label="<%= title %>" class="line-chart__svg" data-line-chart-target="svg">
     <% gridlines.each do |value| %>
       <line x1="<%= PAD[:left] %>" x2="<%= WIDTH - PAD[:right] %>" y1="<%= y(value).round(1) %>" y2="<%= y(value).round(1) %>" class="line-chart__grid" />
       <text x="<%= PAD[:left] - 6 %>" y="<%= y(value).round(1) + 4 %>" text-anchor="end" class="line-chart__tick"><%= format.call(value) %></text>
@@ -8,12 +8,32 @@
       <text x="<%= x(i).round(1) %>" y="<%= HEIGHT - 6 %>" text-anchor="<%= i.zero? ? 'start' : (i == x_labels.size - 1 ? 'end' : 'middle') %>" class="line-chart__tick"><%= x_labels[i] %></text>
     <% end %>
     <% series.each do |s| %>
-      <% segments(s.values).each do |points| %>
-        <polyline points="<%= points %>" class="line-chart__line line-chart__line--<%= s.tone %>" />
+      <% segments(s.values).each do |run| %>
+        <% if run.one? %>
+          <circle cx="<%= run[0][0] %>" cy="<%= run[0][1] %>" r="3.5" class="line-chart__point line-chart__tone--<%= s.tone %>" />
+        <% else %>
+          <polyline points="<%= run.map { |point| point.join(",") }.join(" ") %>" class="line-chart__line line-chart__line--<%= s.tone %>" />
+        <% end %>
       <% end %>
       <% if series.size > 1 && (last = last_point(s.values)) %>
         <text x="<%= last[0].round(1) %>" y="<%= last[1].round(1) - 8 %>" text-anchor="end" class="line-chart__tick line-chart__label--<%= s.tone %>"><%= s.label %></text>
       <% end %>
     <% end %>
+    <g class="line-chart__cursor">
+      <line y1="<%= PAD[:top] %>" y2="<%= HEIGHT - PAD[:bottom] %>" class="line-chart__guide" data-line-chart-target="guide" />
+      <% series.each do |s| %>
+        <circle r="4.5" class="line-chart__dot line-chart__tone--<%= s.tone %>" data-line-chart-target="dot" />
+      <% end %>
+    </g>
   </svg>
+  <div class="line-chart__tip" role="status" data-line-chart-target="tip">
+    <p class="line-chart__tip-title" data-line-chart-target="title"></p>
+    <% series.each do |s| %>
+      <p class="line-chart__tip-row">
+        <span class="line-chart__swatch line-chart__tone--<%= s.tone %>"></span>
+        <span><%= s.label %></span>
+        <strong data-line-chart-target="value"></strong>
+      </p>
+    <% end %>
+  </div>
 </figure>

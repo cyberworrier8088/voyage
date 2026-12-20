@@ -1821,6 +1821,11 @@
     visibility: visible;
   }
 
+  .line-chart {
+    position: relative;
+    touch-action: pan-y;
+  }
+
   .line-chart__svg {
     display: block;
     width: 100%;
@@ -1856,6 +1861,82 @@
   .line-chart__label--gold { fill: var(--color-gold-600); }
   .line-chart__label--green { fill: var(--color-green-600); }
   .line-chart__label--red { fill: var(--color-red-600); }
+
+  .line-chart__tone--grape { color: var(--color-grape-700); }
+  .line-chart__tone--sky { color: var(--color-sky-600); }
+  .line-chart__tone--gold { color: var(--color-gold-600); }
+  .line-chart__tone--green { color: var(--color-green-600); }
+  .line-chart__tone--red { color: var(--color-red-600); }
+
+  .line-chart__point,
+  .line-chart__dot {
+    fill: currentColor;
+  }
+
+  .line-chart__dot {
+    stroke: var(--color-paper-50);
+    stroke-width: 2;
+  }
+
+  .line-chart__guide {
+    stroke: var(--color-ink-300);
+    stroke-width: 1;
+  }
+
+  .line-chart__cursor,
+  .line-chart__tip {
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .line-chart.is-active .line-chart__cursor,
+  .line-chart.is-active .line-chart__tip {
+    visibility: visible;
+  }
+
+  .line-chart__tip {
+    position: absolute;
+    z-index: 5;
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.5rem 0.65rem;
+    border-radius: 0.875rem;
+    background-color: var(--color-paper-50);
+    box-shadow: var(--shadow-soft-sm);
+    font-size: 0.875rem;
+    color: var(--color-ink-700);
+    white-space: nowrap;
+    transform: translate(0.75rem, -50%);
+  }
+
+  .line-chart__tip--flipped {
+    transform: translate(calc(-100% - 0.75rem), -50%);
+  }
+
+  .line-chart__tip-title {
+    font-weight: 600;
+    color: var(--color-ink-900);
+  }
+
+  .line-chart__tip-row {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .line-chart__tip-row strong {
+    margin-left: auto;
+    padding-left: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-ink-900);
+  }
+
+  .line-chart__swatch {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 999px;
+    background-color: currentColor;
+  }
 
   .bar-list {
     display: grid;

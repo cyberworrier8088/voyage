@@ -167,7 +167,62 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
     assert_select "a.tab.is-current", text: "Activity"
   end
 
+  test "a custom range limits the figures and the chart to its dates" do
+    late = create_user(created_at: Time.utc(2026, 10, 1, 12))
+    VisitDay.create!(user: late, on: "2026-10-01")
+
+    get admin_stats_path(range: "custom", from: "2026-09-20", to: "2026-09-21")
+    save_body("activity_custom_range")
+
+    assert_equal "2", stat("Signups").at(".stat__value").text
+    assert_select "select[name=range] option[selected][value=custom]"
+    assert_select "input[name=from][value='2026-09-20']"
+    assert_select "input[name=to][value='2026-09-21']"
+    assert_equal [ "20 Sep", "21 Sep" ], chart_points.fetch("labels")
+    assert_equal [ %w[2 1], %w[0 0], %w[2 0] ], chart_points.fetch("series").map { |series| series.fetch("values") }
+    assert_select "a.tab[href*='from=2026-09-20'][href*='to=2026-09-21'][href*='range=custom']", count: 6
+
+    get admin_stats_path(tab: "engagement", range: "custom", from: "2026-09-22", to: "2026-09-30")
+    assert_equal "1", stat("Active members").at(".stat__value").text
+  end
+
+  test "yesterday and the last 7 days are ranges that end on their own last day" do
+    newcomer = create_user(created_at: Time.utc(2026, 10, 5, 15))
+    VisitDay.create!(user: newcomer, on: "2026-10-05")
+    create_user(created_at: Time.utc(2026, 10, 6, 11))
+
+    get admin_stats_path(range: "yesterday")
+    save_body("activity_yesterday")
+    assert_equal "1", stat("Signups").at(".stat__value").text
+    assert_equal [ "5 Oct" ], chart_points.fetch("labels")
+    assert_select ".line-chart circle.line-chart__point", count: 3
+
+    get admin_stats_path(range: "7d")
+    assert_equal "2", stat("Signups").at(".stat__value").text
+    assert_equal [ "30 Sep", "6 Oct" ], chart_points.fetch("labels").values_at(0, -1)
+  end
+
+  test "a custom range that can't be read falls back to the last 30 days" do
+    [ { from: "2026-09-21", to: "2026-09-20" }, { from: "soon", to: "2026-09-20" },
+      { from: "2026-09-20", to: "2026-10-09" }, { from: "2026-09-20" } ].each do |dates|
+      get admin_stats_path(range: "custom", **dates)
+      assert_response :success
+      assert_select "select[name=range] option[selected][value='30d']"
+      assert_equal 30, chart_points.fetch("labels").size
+    end
+  end
+
+  test "a custom range starts no earlier than the first signup" do
+    get admin_stats_path(range: "custom", from: "0026-09-20", to: "2026-09-21")
+    assert_response :success
+    assert_equal [ "20 Sep", "21 Sep" ], chart_points.fetch("labels")
+  end
+
   private
+
+  def stat(label) = css_select(".stat").find { |stat| stat.at(".stat__label").text == label }
+
+  def chart_points = JSON.parse(css_select(".line-chart").first["data-line-chart-points-value"])
 
   def funnel_steps
     css_select(".funnel__step").to_h do |step|

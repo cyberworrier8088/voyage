@@ -11,13 +11,19 @@
     <% end %>
   </nav>
 
-  <%= form_with url: admin_stats_path, method: :get, class: "flex flex-wrap items-end gap-2" do %>
+  <%= form_with url: admin_stats_path, method: :get, class: "flex flex-wrap items-end gap-2", data: { controller: "date-range" } do %>
     <%= hidden_field_tag :tab, @tab %>
     <label class="grid gap-1">
       <span class="caps-label">Range</span>
-      <%= select_tag :range, options_for_select({ "Last 30 days" => "30d", "Last 90 days" => "90d", "All time" => "all" }, @filter.range),
-            class: "field field--sm" %>
+      <%= select_tag :range, options_for_select(Stats::RANGES.invert, @filter.range),
+            class: "field field--sm", data: { action: "date-range#toggle" } %>
     </label>
+    <% { from: [ "From", @filter.starts_on ], to: [ "To", @filter.ends_on ] }.each do |name, (label, date)| %>
+      <%= tag.label class: "grid gap-1", hidden: !@filter.custom?, data: { date_range_target: "dates" } do %>
+        <span class="caps-label"><%= label %></span>
+        <%= date_field_tag name, date, class: "field field--sm", max: @filter.today, required: true, disabled: !@filter.custom? %>
+      <% end %>
+    <% end %>
     <label class="grid gap-1">
       <span class="caps-label">Members</span>
       <%= select_tag :segment, options_for_select(Stats::SEGMENTS.invert, @filter.segment), class: "field field--sm" %>

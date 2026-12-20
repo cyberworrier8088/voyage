@@ -23,6 +23,26 @@ module Ui
 
     attr_reader :series, :x_labels, :title, :format
 
+    def figure_attrs
+      attrs = merge_attrs("line-chart", @options)
+      attrs.merge(tabindex: 0, data: (attrs[:data] || {}).merge(
+        controller: "line-chart",
+        line_chart_points_value: points.to_json,
+        action: "pointermove->line-chart#point pointerdown->line-chart#point pointerleave->line-chart#clear " \
+                "keydown->line-chart#step focus->line-chart#focus blur->line-chart#clear"
+      ))
+    end
+
+    # What the hover readout shows at each x position; values are already formatted.
+    def points
+      { xs: points_count.times.map { |i| x(i).round(1) },
+        labels: x_labels,
+        series: series.map do |s|
+          { ys: s.values.map { |value| value && y(value).round(1) },
+            values: s.values.map { |value| value && format.call(value) } }
+        end }
+    end
+
     def points_count = series.map { |s| s.values.size }.max.to_i
 
     # Counts round up to an even number so the middle gridline lands on a whole value.
@@ -45,7 +65,7 @@ module Ui
       values.each_with_index.chunk_while { |(a, _), (b, _)| !a.nil? && !b.nil? }
             .map { |run| run.reject { |value, _| value.nil? } }
             .reject(&:empty?)
-            .map { |run| run.map { |value, i| "#{x(i).round(1)},#{y(value).round(1)}" }.join(" ") }
+            .map { |run| run.map { |value, i| [ x(i).round(1), y(value).round(1) ] } }
     end
 
     def last_point(values)
