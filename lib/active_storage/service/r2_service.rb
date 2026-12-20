@@ -15,5 +15,12 @@ module ActiveStorage
         url = "#{@public_base_url}/#{key}"
         content_type == "image/gif" ? "#{url}#.gif" : url
       end
+
+      # S3Service#stream checks existence once; a file deleted after that check raises the raw SDK error.
+      def stream(key, &)
+        super
+      rescue Aws::S3::Errors::NoSuchKey
+        raise ActiveStorage::FileNotFoundError
+      end
   end
 end
