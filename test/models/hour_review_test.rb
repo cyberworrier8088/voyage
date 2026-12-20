@@ -86,7 +86,7 @@ class HourReviewTest < ActiveSupport::TestCase
     assert_nil project.repay_round!(review.reload, actor: admin, reason: "Same figure.")
   end
 
-  test "a reverted or submitted round cannot be corrected" do
+  test "a reverted round cannot be corrected" do
     project = create_shipped_project(hackatime_names: %w[alpha])
     record_ship_hours(project, seconds: 10 * 3600)
     admin = create_user(admin: true)
@@ -94,10 +94,7 @@ class HourReviewTest < ActiveSupport::TestCase
                      hours: project.next_hour_review)
     review = project.reload.hour_reviews.sole
 
-    review.update!(unified_submitted_at: Time.current)
-    assert_not review.correct_hours!(seconds: 3600, by: admin, reason: "Late.", member_reason: "Late.")
-
-    review.update!(unified_submitted_at: nil, reverted_at: Time.current)
+    review.update!(reverted_at: Time.current)
     assert_not review.correct_hours!(seconds: 3600, by: admin, reason: "Late.", member_reason: "Late.")
   end
 end

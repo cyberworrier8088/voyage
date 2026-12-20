@@ -271,6 +271,52 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a round already submitted to Unified is corrected, re-paid, and the admin is told to change the Unified record" do
+    review = corrected_project
+    review.update!(unified_submitted_at: Time.current, unified_submitted_by_id: @admin.id)
+    project, member = review.project, review.project.user
+    stub_airtable(record_url, { id: "recExp", fields: {} })
+    assert_equal ShopItem.coins_for_hours(10.0), LedgerEntry.where(user: member, source: project).sum(:coins)
+
+    sign_in_as(@admin)
+    get review_unified_review_path(review)
+    assert_select "form[action=?]", correct_hours_review_unified_review_path(review)
+    assert_select "section, div", text: /Correct the hours.*Unified DB record/m
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/unified_review_correct_submitted.html"), response.body)
+
+    with_ysws do
+      post correct_hours_review_unified_review_path(review),
+           params: { approved_hours: "4", reason: "Typed 10 for 1.0.", member_reason: "A typing mistake." }
+    end
+
+    assert_redirected_to review_unified_review_path(review)
+    assert_match(/Unified DB record/, flash[:notice])
+    assert_equal 4.0, review.reload.approved_hours
+    assert_equal ShopItem.coins_for_hours(4.0), LedgerEntry.where(user: member, source: project).sum(:coins)
+    assert_requested :patch, record_url do |request|
+      JSON.parse(request.body).dig("fields", "Optional - Override Hours Spent") == 4.0
+    end
+    assert member.notifications.exists?(title: "We corrected the approved hours on #{project.title}")
+    assert AdminAction.where(target: project, action: "hour_review.correct").last.details["unified_submitted"]
+    assert_match(/Unified DB record/, project.events.where(kind: :hours).last.body)
+  end
+
+  test "a reverted round still can't be corrected" do
+    review = corrected_project
+    review.update_columns(reverted_at: Time.current)
+
+    sign_in_as(@admin)
+    with_ysws do
+      post correct_hours_review_unified_review_path(review),
+           params: { approved_hours: "4", reason: "Typed 10 for 1.0.", member_reason: "A typing mistake." }
+    end
+
+    assert flash[:alert].present?
+    assert_equal 10.0, review.reload.approved_hours
+    assert_not_requested :patch, record_url
+  end
+
   test "a correction Airtable refuses changes nothing here" do
     review = corrected_project
     stub_airtable(record_url, {}, status: 503)
