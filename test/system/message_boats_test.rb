@@ -134,6 +134,11 @@ class MessageBoatsSystemTest < ApplicationSystemTestCase
       find("#{panel} .scene__box").click
     end
     screenshot "message-boats/valencia-choices-1440"
+    [ [ 1024, 640 ], [ 1280, 720 ] ].each do |width, height|
+      resize_viewport(width, height)
+      screenshot "message-boats/valencia-choices-#{width}"
+    end
+    resize_viewport(1440, 900)
     find("#{panel} .choice", text: "What's a message boat?").click
     3.times do
       break if page.has_selector?("#{panel} .scene", text: "carries a message", wait: 1)

@@ -11619,8 +11619,16 @@
     display: none;
   }
   @media (min-width: 64rem) {
+    .map-panel[data-region="arcade"] {
+      --keeper-height: clamp(12rem, 32dvh, 19rem);
+      /* 600 / 632 is the image's aspect ratio. */
+      --keeper-width: calc(var(--keeper-height) * 600 / 632);
+    }
     .overview .map-panel[data-region="arcade"]:not(.is-playing) {
       width: min(44rem, calc(100vw - 3rem));
+    }
+    .overview .map-panel[data-region="arcade"]:not(.is-playing):has(.arcade__talk .scene) {
+      width: min(calc(44.5rem + var(--keeper-width)), calc(100vw - 3rem));
     }
     .arcade__list:not([hidden]) {
       display: grid;
@@ -11631,16 +11639,27 @@
     .arcade__keeper {
       display: block;
       width: auto;
-      height: 19rem;
+      max-width: 100%;
+      height: var(--keeper-height);
       margin-left: auto;
     }
     .arcade__talk {
       display: flex;
-      flex-direction: column;
+      align-items: flex-end;
       justify-content: flex-end;
-      width: 18rem;
+      width: var(--keeper-width);
+    }
+    /* The scene is a size container, so it adds nothing to an automatic width. */
+    .arcade__talk:has(.scene) {
+      width: calc(17.5rem + var(--keeper-width));
+    }
+    .arcade__talk .scene {
+      flex: 0 0 17rem;
+      height: auto;
     }
     .arcade__talk .shop-stage__keeper {
+      position: sticky;
+      bottom: 0;
       margin: 0;
     }
     .arcade__talk .scene__line-body {
@@ -11650,9 +11669,6 @@
       top: 0;
       right: 0.5rem;
       width: 3rem;
-    }
-    .arcade__talk:not([data-quiet]) .arcade__keeper {
-      height: 7rem;
     }
   }
   .arcade__main {
