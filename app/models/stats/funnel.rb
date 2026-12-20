@@ -39,7 +39,17 @@ module Stats
       "created" => "Created the project"
     }.freeze
 
-    TIMED_STEPS = %i[onboarded tutorial_finished hackatime project devlog].freeze
+    BEFORE_SIGNUP = {
+      "landing_viewed" => "Visited the landing page",
+      "email_entered" => "Entered an email",
+      "username_claimed" => "Picked a username",
+      "experience_answered" => "Answered the experience question",
+      "quest_accepted" => "Accepted the first quest",
+      "sign_in_shown" => "Saw the sign-in form",
+      "signed_up" => "Created an account"
+    }.freeze
+
+    TIMED_STEPS =%i[onboarded tutorial_finished hackatime project devlog].freeze
     TIMED_HOURS = [ 1, 24 ].freeze
 
     TOP_REFERRERS = 5
@@ -51,7 +61,8 @@ module Stats
     end
 
     def to_h
-      { steps: steps, onboarding: onboarding, referrals: referrals, first_project: first_project, timing: timing }
+      { steps: steps, onboarding: onboarding, referrals: referrals, first_project: first_project, timing: timing,
+        before_signup: before_signup }
     end
 
     private
@@ -136,6 +147,20 @@ module Stats
       total = members.count
       { since: since, members: total,
         rows: FIRST_PROJECT.map { |key, label| { label: label, count: counts.fetch(key, 0), share: Stats.ratio(counts.fetch(key, 0), total) } } }
+    end
+
+    # Signed-out visitors have no member attributes, so a member segment can't apply to them.
+    def before_signup
+      return if filter.segment != "all"
+
+      counts = SignupStepCount.where(on: filter.starts_on..filter.ends_on)
+      counts = counts.where(utm_source: filter.source == NO_SOURCE ? "" : filter.source) if filter.source
+      since = SignupStepCount.minimum(:on)
+      totals = counts.group(:key).sum(:visitors)
+      totals["signed_up"] = cohort.where(created_at: since.in_time_zone(TIME_ZONE)..).count if since
+      top = totals["landing_viewed"].to_i
+      { since: since, any: totals.except("signed_up").values.sum.positive?,
+        rows: BEFORE_SIGNUP.map { |key, label| { label: label, count: totals.fetch(key, 0), share: Stats.ratio(totals.fetch(key, 0), top) } } }
     end
 
     def timing

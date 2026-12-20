@@ -29,6 +29,7 @@ Rails.application.routes.draw do
   get "/lapse/status", to: "lapse_connections#status", as: :lapse_status
   get "/lapse/link", to: "lapse_connections#link", as: :lapse_link
 
+  resource :landing_visit, only: :create
   post "/onboarding/start", to: "onboarding#start", as: :start_onboarding
   resource :rsvp, only: :create do
     get :avatar

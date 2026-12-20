@@ -2,7 +2,7 @@
 
 <%= render "home/referral", referrer: @referrer, voyagers: @voyagers if @referrer %>
 
-<div class="landing-home">
+<div class="landing-home" <%= tag.attributes(data: { controller: "landing-visit", landing_visit_url_value: landing_visit_path }) unless signed_in? %>>
 <%= render layout: "home/hero", locals: { mark_tag: :h1, mark_class: "landing-hero__mark", logo_sizes: "min(80vw, 40rem)" } do %>
   <p>Explore Treasure Island, join a campaign, get prizes!</p>
 

@@ -39,6 +39,20 @@
   </p>
 <% end %>
 
+<% if (before_signup = @funnel[:before_signup]) %>
+  <%= render Ui::PanelComponent.new(title: "Before signup", accent: :sky, class: "mt-4", dense: true) do %>
+    <% if before_signup[:any] %>
+      <p class="mb-3 text-xs text-ink-500">
+        Each browser is counted once per step. Counting began <%= before_signup[:since].strftime("%-d %b") %>.
+      </p>
+      <%= render Ui::BarListComponent.new(tone: :sky, rows: before_signup[:rows].map { |row|
+            { label: row[:label], value: row[:count], note: stat_percent(row[:share]) } }) %>
+    <% else %>
+      <%= render Ui::EmptyStateComponent.new(title: "No visitor counts for this range yet") %>
+    <% end %>
+  <% end %>
+<% end %>
+
 <% first_project = @funnel[:first_project] %>
 <%= render Ui::PanelComponent.new(title: "First project page", class: "mt-4", dense: true) do %>
   <% if first_project[:members].positive? %>

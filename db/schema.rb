@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_20_053947) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_20_062731) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1023,6 +1023,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_20_053947) do
     t.datetime "starts_at", null: false
     t.datetime "updated_at", null: false
     t.index ["shop_item_id"], name: "index_shop_sales_on_shop_item_id"
+  end
+
+  create_table "signup_step_counts", force: :cascade do |t|
+    t.date "on", null: false
+    t.string "key", null: false
+    t.string "utm_source", default: "", null: false
+    t.integer "visitors", default: 0, null: false
+    t.index ["on", "key", "utm_source"], name: "index_signup_step_counts_on_on_and_key_and_utm_source", unique: true
   end
 
   create_table "slack_drops", force: :cascade do |t|
