@@ -11661,6 +11661,19 @@
       bottom: calc(var(--keeper-height) * -0.6 + 0.25rem);
       width: 13.25rem;
     }
+    .arcade__talk .scene__choices-list {
+      padding: 0;
+      mask-image: none;
+    }
+    .arcade__talk .choice {
+      --press-border: 2px;
+      border: 2px solid var(--color-ink-900);
+    }
+    /* --color-well-100 is see-through in dark mode, and these choices are drawn over the image. */
+    .arcade__talk .choice.is-said {
+      background-color: var(--color-paper-100);
+      color: var(--color-ink-500);
+    }
     .arcade__talk .shop-stage__keeper {
       margin: 0;
     }
@@ -11671,6 +11684,20 @@
       top: 0;
       right: 0.5rem;
       width: 3rem;
+    }
+  }
+  /* A short window makes the image too small to hold the choices, so they go to its left and the panel widens. */
+  @media (min-width: 64rem) and (height < 50rem) {
+    .overview .map-panel[data-region="arcade"]:not(.is-playing):has(.arcade__talk .scene__choices:not([hidden])) {
+      width: min(calc(40rem + var(--keeper-width)), calc(100vw - 7rem));
+    }
+    .arcade__talk:has(.scene__choices:not([hidden])) {
+      box-sizing: content-box;
+      padding-left: 14rem;
+    }
+    .arcade__talk .scene__choices {
+      right: calc(100% + 0.5rem);
+      bottom: calc(var(--keeper-height) * -0.6);
     }
   }
   .arcade__main {

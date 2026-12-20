@@ -154,6 +154,21 @@ class MessageBoatsSystemTest < ApplicationSystemTestCase
       resize_viewport(width, height)
       screenshot "message-boats/valencia-booth-#{width}"
     end
+
+    execute_script("document.cookie = 'theme=dark; path=/'")
+    visit "/map/arcade"
+    resize_viewport(1440, 900)
+    click_on "Talk to Valencia"
+    [ "Just here to play.", "What's a message boat?" ].each do |wanted|
+      8.times do
+        break if page.has_selector?("#{panel} .choice", text: wanted, wait: 1)
+
+        find("#{panel} .scene__box").click
+      end
+      find("#{panel} .choice", text: "Just here to play.").click if wanted == "Just here to play."
+    end
+    assert_selector "#{panel} .choice.is-said", text: "Just here to play."
+    screenshot "message-boats/valencia-choices-dark-1440"
   end
 
   test "the prize booth sells boats for shells in a quantity dialog" do
