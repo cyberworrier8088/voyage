@@ -18,10 +18,19 @@ module Airtable
                              fields: { SUBMIT_FIELD => true })
       end
 
-      def patch_justification!(review, reasoning:)
-        row = YswsRow.new(review, reviewer_reasoning: reasoning)
-        client.update_record(table: config.ysws_table, id: review.airtable_record_id,
-                             fields: { YswsRow::TECHNICAL_FIELD => row.technical_features })
+      # `corrections` maps each changed ReviewReturn field to its new text; the round already carries the new
+      # column values, unsaved. Only the cells behind those fields are written.
+      def patch_corrections!(review, corrections)
+        row = YswsRow.new(review)
+        cells = {}
+        cells[YswsRow::TECHNICAL_FIELD] = row.technical_features if corrections.key?(:technical_features)
+        cells[YswsRow::ALTERNATE_TRACKING_FIELD] = review.alternate_tracking.presence if corrections.key?(:alternate_tracking)
+        cells[YswsRow::DEFLATION_FIELD] = row.deflation if corrections.key?(:adjustment_reason)
+        if corrections.key?(:approval_justification)
+          cell = fetch(review).fields[YswsRow::ADDITIONAL_FIELD].to_s
+          cells[YswsRow::ADDITIONAL_FIELD] = YswsRow.with_hour_justification(cell, corrections[:approval_justification])
+        end
+        client.update_record(table: config.ysws_table, id: review.airtable_record_id, fields: cells)
       end
 
       # Inserts the line into the cell as it stands in Airtable, so hand edits to the cell are kept.

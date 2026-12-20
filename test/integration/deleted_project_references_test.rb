@@ -89,7 +89,7 @@ class DeletedProjectReferencesTest < ActionDispatch::IntegrationTest
     assert_select "a[href=?]", review_root_path, text: "Hide deleted"
     save_page("review_queue_return_deleted_project")
 
-    patch review_return_path(review_return), params: { corrected_justification: "The demo ran a full timer." }
+    patch review_return_path(review_return), params: { review_return: { technical_features: "The demo ran a full timer." } }
     assert_response :not_found
     assert_not review_return.reload.resolved?
   end

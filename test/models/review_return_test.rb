@@ -30,9 +30,10 @@ class ReviewReturnTest < ActiveSupport::TestCase
     stub_airtable(record_url, { error: { type: "NOT_FOUND" } }, status: 404)
 
     assert_raises(Airtable::Client::Refused) do
-      with_ysws { review_return.resolve!("Fixed.", by: @reviewer) }
+      with_ysws { review_return.resolve!({ technical_features: "Fixed." }, by: @reviewer) }
     end
     assert_not review_return.reload.resolved?
+    assert_not_equal "Fixed.", @review.reload.technical_features
   end
 
   test "resolving twice is refused without a second Airtable write" do
@@ -40,6 +41,6 @@ class ReviewReturnTest < ActiveSupport::TestCase
                                          reason: "Too thin.")
     review_return.update!(resolved_at: Time.current, corrected_justification: "Done.")
 
-    assert_not review_return.resolve!("Again.", by: @reviewer)
+    assert_not review_return.resolve!({ technical_features: "Again." }, by: @reviewer)
   end
 end
