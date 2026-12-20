@@ -1,11 +1,11 @@
 # Voyage
+🏝️ Welcome to Treasure Island! [Voyage is a YSWS program](https://voyage.hackclub.com) run by @phthallo and @autowattage for teens 13-18 in Hack Club. Explore Treasure Island, complete campaigns with your friends, and earn cool prizes and custom-designed Voyage merch.
 
-A Hack Club YSWS ("You Ship, We Ship") platform. A participant builds and
-ships a project, writes devlogs against their Hackatime hours, a reviewer
-approves the work and pays out coins, and the coins spend in a shop.
 
-Rails 8, Hotwire (Turbo + Stimulus), ViewComponent, Tailwind CSS, PostgreSQL,
-Minitest with Capybara for system tests.
+<img width="2198" height="776" alt="image" src="https://github.com/user-attachments/assets/ff17781a-b946-499e-9084-d782e8a4cf8e" />
+
+
+
 
 ## Local setup
 
@@ -15,11 +15,6 @@ cp .env.example .env   # fill in what you need, see Environment below
 bin/setup               # gems, database, then starts the server on :3000
 bin/rails db:seed       # optional demo data, in another shell
 ```
-
-`bin/setup` ends by exec'ing `bin/dev` (`Procfile.dev`: Rails server plus the
-Tailwind watcher; pass `--skip-server` to stop before that). Browse on the
-exact `APP_URL` origin: `localhost` and `127.0.0.1` are separate cookie jars,
-and OAuth only returns to the registered one.
 
 To become the first admin, sign in once, then promote yourself:
 
@@ -54,40 +49,3 @@ real environment variables. Anything marked *credential* is read from
 | `MAGICK_BIN` | ImageMagick binary name/path, for the share-card PNG. |
 | `POSTGRES_HOST/_PORT/_USER/_PASSWORD` | Development/test: `compose.dev.yml` already matches the defaults. Production: `POSTGRES_PASSWORD` is required on both `web` and `db` in `compose.yml`. |
 | `CSP_REPORT_ONLY` | Reports Content-Security-Policy violations instead of blocking them. |
-
-`SLACK_API_URL`, `AIRTABLE_API_URL` and `FRAUD_API_URL` override each
-provider's base URL; only the test suite uses them, to point at a stub.
-
-## Tests
-
-```bash
-bin/ci                    # rubocop, brakeman, gem/importmap audits, tests, seeds
-bin/rails test             # unit and integration
-bin/rails test:system      # headless Firefox; not in bin/ci
-```
-
-Nothing in the suite reaches Hack Club Auth, Hackatime, Slack, Airtable or Telescreen:
-outbound HTTP is stubbed with WebMock, credentials forced blank in test.
-
-## Production checklist
-
-- Set `APP_URL`, the Slack token (or `SLACK_DISABLED=1`) and a fraud webhook
-  token (or `FRAUD_WEBHOOK_DISABLED=1`); all three fail loudly at boot rather
-  than silently at runtime.
-- Production jobs use Solid Queue, with tables in the primary database, and run
-  in the `jobs` service (`bin/jobs`).
-- Set `TRUSTED_PROXIES` to exactly the proxies in front of the app, or the
-  rate limiter's IP buckets are wrong in either direction.
-- `compose.yml` is the production stack: `web`, `jobs` and `redis` (Action
-  Cable for the shared map cursors); Postgres is managed, via `DATABASE_URL`. Development runs cable in-process.
-- Recurring jobs (Airtable sync, streak and circuit sweeps, Hackatime nudges and
-  the rest) are scheduled by Solid Queue from `config/recurring.yml`, in
-  production only.
-
-## More
-
-- [PRODUCT.md](PRODUCT.md): what the product is and who it's for.
-- [config/scenes/README.md](config/scenes/README.md): writing a dialogue scene.
-- `docs/` (gitignored, local only): architecture and domain flows in
-  `design-notes.md`, the UI style guide in `style-guide.md`, external
-  services in `integrations.md`, per-feature product notes under `product/`.
