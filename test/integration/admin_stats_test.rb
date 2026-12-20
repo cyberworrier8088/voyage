@@ -108,6 +108,34 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
     assert_select "h2", text: "No signups since tracking began"
   end
 
+  test "funnel shows signed-out visitor counts before signup, by source and only for everyone" do
+    { "landing_viewed" => 10, "email_entered" => 4, "sign_in_shown" => 2 }.each do |key, visitors|
+      SignupStepCount.create!(on: "2026-09-19", key: key, utm_source: "hcannounce", visitors: visitors)
+    end
+    SignupStepCount.create!(on: "2026-09-21", key: "landing_viewed", utm_source: "", visitors: 10)
+    SignupStepCount.create!(on: "2026-08-01", key: "landing_viewed", utm_source: "", visitors: 99)
+    @returner.update_columns(utm_source: "hcannounce")
+
+    get admin_stats_path(tab: "funnel", range: "30d")
+    assert_response :success
+    save_body("funnel_before_signup")
+    assert_select "p", text: /Each browser is counted once per step. Counting began 1 Aug./
+    assert_equal [ "20 100%", "4 20%", "0 0%", "2 10%", "2 10%" ],
+                 bar_rows.values_at("Visited the landing page", "Entered an email", "Picked a username", "Saw the sign-in form", "Created an account")
+    assert_equal [ "Visited the landing page", "Entered an email", "Skipped the story", "Picked a username",
+                   "Answered the experience question", "Accepted the first quest", "Saw the sign-in form", "Created an account" ],
+                 css_select(".bar-list__label").map(&:text).first(8)
+
+    get admin_stats_path(tab: "funnel", range: "30d", source: "hcannounce")
+    assert_equal [ "10 100%", "1 10%" ], bar_rows.values_at("Visited the landing page", "Created an account")
+
+    get admin_stats_path(tab: "funnel", range: "30d", segment: "beginner")
+    assert_nil bar_rows["Visited the landing page"]
+
+    get admin_stats_path(tab: "funnel", range: "today")
+    assert_select "h2", text: "No visitor counts for this range yet"
+  end
+
   test "funnel step timing compares the range with the previous one for members old enough" do
     fast = create_user(created_at: Time.utc(2026, 10, 1, 12))
     create_project(user: fast, created_at: Time.utc(2026, 10, 1, 12, 30))
@@ -300,6 +328,12 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
   def funnel_steps
     css_select(".funnel__step").to_h do |step|
       [ step.at(".funnel__label").text, [ step.at(".tally"), step.at(".funnel__share") ].compact.map(&:text).join(" · ") ]
+    end
+  end
+
+  def bar_rows
+    css_select(".bar-list__row").to_h do |row|
+      [ row.at(".bar-list__label").text, [ row.at(".tally"), row.at(".bar-list__note") ].compact.map(&:text).join(" ") ]
     end
   end
 
