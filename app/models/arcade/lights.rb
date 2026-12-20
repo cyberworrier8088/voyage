@@ -6,6 +6,7 @@ module Arcade
   # The opening draws are the scramble's taps, which give the solution away, so the browser gets the board
   # instead of the draws.
   class Lights
+    MIN_MOVE_MS = 300
     SIZES = {
       "small" => { rows: [ 4, 5, 6, 5, 4 ], extra: 3, least: 4, gap: 0 },
       "large" => { rows: [ 5, 6, 7, 8, 7, 6, 5 ], extra: 2, least: 9, gap: 1 }
