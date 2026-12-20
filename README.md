@@ -49,3 +49,7 @@ real environment variables. Anything marked *credential* is read from
 | `MAGICK_BIN` | ImageMagick binary name/path, for the share-card PNG. |
 | `POSTGRES_HOST/_PORT/_USER/_PASSWORD` | Development/test: `compose.dev.yml` already matches the defaults. Production: `POSTGRES_PASSWORD` is required on both `web` and `db` in `compose.yml`. |
 | `CSP_REPORT_ONLY` | Reports Content-Security-Policy violations instead of blocking them. |
+
+## License
+
+[MIT](LICENSE)
