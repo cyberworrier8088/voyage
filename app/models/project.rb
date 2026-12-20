@@ -653,7 +653,6 @@ class Project < ApplicationRecord
     end
   end
 
-  DEDUCTION_MEMBER_REASON = "The fraud review counted fewer hours than were tracked."
   # Airtable::YswsRow matches stored corrections on this text, so changing it stops earlier deductions being recognized.
   DEDUCTION_REASON = "Fraud review deduction approved."
   DEDUCTION_FLAG = "deduction"
@@ -680,6 +679,12 @@ class Project < ApplicationRecord
     first&.details&.dig("approved_seconds", "from") || round.approved_seconds
   end
 
+  def deduction_member_reason(round, seconds)
+    cut = hours(round.tracked_seconds - seconds)
+    less = " (#{cut} less than submitted)" if cut.positive?
+    "After the fraud review, your project was approved for #{hours(seconds)} hours#{less}."
+  end
+
   # Corrects the round to `seconds` (never above what the reviewer approved before any deduction), passes the check and pays out.
   # The correction and the status change commit together, so a failure can't leave the hours cut with the deduction still open.
   # Returns nil when done, otherwise the reason it wasn't.
@@ -696,7 +701,7 @@ class Project < ApplicationRecord
       base = deduction_base_seconds(round)
       seconds = seconds.to_i.clamp(0, base)
       if seconds != was && !round.correct_hours!(seconds: seconds, by: actor, reason: DEDUCTION_REASON,
-                                                 member_reason: DEDUCTION_MEMBER_REASON)
+                                                 member_reason: deduction_member_reason(round, seconds))
         next "The hours couldn't be corrected."
       end
 
