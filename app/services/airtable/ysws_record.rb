@@ -42,9 +42,16 @@ module Airtable
         :added
       end
 
+      # The deflation cell quotes the approved hours, so it is rewritten with them.
       def patch_hours!(review)
         client.update_record(table: config.ysws_table, id: review.airtable_record_id,
-                             fields: { YswsRow::HOURS_FIELD => review.approved_hours })
+                             fields: { YswsRow::HOURS_FIELD => review.approved_hours,
+                                       YswsRow::DEFLATION_FIELD => YswsRow.new(review).deflation })
+      end
+
+      def patch_deflation!(review)
+        client.update_record(table: config.ysws_table, id: review.airtable_record_id,
+                             fields: { YswsRow::DEFLATION_FIELD => YswsRow.new(review).deflation })
       end
 
       def delete!(review)
