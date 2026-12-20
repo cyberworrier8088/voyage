@@ -165,6 +165,7 @@ Rails.application.routes.draw do
   end
 
   resource :tour, only: :create
+  resource :identity_check, only: :create
   resource :announcements_read, only: :create, path: "announcements/read"
   resource :quest_board, only: :show, controller: "quests"
 
