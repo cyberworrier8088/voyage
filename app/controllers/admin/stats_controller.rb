@@ -21,7 +21,7 @@ module Admin
     }.freeze
 
     def show
-      @filter = Stats::Filter.new(range: params[:range], segment: params[:segment])
+      @filter = Stats::Filter.new(range: params[:range], segment: params[:segment], from: params[:from], to: params[:to])
       @tab = TABS.key?(params[:tab]) ? params[:tab] : "activity"
 
       case @tab
