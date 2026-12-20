@@ -3195,13 +3195,11 @@
   }
 
   /* The strip stays out of a stacking context so the last-name dialog inside it keeps z-index 60.
-     Its background and banners sit above the band (40) so the message is never hidden by the chips. */
+     It has no z-index of its own, so the band (40) and its menus (41) stay above it. */
   .site-banners {
     position: relative;
     display: flex;
     flex-direction: column;
-    justify-content: center;
-    min-height: var(--top-bar);
     padding: var(--top-bar) var(--gutter-x) 0;
   }
 
@@ -3209,15 +3207,8 @@
     content: "";
     position: absolute;
     inset: 0;
-    z-index: 42;
     background-color: var(--color-paper-100);
     box-shadow: var(--shadow-soft-sm);
-  }
-
-  @media (width >= 64rem) {
-    .site-banners {
-      padding: 0 16rem 0 12.5rem;
-    }
   }
 
   .site-banners:has(.verify-banner) + main.page-column {
@@ -3226,7 +3217,6 @@
 
   .verify-banner {
     position: relative;
-    z-index: 42;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
