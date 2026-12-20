@@ -55,11 +55,11 @@ module HackatimeProjects
   def unknown_hackatime_names(names, project:)
     return [] if current_user.admin?
 
-    existing = project&.persisted? ? project.hackatime_links.map { |link| link.hackatime_project_name.downcase } : []
-    added = names.reject { |name| existing.include?(name.downcase) }
+    existing = project&.persisted? ? project.hackatime_links.map(&:hackatime_project_name) : []
+    added = names - existing
     return [] if added.empty?
 
-    known = available_hackatime_projects(project&.user || current_user).map { |p| p.name.downcase }
-    added.reject { |name| known.include?(name.downcase) }
+    known = available_hackatime_projects(project&.user || current_user).map(&:name)
+    added - known
   end
 end
