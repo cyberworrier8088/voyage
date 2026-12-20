@@ -134,6 +134,11 @@ class MessageBoatsSystemTest < ApplicationSystemTestCase
       find("#{panel} .scene__box").click
     end
     screenshot "message-boats/valencia-choices-1440"
+    [ [ 1024, 640 ], [ 1280, 720 ] ].each do |width, height|
+      resize_viewport(width, height)
+      screenshot "message-boats/valencia-choices-#{width}"
+    end
+    resize_viewport(1440, 900)
     find("#{panel} .choice", text: "What's a message boat?").click
     3.times do
       break if page.has_selector?("#{panel} .scene", text: "carries a message", wait: 1)
@@ -142,6 +147,28 @@ class MessageBoatsSystemTest < ApplicationSystemTestCase
     end
     assert_selector "#{panel} .scene", text: "carries a message of up to 280 characters"
     screenshot "message-boats/valencia-reply-1440"
+
+    find("#arcade-tab-booth").click
+    assert_selector "#{panel} .booth__item"
+    [ [ 1280, 720 ], [ 1920, 1080 ] ].each do |width, height|
+      resize_viewport(width, height)
+      screenshot "message-boats/valencia-booth-#{width}"
+    end
+
+    execute_script("document.cookie = 'theme=dark; path=/'")
+    visit "/map/arcade"
+    resize_viewport(1440, 900)
+    click_on "Talk to Valencia"
+    [ "Just here to play.", "What's a message boat?" ].each do |wanted|
+      8.times do
+        break if page.has_selector?("#{panel} .choice", text: wanted, wait: 1)
+
+        find("#{panel} .scene__box").click
+      end
+      find("#{panel} .choice", text: "Just here to play.").click if wanted == "Just here to play."
+    end
+    assert_selector "#{panel} .choice.is-said", text: "Just here to play."
+    screenshot "message-boats/valencia-choices-dark-1440"
   end
 
   test "the prize booth sells boats for shells in a quantity dialog" do
