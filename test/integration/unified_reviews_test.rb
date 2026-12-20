@@ -482,6 +482,32 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     assert_not_requested :patch, record_url
   end
 
+  test "a round with no hour justification on record is resolved without writing one" do
+    review = returned_review
+    review.project.events.where(kind: :justified).delete_all
+    stub_airtable(record_url, { id: "recExp", fields: {} })
+
+    sign_in_as(@reviewer)
+    get review_project_path(review.project)
+    assert_select "textarea[name='review_return[approval_justification]']:not([required])", text: ""
+    assert_select "textarea[name='review_return[technical_features]'][required]"
+
+    resolve_return(review, technical_features: "Dirty rectangle redraw.", approval_justification: "")
+
+    assert_nil review.reload.open_return
+    assert_patched_fields(Airtable::YswsRow::TECHNICAL_FIELD => "Dirty rectangle redraw.")
+  end
+
+  test "an hour justification that is on record can't be blanked" do
+    review = returned_review
+
+    sign_in_as(@reviewer)
+    resolve_return(review, approval_justification: "")
+
+    assert_equal "Hour justification can't be blank.", flash[:alert]
+    assert review.reload.open_return
+  end
+
   test "stored text with CRLF line endings that is submitted untouched isn't a change" do
     review = returned_review
     review.update_columns(technical_features: "Line one.\r\nLine two.", justification: "Idle.\r\nTwo hours.")

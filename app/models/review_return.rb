@@ -40,7 +40,14 @@ class ReviewReturn < ApplicationRecord
     written.keys.index_with { normalized(params[it]) }
   end
 
-  def required?(field) = field != :alternate_tracking || !row.hackatime_linked?
+  # A round with no hour justification on record can be resolved without writing one.
+  def required?(field)
+    case field
+    when :alternate_tracking then !row.hackatime_linked?
+    when :approval_justification then written[field].present?
+    else true
+    end
+  end
 
   # nil when the corrections can be saved.
   def correction_error(corrections)
