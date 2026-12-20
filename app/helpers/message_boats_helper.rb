@@ -11,9 +11,14 @@ module MessageBoatsHelper
         { id: boat.id, body: boat.body, author: "@#{boat.user.username}", profile: profile_path(boat.user.username),
           url: message_boat_path(boat), likes: boat.likes_count, liked: liked.include?(boat.id), reported: reported.include?(boat.id),
           mine: boat.user_id == current_user.id, removable: boat.removable_by?(current_user),
-          sails_until: short_date(boat.expires_at) }
+          posted: message_boat_posted(boat) }
       end
     end
+  end
+
+  def message_boat_posted(boat)
+    days = ((boat.expires_at - Time.current) / 1.day).ceil.clamp(1..)
+    "Posted #{short_date(boat.created_at)} (#{pluralize(days, 'day')} remaining)"
   end
 
   def message_boat_places = WorldMap::BOAT_AREAS.transform_values { it[:places] }

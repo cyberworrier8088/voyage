@@ -63,7 +63,7 @@ export default class extends Controller {
     this.authorTarget.textContent = boat.author
     this.authorTarget.href = boat.profile
     this.bodyTarget.textContent = boat.body
-    this.expiresTarget.textContent = `Sails until ${boat.sails_until}`
+    this.expiresTarget.textContent = boat.posted
     this.likeTarget.disabled = boat.mine
     this.reportTarget.hidden = boat.mine || boat.reported
     this.reportedTarget.hidden = !boat.reported
