@@ -68,6 +68,7 @@ class ProjectsController < ApplicationController
     @ready = @tutorial || ready_to_start?
     @gate = @first && !@ready
     @available_hackatime_projects = available_hackatime_projects
+    record_first_project_steps if @first
   end
 
   def create
@@ -90,6 +91,7 @@ class ProjectsController < ApplicationController
         redirect_to @project, notice: "Draft saved."
       end
     else
+      FunnelEvent.record(current_user, "first_project_form_invalid") if first && !impersonating?
       hidden = (first || tutorial ? %i[screenshot] : []) + (tutorial ? %i[repo_url demo_url] : [])
       flash.now[:alert] = errors_without_a_field(@project, shown: FIELD_ERRORS - hidden)
       @tutorial = tutorial
@@ -176,6 +178,19 @@ class ProjectsController < ApplicationController
   def first_project? = !current_user.projects.real.exists?
 
   def idea_answer = params[:idea].presence_in(%w[yes no])
+
+  def record_first_project_steps
+    return if impersonating?
+
+    steps = if @gate
+      [ [ @idea == "no" ? "first_project_idea_no" : "first_project_question_shown" ] ]
+    else
+      [ ([ "first_project_idea_yes" ] if @idea == "yes"),
+        ([ "first_project_starter_picked", { starter: @starter[:key] } ] if @starter),
+        [ "first_project_form_shown" ] ].compact
+    end
+    steps.each { |key, data| FunnelEvent.record(current_user, key, data || {}) }
+  end
 
   def ready_to_start?
     return false unless first_project? && !tutorial_project?

@@ -3,10 +3,12 @@
 module Stats
   # The range and segment every section of the stats page is computed for.
   class Filter
-    attr_reader :range, :segment, :today
+    attr_reader :range, :segment, :source, :today
 
-    def initialize(range: nil, segment: nil, from: nil, to: nil, today: Time.current.in_time_zone(TIME_ZONE).to_date)
+    def initialize(range: nil, segment: nil, source: nil, from: nil, to: nil,
+                   today: Time.current.in_time_zone(TIME_ZONE).to_date)
       @segment = SEGMENTS.key?(segment) ? segment : "all"
+      @source = source if source == NO_SOURCE || (source.present? && sources.include?(source))
       @today = today
       @range = RANGES.key?(range) ? range : DEFAULT_RANGE
       return unless custom?
@@ -44,9 +46,12 @@ module Stats
       (starts_on - length).in_time_zone(TIME_ZONE)..(starts_on - 1).in_time_zone(TIME_ZONE).end_of_day
     end
 
+    def sources = @sources ||= Stats.sources
+
     # Staff and suspended accounts are left out of every figure.
     def users
       scope = User.where(role: :participant, suspended_at: nil)
+      scope = scope.where(utm_source: source == NO_SOURCE ? nil : source) if source
       case segment
       when "hackatime" then scope.where.not(hackatime_access_token: nil)
       when "no_hackatime" then scope.where(hackatime_access_token: nil)
@@ -59,11 +64,11 @@ module Stats
       end
     end
 
-    def cache_key = [ segment, starts_on.iso8601, ends_on.iso8601, today.iso8601 ]
+    def cache_key = [ segment, source, starts_on.iso8601, ends_on.iso8601, today.iso8601 ]
 
     def to_params
       dates = custom? ? { from: starts_on.iso8601, to: ends_on.iso8601 } : {}
-      { range: range, segment: segment, **dates }
+      { range: range, segment: segment, source: source, **dates }.compact
     end
 
     private

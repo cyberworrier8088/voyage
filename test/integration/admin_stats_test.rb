@@ -85,6 +85,65 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
                    "Wrote a devlog", "Shipped", "Got an approval", "Ordered from the shop" ], labels
   end
 
+  test "funnel shows first project page steps for members who signed up since tracking began" do
+    FunnelEvent.create!(user: @returner, key: "first_project_form_shown", occurred_at: Time.utc(2026, 9, 30, 12))
+    asked = create_user(created_at: Time.utc(2026, 10, 1, 12))
+    create_tutorial_project(asked)
+    %w[first_project_question_shown first_project_idea_yes first_project_form_shown].each do |key|
+      FunnelEvent.create!(user: asked, key: key, occurred_at: Time.utc(2026, 10, 1, 13))
+    end
+    create_tutorial_project(create_user(created_at: Time.utc(2026, 10, 2, 12)))
+
+    get admin_stats_path(tab: "funnel", range: "30d")
+    assert_response :success
+    save_body("funnel_first_project")
+
+    assert_select "p", text: /Only counts members who signed up on or after 30 Sep/
+    rows = css_select(".bar-list__row").to_h { |row| [ row.at(".bar-list__label").text, [ row.at(".tally"), row.at(".bar-list__note") ].compact.map(&:text).join(" ") ] }
+    assert_equal [ "2 100%", "1 50%", "1 50%", "0 0%", "0 0%", "1 50%", "0 0%", "0 0%" ],
+                 rows.values_at("Finished the tutorial", "Saw the project question", "Answered \"Yes!\"", "Answered \"Not yet :(\"",
+                                "Picked a starter idea", "Saw the project form", "Form failed validation", "Created the project")
+
+    get admin_stats_path(tab: "funnel", range: "custom", from: "2026-09-01", to: "2026-09-25")
+    assert_select "h2", text: "No signups since tracking began"
+  end
+
+  test "funnel step timing compares the range with the previous one for members old enough" do
+    fast = create_user(created_at: Time.utc(2026, 10, 1, 12))
+    create_project(user: fast, created_at: Time.utc(2026, 10, 1, 12, 30))
+    slow = create_user(created_at: Time.utc(2026, 10, 2, 12))
+    create_project(user: slow, created_at: Time.utc(2026, 10, 3))
+    create_user(created_at: TODAY - 30.minutes)
+    create_user(created_at: Time.utc(2026, 9, 25, 12))
+    unknown = create_user(created_at: Time.utc(2026, 10, 2, 12), hackatime_access_token: "tok")
+    unknown.update_columns(hackatime_connected_at: nil)
+
+    get admin_stats_path(tab: "funnel", range: "7d")
+    assert_response :success
+    save_body("funnel_step_timing")
+
+    rows = css_select("table tbody tr").to_h { |row| row.css("td").map { it.text.squish }.then { [ it.first, it.drop(1) ] } }
+    assert_equal [ "33% 1/3", "0% 0/1", "67% 2/3", "0% 0/1" ], rows.fetch("Created a project")
+    assert_equal [ "0% 0/2", "0% 0/1", "0% 0/2", "0% 0/1" ], rows.fetch("Linked Hackatime")
+  end
+
+  test "a source narrows every figure to members from that utm_source" do
+    @returner.update_columns(utm_source: "hcannounce")
+
+    get admin_stats_path(tab: "funnel", range: "30d", source: "hcannounce")
+    assert_select "select[name=source] option[selected]", text: "hcannounce"
+    assert_equal "1", funnel_steps.fetch("Signed up")
+    assert_equal "1 · 100%", funnel_steps.fetch("Shipped")
+    assert_select "a.tab[href*=?]", "source=hcannounce"
+
+    get admin_stats_path(tab: "funnel", range: "30d", source: "none")
+    assert_equal "1", funnel_steps.fetch("Signed up")
+    assert_equal "0 · 0%", funnel_steps.fetch("Shipped")
+
+    get admin_stats_path(tab: "funnel", range: "30d", source: "nope")
+    assert_equal "2", funnel_steps.fetch("Signed up")
+  end
+
   test "retention shows the share who came back, per window" do
     get admin_stats_path(tab: "retention")
     assert_response :success
