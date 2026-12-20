@@ -1,7 +1,8 @@
 <%# locals: (review_return:) %>
 <%= render Ui::PanelComponent.new(title: "Returned by an admin", padded: true, accent: :red,
       subtitle: "The approval and hours stay as they are. " \
-                "Saving updates the changed fields in Airtable.") do %>
+                "Saving updates the changed fields in Airtable." \
+                "#{" #{HourReview::UNIFIED_NOTE}" if review_return.hour_review.unified_submitted?}") do %>
   <p class="mb-3 text-sm text-ink-700">
     <%= review_return.requested_by.display_name %> wrote:
   </p>

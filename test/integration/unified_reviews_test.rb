@@ -456,6 +456,29 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     assert_equal review_unified_review_path(review), note.path
   end
 
+  test "a return on a round already submitted to Unified says the Unified record needs a manual update" do
+    review = returned_review
+    review.update!(unified_submitted_at: Time.current, unified_submitted_by_id: @admin.id)
+    stub_airtable(record_url, { id: "recExp", fields: {} })
+
+    sign_in_as(@reviewer)
+    get review_project_path(review.project)
+    assert_select "section, div", text: /Returned by an admin.*Unified DB record/m
+
+    resolve_return(review, technical_features: "Dirty rectangle redraw.")
+
+    assert_match(/Unified DB record/, flash[:notice])
+    assert_equal "Updated: Technical features. #{HourReview::UNIFIED_NOTE}", @admin.notifications.sole.body
+    assert_match(/Unified DB record/, review.project.events.where(kind: :justified).last.body)
+
+    review.review_returns.delete_all
+    sign_in_as(@admin)
+    get review_unified_review_path(review)
+    assert_select "section, div", text: /Return to the reviewer.*Unified DB record/m
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/unified_review_return_submitted.html"), response.body)
+  end
+
   test "a corrected adjustment reason rewrites the deflation cell" do
     review = returned_review
     stub_airtable(record_url, { id: "recExp", fields: {} })

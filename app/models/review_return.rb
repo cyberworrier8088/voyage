@@ -97,7 +97,8 @@ class ReviewReturn < ApplicationRecord
     label = "#{LABELS.fetch(field)}: " unless field == :technical_features
     hour_review.project.events.create!(
       actor: by, kind: :justified, visibility: :internal,
-      body: "#{CORRECTION_PREFIX} #{label}#{text.presence || "removed"}",
+      body: [ "#{CORRECTION_PREFIX} #{label}#{text.presence || "removed"}",
+              (HourReview::UNIFIED_NOTE if hour_review.unified_submitted?) ].compact.join("\n"),
       details: { "hour_review_id" => hour_review.id, "field" => field.to_s, "text" => text }
     )
   end

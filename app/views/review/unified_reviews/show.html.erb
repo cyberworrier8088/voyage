@@ -158,7 +158,8 @@
 
       <% if @review.open_return.nil? %>
         <%= render Ui::PanelComponent.new(title: "Return to the reviewer", padded: true, accent: :gold,
-              subtitle: "The approval stands. The reviewer rewrites the justification.") do %>
+              subtitle: "The approval stands. The reviewer rewrites the justification." \
+                        "#{" #{HourReview::UNIFIED_NOTE}" if @review.unified_submitted?}") do %>
           <%= form_with url: return_review_review_unified_review_path(@review), namespace: "return",
                         class: "space-y-3" do |f| %>
             <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 3,
