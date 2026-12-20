@@ -180,9 +180,8 @@ class User < ApplicationRecord
     user.email = auth.dig(:info, :email).presence || raw["email"].presence || user.email
     user.name  = auth.dig(:info, :name).presence  || raw["name"].presence  || user.name
 
-    if raw.key?("slack_id")
-      slack_id = raw["slack_id"].presence
-      if slack_id && where(slack_id: slack_id).where.not(id: user.id).exists?
+    if (slack_id = raw["slack_id"].presence)
+      if where(slack_id: slack_id).where.not(id: user.id).exists?
         Rails.logger.warn("[auth] slack_id #{slack_id} already belongs to another user")
       else
         user.slack_id = slack_id
