@@ -11643,6 +11643,9 @@
     .arcade__talk .shop-stage__keeper {
       margin: 0;
     }
+    .arcade__talk .scene__line-body {
+      font-size: var(--text-sm);
+    }
     .arcade__talk .shop-stage__bubble {
       top: 0;
       right: 0.5rem;

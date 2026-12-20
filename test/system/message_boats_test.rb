@@ -142,6 +142,13 @@ class MessageBoatsSystemTest < ApplicationSystemTestCase
     end
     assert_selector "#{panel} .scene", text: "carries a message of up to 280 characters"
     screenshot "message-boats/valencia-reply-1440"
+
+    find("#arcade-tab-booth").click
+    assert_selector "#{panel} .booth__item"
+    [ [ 1280, 720 ], [ 1920, 1080 ] ].each do |width, height|
+      resize_viewport(width, height)
+      screenshot "message-boats/valencia-booth-#{width}"
+    end
   end
 
   test "the prize booth sells boats for shells in a quantity dialog" do
