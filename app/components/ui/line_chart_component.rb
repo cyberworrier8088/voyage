@@ -68,11 +68,6 @@ module Ui
             .map { |run| run.map { |value, i| [ x(i).round(1), y(value).round(1) ] } }
     end
 
-    def last_point(values)
-      index = values.rindex { |value| !value.nil? }
-      index && [ x(index), y(values[index]) ]
-    end
-
     def gridlines = [ 0, max / 2, max ]
 
     def label_indexes

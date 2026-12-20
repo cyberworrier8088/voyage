@@ -116,6 +116,8 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
     assert_response :success
     save_body("activity")
     assert_select ".line-chart svg[role=img]"
+    assert_equal [ "Active", "Coded 15m+", "Signups" ], css_select(".line-chart__legend li").map { |item| item.text.strip }
+    assert_select ".line-chart svg text", text: "Active", count: 0
 
     get admin_stats_path(tab: "engagement")
     assert_response :success

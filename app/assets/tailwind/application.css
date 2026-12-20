@@ -1856,11 +1856,21 @@
   .line-chart__line--green { stroke: var(--color-green-600); }
   .line-chart__line--red { stroke: var(--color-red-600); }
 
-  .line-chart__label--grape { fill: var(--color-grape-700); }
-  .line-chart__label--sky { fill: var(--color-sky-600); }
-  .line-chart__label--gold { fill: var(--color-gold-600); }
-  .line-chart__label--green { fill: var(--color-green-600); }
-  .line-chart__label--red { fill: var(--color-red-600); }
+  .line-chart__legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1rem;
+    margin-bottom: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-ink-700);
+  }
+
+  .line-chart__legend li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
 
   .line-chart__tone--grape { color: var(--color-grape-700); }
   .line-chart__tone--sky { color: var(--color-sky-600); }

@@ -1,4 +1,11 @@
 <figure <%= tag.attributes(figure_attrs) %>>
+  <% if series.size > 1 %>
+    <ul class="line-chart__legend">
+      <% series.each do |s| %>
+        <li><span class="line-chart__swatch line-chart__tone--<%= s.tone %>"></span><%= s.label %></li>
+      <% end %>
+    </ul>
+  <% end %>
   <svg viewBox="0 0 <%= WIDTH %> <%= HEIGHT %>" role="img" aria-label="<%= title %>" class="line-chart__svg" data-line-chart-target="svg">
     <% gridlines.each do |value| %>
       <line x1="<%= PAD[:left] %>" x2="<%= WIDTH - PAD[:right] %>" y1="<%= y(value).round(1) %>" y2="<%= y(value).round(1) %>" class="line-chart__grid" />
@@ -14,9 +21,6 @@
         <% else %>
           <polyline points="<%= run.map { |point| point.join(",") }.join(" ") %>" class="line-chart__line line-chart__line--<%= s.tone %>" />
         <% end %>
-      <% end %>
-      <% if series.size > 1 && (last = last_point(s.values)) %>
-        <text x="<%= last[0].round(1) %>" y="<%= last[1].round(1) - 8 %>" text-anchor="end" class="line-chart__tick line-chart__label--<%= s.tone %>"><%= s.label %></text>
       <% end %>
     <% end %>
     <g class="line-chart__cursor">
