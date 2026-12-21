@@ -27,7 +27,7 @@ module MapParty
         cutoff = (Time.current - FRESH).to_f
         stale, fresh = backend.read_all.map { |tag, json| [ tag, JSON.parse(json) ] }
                               .partition { |_, cursor| cursor["seen"] < cutoff }
-        stale.each { |tag, _| backend.delete(tag) }
+        stale.each { |tag, _| backend.delete_if_stale(tag, cutoff) }
         fresh.reject { |tag, _| tag == except }.map { |_, cursor| cursor.except("owner") }
              .sort_by { |cursor| -cursor["seen"] }.first(LIMIT)
       end
@@ -61,6 +61,12 @@ module MapParty
         return 0
       LUA
 
+      DELETE_IF_STALE = <<~LUA
+        local json = redis.call("HGET", KEYS[1], ARGV[1])
+        if json and cjson.decode(json).seen < tonumber(ARGV[2]) then return redis.call("HDEL", KEYS[1], ARGV[1]) end
+        return 0
+      LUA
+
       def write(tag, json)
         added, _ = @redis.pipelined do |pipe|
           pipe.hset(@key, tag, json)
@@ -69,7 +75,8 @@ module MapParty
         added == 1
       end
 
-      def delete(tag) = @redis.hdel(@key, tag)
+      # A cursor may have moved since read_all. Check and delete in the same operation.
+      def delete_if_stale(tag, cutoff) = @redis.eval(DELETE_IF_STALE, keys: [ @key ], argv: [ tag, cutoff ]) == 1
 
       def delete_if_owner(tag, owner) = @redis.eval(DELETE_IF_OWNER, keys: [ @key ], argv: [ tag, owner ]) == 1
 
@@ -95,7 +102,14 @@ module MapParty
         end
       end
 
-      def delete(tag) = @lock.synchronize { @entries.delete(tag) }
+      def delete_if_stale(tag, cutoff)
+        @lock.synchronize do
+          next false unless @entries[tag] && JSON.parse(@entries[tag])["seen"] < cutoff
+
+          @entries.delete(tag)
+          true
+        end
+      end
 
       def delete_if_owner(tag, owner)
         @lock.synchronize do
