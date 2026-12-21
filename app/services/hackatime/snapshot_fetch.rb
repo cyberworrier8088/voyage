@@ -59,7 +59,7 @@ module Hackatime
       total
     end
 
-    # Hackatime doesn't share editor names, but the Aseprite and Blender plugins report their own language.
+    # Hackatime doesn't share editor names, but the Aseprite, Blender and Figma plugins report their own language.
     def art_seconds_for(name)
       client.language_seconds(@user.hackatime_user_id, projects: [ name ],
                               start_date: @snapshot.window_start_at, end_date: @snapshot.window_end_at)

@@ -6,7 +6,7 @@ class HourReview < ApplicationRecord
 
   # The share of AI-coded time that counts is documented here and nowhere else, so a change is one number in one place.
   AI_SHARE = Rational(1, 3)
-  # The most of the approved hours that art time (Aseprite, Blender, art-tagged Lapse) may make up.
+  # The most of the approved hours that art time (Aseprite, Blender, Figma, art-tagged Lapse) may make up.
   ART_SHARE = Rational(3, 10)
 
   belongs_to :project

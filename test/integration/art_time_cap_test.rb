@@ -341,12 +341,13 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
     assert_select "body", text: /Couldn't reach Lapse/
   end
 
-  test "Aseprite and Blender time from Hackatime counts as art" do
+  test "Aseprite, Blender and Figma time from Hackatime counts as art" do
     @maker.update!(hackatime_access_token: "tok", hackatime_token_expires_at: 1.hour.from_now)
     stub_request(:get, %r{/api/v1/users/4821/stats}).with(query: hash_including("features" => "languages"))
       .to_return(status: 200, headers: { "Content-Type" => "application/json" },
-                 body: { data: { languages: [ { name: "Aseprite", total_seconds: 3 * 3600 },
+                 body: { data: { languages: [ { name: "Aseprite", total_seconds: 2 * 3600 },
                                               { name: "Blender", total_seconds: 3600 },
+                                              { name: "Figma", total_seconds: 3600 },
                                               { name: "Ruby", total_seconds: 4 * 3600 } ] } }.to_json)
     stub_request(:get, %r{/api/v1/users/4821/stats}).with(query: hash_including("total_seconds" => "true"))
       .to_return(status: 200, headers: { "Content-Type" => "application/json" }, body: { total_seconds: 8 * 3600 }.to_json)

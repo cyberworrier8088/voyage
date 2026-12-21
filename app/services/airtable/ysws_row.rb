@@ -156,7 +156,7 @@ module Airtable
       return "Art cap (#{share}): no art time tracked this ship" if review.window_art_seconds.zero?
       return "Art cap (#{share}): #{review.art_hours}h of art time, all counted" if review.art_deduction_seconds.zero?
 
-      "Art cap (#{share}): #{review.art_hours}h of art time (Aseprite, Blender and art timelapses) " \
+      "Art cap (#{share}): #{review.art_hours}h of art time (Aseprite, Blender, Figma and art timelapses) " \
       "reduced to #{review.kept_art_hours}h. Hours after the cap: #{review.computed_hours}h"
     end
 

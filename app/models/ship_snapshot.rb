@@ -67,7 +67,7 @@ class ShipSnapshot < ApplicationRecord
   # 1 for the project's first ship; rejected ships count.
   def number = project.ship_snapshots.where("(created_at, id) <= (?, ?)", created_at, id).count
 
-  # A timelapse can record the same Aseprite or Blender session, so the time both recorded counts once. Hackatime
+  # A timelapse can record the same Aseprite, Blender or Figma session, so the time both recorded counts once. Hackatime
   # reports the overlap with all timelapses, and a timelapse of an art tool is art, so it all comes off the art ones.
   def window_art_seconds
     extension = art_seconds.to_i

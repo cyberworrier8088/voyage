@@ -55,7 +55,7 @@ module Hackatime
                    snapshot.links
     end
 
-    test "Figma time recorded during a timelapse isn't taken off the art time" do
+    test "Figma time recorded during a timelapse counts once" do
       user = connected_user(hackatime_user_id: "42", hackatime_start_on: Date.new(2026, 7, 1))
       project = create_shipped_project(user: user, hackatime_names: %w[alpha])
       snapshot = project.current_ship_snapshot
@@ -69,7 +69,8 @@ module Hackatime
       languages_stub(bounds, "Aseprite" => 3 * 3600, "Figma" => 3 * 3600)
 
       assert SnapshotFetch.call(snapshot).ok?
-      assert_equal 0, snapshot.reload.art_overlap_seconds
+      assert_equal 6 * 3600, snapshot.reload.art_seconds
+      assert_equal 3 * 3600, snapshot.art_overlap_seconds
     end
 
     test "an answer without a language breakdown fails the fetch instead of reading as no art" do
