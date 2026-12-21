@@ -90,6 +90,17 @@ class ShipSnapshot < ApplicationRecord
 
   def tagged_lapse_seconds = tagged_lapses.sum(:duration_seconds)
 
+  def tagged_lapse_counts = tagged_lapses.group(:kind).count
+
+  # Nil for fetches from before the split by language was recorded.
+  def art_seconds_by_language
+    return nil if links.none? { |row| row.key?("art_languages") }
+
+    links.each_with_object(Hash.new(0)) do |row, totals|
+      row["art_languages"].to_h.each { |language, seconds| totals[language] += seconds.to_i }
+    end
+  end
+
   # Hackatime counted timelapse time that no tagged timelapse accounts for: unlisted ones Lapse didn't return,
   # deleted ones, or ones still to tag.
   def lapse_seconds_unaccounted?

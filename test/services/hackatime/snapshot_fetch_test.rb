@@ -49,9 +49,9 @@ module Hackatime
       assert_equal 1200, snapshot.lapse_seconds
       assert_equal 600, snapshot.art_overlap_seconds
       assert_equal [ { "name" => "alpha", "seconds" => 7200, "ai_seconds" => 1800, "art_seconds" => 900,
-                       "lapse_seconds" => 1200, "art_overlap_seconds" => 600 },
+                       "art_languages" => { "Aseprite" => 900 }, "lapse_seconds" => 1200, "art_overlap_seconds" => 600 },
                      { "name" => "beta", "seconds" => 600, "ai_seconds" => 0, "art_seconds" => 0,
-                       "lapse_seconds" => 0, "art_overlap_seconds" => 0 } ],
+                       "art_languages" => {}, "lapse_seconds" => 0, "art_overlap_seconds" => 0 } ],
                    snapshot.links
     end
 

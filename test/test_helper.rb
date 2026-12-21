@@ -122,13 +122,14 @@ module ActiveSupport
 
     # Fills the current ship's snapshot as a fetch would, one row per linked name.
     def record_ship_hours(project, seconds:, ai_seconds: 0, art_seconds: 0, lapse_seconds: 0, art_overlap_seconds: 0,
-                          names: nil)
+                          art_languages: {}, names: nil)
       snapshot = project.current_ship_snapshot
       names ||= snapshot.link_names.presence || [ "thing" ]
       figures = { "seconds" => seconds, "ai_seconds" => ai_seconds, "art_seconds" => art_seconds,
                   "lapse_seconds" => lapse_seconds, "art_overlap_seconds" => art_overlap_seconds }
       rows = names.each_with_index.map do |name, i|
-        { "name" => name }.merge(figures.transform_values { |value| i.zero? ? value : 0 })
+        { "name" => name }.merge(figures.transform_values { |value| i.zero? ? value : 0 },
+                                 "art_languages" => i.zero? ? art_languages : {})
       end
       snapshot.record_fetch!(rows)
       project.reload

@@ -133,7 +133,7 @@ module Airtable
 
     def deflation
       [ "Tracked: #{review.tracked_hours}h this ship",
-        deflation_line, art_line, adjustment_line, *correction_lines, "Approved: #{review.approved_hours}h" ].join("\n")
+        deflation_line, art_line, *art_sources_line, adjustment_line, *correction_lines, "Approved: #{review.approved_hours}h" ].join("\n")
     end
 
     private
@@ -158,6 +158,39 @@ module Airtable
 
       "Art cap (#{share}): #{review.art_hours}h of art time (Aseprite, Blender, Figma and art timelapses) " \
       "reduced to #{review.kept_art_hours}h. Hours after the cap: #{review.computed_hours}h"
+    end
+
+    def art_sources_line
+      snapshot = review.ship_snapshot
+      return nil if snapshot.nil? || review.window_art_seconds.zero?
+
+      sources = [ art_tools_source(snapshot), art_lapses_source(snapshot), art_overlap_source(snapshot) ].compact
+      "Art sources: #{sources.join('; ')}" if sources.any?
+    end
+
+    def art_tools_source(snapshot)
+      by_language = snapshot.art_seconds_by_language
+      by_language = { "art tools" => snapshot.art_seconds.to_i } if by_language.nil?
+
+      by_language.select { |_, seconds| seconds.positive? }.sort_by { |_, seconds| -seconds }
+                 .map { |language, seconds| "#{language} #{hours(seconds)}h" }.join(", ").presence
+    end
+
+    def art_lapses_source(snapshot)
+      counts = snapshot.tagged_lapse_counts
+      return nil if counts.values.sum.zero?
+
+      kinds = LapseClassification.kind_names.filter_map do |kind|
+        next unless counts[kind].to_i.positive?
+
+        kind == "art" ? "#{counts[kind]} tagged art (#{hours(snapshot.lapse_art_seconds)}h)" : "#{counts[kind]} #{kind}"
+      end
+      "#{counts.values.sum} #{'timelapse'.pluralize(counts.values.sum)}: #{kinds.join(', ')}"
+    end
+
+    def art_overlap_source(snapshot)
+      overlap = snapshot.art_seconds.to_i + snapshot.lapse_art_seconds - snapshot.window_art_seconds
+      "#{hours(overlap)}h recorded by both counted once" if overlap.positive?
     end
 
     # Timelapses made inside this round's window. A Lapse outage must not stop the export, so a
