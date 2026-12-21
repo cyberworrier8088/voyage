@@ -14223,6 +14223,19 @@
       white-space: nowrap;
     }
 
+    @media (width < 26rem) {
+      .band { gap: 0.25rem; padding-inline: 0.5rem; }
+      .band__side { gap: 0.25rem; }
+      .band__logo { height: 2.75rem; padding: 0 0.25rem; }
+      .band__logo .band__logo-icon { height: 1.75rem; }
+      .band__chip { min-height: 2.25rem; padding: 0 0.35rem; gap: 0.2rem; }
+      .band__chip .currency-icon { width: 1.125rem; height: 1.125rem; }
+      .band__menu { gap: 0; padding: 0 0.25rem; }
+      .band__button { width: 2.5rem; height: 2.75rem; }
+      .band__account { height: 2.75rem; padding: 0 0.125rem; }
+      .band__portrait { width: 2rem; height: 2rem; }
+    }
+
     .book__bar {
       flex-wrap: wrap;
     }
