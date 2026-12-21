@@ -20,6 +20,10 @@ module ProjectChecks
         return failure(:repo_public, "We couldn't find a public GitHub repository at this link. Check the " \
                                      "repository is public and the link is right.")
       end
+      if ctx.moved_to
+        return failure(:repo_public, "This repository was renamed or moved to github.com/#{ctx.moved_to}. Update " \
+                                     "the repository link to the new address, then check again.")
+      end
       if ctx.repo_empty?
         return failure(:repo_public, "The repository is empty. Push your code, then check again.")
       end

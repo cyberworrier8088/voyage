@@ -48,8 +48,20 @@ module Github
 
     # nil when GitHub says 404, which is also its answer for a private repo the token can't see.
     # A private repo the token can see is also nil, so its files never show up in a member's check results.
+    # A renamed or transferred repo answers 301 to /repositories/<id>; the body returned is the new one,
+    # so its full_name differs from repo.full_name.
     def repo(repo)
-      body = get_json("/repos/#{repo.full_name}")
+      response = request("/repos/#{repo.full_name}")
+      if response.status == 301
+        id = (response.headers["location"] || response.body.try(:[], "url")).to_s[%r{/repositories/(\d+)\z}, 1]
+        raise Error, "GitHub answered 301" unless id
+
+        response = request("/repositories/#{id}")
+      end
+      return if response.status == 404
+
+      raise_unless_ok(response)
+      body = response.body
       body.is_a?(Hash) && body["private"] == true ? nil : body
     end
 
