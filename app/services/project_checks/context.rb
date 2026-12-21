@@ -25,9 +25,17 @@ module ProjectChecks
     end
 
     def repo!
-      raise Skip, "Skipped because the repository couldn't be read." if found_repo!.nil? || repo_empty?
+      raise Skip, "Skipped because the repository couldn't be read." if found_repo!.nil?
+      raise Skip, "Skipped until the repository link is updated." if moved_to
+      raise Skip, "Skipped because the repository couldn't be read." if repo_empty?
 
       repo_info
+    end
+
+    # The repository's current owner/name when the link uses an old one. GitHub matches names case-insensitively.
+    def moved_to
+      name = repo_info&.dig("full_name").to_s
+      name if name.present? && !name.casecmp?(github_repo.full_name)
     end
 
     # false when the tree request fails, so a rate limit or network error is never reported as an empty repository.

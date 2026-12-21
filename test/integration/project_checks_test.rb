@@ -159,6 +159,28 @@ class ProjectChecksTest < ActionDispatch::IntegrationTest
     end
   end
 
+  test "a renamed repository fails until the link is updated, then passes" do
+    project = create_project(user: @owner, checks_passed: false)
+    stub_github_repo("maker/a-thing-renamed", readme: GOOD_README, paths: SOURCE)
+    stub_github_json("/repositories/4242", { "full_name" => "maker/a-thing-renamed", "size" => 42, "default_branch" => "main" })
+    stub_github_json("/repos/#{REPO}", { "message" => "Moved Permanently", "url" => github_url("/repositories/4242") },
+                     status: 301, headers: { "Location" => github_url("/repositories/4242") })
+    sign_in_as(@owner)
+
+    run_checks(project)
+    results = project.check_runs.newest_first.first.result_list.index_by(&:key)
+    assert results["repo_public"].failed? && results["repo_public"].hard?
+    assert_match %r{renamed or moved to github\.com/maker/a-thing-renamed}, results["repo_public"].message
+    assert_equal "skipped", results["source_present"].status
+    assert_equal "skipped", results["readme_present"].status
+    save_artifact("project_checks_renamed_repo.html")
+
+    project.update!(repo_url: "https://github.com/maker/a-thing-renamed")
+    results = check_results(project)
+    assert results["repo_public"].passed?, results["repo_public"].message
+    assert results["source_present"].passed?, results["source_present"].message
+  end
+
   test "a repository GitHub reports as size 0 passes when its tree has files" do
     project = create_project(user: @owner, checks_passed: false)
     stub_github_repo(REPO, readme: GOOD_README, paths: SOURCE)
