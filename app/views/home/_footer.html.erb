@@ -4,7 +4,8 @@
       <%= link_to root_path, class: "landing-footer__logo" do %>
         <%= image_tag Keep::SMALL_LOGO_URL, alt: "Hack Club Voyage", width: 480, height: 137, loading: "lazy", decoding: "async" %>
       <% end %>
-      <p class="landing-footer__made">made with &lt;3 by Annabel and Nick with Hack Club</p>
+      <p class="landing-footer__made">made with &lt;3 by <%= link_to "Annabel", "https://github.com/phthallo" %> and <%= link_to "Nick", "https://github.com/autowattage" %> with Hack Club.</p>
+      <p class="landing-footer__made">Open source at <%= link_to "hackclub/voyage", "https://github.com/hackclub/voyage" %></p>
     </div>
 
     <nav class="landing-footer__links" aria-label="Hack Club">
