@@ -3491,14 +3491,10 @@
     touch-action: pan-y pinch-zoom;
   }
 
-  .overview--explored[data-touch-cursor]:not([data-cursors-off]) .overview__stage-svg {
-    touch-action: pinch-zoom;
-  }
-
-  .touch-cursor-toggle { display: none; }
-  [data-cursors-off] .touch-cursor-toggle { display: none; }
-  @media (pointer: coarse) {
-    .overview:not([data-cursors-off]) .touch-cursor-toggle { display: inline-flex; }
+  @media (any-pointer: coarse) {
+    .overview--explored[data-controller~="cursors"]:not([data-cursors-off]) .overview__stage-svg {
+      touch-action: none;
+    }
   }
 
   @media (width >= 64rem) {
@@ -3678,6 +3674,10 @@
   .map-cursor--red { --cursor-ink: var(--color-red-500); }
   /* The native pointer is the arrow; the self node only carries the portrait and name beside it. */
   .map-cursor--self .map-cursor__arrow { visibility: hidden; }
+  .map-cursor--self.map-cursor--touch .map-cursor__arrow {
+    visibility: visible;
+    box-shadow: 0 0 0 2px var(--color-paper-50), 0 0 0 3px var(--color-ink-900);
+  }
   .map-cursor__face {
     width: 1.6rem;
     height: 1.6rem;
@@ -14149,10 +14149,19 @@
     .band__chip--streak,
     .band__level,
     .band__divider,
-    .map-weather__chip,
-    .emote-bar {
+    .map-weather__chip {
       display: none;
     }
+    .emote-bar:not([hidden]) {
+      top: auto;
+      right: auto;
+      bottom: calc(var(--dock) + 0.5rem);
+      left: 50%;
+      flex-direction: row;
+      gap: 0.25rem;
+      translate: -50% 0;
+    }
+    .emote-bar .emote-bar__digit { display: none; }
     .band__chip {
       min-height: 2.5rem;
       padding: 0 0.75rem 0 0.5rem;

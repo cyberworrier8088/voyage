@@ -15,26 +15,19 @@ class MapTouchCursorTest < ApplicationSystemTestCase
     page.driver.browser.execute_cdp("Emulation.clearDeviceMetricsOverride")
   end
 
-  test "the map allows page scrolling until touch cursor mode is enabled" do
+  test "touch cursor mode starts automatically on a phone" do
     sign_in_as create_veteran
     visit overview_path
 
-    toggle = find("button[aria-label='Touch cursor']")
-    assert_equal "false", toggle["aria-pressed"]
-    assert_equal "pan-y pinch-zoom", evaluate_script("getComputedStyle(document.querySelector('.overview__stage-svg')).touchAction")
-    toggle.click
-    assert_equal "true", toggle["aria-pressed"]
-    assert_equal "pinch-zoom", evaluate_script("getComputedStyle(document.querySelector('.overview__stage-svg')).touchAction")
+    assert_no_selector "button[aria-label='Touch cursor']"
+    assert_equal "none", evaluate_script("getComputedStyle(document.querySelector('.overview__stage-svg')).touchAction")
     screenshot "map-touch-mode"
-    toggle.click
-    assert_equal "false", toggle["aria-pressed"]
   end
 
   test "dragging on the map moves the touch cursor without opening a region" do
     sign_in_as create_veteran
     visit overview_path
     assert_selector ".map-cursor--self", visible: :all
-    find("button[aria-label='Touch cursor']").click
 
     page.execute_script(<<~JS)
       const map = document.querySelector(".overview__stage-svg")
@@ -59,6 +52,6 @@ class MapTouchCursorTest < ApplicationSystemTestCase
       })()
     JS
     assert_equal true, prevented
-    assert_selector ".map-cursor--self", visible: :hidden
+    assert_selector ".map-cursor--self.map-cursor--touch", visible: :visible
   end
 end

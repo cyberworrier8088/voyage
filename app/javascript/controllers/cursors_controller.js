@@ -32,7 +32,8 @@ export default class extends Controller {
       event.preventDefault()
       event.stopPropagation()
     }
-    this.onLeave = () => {
+    this.onLeave = (event) => {
+      if (event.pointerType === "touch") return
       // Typing with the pointer outside the window is still being here.
       if (this.composer) return
       if (this.self) this.self.hidden = true
@@ -245,16 +246,9 @@ export default class extends Controller {
   touchStart(event) {
     if (!event.isPrimary) return
     this.touchDragged = false
-    if (!this.touchEnabled || event.pointerType !== "touch" || !this.mapTarget.contains(event.target)) return
+    if (event.pointerType !== "touch" || !this.mapTarget.contains(event.target)) return
     this.touch = { id: event.pointerId, x: event.clientX, y: event.clientY }
     this.track(event)
-  }
-
-  toggleTouch(event) {
-    this.touchEnabled = !this.touchEnabled
-    this.element.toggleAttribute("data-touch-cursor", this.touchEnabled)
-    event.currentTarget.setAttribute("aria-pressed", String(this.touchEnabled))
-    if (!this.touchEnabled && this.touch) this.touchEnd({ pointerId: this.touch.id, type: "pointercancel" })
   }
 
   move(event) {
@@ -278,7 +272,7 @@ export default class extends Controller {
     this.touchMove = null
     if (this.trailing) this.flush()
     this.touch = null
-    if (this.self) this.self.hidden = true
+    if (this.self && event.type === "pointercancel") this.self.hidden = true
     if (event.type === "pointercancel") this.touchDragged = false
   }
 
