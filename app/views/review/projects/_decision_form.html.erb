@@ -176,10 +176,10 @@
       <span class="hint hint--inline coin-total mr-auto" tabindex="0" aria-describedby="coin-breakdown"
             data-review-form-target="total" <%= "hidden" unless verdict == "approve" %>>
         <span class="tally text-sm font-semibold" data-review-form-target="totalLabel">
-          <%= format("%.2fh", hours) %> ·<%= pluralize(hour_coins + devlog_coins, "coin") %>
+          <%= format("%.2fh", hours) %> · <%= pluralize(hour_coins + devlog_coins, "coin") %>
         </span>
         <span class="hint__bubble coin-total__bubble" role="tooltip" id="coin-breakdown">
-          <span data-review-form-target="hoursLabel"><%= format("%.2fh", hours) %> ×<%= ShopItem::COINS_PER_HOUR %></span>
+          <span data-review-form-target="hoursLabel"><%= format("%.2fh", hours) %> × <%= ShopItem::COINS_PER_HOUR %></span>
           <span class="tally" data-review-form-target="hourCoins"><%= hour_coins %></span>
           <span>Devlogs</span>
           <%= render "review/projects/devlog_coins", coins: devlog_coins %>
