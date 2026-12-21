@@ -1327,6 +1327,19 @@
     border-radius: 999px;
     background-color: var(--color-gold-600);
   }
+
+  body:has(.project-form[data-keyboard-open]) .dock { display: none; }
+  html:has(.project-form[data-keyboard-open]) { scroll-padding-bottom: 6rem; }
+  .project-form[data-keyboard-open] { padding-bottom: 6rem; }
+  .project-form[data-keyboard-open] .save-bar {
+    position: fixed;
+    inset: auto 0 var(--keyboard-inset, 0px);
+    margin: 0;
+    padding: 0.5rem var(--gutter-x);
+    height: auto;
+    background-color: var(--color-paper-50);
+    pointer-events: auto;
+  }
   @media (width < 64rem) {
     .save-bar__start {
       flex-direction: column;
