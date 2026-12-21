@@ -67,7 +67,7 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
     assert_equal 4 * 3600 + HourReview.art_allowance(4 * 3600), review.approved_seconds
     assert_in_delta 0.3, review.kept_art_seconds.to_f / review.approved_seconds, 0.001
     deflation = Airtable::YswsRow.new(review).fields[Airtable::YswsRow::DEFLATION_FIELD]
-    assert_includes deflation, "Art cap (30%): 6.0h of art time reduced to 1.7h so art is 30% of the 5.7h total"
+    assert_includes deflation, "Art cap (30%): 6.0h of art time reduced to 1.71h so art is 30% of the 5.71h total"
     assert_includes deflation, "Art sources: Lapse https://lapse.hackclub.com/timelapse/tl-art tagged art (6.0h)"
   end
 
@@ -88,8 +88,8 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
     deflation = Airtable::YswsRow.new(@project.hour_reviews.newest_first.first).deflation
     FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
     File.write(Rails.root.join("tmp/screenshots/airtable_art_deflation.txt"), deflation)
-    assert_includes deflation, "Art cap (30%): 4.0h of art time reduced to 2.6h so art is 30% of the 8.6h total"
-    assert_includes deflation, "Art sources: Figma (Hackatime extension) 0.7h, Aseprite (Hackatime extension) 0.3h, " \
+    assert_includes deflation, "Art cap (30%): 4.0h of art time reduced to 2.57h so art is 30% of the 8.57h total"
+    assert_includes deflation, "Art sources: Figma (Hackatime extension) 0.67h, Aseprite (Hackatime extension) 0.33h, " \
                                "Lapse https://lapse.hackclub.com/timelapse/tl-art tagged art (3.0h)\n"
   end
 
@@ -101,8 +101,8 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
 
     approve
     deflation = Airtable::YswsRow.new(@project.hour_reviews.newest_first.first).deflation
-    assert_includes deflation, "Art cap (30%): 0.8h of art time, all counted"
-    assert_includes deflation, "Art sources: Figma (Hackatime extension) 0.8h\n"
+    assert_includes deflation, "Art cap (30%): 0.83h of art time, all counted"
+    assert_includes deflation, "Art sources: Figma (Hackatime extension) 0.83h\n"
   end
 
   test "a Turbo request tags a timelapse without a redirect and updates the hours" do
@@ -126,9 +126,9 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
     save_artifact("review_lapse_tag_turbo_stream")
     assert_response :success
     assert_select("turbo-stream[action=update][target=?] template", "review-lapses-untagged") { assert_select "p", count: 0 }
-    assert_select("turbo-stream[action=replace][target=?] template", "review-summary") { assert_select "dd", text: /1\.7h counted, 30% cap/ }
+    assert_select("turbo-stream[action=replace][target=?] template", "review-summary") { assert_select "dd", text: /1\.71h counted, 30% cap/ }
     assert_select "turbo-stream[action=update][target=?] template", "review-form" do
-      assert_select "[data-review-form-default-hours-value=?]", "5.7"
+      assert_select "[data-review-form-default-hours-value=?]", "5.71"
     end
   end
 
@@ -172,7 +172,7 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
     assert_redirected_to review_project_path(@project)
     review = @project.hour_reviews.newest_first.first
     assert_equal 6 * 3600, review.art_seconds
-    assert_equal 5.7, review.approved_hours
+    assert_equal 5.71, review.approved_hours
   end
 
   test "typing the maximum shown approves it even when it rounds the same as the tracked hours" do
@@ -199,7 +199,7 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
     assert_redirected_to review_project_path(@project)
     review = @project.hour_reviews.newest_first.first
     assert_equal 6 * 3600, review.art_seconds
-    assert_equal 5.7, review.approved_hours
+    assert_equal 5.71, review.approved_hours
   end
 
   test "the review page picks up a timelapse's length once Lapse has processed it, so the default hours approve" do
@@ -211,11 +211,11 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
     sign_in_as @reviewer
 
     get review_project_path(@project)
-    assert_select "input[name='review_decision[approved_hours]'][value='5.7']"
+    assert_select "input[name='review_decision[approved_hours]'][value='5.71']"
 
-    approve(approved_hours: "5.7")
+    approve(approved_hours: "5.71")
     assert_redirected_to review_project_path(@project)
-    assert_equal 5.7, @project.hour_reviews.newest_first.first.approved_hours
+    assert_equal 5.71, @project.hour_reviews.newest_first.first.approved_hours
   end
 
   test "a fraud deduction lowers the hours even after a timelapse was retagged as art" do
@@ -267,7 +267,7 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
     record_ship_hours(@project, seconds: 10 * 3600, lapse_seconds: 9816 + 1800)
     @project.current_ship_snapshot.update!(window_start_at: 3.days.ago)
     get review_project_path(@project)
-    assert_select "dd", text: /Hackatime counted 3.2h of timelapse time, but the tagged timelapses only add up to 2.4h/
+    assert_select "dd", text: /Hackatime counted 3.23h of timelapse time, but the tagged timelapses only add up to 2.36h/
   end
 
   test "a staff correction after retagging an art timelapse as hardware can raise the hours past the old cap" do
@@ -279,7 +279,7 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
     sign_in_as @reviewer
     approve
     review = @project.hour_reviews.newest_first.first
-    assert_equal 5.7, review.approved_hours
+    assert_equal 5.71, review.approved_hours
 
     tag.update!(kind: :hardware)
     assert review.correct_hours!(seconds: 10 * 3600, by: create_user(role: :admin), reason: "Hardware, not art.",

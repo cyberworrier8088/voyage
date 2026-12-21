@@ -35,7 +35,7 @@
              <%= "hidden" unless active_kind == "approve" %>>
           <div class="w-24">
             <%= render Ui::FieldComponent.new(form: hf, name: :approved_hours, as: :number_field,
-                  step: 0.1, min: 0, max: review.max_approvable_hours, label: "Hours",
+                  step: 0.01, min: 0, max: review.max_approvable_hours, label: "Hours",
                   value: (decision.approved_hours.presence || review.computed_hours),
                   html_form: "review_decision_form", disabled: active_kind != "approve",
                   data: { review_form_target: "hoursFields hoursInput",

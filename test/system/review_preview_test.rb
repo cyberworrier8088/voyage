@@ -24,8 +24,8 @@ class ReviewPreviewTest < ApplicationSystemTestCase
 
     within "[data-review-form-target=preview]" do
       assert_text "Approve"
-      assert_text "8.0h"
-      assert_text "was 10.0h"
+      assert_text "8.00h"
+      assert_text "was 10.00h"
       assert_text "52 coins"
       assert_text "Nice parser."
       assert_text "Commits match the rest."

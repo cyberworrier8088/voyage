@@ -202,22 +202,22 @@ class ReviewDecision
     false
   end
 
-  # The box shows hours rounded to a tenth, so typing that figure back is snapped to the real seconds value it rounds from, rather than taken literally.
+  # The box shows hours rounded to a hundredth, so typing that figure back is snapped to the real seconds value it rounds from, rather than taken literally.
   def typed_seconds(review)
     return nil if approved_hours.blank?
 
     seconds = (approved_hours.to_f * 3600).round
-    # The maximum comes before tracked: the two can share a tenth, and only the maximum can be approved.
-    return review.computed_seconds if same_tenth?(seconds, review.computed_seconds)
-    return review.max_approvable_seconds if same_tenth?(seconds, review.max_approvable_seconds)
-    return review.tracked_seconds if same_tenth?(seconds, review.tracked_seconds)
+    # The maximum comes before tracked: the two can share a hundredth, and only the maximum can be approved.
+    return review.computed_seconds if same_hundredth?(seconds, review.computed_seconds)
+    return review.max_approvable_seconds if same_hundredth?(seconds, review.max_approvable_seconds)
+    return review.tracked_seconds if same_hundredth?(seconds, review.tracked_seconds)
 
     seconds
   end
 
   private
 
-  def same_tenth?(one, other) = hours(one) == hours(other)
+  def same_hundredth?(one, other) = hours(one) == hours(other)
 
   def boolean(value) = ActiveModel::Type::Boolean.new.cast(value) || false
 
