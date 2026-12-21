@@ -121,7 +121,7 @@ class MessageBoatsSystemTest < ApplicationSystemTestCase
     assert_selector "#{panel} .scene__name", text: "Valencia"
     assert_selector "#{panel} .scene", text: "Hey @member, I'm Valencia!"
     6.times do
-      break if page.has_selector?("#{panel} .choice", text: "What's a message boat?", wait: 1)
+      break if page.has_selector?("#{panel} .choice", text: "What do you sell?", wait: 1)
 
       find("#{panel} .scene__box").click
     end
@@ -131,13 +131,13 @@ class MessageBoatsSystemTest < ApplicationSystemTestCase
       screenshot "message-boats/valencia-choices-#{width}"
     end
     resize_viewport(1440, 900)
-    find("#{panel} .choice", text: "What's a message boat?").click
+    find("#{panel} .choice", text: "What do you sell?").click
     3.times do
-      break if page.has_selector?("#{panel} .scene", text: "carries a message", wait: 1)
+      break if page.has_selector?("#{panel} .scene", text: "stocking message boats", wait: 1)
 
       find("#{panel} .scene__box").click
     end
-    assert_selector "#{panel} .scene", text: "carries a message of up to 280 characters"
+    assert_selector "#{panel} .scene", text: "I'm stocking message boats"
     screenshot "message-boats/valencia-reply-1440"
 
     find("#arcade-tab-booth").click
@@ -151,7 +151,7 @@ class MessageBoatsSystemTest < ApplicationSystemTestCase
     visit "/map/arcade"
     resize_viewport(1440, 900)
     click_on "Talk to Valencia"
-    [ "Just here to play.", "What's a message boat?" ].each do |wanted|
+    [ "Just here to play.", "What do you sell?" ].each do |wanted|
       8.times do
         break if page.has_selector?("#{panel} .choice", text: wanted, wait: 1)
 
