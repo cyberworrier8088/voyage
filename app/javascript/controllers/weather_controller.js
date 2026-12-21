@@ -1,10 +1,11 @@
 import { Controller } from "@hotwired/stimulus"
-import { SETTINGS, SETTINGS_CHANGED, THEME_CHANGED, chosen, darkTheme, enabled } from "settings"
+import { SETTINGS, SETTINGS_CHANGED, THEME_CHANGED, chosen, darkTheme, enabled, sampleFrame } from "settings"
 import { weather, thunder } from "sound"
 import { consumer } from "cable"
 
 // The canvas is drawn at a fraction of the stage size and scaled up pixelated, to match the map art.
 const SCALE = 0.5
+const LOW_SCALE = 0.25
 
 // stars, moon and shootingStars are drawn only in the dark theme.
 const KINDS = {
@@ -29,6 +30,7 @@ export default class extends Controller {
     this.canvasContext = this.canvasTarget.getContext("2d")
     this.splashes = []
     this.night = darkTheme()
+    this.sampleFrames = !this.element.querySelector(":scope > .map-water")
 
     this.resize = new ResizeObserver(() => this.#fit())
     this.resize.observe(this.element)
@@ -96,6 +98,7 @@ export default class extends Controller {
 
   #settingsChanged() {
     weather(this.kind)
+    this.#fit()
     this.#schedule()
   }
 
@@ -111,8 +114,10 @@ export default class extends Controller {
   }
 
   #fit() {
-    const width = Math.max(1, Math.round(this.element.clientWidth * SCALE))
-    const height = Math.max(1, Math.round(this.element.clientHeight * SCALE))
+    this.low = chosen(SETTINGS.lowWater)
+    const scale = this.low ? LOW_SCALE : SCALE
+    const width = Math.max(1, Math.round(this.element.clientWidth * scale))
+    const height = Math.max(1, Math.round(this.element.clientHeight * scale))
     if (width === this.canvasTarget.width && height === this.canvasTarget.height && this.particles) return
 
     this.canvasTarget.width = width
@@ -184,6 +189,7 @@ export default class extends Controller {
     if (!this.#animating()) return
 
     this.frame = requestAnimationFrame((now) => {
+      if (this.sampleFrames) sampleFrame(now)
       if (now - this.last >= this.#frameInterval()) {
         const dt = Math.min(0.1, (now - this.last) / 1000)
         this.last = now
@@ -193,9 +199,10 @@ export default class extends Controller {
     })
   }
 
-  // Clouds and twinkling stars change a few pixels a second, so 15fps looks the same as 60.
+  // Rain and snow use 30fps, or 15fps in low map quality. Still skies need 15fps.
   #frameInterval() {
-    return this.recipe.drops || this.recipe.flakes || this.shootingStar ? 0 : 1000 / 15
+    const moving = this.recipe.drops || this.recipe.flakes || this.shootingStar
+    return (moving && !this.low ? 1000 / 30 : 1000 / 15) - 1
   }
 
   #draw(dt) {
