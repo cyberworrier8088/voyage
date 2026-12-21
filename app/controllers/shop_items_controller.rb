@@ -31,6 +31,20 @@ class ShopItemsController < ApplicationController
     @blockers = signed_in? && @max_quantity.zero? ? blockers : []
   end
 
+  def checkout_addresses
+    return head :unauthorized unless signed_in?
+
+    item = viewable_items.find(params[:id])
+    return head :unprocessable_content if item.tutorial_reward?
+
+    region = chosen_region
+    addresses = HackClubAuth::ShippingAddresses.for_region(current_user, region)
+    response.headers["Cache-Control"] = "no-store"
+    render partial: "shop_items/checkout_shipping", locals: {
+      item: item, region: region, home_region: current_user.home_region, shipping_addresses: addresses
+    }
+  end
+
   private
 
   # Fulfillers still need hidden items: a campaign reward order links here from the fulfilment view.

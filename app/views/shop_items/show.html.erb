@@ -1,7 +1,9 @@
 <% content_for :title, "#{@item.name} · Shop · #{Keep::NAME}" %>
 
 <%= tag.div class: "shop-item", data: { controller: "till checkout", till_unit_value: @unit_coins.to_i,
-                    till_gems_value: @unit_gems.to_i } do %>
+                    till_gems_value: @unit_gems.to_i,
+                    checkout_addresses_url_value: (checkout_addresses_shop_item_path(@item, region: @region) if
+                      signed_in? && !@item.tutorial_reward? && @row&.available? && @max_quantity.positive?) } do %>
   <div class="flex flex-wrap items-center justify-between gap-3">
     <%= render Ui::BackLinkComponent.new(href: shop_path(region: @region), label: "Shop") %>
     <% if admin? %>
@@ -216,6 +218,7 @@
 
   <% if @row&.available? && @max_quantity.positive? %>
     <%= render "shop_items/checkout_dialog", item: @item, region: @region, home_region: @home_region,
-          unit_coins: @unit_coins, unit_gems: @unit_gems, total_line: total_line %>
+          unit_coins: @unit_coins, unit_gems: @unit_gems, total_line: total_line,
+          shipping_addresses: [] %>
   <% end %>
 <% end %>

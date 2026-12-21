@@ -56,7 +56,7 @@ class ShopOrder < ApplicationRecord
 
   # Balance check + write, and stock check + decrement, are each one transaction so two tabs can't both spend the same coins or stock.
   def self.place(user:, item:, region:, quantity:, option_value_ids: [], user_note: nil,
-                 shipping_address: nil, expected_unit_coins: nil, expected_unit_gems: nil)
+                 shipping_address: nil, shipping_address_id: nil, expected_unit_coins: nil, expected_unit_gems: nil)
     region_row = item.region_row(region)
     order = new(user: user, shop_item: item, item_name: item.name, region: region,
                 quantity: quantity.to_i, status: :placed, user_note: user_note.to_s.gsub("\r\n", "\n").presence,
@@ -72,11 +72,31 @@ class ShopOrder < ApplicationRecord
     elsif order.region_mismatch?
       order.assign_attributes(status: :on_hold, hold_reason: CROSS_REGION, held_at: Time.current)
     end
-    # Outside the home region the buyer types the address at checkout; inside it the one on file is used.
-    order.shipping_address = if order.region_mismatch?
-      shipping_address.to_s.gsub("\r\n", "\n").strip.presence
+    if shipping_address_id.present?
+      if item.tutorial_reward?
+        order.errors.add(:base, "Tutorial stickers use the address on your Hack Club Auth account.")
+        return order
+      end
+
+      address = HackClubAuth::ShippingAddresses.for_region(user, region).find { |a| a["id"] == shipping_address_id }
+      unless address
+        order.errors.add(:base, "That shipping address is unavailable. Refresh checkout and try again.")
+        return order
+      end
+
+      order.shipping_name = HackClubAuth::ShippingAddresses.name(address, user)
+      order.shipping_address = HackClubAuth::ShippingAddresses.lines(address).join("\n")
+      if order.shipping_name.length > 200 || order.shipping_address.length > 500
+        order.errors.add(:base, "That shipping address is too long. Update it on Hack Club Auth and try again.")
+        return order
+      end
     else
-      user.address_lines.join("\n").presence
+      # Outside the home region the buyer types the address at checkout.
+      order.shipping_address = if order.region_mismatch?
+        shipping_address.to_s.gsub("\r\n", "\n").strip.presence
+      else
+        user.address_lines.join("\n").presence
+      end
     end
 
     if region_row.nil? || !region_row.available?
@@ -99,7 +119,7 @@ class ShopOrder < ApplicationRecord
                               "Add a shipping address in #{label}, or switch back to the #{home} shop.")
       return order
     end
-    if !order.region_mismatch? && !user.address_on_file?
+    if !order.region_mismatch? && !user.address_on_file? && shipping_address_id.blank?
       unless item.tutorial_reward?
         order.errors.add(:base, "You have no shipping address. Add one to place this order.")
         return order
