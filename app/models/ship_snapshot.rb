@@ -90,7 +90,14 @@ class ShipSnapshot < ApplicationRecord
 
   def tagged_lapse_seconds = tagged_lapses.sum(:duration_seconds)
 
-  def tagged_lapse_counts = tagged_lapses.group(:kind).count
+  # Each art timelapse's share of lapse_art_seconds, in recording order.
+  def art_lapse_seconds_by_id
+    art = tagged_lapses.art.order(:recorded_at, :id).pluck(:lapse_id, :duration_seconds)
+    total = art.sum(&:last)
+    return {} if total.zero?
+
+    art.to_h { |id, seconds| [ id, (lapse_art_seconds * Rational(seconds, total)).floor ] }
+  end
 
   # Nil for fetches from before the split by language was recorded.
   def art_seconds_by_language
