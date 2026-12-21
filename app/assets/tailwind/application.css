@@ -8081,6 +8081,11 @@
   html.tour-docked body {
     padding-bottom: var(--tour-docked-height);
   }
+  @media (width >= 40rem) and (width < 64rem) {
+    html.tour-docked .journal-open {
+      bottom: calc(var(--tour-docked-height) + 0.75rem);
+    }
+  }
 
   .tour__shade {
     position: fixed;

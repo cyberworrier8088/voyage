@@ -41,6 +41,38 @@ class TourMobileTest < ApplicationSystemTestCase
     assert_current_path projects_path
   end
 
+  test "on a mid-width screen the journal step leaves Open journal uncovered and tappable" do
+    page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride",
+                                    width: 720, height: 900, deviceScaleFactor: 1, mobile: true)
+    create_published_campaign
+    sign_in_as create_user(name: "Quirrel", tour_seen_at: nil)
+    visit overview_path
+
+    2.times do
+      find("#tour-title").click
+      click_on "Next"
+    end
+    find("#tour-title").click
+    assert_selector ".tour__card", text: Ui::TourComponent::HOME_STEPS[2][:body]
+    assert_no_button "Next"
+    settle_the_screen
+
+    uncovered = page.evaluate_script(<<~JS)
+      (() => {
+        const node = document.querySelector(".journal-open")
+        const box = node.getBoundingClientRect()
+        const ring = document.querySelector(".tour__ring").getBoundingClientRect()
+        const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2)
+        return node.contains(hit) && ring.top <= box.top && ring.bottom >= box.bottom
+      })()
+    JS
+    screenshot "tour-mid-width-journal"
+    assert uncovered, "Open journal sits under the tour card or outside the ring"
+
+    find(".journal-open").click
+    assert_selector ".tour__card", text: Ui::TourComponent::FIRST_QUEST_STEP[:body]
+  end
+
   test "on a phone the last tutorial form step leaves Create project uncovered" do
     page.driver.browser.execute_cdp("Emulation.setDeviceMetricsOverride",
                                     width: MobileViewport::WIDTH, height: MobileViewport::HEIGHT,
