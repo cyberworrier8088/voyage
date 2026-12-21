@@ -49,13 +49,13 @@ module Hackatime
       assert_equal 1200, snapshot.lapse_seconds
       assert_equal 600, snapshot.art_overlap_seconds
       assert_equal [ { "name" => "alpha", "seconds" => 7200, "ai_seconds" => 1800, "art_seconds" => 900,
-                       "lapse_seconds" => 1200, "art_overlap_seconds" => 600 },
+                       "art_languages" => { "Aseprite" => 900 }, "lapse_seconds" => 1200, "art_overlap_seconds" => 600 },
                      { "name" => "beta", "seconds" => 600, "ai_seconds" => 0, "art_seconds" => 0,
-                       "lapse_seconds" => 0, "art_overlap_seconds" => 0 } ],
+                       "art_languages" => {}, "lapse_seconds" => 0, "art_overlap_seconds" => 0 } ],
                    snapshot.links
     end
 
-    test "Figma time recorded during a timelapse isn't taken off the art time" do
+    test "Figma time recorded during a timelapse counts once" do
       user = connected_user(hackatime_user_id: "42", hackatime_start_on: Date.new(2026, 7, 1))
       project = create_shipped_project(user: user, hackatime_names: %w[alpha])
       snapshot = project.current_ship_snapshot
@@ -69,7 +69,8 @@ module Hackatime
       languages_stub(bounds, "Aseprite" => 3 * 3600, "Figma" => 3 * 3600)
 
       assert SnapshotFetch.call(snapshot).ok?
-      assert_equal 0, snapshot.reload.art_overlap_seconds
+      assert_equal 6 * 3600, snapshot.reload.art_seconds
+      assert_equal 3 * 3600, snapshot.art_overlap_seconds
     end
 
     test "an answer without a language breakdown fails the fetch instead of reading as no art" do

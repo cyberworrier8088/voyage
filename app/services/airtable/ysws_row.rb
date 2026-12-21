@@ -133,7 +133,7 @@ module Airtable
 
     def deflation
       [ "Tracked: #{review.tracked_hours}h this ship",
-        deflation_line, art_line, adjustment_line, *correction_lines, "Approved: #{review.approved_hours}h" ].join("\n")
+        deflation_line, art_line, *art_sources_line, adjustment_line, *correction_lines, "Approved: #{review.approved_hours}h" ].join("\n")
     end
 
     private
@@ -156,16 +156,43 @@ module Airtable
       return "Art cap (#{share}): no art time tracked this ship" if review.window_art_seconds.zero?
       return "Art cap (#{share}): #{review.art_hours}h of art time, all counted" if review.art_deduction_seconds.zero?
 
-      "Art cap (#{share}): #{review.art_hours}h of art time (Aseprite, Blender and art timelapses) " \
-      "reduced to #{review.kept_art_hours}h. Hours after the cap: #{review.computed_hours}h"
+      "Art cap (#{share}): #{review.art_hours}h of art time reduced to #{review.kept_art_hours}h " \
+      "so art is #{share} of the #{review.computed_hours}h total"
+    end
+
+    def art_sources_line
+      snapshot = review.ship_snapshot
+      return nil if snapshot.nil? || review.window_art_seconds.zero?
+
+      sources = [ *art_tool_sources(snapshot), *art_lapse_sources(snapshot), art_overlap_source(snapshot) ].compact
+      "Art sources: #{sources.join(', ')}" if sources.any?
+    end
+
+    def art_tool_sources(snapshot)
+      by_language = snapshot.art_seconds_by_language || { "Aseprite/Blender" => snapshot.art_seconds.to_i }
+      by_language.select { |_, seconds| seconds.positive? }.sort_by { |_, seconds| -seconds }
+                 .map { |language, seconds| "#{language} (Hackatime extension) #{hours(seconds)}h" }
+    end
+
+    def art_lapse_sources(snapshot)
+      snapshot.art_lapse_seconds_by_id.map do |id, seconds|
+        "Lapse #{Lapse::Client::Timelapse.url_for(id)} tagged art (#{hours(seconds)}h)"
+      end
+    end
+
+    def art_overlap_source(snapshot)
+      overlap = snapshot.art_seconds.to_i + snapshot.lapse_art_seconds - snapshot.window_art_seconds
+      "minus #{hours(overlap)}h recorded by both a Hackatime extension and a timelapse" if overlap.positive?
     end
 
     # Timelapses made inside this round's window. A Lapse outage must not stop the export, so a
     # failed lookup leaves the cell empty.
     def lapse_links
+      tags = LapseClassification.where(project: project).pluck(:lapse_id, :kind).to_h
       Lapse::ProjectTimelapses.call(project).timelapses
            .select { |t| t.created_at.to_date.between?(window_start, window_end) }
-           .sort_by(&:created_at).map(&:url).join(", ").presence
+           .sort_by(&:created_at)
+           .map { |t| "#{t.url} (#{tags[t.id] ? "tagged #{tags[t.id]}" : 'untagged'})" }.join(", ").presence
     end
 
     # A reship names every ship before it, with the round's admin page and the unified record the

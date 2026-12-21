@@ -204,13 +204,16 @@ module Airtable
                      { id: "tl-one", createdAt: (shipped - 2.days).to_f * 1000, visibility: "PUBLIC" }
                    ] } }.to_json)
       review = approve!
+      LapseClassification.create!(project: @project, lapse_id: "tl-one", kind: :hardware, duration_seconds: 600,
+                                  recorded_at: shipped - 2.days)
       stub_airtable(ysws_url, { "records" => [ { "id" => "rec1" } ] })
 
       with_ysws { YswsExport.call(review) }
 
       assert_requested :post, ysws_url do |request|
         JSON.parse(request.body).dig("records", 0, "fields", "Justification - Lapse Links, comma-separated") ==
-          "https://lapse.hackclub.com/timelapse/tl-one, https://lapse.hackclub.com/timelapse/tl-two"
+          "https://lapse.hackclub.com/timelapse/tl-one (tagged hardware), " \
+          "https://lapse.hackclub.com/timelapse/tl-two (untagged)"
       end
     end
 

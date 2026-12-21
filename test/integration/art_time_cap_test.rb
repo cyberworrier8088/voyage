@@ -66,8 +66,43 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
     # 4h of other work allows 4 * 3/7 = 1.71h of art.
     assert_equal 4 * 3600 + HourReview.art_allowance(4 * 3600), review.approved_seconds
     assert_in_delta 0.3, review.kept_art_seconds.to_f / review.approved_seconds, 0.001
-    assert_match(/Art cap \(30%\): 6.0h of art time .* reduced to 1.7h. Hours after the cap: 5.7h/,
-                 Airtable::YswsRow.new(review).fields[Airtable::YswsRow::DEFLATION_FIELD])
+    deflation = Airtable::YswsRow.new(review).fields[Airtable::YswsRow::DEFLATION_FIELD]
+    assert_includes deflation, "Art cap (30%): 6.0h of art time reduced to 1.7h so art is 30% of the 5.7h total"
+    assert_includes deflation, "Art sources: Lapse https://lapse.hackclub.com/timelapse/tl-art tagged art (6.0h)"
+  end
+
+  test "the Airtable deflation cell lists art time by tool and timelapse tag" do
+    record_ship_hours(@project, seconds: 10 * 3600, art_seconds: 3600, lapse_seconds: 4 * 3600,
+                                art_languages: { "Aseprite" => 1200, "Figma" => 2400 })
+    @project.current_ship_snapshot.update!(window_start_at: 3.days.ago)
+    LapseClassification.create!(project: @project, lapse_id: "tl-art", kind: :art, duration_seconds: 3 * 3600,
+                                recorded_at: 1.day.ago)
+    LapseClassification.create!(project: @project, lapse_id: "tl-hw", kind: :hardware, duration_seconds: 3600,
+                                recorded_at: 1.day.ago)
+    stub_lapse_project_timelapses([ lapse_row("tl-art", "Painting", duration: 3 * 3600, at: 1.day.ago),
+                                    lapse_row("tl-hw", "Wiring", duration: 3600, at: 1.day.ago) ])
+    sign_in_as @reviewer
+
+    approve
+    assert_redirected_to review_project_path(@project)
+    deflation = Airtable::YswsRow.new(@project.hour_reviews.newest_first.first).deflation
+    FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
+    File.write(Rails.root.join("tmp/screenshots/airtable_art_deflation.txt"), deflation)
+    assert_includes deflation, "Art cap (30%): 4.0h of art time reduced to 2.6h so art is 30% of the 8.6h total"
+    assert_includes deflation, "Art sources: Figma (Hackatime extension) 0.7h, Aseprite (Hackatime extension) 0.3h, " \
+                               "Lapse https://lapse.hackclub.com/timelapse/tl-art tagged art (3.0h)\n"
+  end
+
+  test "art under the cap still lists its sources in the Airtable deflation cell" do
+    record_ship_hours(@project, seconds: 10 * 3600, art_seconds: 3000, art_languages: { "Figma" => 3000 })
+    @project.current_ship_snapshot.update!(window_start_at: 3.days.ago)
+    stub_lapse_project_timelapses([])
+    sign_in_as @reviewer
+
+    approve
+    deflation = Airtable::YswsRow.new(@project.hour_reviews.newest_first.first).deflation
+    assert_includes deflation, "Art cap (30%): 0.8h of art time, all counted"
+    assert_includes deflation, "Art sources: Figma (Hackatime extension) 0.8h\n"
   end
 
   test "a Turbo request tags a timelapse without a redirect and updates the hours" do
@@ -341,12 +376,13 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
     assert_select "body", text: /Couldn't reach Lapse/
   end
 
-  test "Aseprite and Blender time from Hackatime counts as art" do
+  test "Aseprite, Blender and Figma time from Hackatime counts as art" do
     @maker.update!(hackatime_access_token: "tok", hackatime_token_expires_at: 1.hour.from_now)
     stub_request(:get, %r{/api/v1/users/4821/stats}).with(query: hash_including("features" => "languages"))
       .to_return(status: 200, headers: { "Content-Type" => "application/json" },
-                 body: { data: { languages: [ { name: "Aseprite", total_seconds: 3 * 3600 },
+                 body: { data: { languages: [ { name: "Aseprite", total_seconds: 2 * 3600 },
                                               { name: "Blender", total_seconds: 3600 },
+                                              { name: "Figma", total_seconds: 3600 },
                                               { name: "Ruby", total_seconds: 4 * 3600 } ] } }.to_json)
     stub_request(:get, %r{/api/v1/users/4821/stats}).with(query: hash_including("total_seconds" => "true"))
       .to_return(status: 200, headers: { "Content-Type" => "application/json" }, body: { total_seconds: 8 * 3600 }.to_json)

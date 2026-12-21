@@ -67,7 +67,7 @@ class ShipSnapshot < ApplicationRecord
   # 1 for the project's first ship; rejected ships count.
   def number = project.ship_snapshots.where("(created_at, id) <= (?, ?)", created_at, id).count
 
-  # A timelapse can record the same Aseprite or Blender session, so the time both recorded counts once. Hackatime
+  # A timelapse can record the same Aseprite, Blender or Figma session, so the time both recorded counts once. Hackatime
   # reports the overlap with all timelapses, and a timelapse of an art tool is art, so it all comes off the art ones.
   def window_art_seconds
     extension = art_seconds.to_i
@@ -89,6 +89,24 @@ class ShipSnapshot < ApplicationRecord
   def window_lapse_seconds = lapse_seconds.to_i.clamp(0, tracked_seconds)
 
   def tagged_lapse_seconds = tagged_lapses.sum(:duration_seconds)
+
+  # Each art timelapse's share of lapse_art_seconds, in recording order.
+  def art_lapse_seconds_by_id
+    art = tagged_lapses.art.order(:recorded_at, :id).pluck(:lapse_id, :duration_seconds)
+    total = art.sum(&:last)
+    return {} if total.zero?
+
+    art.to_h { |id, seconds| [ id, (lapse_art_seconds * Rational(seconds, total)).floor ] }
+  end
+
+  # Nil for fetches from before the split by language was recorded.
+  def art_seconds_by_language
+    return nil if links.none? { |row| row.key?("art_languages") }
+
+    links.each_with_object(Hash.new(0)) do |row, totals|
+      row["art_languages"].to_h.each { |language, seconds| totals[language] += seconds.to_i }
+    end
+  end
 
   # Hackatime counted timelapse time that no tagged timelapse accounts for: unlisted ones Lapse didn't return,
   # deleted ones, or ones still to tag.

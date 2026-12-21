@@ -25,7 +25,7 @@ class HackatimeLink < ApplicationRecord
   # Hackatime names this category with a space in it, and answers 0 for a name it does not know, so `ai_coding` reads as an honest zero rather than a miss.
   AI_CATEGORIES = [ "ai coding" ].freeze
   # Lowercased language names that the art-tool plugins send.
-  ART_LANGUAGES = %w[aseprite blender].freeze
+  ART_LANGUAGES = %w[aseprite blender figma].freeze
   # The categories those plugins send, used to find time a timelapse also recorded.
   ART_CATEGORIES = %w[designing modelling].freeze
   LAPSE_CATEGORIES = [ "timelapsing" ].freeze

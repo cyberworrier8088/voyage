@@ -36,16 +36,17 @@ module Hackatime
     private
 
     # Each filtered total counts overlapping heartbeats once, so design and timelapse time minus their combined total
-    # is the time both recorded. Hackatime can't filter by language, and other design tools such as Figma also send
+    # is the time both recorded. Hackatime can't filter by language, and design tools that aren't art tools also send
     # `designing`, so their time is assumed to be in the overlap and taken off it.
     def row_for(name)
-      art = art_seconds_for(name)
+      art_languages = art_languages_for(name)
+      art = art_languages.values.sum
       lapse = seconds_for(name, categories: HackatimeLink::LAPSE_CATEGORIES)
       design = seconds_for(name, categories: HackatimeLink::ART_CATEGORIES)
       both = seconds_for(name, categories: HackatimeLink::ART_CATEGORIES + HackatimeLink::LAPSE_CATEGORIES)
       other_design = [ design - art, 0 ].max
       { "name" => name, "seconds" => seconds_for(name), "ai_seconds" => seconds_for(name, ai: true),
-        "art_seconds" => art, "lapse_seconds" => lapse,
+        "art_seconds" => art, "art_languages" => art_languages, "lapse_seconds" => lapse,
         "art_overlap_seconds" => (design + lapse - both - other_design).clamp(0, [ art, lapse ].min) }
     end
 
@@ -59,11 +60,11 @@ module Hackatime
       total
     end
 
-    # Hackatime doesn't share editor names, but the Aseprite and Blender plugins report their own language.
-    def art_seconds_for(name)
+    # Hackatime doesn't share editor names, but the Aseprite, Blender and Figma plugins report their own language.
+    def art_languages_for(name)
       client.language_seconds(@user.hackatime_user_id, projects: [ name ],
                               start_date: @snapshot.window_start_at, end_date: @snapshot.window_end_at)
-            .sum { |language, seconds| HackatimeLink::ART_LANGUAGES.include?(language.downcase) ? seconds : 0 }
+            .select { |language, seconds| HackatimeLink::ART_LANGUAGES.include?(language.downcase) && seconds.positive? }
     end
 
     def client = @client ||= Client.new(@user.hackatime_access_token)
