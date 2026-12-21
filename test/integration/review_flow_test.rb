@@ -166,7 +166,7 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
     }
 
     assert_response :unprocessable_content
-    assert_match "Only an admin can decide it", response.body
+    assert_match "Only an admin, or a reviewer an admin tags, can decide it", response.body
     assert project.reload.submitted?
   end
 
@@ -180,6 +180,22 @@ class ReviewFlowTest < ActionDispatch::IntegrationTest
                          technical_features: "A parser." }
     }
 
+    assert project.reload.approved?
+  end
+
+  test "a reviewer an admin tags on a flagged submission can decide it" do
+    project = create_shipped_project
+    reviewer = create_reviewer
+    project.flag!(actor: create_reviewer, body: "Needs a second look.")
+    project.retag!(actor: create_user(admin: true), reviewers: [ reviewer ])
+
+    sign_in_as reviewer
+    post review_project_decision_path(project), params: {
+      review_decision: { verdict: "approve", message: "Checked.", justification: "Commits check out.", alternate_tracking: "Read the commits by hand.",
+                         technical_features: "A parser." }
+    }
+
+    File.write(Rails.root.join("tmp/screenshots/flagged_tagged_reviewer_decision.html"), response.body)
     assert project.reload.approved?
   end
 
