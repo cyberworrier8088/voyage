@@ -303,9 +303,9 @@ class ReviewDecision
 
   def flagged_is_an_admins_to_decide
     return unless project&.flagged?
-    return if reviewer&.admin?
+    return if reviewer&.admin? || project.tagged_since_flag?(reviewer)
 
-    errors.add(:base, "This submission has been flagged. Only an admin can decide it.")
+    errors.add(:base, "This submission has been flagged. Only an admin, or a reviewer an admin tags, can decide it.")
   end
 
   def reviewer_must_be_a_reviewer
