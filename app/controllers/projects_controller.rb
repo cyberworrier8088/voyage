@@ -30,6 +30,8 @@ class ProjectsController < ApplicationController
   end
 
   def show
+    return head(:not_acceptable) unless request.format.html?
+
     @project = Project.find_by(id: params[:id])
     @preview = own_page? && params[:view] == "public"
     @card_digest = ProjectShareCard.digest_for(@project) if @project

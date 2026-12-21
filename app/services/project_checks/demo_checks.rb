@@ -184,7 +184,7 @@ module ProjectChecks
         elsif segments.first.in?(%w[shorts embed live v])
           segments.second
         elsif segments.first == "watch"
-          CGI.parse(uri.query.to_s)["v"].first
+          query_param(uri, "v")
         end
       id if id.to_s.match?(YOUTUBE_ID)
     end
@@ -206,10 +206,14 @@ module ProjectChecks
       id_index = segments.index { |segment| segment.match?(/\A\d+\z/) }
       return if id_index.nil?
 
-      hash = segments[id_index + 1] || CGI.parse(uri.query.to_s)["h"].first
+      hash = segments[id_index + 1] || query_param(uri, "h")
       return pass(:demo_video_public) unless hash.to_s.match?(/\A\h+\z/)
 
       failure(:demo_video_public, UNLISTED_VIDEO, evidence: [ segments[id_index] ])
+    end
+
+    def query_param(uri, name)
+      URI.decode_www_form(uri.query.to_s).assoc(name)&.last
     end
 
     def local_host?(host)

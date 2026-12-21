@@ -33,6 +33,18 @@ class ProjectShareCardTest < ActionDispatch::IntegrationTest
     assert_not_equal first, @project.reload.share_card.blob.id
   end
 
+  test "a stored card whose file is gone from storage is drawn again" do
+    get project_card_path(@project)
+    blob = @project.reload.share_card.blob
+    blob.service.delete(blob.key)
+
+    get project_card_path(@project), headers: { "If-None-Match" => "" }
+
+    assert_response :success
+    assert_equal "image/png", response.media_type
+    assert_not_equal blob.id, @project.reload.share_card.blob.id
+  end
+
   test "a card only its owner may see is not kept by a shared cache" do
     get project_card_path(@project)
     assert_includes response.headers["Cache-Control"], "public"
