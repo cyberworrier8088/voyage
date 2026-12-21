@@ -169,7 +169,7 @@ module Airtable
     end
 
     def art_tool_sources(snapshot)
-      by_language = snapshot.art_seconds_by_language || { "Aseprite/Blender/Figma" => snapshot.art_seconds.to_i }
+      by_language = snapshot.art_seconds_by_language || { "Aseprite/Blender" => snapshot.art_seconds.to_i }
       by_language.select { |_, seconds| seconds.positive? }.sort_by { |_, seconds| -seconds }
                  .map { |language, seconds| "#{language} (Hackatime extension) #{hours(seconds)}h" }
     end
