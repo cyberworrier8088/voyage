@@ -55,9 +55,9 @@ export default class extends Controller {
     this.previewMessageTarget.textContent = this.messageTarget.value
     if (approve) {
       const hours = Number(this.hoursInputTarget.value)
-      this.previewHoursTarget.textContent = `${hours.toFixed(1)}h`
+      this.previewHoursTarget.textContent = `${hours.toFixed(2)}h`
       this.previewWasTarget.textContent =
-        hours === this.defaultHoursValue ? "" : `(was ${this.defaultHoursValue.toFixed(1)}h)`
+        hours === this.defaultHoursValue ? "" : `(was ${this.defaultHoursValue.toFixed(2)}h)`
       if (this.hasPreviewCoinsTarget) this.previewCoinsTarget.textContent = this.coinsLabel(hours)
       this.previewJustificationTarget.textContent = form.elements["review_decision[justification]"].value
     }
@@ -65,9 +65,9 @@ export default class extends Controller {
     this.previewTarget.showModal()
   }
 
-  // Mirrors ReviewDecision#typed_seconds: a typed tenth that matches computed, tracked or maximum hours pays their exact seconds.
+  // Mirrors ReviewDecision#typed_seconds: a typed hundredth that matches computed, tracked or maximum hours pays their exact seconds.
   hourCoins(hours) {
-    const exact = this.exactSecondsValue.find((seconds) => (seconds / 3600).toFixed(1) === hours.toFixed(1))
+    const exact = this.exactSecondsValue.find((seconds) => (seconds / 3600).toFixed(2) === hours.toFixed(2))
     return Math.floor((exact === undefined ? hours : exact / 3600) * this.coinsPerHourValue)
   }
 
@@ -90,8 +90,8 @@ export default class extends Controller {
     this.totalTarget.hidden = this.kind !== "approve" || typed === "" || !Number.isFinite(hours)
     if (this.totalTarget.hidden) return
 
-    this.totalLabelTarget.textContent = `${hours.toFixed(1)}h · ${this.coinsLabel(hours)}`
-    this.hoursLabelTarget.textContent = `${hours.toFixed(1)}h × ${this.coinsPerHourValue}`
+    this.totalLabelTarget.textContent = `${hours.toFixed(2)}h · ${this.coinsLabel(hours)}`
+    this.hoursLabelTarget.textContent = `${hours.toFixed(2)}h × ${this.coinsPerHourValue}`
     this.hourCoinsTarget.textContent = this.hourCoins(hours)
   }
 

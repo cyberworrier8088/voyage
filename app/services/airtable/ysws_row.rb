@@ -281,7 +281,7 @@ module Airtable
       return nil if snapshot.nil?
 
       devlogs = snapshot.devlogs
-      "Devlogs: #{devlogs.count} covering #{(devlogs.sum(:covered_seconds) / 3600.0).round(1)}h at " \
+      "Devlogs: #{devlogs.count} covering #{hours(devlogs.sum(:covered_seconds))}h at " \
         "#{url(routes.project_path(project, ship: snapshot.number))}"
     end
 
@@ -318,10 +318,8 @@ module Airtable
                "#{review.ai_hours}h of AI coding counted in full"
       end
 
-      kept = (review.window_ai_seconds - review.ai_deduction_seconds) / 3600.0
-
       "AI deflation: #{review.ai_hours}h tracked as AI coding reduced to " \
-      "#{kept.round(1)}h, leaving #{hours(review.tracked_seconds - review.ai_deduction_seconds)}h of the " \
+      "#{hours(review.window_ai_seconds - review.ai_deduction_seconds)}h, leaving #{hours(review.tracked_seconds - review.ai_deduction_seconds)}h of the " \
       "#{review.tracked_hours}h tracked"
     end
 
@@ -332,7 +330,7 @@ module Airtable
       end
 
       "Reviewer adjustment: #{hours(reviewer_seconds)}h of #{review.computed_hours}h reviewed " \
-      "approved (#{format("%+.1f", (reviewer_seconds - review.computed_seconds) / 3600.0)}h)" \
+      "approved (#{"+" if reviewer_seconds > review.computed_seconds}#{hours(reviewer_seconds - review.computed_seconds)}h)" \
       "#{": #{review.justification.strip}" if review.justification.present?}"
     end
 

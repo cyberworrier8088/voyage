@@ -108,7 +108,7 @@
         <%= form_with url: correct_hours_review_unified_review_path(@review), namespace: "correct",
                       class: "space-y-3" do |f| %>
           <%= render Ui::FieldComponent.new(form: f, name: :approved_hours, as: :number_field,
-                step: 0.1, min: 0, max: @review.tracked_hours, label: "Approved hours",
+                step: 0.01, min: 0, max: @review.tracked_hours, label: "Approved hours",
                 value: @review.approved_hours) %>
           <%= render Ui::FieldComponent.new(form: f, name: :reason, as: :text_area, rows: 2,
                 label: "Reason", note: "staff only",

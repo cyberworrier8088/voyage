@@ -21,6 +21,6 @@ export default class extends Controller {
     const ai = shown.reduce((sum, row) => sum + Number(row.dataset.aiSeconds || 0), 0)
     const share = seconds === 0 ? 0 : Math.round((ai / seconds) * 100)
 
-    this.aiSummaryTarget.textContent = `${(ai / 3600).toFixed(1)}h · ${share}%`
+    this.aiSummaryTarget.textContent = `${(ai / 3600).toFixed(2)}h · ${share}%`
   }
 }

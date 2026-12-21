@@ -30,8 +30,8 @@ class ReviewLapseTagsSystemTest < ApplicationSystemTestCase
 
     visit review_project_path(@project)
     assert_selector "dt", text: "Art time"
-    assert_text "6.0h (1.7h counted, 30% cap)"
-    assert_text "5.7h"
+    assert_text "6.0h (1.71h counted, 30% cap)"
+    assert_text "5.71h"
     screenshot "review_art_time"
   end
 end

@@ -185,7 +185,7 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
   test "the pre-filled hours are approved even when they round past the window" do
     record_ship_hours(@project, seconds: 111_900)
 
-    approve(approved_hours: "31.1")
+    approve(approved_hours: "31.08")
 
     assert_redirected_to review_project_path(@project)
     assert_equal 111_900, last_review.approved_seconds
@@ -194,7 +194,7 @@ class ReviewHoursTest < ActionDispatch::IntegrationTest
   test "the pre-filled hours need no justification when they round down" do
     record_ship_hours(@project, seconds: 6_979)
 
-    approve(approved_hours: "1.9")
+    approve(approved_hours: "1.94")
 
     assert_redirected_to review_project_path(@project)
     assert_equal 6_979, last_review.approved_seconds
