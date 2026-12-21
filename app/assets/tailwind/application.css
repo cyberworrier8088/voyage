@@ -3474,6 +3474,20 @@
     overflow: visible;
   }
 
+  .overview--explored .overview__stage-svg {
+    touch-action: pan-y pinch-zoom;
+  }
+
+  .overview--explored[data-touch-cursor]:not([data-cursors-off]) .overview__stage-svg {
+    touch-action: pinch-zoom;
+  }
+
+  .touch-cursor-toggle { display: none; }
+  [data-cursors-off] .touch-cursor-toggle { display: none; }
+  @media (pointer: coarse) {
+    .overview:not([data-cursors-off]) .touch-cursor-toggle { display: inline-flex; }
+  }
+
   @media (width >= 64rem) {
     .overview {
       height: 100dvh;

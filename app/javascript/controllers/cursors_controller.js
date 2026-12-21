@@ -23,7 +23,15 @@ export default class extends Controller {
   connect() {
     this.others = new Map()
     this.chatTimers = new Map()
-    this.onMove = (event) => this.track(event)
+    this.onMove = (event) => this.move(event)
+    this.onDown = (event) => this.touchStart(event)
+    this.onUp = (event) => this.touchEnd(event)
+    this.onMapClick = (event) => {
+      if (!this.touchDragged || event.detail === 0 || !this.mapTarget.contains(event.target)) return
+      this.touchDragged = false
+      event.preventDefault()
+      event.stopPropagation()
+    }
     this.onLeave = () => {
       // Typing with the pointer outside the window is still being here.
       if (this.composer) return
@@ -136,6 +144,10 @@ export default class extends Controller {
     this.inside = true
     this.listen()
     this.element.addEventListener("pointermove", this.onMove)
+    this.stageTarget.addEventListener("pointerdown", this.onDown)
+    this.stageTarget.addEventListener("pointerup", this.onUp)
+    this.stageTarget.addEventListener("pointercancel", this.onUp)
+    this.stageTarget.addEventListener("click", this.onMapClick, true)
     this.element.addEventListener("pointerleave", this.onLeave)
     this.element.addEventListener("pointerenter", this.onEnter)
     window.addEventListener("resize", this.onResize)
@@ -155,6 +167,15 @@ export default class extends Controller {
     if (!this.inside) return
     this.inside = false
     this.element.removeEventListener("pointermove", this.onMove)
+    this.stageTarget.removeEventListener("pointerdown", this.onDown)
+    this.stageTarget.removeEventListener("pointerup", this.onUp)
+    this.stageTarget.removeEventListener("pointercancel", this.onUp)
+    this.stageTarget.removeEventListener("click", this.onMapClick, true)
+    if (this.touchFrame) cancelAnimationFrame(this.touchFrame)
+    this.touchFrame = null
+    this.touch = null
+    this.touchMove = null
+    this.touchDragged = false
     this.element.removeEventListener("pointerleave", this.onLeave)
     this.element.removeEventListener("pointerenter", this.onEnter)
     window.removeEventListener("resize", this.onResize)
@@ -221,6 +242,46 @@ export default class extends Controller {
     return node
   }
 
+  touchStart(event) {
+    if (!event.isPrimary) return
+    this.touchDragged = false
+    if (!this.touchEnabled || event.pointerType !== "touch" || !this.mapTarget.contains(event.target)) return
+    this.touch = { id: event.pointerId, x: event.clientX, y: event.clientY }
+    this.track(event)
+  }
+
+  toggleTouch(event) {
+    this.touchEnabled = !this.touchEnabled
+    this.element.toggleAttribute("data-touch-cursor", this.touchEnabled)
+    event.currentTarget.setAttribute("aria-pressed", String(this.touchEnabled))
+    if (!this.touchEnabled && this.touch) this.touchEnd({ pointerId: this.touch.id, type: "pointercancel" })
+  }
+
+  move(event) {
+    if (event.pointerType !== "touch") return this.track(event)
+    if (event.pointerId !== this.touch?.id) return
+    if (Math.hypot(event.clientX - this.touch.x, event.clientY - this.touch.y) > 8) this.touchDragged = true
+    this.touchMove = event
+    if (this.touchFrame) return
+    this.touchFrame = requestAnimationFrame(() => {
+      this.touchFrame = null
+      if (this.touchMove) this.track(this.touchMove)
+      this.touchMove = null
+    })
+  }
+
+  touchEnd(event) {
+    if (event.pointerId !== this.touch?.id) return
+    if (this.touchFrame) cancelAnimationFrame(this.touchFrame)
+    this.touchFrame = null
+    if (this.touchMove) this.track(this.touchMove)
+    this.touchMove = null
+    if (this.trailing) this.flush()
+    this.touch = null
+    if (this.self) this.self.hidden = true
+    if (event.type === "pointercancel") this.touchDragged = false
+  }
+
   // Off the map but still on the page (the reaction strip, the leave key) the cursor stays where
   // it was, so a reaction fired from the strip still plays beside it.
   track(event) {
@@ -245,8 +306,9 @@ export default class extends Controller {
 
   follow(event) {
     if (!this.self) return
-    if (event.pointerType === "touch") return
-    if (this.composer) {
+    if (event.pointerType === "touch") {
+      if (!this.touch) return
+    } else if (this.composer) {
       if (!this.stageTarget.contains(event.target)) return
     } else if (!this.stageTarget.contains(event.target) ||
                event.target.closest(".map-trail__popover, .map-trail__node, .fishing-spot, .tbh-spot")) {
@@ -254,6 +316,7 @@ export default class extends Controller {
       return
     }
     const box = this.stageBox()
+    this.self.classList.toggle("map-cursor--touch", event.pointerType === "touch")
     this.self.hidden = false
     this.self.style.transform = `translate(${(event.clientX - box.left).toFixed(1)}px, ${(event.clientY - box.top).toFixed(1)}px)`
   }
