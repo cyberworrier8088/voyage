@@ -5,6 +5,9 @@ module Airtable
   class YswsRow
     include Hours
 
+    # Every figure in the text cells keeps two decimals ("3.40h", not "3.4h"); HOURS_FIELD stays a number.
+    def hours(seconds) = format("%.2f", super)
+
     HOURS_FIELD = "Optional - Override Hours Spent"
     # Left blank on purpose: when it is empty the base's own formula assembles the unified
     # justification from the per-topic fields below.
@@ -132,8 +135,9 @@ module Airtable
     def hackatime_linked? = linked_names.any?
 
     def deflation
-      [ "Tracked: #{review.tracked_hours}h this ship",
-        deflation_line, art_line, *art_sources_line, adjustment_line, *correction_lines, "Approved: #{review.approved_hours}h" ].join("\n")
+      [ "Tracked: #{hours(review.tracked_seconds)}h this ship",
+        deflation_line, art_line, *art_sources_line, adjustment_line, *correction_lines,
+        "Approved: #{hours(review.approved_seconds)}h" ].join("\n")
     end
 
     private
@@ -154,10 +158,10 @@ module Airtable
     def art_line
       share = "#{(HourReview::ART_SHARE * 100).to_i}%"
       return "Art cap (#{share}): no art time tracked this ship" if review.window_art_seconds.zero?
-      return "Art cap (#{share}): #{review.art_hours}h of art time, all counted" if review.art_deduction_seconds.zero?
+      return "Art cap (#{share}): #{hours(review.window_art_seconds)}h of art time, all counted" if review.art_deduction_seconds.zero?
 
-      "Art cap (#{share}): #{review.art_hours}h of art time reduced to #{review.kept_art_hours}h " \
-      "so art is #{share} of the #{review.computed_hours}h total"
+      "Art cap (#{share}): #{hours(review.window_art_seconds)}h of art time reduced to #{hours(review.kept_art_seconds)}h " \
+      "so art is #{share} of the #{hours(review.computed_seconds)}h total"
     end
 
     def art_sources_line
@@ -315,21 +319,21 @@ module Airtable
 
       unless review.ai_reduced
         return "AI deflation: none, the reviewer switched the reduction off and " \
-               "#{review.ai_hours}h of AI coding counted in full"
+               "#{hours(review.window_ai_seconds)}h of AI coding counted in full"
       end
 
-      "AI deflation: #{review.ai_hours}h tracked as AI coding reduced to " \
-      "#{hours(review.window_ai_seconds - review.ai_deduction_seconds)}h, leaving #{hours(review.tracked_seconds - review.ai_deduction_seconds)}h of the " \
-      "#{review.tracked_hours}h tracked"
+      "AI deflation: #{hours(review.window_ai_seconds)}h tracked as AI coding reduced to " \
+      "#{hours(review.window_ai_seconds - review.ai_deduction_seconds)}h, leaving " \
+      "#{hours(review.tracked_seconds - review.ai_deduction_seconds)}h of the #{hours(review.tracked_seconds)}h tracked"
     end
 
     def adjustment_line
       unless reviewer_adjusted?
         return "Reviewer adjustment: none, approved for the full " \
-               "#{review.computed_hours}h reviewed"
+               "#{hours(review.computed_seconds)}h reviewed"
       end
 
-      "Reviewer adjustment: #{hours(reviewer_seconds)}h of #{review.computed_hours}h reviewed " \
+      "Reviewer adjustment: #{hours(reviewer_seconds)}h of #{hours(review.computed_seconds)}h reviewed " \
       "approved (#{"+" if reviewer_seconds > review.computed_seconds}#{hours(reviewer_seconds - review.computed_seconds)}h)" \
       "#{": #{review.justification.strip}" if review.justification.present?}"
     end
@@ -381,7 +385,7 @@ module Airtable
                        .where.not(airtable_record_id: nil).newest_first.first
       return nil if earlier.nil?
 
-      "Previous round: #{earlier.airtable_record_id} (#{earlier.approved_hours}h approved)"
+      "Previous round: #{earlier.airtable_record_id} (#{hours(earlier.approved_seconds)}h approved)"
     end
 
     def last_name_line

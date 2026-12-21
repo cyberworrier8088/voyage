@@ -343,10 +343,10 @@ class TelescreenDeflateTest < ActionDispatch::IntegrationTest
     FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
     File.write(Rails.root.join("tmp/screenshots/telescreen_deduction_row.txt"), cell)
 
-    assert_includes cell, "Reviewer adjustment: none, approved for the full 10.0h reviewed"
-    assert_includes cell, "Fraud review:Telescreen proposed removing 4.0h, " \
-                          "approved hours changed from 10.0h to 6.0h"
-    assert cell.end_with?("Approved: 6.0h")
+    assert_includes cell, "Reviewer adjustment: none, approved for the full 10.00h reviewed"
+    assert_includes cell, "Fraud review:Telescreen proposed removing 4.00h, " \
+                          "approved hours changed from 10.00h to 6.00h"
+    assert cell.end_with?("Approved: 6.00h")
   end
 
   test "the row keeps the reviewer's own adjustment and reason apart from the deduction" do
@@ -360,8 +360,8 @@ class TelescreenDeflateTest < ActionDispatch::IntegrationTest
 
     cell = deflation_cell
 
-    assert_includes cell, "Reviewer adjustment: 9.0h of 10.0h reviewed approved (-1.0h): One hour was idle."
-    assert_includes cell, "approved hours changed from 9.0h to 5.0h"
+    assert_includes cell, "Reviewer adjustment: 9.00h of 10.00h reviewed approved (-1.00h): One hour was idle."
+    assert_includes cell, "approved hours changed from 9.00h to 5.00h"
   end
 
   test "the row says when a proposed deduction was approved at the full hours" do
@@ -370,9 +370,9 @@ class TelescreenDeflateTest < ActionDispatch::IntegrationTest
     sign_in_as(@admin)
     approve_deduction("10.0")
 
-    assert_includes deflation_cell, "Fraud review:Telescreen proposed removing 4.0h, " \
+    assert_includes deflation_cell, "Fraud review:Telescreen proposed removing 4.00h, " \
                                     "approved hours not changed"
-    assert_includes deflation_cell, "Approved: 10.0h"
+    assert_includes deflation_cell, "Approved: 10.00h"
   end
 
   test "the row lists each deduction when the outcome was decided again" do
@@ -386,10 +386,10 @@ class TelescreenDeflateTest < ActionDispatch::IntegrationTest
 
     cell = deflation_cell
 
-    assert_includes cell, "Fraud review:approved hours changed from 10.0h to 6.0h\n" \
-                          "Fraud review:Telescreen proposed removing 2.0h, " \
-                          "approved hours changed from 6.0h to 8.0h"
-    assert_includes cell, "Reviewer adjustment: none, approved for the full 10.0h reviewed"
+    assert_includes cell, "Fraud review:approved hours changed from 10.00h to 6.00h\n" \
+                          "Fraud review:Telescreen proposed removing 2.00h, " \
+                          "approved hours changed from 6.00h to 8.00h"
+    assert_includes cell, "Reviewer adjustment: none, approved for the full 10.00h reviewed"
   end
 
   test "a deduction approved after the row was exported rewrites the hours and the deflation cell" do
@@ -409,9 +409,9 @@ class TelescreenDeflateTest < ActionDispatch::IntegrationTest
       fields = JSON.parse(request.body)["fields"]
       fields["Optional - Override Hours Spent"] == 6.0 &&
         fields[Airtable::YswsRow::DEFLATION_FIELD].include?(
-          "Fraud review:Telescreen proposed removing 4.0h, approved hours changed from 10.0h to 6.0h"
+          "Fraud review:Telescreen proposed removing 4.00h, approved hours changed from 10.00h to 6.00h"
         ) &&
-        fields[Airtable::YswsRow::DEFLATION_FIELD].end_with?("Approved: 6.0h")
+        fields[Airtable::YswsRow::DEFLATION_FIELD].end_with?("Approved: 6.00h")
     end
   end
 
@@ -434,7 +434,7 @@ class TelescreenDeflateTest < ActionDispatch::IntegrationTest
       fields = JSON.parse(request.body)["fields"]
       fields.keys == [ Airtable::YswsRow::DEFLATION_FIELD ] &&
         fields[Airtable::YswsRow::DEFLATION_FIELD].include?(
-          "Fraud review:Telescreen proposed removing 4.0h, approved hours not changed"
+          "Fraud review:Telescreen proposed removing 4.00h, approved hours not changed"
         )
     end
   end

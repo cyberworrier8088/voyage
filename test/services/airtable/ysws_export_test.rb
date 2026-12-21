@@ -88,8 +88,8 @@ module Airtable
           additional.include?("Hackatime projects: alpha") &&
           additional.include?("[SHIP REVIEW]") &&
           additional.include?("Hour justification: Checked.") &&
-          deflation.include?("AI deflation: 3.0h tracked as AI coding reduced to 1.0h") &&
-          deflation.include?("Reviewer adjustment: 8.0h of 10.0h reviewed approved (-2.0h): " \
+          deflation.include?("AI deflation: 3.00h tracked as AI coding reduced to 1.00h") &&
+          deflation.include?("Reviewer adjustment: 8.00h of 10.00h reviewed approved (-2.00h): " \
                              "Two hours are unaccounted for.")
       end
       assert_equal "rec1", review.reload.airtable_record_id
@@ -242,7 +242,7 @@ module Airtable
         fields = JSON.parse(request.body).dig("records", 0, "fields")
 
         fields["Justification - Deflation Justification"]
-          .include?("Reviewer adjustment: none, approved for the full 10.0h") &&
+          .include?("Reviewer adjustment: none, approved for the full 10.00h") &&
           fields["Justification - Specific Technical Features"] == "Nothing written by the reviewer." &&
           fields.values.grep(String).none? { |value| value.include?("Nice work.") }
       end

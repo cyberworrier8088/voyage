@@ -67,8 +67,8 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
     assert_equal 4 * 3600 + HourReview.art_allowance(4 * 3600), review.approved_seconds
     assert_in_delta 0.3, review.kept_art_seconds.to_f / review.approved_seconds, 0.001
     deflation = Airtable::YswsRow.new(review).fields[Airtable::YswsRow::DEFLATION_FIELD]
-    assert_includes deflation, "Art cap (30%): 6.0h of art time reduced to 1.71h so art is 30% of the 5.71h total"
-    assert_includes deflation, "Art sources: Lapse https://lapse.hackclub.com/timelapse/tl-art tagged art (6.0h)"
+    assert_includes deflation, "Art cap (30%): 6.00h of art time reduced to 1.71h so art is 30% of the 5.71h total"
+    assert_includes deflation, "Art sources: Lapse https://lapse.hackclub.com/timelapse/tl-art tagged art (6.00h)"
   end
 
   test "the Airtable deflation cell lists art time by tool and timelapse tag" do
@@ -88,9 +88,9 @@ class ArtTimeCapTest < ActionDispatch::IntegrationTest
     deflation = Airtable::YswsRow.new(@project.hour_reviews.newest_first.first).deflation
     FileUtils.mkdir_p(Rails.root.join("tmp/screenshots"))
     File.write(Rails.root.join("tmp/screenshots/airtable_art_deflation.txt"), deflation)
-    assert_includes deflation, "Art cap (30%): 4.0h of art time reduced to 2.57h so art is 30% of the 8.57h total"
+    assert_includes deflation, "Art cap (30%): 4.00h of art time reduced to 2.57h so art is 30% of the 8.57h total"
     assert_includes deflation, "Art sources: Figma (Hackatime extension) 0.67h, Aseprite (Hackatime extension) 0.33h, " \
-                               "Lapse https://lapse.hackclub.com/timelapse/tl-art tagged art (3.0h)\n"
+                               "Lapse https://lapse.hackclub.com/timelapse/tl-art tagged art (3.00h)\n"
   end
 
   test "art under the cap still lists its sources in the Airtable deflation cell" do

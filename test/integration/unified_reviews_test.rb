@@ -490,7 +490,7 @@ class UnifiedReviewsTest < ActionDispatch::IntegrationTest
     assert_requested(:patch, record_url) do |request|
       fields = JSON.parse(request.body)["fields"]
       fields.keys == [ Airtable::YswsRow::DEFLATION_FIELD ] &&
-        fields.values.sole.include?("Reviewer adjustment: 8.0h of 10.0h reviewed approved (-2.0h): " \
+        fields.values.sole.include?("Reviewer adjustment: 8.00h of 10.00h reviewed approved (-2.00h): " \
                                     "Two hours were spent on an unrelated repo.")
     end
   end
