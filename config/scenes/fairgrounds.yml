@@ -25,22 +25,16 @@ scenes:
           Hey {{ name }}, I'm Valencia! I run the booth here at the Fairgrounds, so you'll be seeing a lot of me.
       - speaker: valencia
         text: >-
-          The games tab has Harbor Lights, Tide Pop, Crate Hold, and Market Swap.
-          The prize booth tab is where you spend whatever you win.
+          Since you're a Voyager, you can play them for free. I've got four: Harbor Lights, Tide Pop, Crate Hold, and Market Swap.
+          You can earn silver shells from playing these!
     choices:
       - say: What are silver shells?
         reply: >-
-          Silver shells are what you earn by playing the games here. They're separate
-          from coins, so they can't buy anything in the shop.
-      - say: What's a message boat?
+          Silver shells, or just shells, are a third currency you can get from playing games! You can also spend them at the shop here.
+      - say: What do you sell?
         reply: >-
-          It's a little boat that carries a message of up to 280 characters. Once it's
-          launched, it floats on the map for 5 days so other members can read and like it.
-      - say: Where do I launch one?
-        reply: >-
-          Head to the Boats tab right here. You can launch one boat every 24 hours. Only one
-          can be afloat at a time, so you'll need to wait for your last one to finish floating
-          before you send another.
+          Right now, I'm stocking message boats. You can buy one and send out a message on the ocean for other Voyagers to read!
+          In the next weeks I'm getting some new stock though, so keep an eye out!
       - say: Just here to play.
         reply: >-
           Love that, go for it! Just know there's a weekly limit on silver shells, plus
