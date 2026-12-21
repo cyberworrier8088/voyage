@@ -23,7 +23,7 @@ class ShareCardsController < ApplicationController
       response.headers["Cache-Control"] = "private, no-store"
     end
 
-    send_data card.download, type: "image/png", disposition: disposition,
+    send_data user.share_card_png(card), type: "image/png", disposition: disposition,
               filename: "#{user.username}-#{Keep::NAME.parameterize}.png"
   rescue ShareCard::Error => e
     Rails.logger.error("[share card] #{e.message}")

@@ -26,4 +26,11 @@ module StoredShareCard
 
     share_card
   end
+
+  def share_card_png(card = share_card!)
+    card.download
+  rescue ActiveStorage::FileNotFoundError
+    update_column(:share_card_digest, nil)
+    share_card!.download
+  end
 end

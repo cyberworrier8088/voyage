@@ -21,6 +21,11 @@ class ProjectPageTest < ActionDispatch::IntegrationTest
     assert_select "main", text: /Not enough here|Rejected|Submitted|Pending/, count: 0
   end
 
+  test "the project page is HTML only" do
+    get project_path(@project, format: :json)
+    assert_response :not_acceptable
+  end
+
   test "the old profile-nested address redirects permanently to the project page" do
     get "/u/bramric/p/#{@project.id}"
     assert_redirected_to project_path(@project)
