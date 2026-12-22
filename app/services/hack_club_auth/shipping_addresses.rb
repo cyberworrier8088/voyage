@@ -24,7 +24,9 @@ module HackClubAuth
     end
 
     def self.label(address, user)
-      "#{name(address, user)} — #{lines(address).join(', ')}"
+      label = lines(address).join(", ")
+      recipient = name(address, user)
+      recipient == user.shipping_name ? label : "#{label} (#{recipient})"
     end
   end
 end

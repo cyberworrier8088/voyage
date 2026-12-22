@@ -2,25 +2,27 @@
 <% region_label = ShopItemRegion::LABELS.fetch(region) %>
 <% home_label = ShopItemRegion::LABELS.fetch(home_region) %>
 <% away = region != home_region %>
-<p class="caps-label">Ship to</p>
 <% if shipping_addresses.any? %>
   <% choices = shipping_addresses.map { |address| [ HackClubAuth::ShippingAddresses.label(address, current_user), address["id"] ] } %>
   <% primary = shipping_addresses.find { |address| address["primary"] } %>
-  <label for="shipping_address_id" class="caps-label mt-2 block">Shipping address</label>
+  <div class="flex items-baseline justify-between gap-3">
+    <label for="shipping_address_id" class="caps-label">Ship to</label>
+    <%= link_to "Manage addresses", Rails.application.config.hack_club_auth.base_url,
+          class: "link text-sm", target: "_blank", rel: "noopener" %>
+  </div>
   <%= render Ui::InputComponent.new(name: :shipping_address_id, as: :select, id: "shipping_address_id",
-        choices: choices, selected: primary&.dig("id"), include_blank: away ? "Enter an address" :
-          (primary ? false : (current_user.address_on_file? ? "Address on file" : "Choose an address")),
+        choices: choices, selected: primary&.dig("id"), include_blank: away ? "New address" :
+          (primary ? false : (current_user.address_on_file? ? "Address on file" : true)),
         required: !away && !current_user.address_on_file?, class: "mt-1.5", html_form: "shop_order_form",
         data: { checkout_target: "addressChoice", action: "change->checkout#addressChanged" }) %>
-  <p class="mt-2 text-sm text-ink-700">This only changes the address for this order.</p>
-  <%= link_to "Manage addresses on Hack Club Auth", Rails.application.config.hack_club_auth.base_url,
-        class: "link text-sm", target: "_blank", rel: "noopener" %>
 <% elsif away %>
+  <p class="caps-label">Ship to</p>
   <div class="plate plate--sunken mt-2 px-4 py-3 leading-snug">
     <p class="font-semibold"><%= current_user.shipping_name %></p>
     <p class="text-ink-700"><%= region_label %> address: added on the next step</p>
   </div>
 <% else %>
+  <p class="caps-label">Ship to</p>
   <%= render "shared/address", user: current_user, origin: shop_item_path(item, region: region), show_name: true,
         css: "plate plate--sunken mt-2 px-4 py-3 leading-snug" %>
   <% if item.tutorial_reward? && !current_user.address_on_file? %>
@@ -44,7 +46,7 @@
         Your shop region is <%= home_label %>.
       <% end %>
       Orders from the <%= region_label %> shop only ship to addresses in <%= region_label %>.
-      <%= shipping_addresses.any? ? "Select a saved address or enter one in the next step." : "Include that address in the next step." %>
+      <%= "Include that address in the next step." if shipping_addresses.none? %>
     </div>
   <% end %>
   <div class="mt-4 flex justify-end">

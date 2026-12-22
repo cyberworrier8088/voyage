@@ -7,15 +7,17 @@ class CheckoutSavedAddressesTest < ActionDispatch::IntegrationTest
     @item = ShopItem.create!(name: "Pocket Lantern", kind: :fun)
     @item.shop_item_regions.create!(region: :south_asia, hours: 1)
     @item.shop_item_regions.create!(region: :usa, hours: 1)
-    @buyer = create_veteran(name: "Cornifer", address_first_name: "Corrin", address_last_name: "Mapwright",
-                            address_line_1: "1 Crossroads Way", city: "Dirtmouth", country: "IN",
+    @buyer = create_veteran(name: "Ada", address_first_name: "Ada", address_last_name: "Lovelace",
+                            address_line_1: "1 Main Street", city: "Pune", country: "IN",
                             hca_access_token: "test-token")
     @addresses = [
-      { id: "addr!home", first_name: "Corrin", last_name: "Mapwright", line_1: "1 Crossroads Way",
-        city: "Dirtmouth", country: "IN", primary: true },
-      { id: "addr!school", first_name: "Corrin", last_name: "Mapwright", line_1: "2 School Road",
-        city: "Blue Lake", country: "IN", primary: false },
-      { id: "addr!usa", first_name: "Corrin", last_name: "Mapwright", line_1: "3 Lake Road",
+      { id: "addr!home", first_name: "Ada", last_name: "Lovelace", line_1: "1 Main Street",
+        city: "Pune", country: "IN", primary: true },
+      { id: "addr!school", first_name: "Ada", last_name: "Lovelace", line_1: "2 School Road",
+        city: "Mumbai", country: "IN", primary: false },
+      { id: "addr!gift", first_name: "Grace", last_name: "Hopper", line_1: "4 Park Lane",
+        city: "Pune", country: "IN", primary: false },
+      { id: "addr!usa", first_name: "Ada", last_name: "Lovelace", line_1: "3 Lake Road",
         city: "Springfield", country: "US", primary: false }
     ]
     stub_hca_me({ id: @buyer.hca_id, addresses: @addresses })
@@ -32,15 +34,16 @@ class CheckoutSavedAddressesTest < ActionDispatch::IntegrationTest
 
     get checkout_addresses_shop_item_path(@item, region: "south_asia")
     assert_equal "no-store", response.headers["Cache-Control"]
-    assert_select "select[name=shipping_address_id] option", text: /2 School Road/
+    assert_select "select[name=shipping_address_id] option", text: "2 School Road, Mumbai, IN"
+    assert_select "select[name=shipping_address_id] option", text: "4 Park Lane, Pune, IN (Grace Hopper)"
     assert_select "select[name=shipping_address_id] option", text: /3 Lake Road/, count: 0
 
     post shop_orders_path, params: { item_id: @item.id, region: "south_asia", quantity: 1,
                                      shipping_address_id: "addr!school" }
     order = @buyer.shop_orders.sole
-    assert_equal "Corrin Mapwright", order.shipping_name
-    assert_equal "2 School Road\nBlue Lake\nIN", order.shipping_address
-    assert_equal "1 Crossroads Way", @buyer.reload.address_line_1
+    assert_equal "Ada Lovelace", order.shipping_name
+    assert_equal "2 School Road\nMumbai\nIN", order.shipping_address
+    assert_equal "1 Main Street", @buyer.reload.address_line_1
   end
 
   test "an unknown address or an address outside the selected region cannot be used" do
@@ -89,7 +92,7 @@ class CheckoutSavedAddressesTest < ActionDispatch::IntegrationTest
     get checkout_addresses_shop_item_path(@item, region: "south_asia")
     assert_select "select[name=shipping_address_id]", count: 0
     post shop_orders_path, params: { item_id: @item.id, region: "south_asia", quantity: 1 }
-    assert_includes @buyer.shop_orders.sole.shipping_address, "1 Crossroads Way"
+    assert_includes @buyer.shop_orders.sole.shipping_address, "1 Main Street"
   end
 
   test "tutorial stickers keep their existing address flow" do
