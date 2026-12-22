@@ -26,14 +26,16 @@ class FulfilmentCountryTest < ActionDispatch::IntegrationTest
     assert_select "td[data-label=Country]", text: "Canada"
     assert_select "td[data-label=Country]", text: "United Kingdom"
     assert_select "td[data-label=Country]", text: "—"
-    assert_select "input[name=country][placeholder=?]", "Every country"
+    assert_select "details:not([open]) summary", text: "Open advanced filters"
+    assert_select "details:not([open]) input[name=country][placeholder=?]", "Every country"
+    assert_select "details a", text: "Download mailing CSV"
     File.write(Rails.root.join("tmp/screenshots/fulfilment_country.html"), response.body)
 
     get fulfilment_root_path(country: "CANADA")
     assert_select "td, .card", text: /Toronto order/
     assert_select "td, .card", text: /Springfield order/, count: 0
     assert_select "td, .card", text: /London order/, count: 0
-    assert_select "input[name=country][value=?]", "CANADA"
+    assert_select "details[open] input[name=country][value=?]", "CANADA"
 
     get fulfilment_root_path(status: "", country: "canada")
     assert_select "a[href=?]", fulfilment_root_path(status: "all", country: "canada"), text: "All"

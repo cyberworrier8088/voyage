@@ -34,11 +34,6 @@
           <%= render Ui::InputComponent.new(name: :region, as: :select, selected: params[:region],
                 choices: [ [ "Every region", "" ] ] + ShopItemRegion::LABELS.map { |key, label| [ label, key ] }) %>
         </div>
-        <div class="min-w-40">
-          <%= label_tag :country, "Country", class: "caps-label mb-1.5 block" %>
-          <%= render Ui::InputComponent.new(name: :country, value: params[:country],
-                placeholder: "Every country") %>
-        </div>
         <% if @filtered_user %>
           <%= hidden_field_tag :user_id, @filtered_user.id %>
           <span class="caps-label">
@@ -52,8 +47,18 @@
         <% export_params = request.query_parameters.slice(*%w[status region country shop_item_id user_id q]) %>
         <%= render Ui::ButtonComponent.new(:secondary, label: "Download CSV",
               href: export_fulfilment_orders_path(export_params)) %>
-        <%= render Ui::ButtonComponent.new(:secondary, label: "Download mailing CSV",
-              href: mailing_export_fulfilment_orders_path(export_params)) %>
+        <details class="w-full" <%= "open" if params[:country].present? %>>
+          <summary class="link cursor-pointer text-sm font-semibold">Open advanced filters</summary>
+          <div class="mt-3 flex flex-wrap items-end gap-3">
+            <div class="min-w-40">
+              <%= label_tag :country, "Country", class: "caps-label mb-1.5 block" %>
+              <%= render Ui::InputComponent.new(name: :country, value: params[:country],
+                    placeholder: "Every country") %>
+            </div>
+            <%= render Ui::ButtonComponent.new(:secondary, label: "Download mailing CSV",
+                  href: mailing_export_fulfilment_orders_path(export_params)) %>
+          </div>
+        </details>
       <% end %>
     <% end %>
 
