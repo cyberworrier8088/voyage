@@ -29,7 +29,7 @@ module Slack
 
       if profile
         user.slack_id = profile.id
-        user.time_zone = profile.time_zone if user.time_zone.blank? && profile.time_zone.present?
+        user.time_zone = profile.time_zone if profile.time_zone.present?
         user.avatar_url = profile.avatar_url if profile.avatar_url.present?
       end
 

@@ -36,15 +36,6 @@ module Slack
       assert_equal "America/New_York", user.reload.time_zone
     end
 
-    test "never overwrites a timezone the participant already set" do
-      user = create_user(time_zone: "Asia/Tokyo")
-      found(tz: "America/New_York")
-
-      Directory.refresh!(user)
-
-      assert_equal "Asia/Tokyo", user.reload.time_zone
-    end
-
     test "a failed lookup is stamped so the next event does not try again" do
       user = create_user
       stub_slack("users.lookupByEmail", ok: false, error: "users_not_found")
