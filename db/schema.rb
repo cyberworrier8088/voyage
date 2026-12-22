@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_22_020000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_22_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
   enable_extension "pg_trgm"
@@ -1216,6 +1216,19 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_020000) do
     t.index ["key"], name: "index_solid_queue_semaphores_on_key", unique: true
   end
 
+  create_table "staff_messages", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "author_id"
+    t.text "body", null: false
+    t.boolean "reply", default: false, null: false
+    t.datetime "read_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["author_id"], name: "index_staff_messages_on_author_id"
+    t.index ["reply", "read_at"], name: "index_staff_messages_on_reply_and_read_at"
+    t.index ["user_id"], name: "index_staff_messages_on_user_id"
+  end
+
   create_table "sticker_grants", force: :cascade do |t|
     t.bigint "actor_id"
     t.datetime "created_at", null: false
@@ -1504,6 +1517,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_22_020000) do
   add_foreign_key "solid_queue_ready_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_recurring_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
   add_foreign_key "solid_queue_scheduled_executions", "solid_queue_jobs", column: "job_id", on_delete: :cascade
+  add_foreign_key "staff_messages", "users"
+  add_foreign_key "staff_messages", "users", column: "author_id", on_delete: :nullify
   add_foreign_key "sticker_grants", "users"
   add_foreign_key "sticker_grants", "users", column: "actor_id"
   add_foreign_key "tbh_games", "users"

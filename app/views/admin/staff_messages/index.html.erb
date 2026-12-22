@@ -1,0 +1,40 @@
+<% content_for :title, "Replies" %>
+
+<%= render Ui::PageHeaderComponent.new(title: "Replies",
+      description: "One entry per member. A new reply moves them to the top. New replies are marked until you open this page.") %>
+
+<%= render Ui::PanelComponent.new(title: "Newest first", dense: true) do %>
+  <% if @summaries.any? %>
+    <ol class="space-y-6">
+      <% @summaries.each do |summary| %>
+        <% member = @members[summary.user_id] %>
+        <li>
+          <p class="caps-label">
+            <%= link_to member.display_name, admin_user_path(member), class: "link" %>
+            <span class="normal-case tracking-normal opacity-70"><%= time_ago_in_words(summary.latest_at) %> ago</span>
+            <% if summary.unread_count.positive? %><%= render Ui::BadgeComponent.new("#{summary.unread_count} new", tone: :gold) %><% end %>
+          </p>
+          <% @recent[summary.user_id].each do |message| %>
+            <div class="mt-2">
+              <p class="text-xs opacity-70">
+                <%= message.author&.display_name || "Deleted account" %> · <%= time_ago_in_words(message.created_at) %> ago
+              </p>
+              <p class="whitespace-pre-wrap break-words"><%= message.body %></p>
+            </div>
+          <% end %>
+          <% if @totals[summary.user_id] > @recent[summary.user_id].size %>
+            <p class="mt-1 text-xs opacity-70">+ <%= @totals[summary.user_id] - @recent[summary.user_id].size %> older messages</p>
+          <% end %>
+          <%= form_with url: respond_admin_staff_messages_path(user_id: member.id), class: "mt-2 space-y-2" do |f| %>
+            <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 2, required: true,
+                  label: "Respond", maxlength: StaffMessage::MAX_LENGTH) %>
+            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Send") %>
+          <% end %>
+        </li>
+      <% end %>
+    </ol>
+    <%= render Ui::PagerComponent.new(paged: @summaries, noun: "member") %>
+  <% else %>
+    <%= render Ui::EmptyStateComponent.new(title: "No replies yet", glyph: "↩") %>
+  <% end %>
+<% end %>

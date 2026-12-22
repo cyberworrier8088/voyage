@@ -131,6 +131,7 @@ Rails.application.routes.draw do
   get "/docs/:slug", to: redirect("/guides/%{slug}")
   post "notifications/read", to: "notifications#read", as: :read_notifications
   resources :notifications, only: :index
+  resources :staff_messages, only: %i[index create]
 
   get "/map", to: redirect("/home")
   resources :map_regions, only: [ :show ], param: :id, path: "map"
@@ -273,6 +274,9 @@ Rails.application.routes.draw do
     get "audit_log" => "audit_log#index"
     resources :rsvps, only: :index
     resources :message_boats, only: %i[index destroy]
+    resources :staff_messages, only: :index do
+      post :respond, on: :collection
+    end
     resources :reviewer_payouts, only: [] do
       post :pay, on: :collection
       post :spot_check, on: :member

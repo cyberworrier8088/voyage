@@ -51,6 +51,7 @@ class User < ApplicationRecord
 
   has_many :profile_comments, dependent: :destroy
   has_many :notifications, dependent: :destroy
+  has_many :staff_messages, dependent: :destroy
   has_many :loops_events, dependent: :delete_all
   has_many :funnel_events, dependent: :delete_all
   has_many :circuit_memberships, dependent: :restrict_with_error
