@@ -137,6 +137,18 @@ class StaffMessageRepliesTest < ActionDispatch::IntegrationTest
     assert_equal "Testing my own inbox.", admin.staff_messages.from_staff.sole.body
   end
 
+  test "a member who has never been messaged by staff can't send a reply" do
+    member = create_user(name: "Zote")
+
+    sign_in_as member
+    get staff_messages_path
+    assert_select "textarea[name=message]", count: 0
+
+    post staff_messages_path, params: { message: "Hello?" }
+    assert_redirected_to staff_messages_path
+    assert_empty StaffMessage.all
+  end
+
   test "a reply is refused for a signed-out visitor and the inbox stays staff-only" do
     member = create_user(name: "Zote")
 
