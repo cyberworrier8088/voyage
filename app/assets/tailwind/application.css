@@ -1327,6 +1327,19 @@
     border-radius: 999px;
     background-color: var(--color-gold-600);
   }
+
+  body:has(.project-form[data-keyboard-open]) .dock { display: none; }
+  html:has(.project-form[data-keyboard-open]) { scroll-padding-bottom: 6rem; }
+  .project-form[data-keyboard-open] { padding-bottom: 6rem; }
+  .project-form[data-keyboard-open] .save-bar {
+    position: fixed;
+    inset: auto 0 var(--keyboard-inset, 0px);
+    margin: 0;
+    padding: 0.5rem var(--gutter-x);
+    height: auto;
+    background-color: var(--color-paper-50);
+    pointer-events: auto;
+  }
   @media (width < 64rem) {
     .save-bar__start {
       flex-direction: column;
@@ -3474,6 +3487,11 @@
     overflow: visible;
   }
 
+  .overview--explored .overview__stage-svg {
+    touch-action: pan-y pinch-zoom;
+    -webkit-touch-callout: none;
+  }
+
   @media (width >= 64rem) {
     .overview {
       height: 100dvh;
@@ -3651,6 +3669,10 @@
   .map-cursor--red { --cursor-ink: var(--color-red-500); }
   /* The native pointer is the arrow; the self node only carries the portrait and name beside it. */
   .map-cursor--self .map-cursor__arrow { visibility: hidden; }
+  .map-cursor--self.map-cursor--touch .map-cursor__arrow {
+    visibility: visible;
+    box-shadow: 0 0 0 2px var(--color-paper-50), 0 0 0 3px var(--color-ink-900);
+  }
   .map-cursor__face {
     width: 1.6rem;
     height: 1.6rem;
@@ -14121,10 +14143,20 @@
     .band__chip--streak,
     .band__level,
     .band__divider,
-    .map-weather__chip,
-    .emote-bar {
+    .map-weather__chip {
       display: none;
     }
+    .emote-bar:not([hidden]) {
+      top: auto;
+      right: auto;
+      bottom: calc(var(--dock) + 0.5rem);
+      left: 50%;
+      flex-direction: row;
+      gap: 0.25rem;
+      translate: -50% 0;
+    }
+    .emote-bar .emote-bar__digit { display: none; }
+    body:has(.map-chat-dock:not([hidden])) .emote-bar { visibility: hidden; }
     .band__chip {
       min-height: 2.5rem;
       padding: 0 0.75rem 0 0.5rem;
@@ -14193,6 +14225,19 @@
       overflow: hidden;
       clip-path: inset(50%);
       white-space: nowrap;
+    }
+
+    @media (width < 26rem) {
+      .band { gap: 0.25rem; padding-inline: 0.5rem; }
+      .band__side { gap: 0.25rem; }
+      .band__logo { height: 2.75rem; padding: 0 0.25rem; }
+      .band__logo .band__logo-icon { height: 1.75rem; }
+      .band__chip { min-height: 2.25rem; padding: 0 0.35rem; gap: 0.2rem; }
+      .band__chip .currency-icon { width: 1.125rem; height: 1.125rem; }
+      .band__menu { gap: 0; padding: 0 0.25rem; }
+      .band__button { width: 2.5rem; height: 2.75rem; }
+      .band__account { height: 2.75rem; padding: 0 0.125rem; }
+      .band__portrait { width: 2rem; height: 2rem; }
     }
 
     .book__bar {

@@ -9,6 +9,21 @@ class ReducedAnimationTest < ApplicationSystemTestCase
     sign_in_as create_user(username: "quirrel")
   end
 
+  test "low map quality reduces the weather canvas and can be turned off" do
+    visit overview_path(weather: "storm")
+    assert_selector ".overview--art-ready", visible: :all
+    width = evaluate_script("document.querySelector('.map-weather').width")
+
+    open_settings_panel
+    check "Low map quality", allow_label_click: true
+    assert_equal "on", stored_setting
+    assert_operator evaluate_script("document.querySelector('.map-weather').width"), :<, width
+    screenshot "reduced-animation/low-map-quality"
+
+    uncheck "Low map quality", allow_label_click: true
+    assert_equal width, evaluate_script("document.querySelector('.map-weather').width")
+  end
+
   test "a slow map switches low water quality on, and unticking it keeps it off" do
     visit overview_path
     assert_selector ".overview--art-ready", visible: :all
@@ -23,11 +38,11 @@ class ReducedAnimationTest < ApplicationSystemTestCase
     assert_operator water_width, :<, full_width
 
     open_settings_panel
-    assert_checked_field "Low water quality", visible: :all
+    assert_checked_field "Low map quality", visible: :all
     assert_unchecked_field "Reduced animation", visible: :all
     screenshot "reduced-animation/low-water-quality"
 
-    uncheck "Low water quality", allow_label_click: true
+    uncheck "Low map quality", allow_label_click: true
     assert_equal "off", stored_setting
     assert_equal full_width, water_width
 
