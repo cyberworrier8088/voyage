@@ -34,6 +34,7 @@ module Slack
       end
 
       user.save!
+      StreaksRefetchJob.perform_later(user.id) if user.saved_change_to_time_zone? && user.hackatime_connected?
       fetch_avatar(user)
       profile.present?
     rescue Client::Unavailable, Client::RateLimited
