@@ -33,7 +33,7 @@ class StaffMessageRepliesTest < ActionDispatch::IntegrationTest
 
     sign_in_as admin
     get admin_staff_messages_path
-    assert_select "td", text: /Fixed it, thanks!/
+    assert_select "li p.whitespace-pre-wrap", text: /Fixed it, thanks!/
     assert_select "a[href=?]", admin_user_path(member), text: member.display_name
     assert reply.reload.read?
     File.write(Rails.root.join("tmp/screenshots/staff_message_replies_inbox.html"), response.body)

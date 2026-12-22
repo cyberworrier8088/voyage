@@ -3,31 +3,20 @@
 <%= render Ui::PageHeaderComponent.new(title: "Replies",
       description: "Members' replies to staff messages. New replies are marked until you open this page.") %>
 
-<%= render Ui::PanelComponent.new(padded: @replies.empty?) do %>
+<%= render Ui::PanelComponent.new(title: "Newest first", dense: true) do %>
   <% if @replies.any? %>
-    <div class="overflow-x-auto" tabindex="0">
-      <table class="table table--stack">
-        <thead class="caps-label">
-          <tr>
-            <th>Member</th>
-            <th>Reply</th>
-            <th class="text-right">Sent</th>
-          </tr>
-        </thead>
-        <tbody>
-          <% @replies.each do |reply| %>
-            <tr>
-              <td data-label="Member"><%= link_to reply.user.display_name, admin_user_path(reply.user), class: "link" %></td>
-              <td class="table__primary max-w-md whitespace-pre-wrap break-words">
-                <% if @unread_ids.include?(reply.id) %><%= render Ui::BadgeComponent.new("New", tone: :gold) %> <% end %>
-                <%= reply.body %>
-              </td>
-              <td class="sm:text-right text-xs text-ink-500" data-label="Sent"><%= short_date(reply.created_at) %></td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
-    </div>
+    <ol class="space-y-5">
+      <% @replies.each do |reply| %>
+        <li>
+          <p class="caps-label">
+            <%= link_to reply.user.display_name, admin_user_path(reply.user), class: "link" %>
+            <span class="normal-case tracking-normal opacity-70"><%= time_ago_in_words(reply.created_at) %> ago</span>
+            <% if @unread_ids.include?(reply.id) %><%= render Ui::BadgeComponent.new("New", tone: :gold) %><% end %>
+          </p>
+          <p class="mt-1 whitespace-pre-wrap break-words"><%= reply.body %></p>
+        </li>
+      <% end %>
+    </ol>
     <%= render Ui::PagerComponent.new(paged: @replies, noun: "reply") %>
   <% else %>
     <%= render Ui::EmptyStateComponent.new(title: "No replies yet", glyph: "↩") %>
