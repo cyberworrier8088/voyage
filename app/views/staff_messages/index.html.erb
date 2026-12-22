@@ -10,14 +10,14 @@
   <% end %>
 <% end %>
 
-<%= render Ui::PanelComponent.new(padded: @messages.empty?) do %>
+<%= render Ui::PanelComponent.new(title: "Conversation", dense: true) do %>
   <% if @messages.any? %>
-    <ol class="divide-y divide-ink-200">
+    <ol class="space-y-5">
       <% @messages.each do |message| %>
-        <li class="py-3 first:pt-0 last:pb-0">
+        <li>
           <p class="caps-label">
             <%= message.reply? ? "You" : (message.author&.display_name || "The Voyage team") %>
-            <span class="text-ink-500 normal-case tracking-normal"><%= time_ago_in_words(message.created_at) %> ago</span>
+            <span class="normal-case tracking-normal opacity-70"><%= time_ago_in_words(message.created_at) %> ago</span>
           </p>
           <p class="mt-1 whitespace-pre-wrap break-words"><%= message.body %></p>
         </li>
