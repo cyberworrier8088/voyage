@@ -14,6 +14,7 @@
         <th>Item</th>
         <th>Buyer</th>
         <th>Region</th>
+        <th>Country</th>
         <th>Quantity</th>
         <th>Cost</th>
         <th>Status</th>
@@ -50,6 +51,7 @@
             </div>
           </td>
           <td class="text-ink-700" data-label="Region"><%= ShopItemRegion::LABELS.fetch(order.region) %></td>
+          <td class="text-ink-700" data-label="Country"><%= order.shipping_country || "—" %></td>
           <td class="tally text-ink-700" data-label="Quantity"><%= order.quantity %></td>
           <td class="font-bold text-gold-700" data-label="Cost"><%= order.price_line %></td>
           <td data-label="Status">

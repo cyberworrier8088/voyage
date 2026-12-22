@@ -7,7 +7,8 @@
     <nav class="flex flex-wrap gap-2" aria-label="Status">
       <% order_status_filters.each do |key, label| %>
         <%= link_to label, fulfilment_root_path(status: key.presence, shop_item_id: params[:shop_item_id],
-                                                user_id: params[:user_id], region: params[:region]),
+                                                user_id: params[:user_id], region: params[:region],
+                                                country: params[:country]),
               class: class_names("tab", "is-current" => params[:status].to_s == key),
               aria: { current: (params[:status].to_s == key ? "page" : nil) } %>
       <% end %>
@@ -33,17 +34,22 @@
           <%= render Ui::InputComponent.new(name: :region, as: :select, selected: params[:region],
                 choices: [ [ "Every region", "" ] ] + ShopItemRegion::LABELS.map { |key, label| [ label, key ] }) %>
         </div>
+        <div class="min-w-40">
+          <%= label_tag :country, "Country", class: "caps-label mb-1.5 block" %>
+          <%= render Ui::InputComponent.new(name: :country, value: params[:country],
+                placeholder: "Every country") %>
+        </div>
         <% if @filtered_user %>
           <%= hidden_field_tag :user_id, @filtered_user.id %>
           <span class="caps-label">
             Buyer: <%= @filtered_user.display_name %>
             <%= link_to "Clear", fulfilment_root_path(status: params[:status], q: params[:q], shop_item_id: params[:shop_item_id],
-                                                       region: params[:region]),
+                                                       region: params[:region], country: params[:country]),
                   class: "link" %>
           </span>
         <% end %>
         <%= render Ui::ButtonComponent.new(:secondary, type: :submit, label: "Filter") %>
-        <% export_params = request.query_parameters.slice(*%w[status region shop_item_id user_id q]) %>
+        <% export_params = request.query_parameters.slice(*%w[status region country shop_item_id user_id q]) %>
         <%= render Ui::ButtonComponent.new(:secondary, label: "Download CSV",
               href: export_fulfilment_orders_path(export_params)) %>
         <%= render Ui::ButtonComponent.new(:secondary, label: "Download mailing CSV",
