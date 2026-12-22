@@ -29,9 +29,13 @@ class CircuitNudgesSystemTest < ApplicationSystemTestCase
     within(".circuit-members__row[data-member='bex']") { click_on "Nudge" }
 
     assert_text "Nudged @bex."
-    within(".circuit-members__row[data-member='bex']") { assert_button "Nudged", disabled: true }
+    within(".circuit-members__row[data-member='bex']") { assert_selector("button[disabled] time[data-controller=countdown]", text: /\A\d+(h \d+)?m\z/) }
     assert_equal "@ada nudged you", @bex.notifications.nudge.sole.title
     screenshot "circuit-nudge-sent"
+
+    page.execute_script("document.querySelector('[data-member=bex] time').dataset.countdownAtValue = new Date(Date.now() - 1000).toISOString()")
+    within(".circuit-members__row[data-member='bex']") { assert_button "Nudge", disabled: false, exact: true }
+    screenshot "circuit-nudge-reenabled"
 
     sign_in_as(@bex)
     visit notifications_path
