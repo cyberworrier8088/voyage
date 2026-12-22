@@ -50,11 +50,11 @@ class StaffMessageRepliesTest < ActionDispatch::IntegrationTest
     reply = member.staff_messages.create!(author: member, reply: true, body: "Is my ID check stuck?")
 
     sign_in_as admin
-    post respond_admin_staff_message_path(reply), params: { message: "   " }
+    post respond_admin_staff_messages_path(user_id: member.id), params: { message: "   " }
     assert_redirected_to admin_staff_messages_path
     assert_empty member.staff_messages.from_staff
 
-    post respond_admin_staff_message_path(reply), params: { message: "Yes, I'll re-run it now." }
+    post respond_admin_staff_messages_path(user_id: member.id), params: { message: "Yes, I'll re-run it now." }
     assert_redirected_to admin_staff_messages_path
     assert_equal "Yes, I'll re-run it now.", member.staff_messages.from_staff.sole.body
     assert_equal "Yes, I'll re-run it now.", member.notifications.sole.body
@@ -63,6 +63,27 @@ class StaffMessageRepliesTest < ActionDispatch::IntegrationTest
     sign_in_as member
     get staff_messages_path
     assert_select "p.whitespace-pre-wrap", text: "Yes, I'll re-run it now."
+  end
+
+  test "each member gets one inbox entry, and a new reply moves that member to the top" do
+    admin = create_user(admin: true, name: "Elderbug")
+    quiet = create_user(name: "Quiet")
+    chatty = create_user(name: "Chatty")
+    quiet.staff_messages.create!(author: quiet, reply: true, body: "Quiet's first", created_at: 3.minutes.ago)
+    chatty.staff_messages.create!(author: chatty, reply: true, body: "Chatty's first", created_at: 2.minutes.ago)
+    quiet.staff_messages.create!(author: quiet, reply: true, body: "Quiet's second", created_at: 1.minute.ago)
+
+    sign_in_as admin
+    get admin_staff_messages_path
+    entries = css_select("ol > li")
+    assert_equal 2, entries.size
+    assert_includes entries.first.text, "Quiet's second"
+    assert_includes entries.first.text, "Quiet's first"
+    assert_equal 1, entries.map { it.css("a").first.text }.count(quiet.display_name)
+
+    chatty.staff_messages.create!(author: chatty, reply: true, body: "Chatty's second")
+    get admin_staff_messages_path
+    assert_includes css_select("ol > li").first.text, "Chatty's second"
   end
 
   test "an admin who messages themselves still gets the bell notification and the messages page entry" do

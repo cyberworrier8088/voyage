@@ -275,7 +275,7 @@ Rails.application.routes.draw do
     resources :rsvps, only: :index
     resources :message_boats, only: %i[index destroy]
     resources :staff_messages, only: :index do
-      member { post :respond }
+      post :respond, on: :collection
     end
     resources :reviewer_payouts, only: [] do
       post :pay, on: :collection

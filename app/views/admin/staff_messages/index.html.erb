@@ -1,20 +1,29 @@
 <% content_for :title, "Replies" %>
 
 <%= render Ui::PageHeaderComponent.new(title: "Replies",
-      description: "Members' replies to staff messages. New replies are marked until you open this page.") %>
+      description: "One entry per member. A new reply moves them to the top. New replies are marked until you open this page.") %>
 
 <%= render Ui::PanelComponent.new(title: "Newest first", dense: true) do %>
-  <% if @replies.any? %>
-    <ol class="space-y-5">
-      <% @replies.each do |reply| %>
+  <% if @summaries.any? %>
+    <ol class="space-y-6">
+      <% @summaries.each do |summary| %>
+        <% member = @members[summary.user_id] %>
         <li>
           <p class="caps-label">
-            <%= link_to reply.user.display_name, admin_user_path(reply.user), class: "link" %>
-            <span class="normal-case tracking-normal opacity-70"><%= time_ago_in_words(reply.created_at) %> ago</span>
-            <% if @unread_ids.include?(reply.id) %><%= render Ui::BadgeComponent.new("New", tone: :gold) %><% end %>
+            <%= link_to member.display_name, admin_user_path(member), class: "link" %>
+            <span class="normal-case tracking-normal opacity-70"><%= time_ago_in_words(summary.latest_at) %> ago</span>
+            <% if summary.unread_count.positive? %><%= render Ui::BadgeComponent.new("#{summary.unread_count} new", tone: :gold) %><% end %>
           </p>
-          <p class="mt-1 whitespace-pre-wrap break-words"><%= reply.body %></p>
-          <%= form_with url: respond_admin_staff_message_path(reply), class: "mt-2 space-y-2" do |f| %>
+          <% @recent[summary.user_id].each do |reply| %>
+            <div class="mt-2">
+              <p class="text-xs opacity-70"><%= time_ago_in_words(reply.created_at) %> ago</p>
+              <p class="whitespace-pre-wrap break-words"><%= reply.body %></p>
+            </div>
+          <% end %>
+          <% if summary.replies_count > @recent[summary.user_id].size %>
+            <p class="mt-1 text-xs opacity-70">+ <%= summary.replies_count - @recent[summary.user_id].size %> older replies</p>
+          <% end %>
+          <%= form_with url: respond_admin_staff_messages_path(user_id: member.id), class: "mt-2 space-y-2" do |f| %>
             <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 2, required: true,
                   label: "Respond", maxlength: StaffMessage::MAX_LENGTH) %>
             <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Send") %>
@@ -22,7 +31,7 @@
         </li>
       <% end %>
     </ol>
-    <%= render Ui::PagerComponent.new(paged: @replies, noun: "reply") %>
+    <%= render Ui::PagerComponent.new(paged: @summaries, noun: "member") %>
   <% else %>
     <%= render Ui::EmptyStateComponent.new(title: "No replies yet", glyph: "↩") %>
   <% end %>
