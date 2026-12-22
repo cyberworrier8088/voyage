@@ -116,6 +116,7 @@ Rails.application.routes.draw do
     post :met_shopkeeper
   end
   resources :shop_items, only: :show, path: "shop/items" do
+    member { get :checkout_addresses }
     resource :save, only: %i[create destroy], controller: "shop_item_saves"
   end
   resources :shop_orders, only: [ :create, :show ], path: "shop/orders" do

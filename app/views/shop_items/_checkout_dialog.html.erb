@@ -1,6 +1,5 @@
-<%# locals: (item:, region:, home_region:, unit_coins:, unit_gems:, total_line:) %>
+<%# locals: (item:, region:, home_region:, unit_coins:, unit_gems:, total_line:, shipping_addresses:) %>
 <% region_label = ShopItemRegion::LABELS.fetch(region) %>
-<% home_label = ShopItemRegion::LABELS.fetch(home_region) %>
 <% away = region != home_region %>
 <%= render Ui::DialogComponent.new(id: "checkout", labelled_by: "checkout-title", inline: true,
       panel_class: "flex flex-col gap-5",
@@ -33,54 +32,18 @@
 
   <div id="shop-order-error" data-checkout-target="error"></div>
 
-  <div data-checkout-target="step">
-    <p class="caps-label">Ship to</p>
-    <% if away %>
-      <div class="plate plate--sunken mt-2 px-4 py-3 leading-snug">
-        <p class="font-semibold"><%= current_user.shipping_name %></p>
-        <p class="text-ink-700"><%= region_label %> address: added on the next step</p>
-      </div>
-    <% else %>
-      <%= render "shared/address", user: current_user, origin: shop_item_path(item, region: region), show_name: true,
-            css: "plate plate--sunken mt-2 px-4 py-3 leading-snug" %>
-      <% if item.tutorial_reward? && !current_user.address_on_file? %>
-        <p class="mt-2 text-sm text-ink-700">You can order now. We'll ship once you've added an address.</p>
-        <div class="mt-4 flex justify-end">
-          <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :button, label: "Next",
-              data: { action: "checkout#next" }) %>
-        </div>
-      <% end %>
-    <% end %>
-    <% if away || current_user.address_on_file? %>
-      <p class="mt-2 flex flex-wrap items-center gap-x-3 text-sm">
-        <span class="font-semibold">Region: <%= region_label %></span>
-        <%= link_to "Change region", shop_path, class: "link" %>
-      </p>
-      <% if away %>
-        <div class="plate plate--sunken mt-2 bg-red-50 px-4 py-3 text-sm leading-snug">
-          <% if current_user.address_on_file? %>
-            Your Hack Club Auth address is in <%= home_label %>.
-          <% else %>
-            Your shop region is <%= home_label %>.
-          <% end %>
-          Orders from the <%= region_label %> shop only ship to addresses in <%= region_label %>.
-          Include that address in the next step.
-        </div>
-      <% end %>
-      <div class="mt-4 flex justify-end">
-        <%= render Ui::ButtonComponent.new(:primary, size: :lg, type: :button,
-            label: away ? "Add your #{region_label} address" : "Ship here",
-            data: { action: "checkout#next" }) %>
-      </div>
-    <% end %>
+  <div data-checkout-target="step shippingStep">
+    <%= render "shop_items/checkout_shipping", item: item, region: region, home_region: home_region,
+          shipping_addresses: shipping_addresses %>
   </div>
 
   <div data-checkout-target="step" class="space-y-4">
     <% if away %>
-      <div>
+      <div data-checkout-target="manualAddress">
         <label for="shipping_address" class="caps-label block"><%= region_label %> shipping address</label>
         <%= render Ui::InputComponent.new(name: :shipping_address, as: :text_area, id: "shipping_address", rows: 3,
-              maxlength: 500, required: true, class: "mt-1.5", html_form: "shop_order_form") %>
+              maxlength: 500, required: true, class: "mt-1.5", html_form: "shop_order_form",
+              data: { checkout_target: "addressInput" }) %>
         <p class="mt-1.5 text-sm text-ink-700">Your order will be rejected without an address in <%= region_label %>.</p>
       </div>
     <% end %>
