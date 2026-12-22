@@ -199,10 +199,10 @@ export default class extends Controller {
     })
   }
 
-  // Rain and snow use 30fps, or 15fps in low map quality. Still skies need 15fps.
+  // Clouds and twinkling stars change a few pixels a second, so 15fps looks the same as 60.
   #frameInterval() {
     const moving = this.recipe.drops || this.recipe.flakes || this.shootingStar
-    return (moving && !this.low ? 1000 / 30 : 1000 / 15) - 1
+    return moving && !this.low ? 0 : 1000 / 15
   }
 
   #draw(dt) {

@@ -19,6 +19,7 @@ export default class extends Controller {
   static MAX_OTHERS = 100
   static CHAT_LIFE = 5000
   static CHAT_MAX = 60
+  static TOUCH_HOLD = 300
 
   connect() {
     this.others = new Map()
@@ -26,6 +27,9 @@ export default class extends Controller {
     this.onMove = (event) => this.move(event)
     this.onDown = (event) => this.touchStart(event)
     this.onUp = (event) => this.touchEnd(event)
+    // The map stays scrollable and zoomable, so a held touch blocks the scroll itself.
+    this.onTouchMove = (event) => { if (this.touch && event.cancelable) event.preventDefault() }
+    this.onContextMenu = (event) => { if (this.touch || this.pendingTouch) event.preventDefault() }
     this.onMapClick = (event) => {
       if (!this.touchDragged || event.detail === 0 || !this.mapTarget.contains(event.target)) return
       this.touchDragged = false
@@ -149,6 +153,8 @@ export default class extends Controller {
     this.stageTarget.addEventListener("pointerup", this.onUp)
     this.stageTarget.addEventListener("pointercancel", this.onUp)
     this.stageTarget.addEventListener("click", this.onMapClick, true)
+    this.stageTarget.addEventListener("touchmove", this.onTouchMove, { passive: false })
+    this.stageTarget.addEventListener("contextmenu", this.onContextMenu)
     this.element.addEventListener("pointerleave", this.onLeave)
     this.element.addEventListener("pointerenter", this.onEnter)
     window.addEventListener("resize", this.onResize)
@@ -172,6 +178,9 @@ export default class extends Controller {
     this.stageTarget.removeEventListener("pointerup", this.onUp)
     this.stageTarget.removeEventListener("pointercancel", this.onUp)
     this.stageTarget.removeEventListener("click", this.onMapClick, true)
+    this.stageTarget.removeEventListener("touchmove", this.onTouchMove, { passive: false })
+    this.stageTarget.removeEventListener("contextmenu", this.onContextMenu)
+    this.cancelHold()
     if (this.touchFrame) cancelAnimationFrame(this.touchFrame)
     this.touchFrame = null
     this.touch = null
@@ -247,12 +256,28 @@ export default class extends Controller {
     if (!event.isPrimary) return
     this.touchDragged = false
     if (event.pointerType !== "touch" || !this.mapTarget.contains(event.target)) return
-    this.touch = { id: event.pointerId, x: event.clientX, y: event.clientY }
-    this.track(event)
+    const start = { id: event.pointerId, x: event.clientX, y: event.clientY }
+    this.pendingTouch = start
+    this.holdTimer = setTimeout(() => {
+      this.pendingTouch = null
+      this.touch = start
+      this.touchDragged = true
+      this.track({ clientX: start.x, clientY: start.y, pointerType: "touch", target: event.target })
+    }, this.constructor.TOUCH_HOLD)
+  }
+
+  cancelHold() {
+    clearTimeout(this.holdTimer)
+    this.holdTimer = null
+    this.pendingTouch = null
   }
 
   move(event) {
     if (event.pointerType !== "touch") return this.track(event)
+    if (event.pointerId === this.pendingTouch?.id) {
+      if (Math.hypot(event.clientX - this.pendingTouch.x, event.clientY - this.pendingTouch.y) > 8) this.cancelHold()
+      return
+    }
     if (event.pointerId !== this.touch?.id) return
     if (Math.hypot(event.clientX - this.touch.x, event.clientY - this.touch.y) > 8) this.touchDragged = true
     this.touchMove = event
@@ -265,6 +290,7 @@ export default class extends Controller {
   }
 
   touchEnd(event) {
+    if (event.pointerId === this.pendingTouch?.id) this.cancelHold()
     if (event.pointerId !== this.touch?.id) return
     if (this.touchFrame) cancelAnimationFrame(this.touchFrame)
     this.touchFrame = null

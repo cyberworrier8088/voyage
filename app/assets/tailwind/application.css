@@ -3489,12 +3489,7 @@
 
   .overview--explored .overview__stage-svg {
     touch-action: pan-y pinch-zoom;
-  }
-
-  @media (any-pointer: coarse) {
-    .overview--explored[data-controller~="cursors"]:not([data-cursors-off]) .overview__stage-svg {
-      touch-action: none;
-    }
+    -webkit-touch-callout: none;
   }
 
   @media (width >= 64rem) {
@@ -14162,6 +14157,7 @@
       translate: -50% 0;
     }
     .emote-bar .emote-bar__digit { display: none; }
+    body:has(.map-chat-dock:not([hidden])) .emote-bar { visibility: hidden; }
     .band__chip {
       min-height: 2.5rem;
       padding: 0 0.75rem 0 0.5rem;
