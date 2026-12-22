@@ -86,6 +86,22 @@ class StaffMessageRepliesTest < ActionDispatch::IntegrationTest
     assert_includes css_select("ol > li").first.text, "Chatty's second"
   end
 
+  test "an entry shows the latest five messages of the conversation, both sides, oldest first" do
+    admin = create_user(admin: true, name: "Elderbug")
+    member = create_user(name: "Zote")
+    member.staff_messages.create!(author: admin, body: "Old staff note", created_at: 10.minutes.ago)
+    %w[one two three four five six].each_with_index do |word, i|
+      member.staff_messages.create!(author: member, reply: true, body: "Reply #{word}", created_at: (9 - i).minutes.ago)
+    end
+    member.staff_messages.create!(author: admin, body: "Staff answer", created_at: 1.minute.ago)
+
+    sign_in_as admin
+    get admin_staff_messages_path
+    bodies = css_select("ol > li p.whitespace-pre-wrap").map { it.text.strip }
+    assert_equal [ "Reply three", "Reply four", "Reply five", "Reply six", "Staff answer" ], bodies
+    assert_select "ol > li", text: /\+ 3 older messages/
+  end
+
   test "an admin who messages themselves still gets the bell notification and the messages page entry" do
     admin = create_user(admin: true, name: "Elderbug")
 

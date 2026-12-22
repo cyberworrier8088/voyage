@@ -14,14 +14,16 @@
             <span class="normal-case tracking-normal opacity-70"><%= time_ago_in_words(summary.latest_at) %> ago</span>
             <% if summary.unread_count.positive? %><%= render Ui::BadgeComponent.new("#{summary.unread_count} new", tone: :gold) %><% end %>
           </p>
-          <% @recent[summary.user_id].each do |reply| %>
+          <% @recent[summary.user_id].each do |message| %>
             <div class="mt-2">
-              <p class="text-xs opacity-70"><%= time_ago_in_words(reply.created_at) %> ago</p>
-              <p class="whitespace-pre-wrap break-words"><%= reply.body %></p>
+              <p class="text-xs opacity-70">
+                <%= message.author&.display_name || "Deleted account" %> · <%= time_ago_in_words(message.created_at) %> ago
+              </p>
+              <p class="whitespace-pre-wrap break-words"><%= message.body %></p>
             </div>
           <% end %>
-          <% if summary.replies_count > @recent[summary.user_id].size %>
-            <p class="mt-1 text-xs opacity-70">+ <%= summary.replies_count - @recent[summary.user_id].size %> older replies</p>
+          <% if @totals[summary.user_id] > @recent[summary.user_id].size %>
+            <p class="mt-1 text-xs opacity-70">+ <%= @totals[summary.user_id] - @recent[summary.user_id].size %> older messages</p>
           <% end %>
           <%= form_with url: respond_admin_staff_messages_path(user_id: member.id), class: "mt-2 space-y-2" do |f| %>
             <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 2, required: true,

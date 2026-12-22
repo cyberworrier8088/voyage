@@ -13,8 +13,9 @@ module Admin
       @summaries = paginate(summaries, per: 25)
       member_ids = @summaries.map(&:user_id)
       @members = User.where(id: member_ids).index_by(&:id)
-      @recent = StaffMessage.replies.where(user_id: member_ids).newest_first.group_by(&:user_id)
-                            .transform_values { it.first(SHOWN_PER_MEMBER) }
+      @totals = StaffMessage.where(user_id: member_ids).group(:user_id).count
+      @recent = StaffMessage.where(user_id: member_ids).includes(:author).newest_first.group_by(&:user_id)
+                            .transform_values { it.first(SHOWN_PER_MEMBER).reverse }
       StaffMessage.replies.unread.where(user_id: member_ids).update_all(read_at: Time.current)
     end
 
