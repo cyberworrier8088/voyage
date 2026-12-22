@@ -44,6 +44,27 @@ class StaffMessageRepliesTest < ActionDispatch::IntegrationTest
     File.write(Rails.root.join("tmp/screenshots/staff_message_replies_member.html"), response.body)
   end
 
+  test "an admin responds to a member's reply from the inbox and the member sees it in their thread" do
+    admin = create_user(admin: true, name: "Elderbug")
+    member = create_user(name: "Zote")
+    reply = member.staff_messages.create!(author: member, reply: true, body: "Is my ID check stuck?")
+
+    sign_in_as admin
+    post respond_admin_staff_message_path(reply), params: { message: "   " }
+    assert_redirected_to admin_staff_messages_path
+    assert_empty member.staff_messages.from_staff
+
+    post respond_admin_staff_message_path(reply), params: { message: "Yes, I'll re-run it now." }
+    assert_redirected_to admin_staff_messages_path
+    assert_equal "Yes, I'll re-run it now.", member.staff_messages.from_staff.sole.body
+    assert_equal "Yes, I'll re-run it now.", member.notifications.sole.body
+    assert AdminAction.exists?(target: member, action: "user.messaged")
+
+    sign_in_as member
+    get staff_messages_path
+    assert_select "p.whitespace-pre-wrap", text: "Yes, I'll re-run it now."
+  end
+
   test "an admin who messages themselves still gets the bell notification and the messages page entry" do
     admin = create_user(admin: true, name: "Elderbug")
 

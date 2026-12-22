@@ -14,6 +14,11 @@
             <% if @unread_ids.include?(reply.id) %><%= render Ui::BadgeComponent.new("New", tone: :gold) %><% end %>
           </p>
           <p class="mt-1 whitespace-pre-wrap break-words"><%= reply.body %></p>
+          <%= form_with url: respond_admin_staff_message_path(reply), class: "mt-2 space-y-2" do |f| %>
+            <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 2, required: true,
+                  label: "Respond", maxlength: StaffMessage::MAX_LENGTH) %>
+            <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Send") %>
+          <% end %>
         </li>
       <% end %>
     </ol>
