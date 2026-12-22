@@ -3,11 +3,13 @@
 <%= render Ui::PageHeaderComponent.new(title: "Messages") %>
 
 <div class="space-y-4">
-  <%= render Ui::PanelComponent.new(title: "Reply", dense: true) do %>
-    <%= form_with url: staff_messages_path, class: "space-y-2" do |f| %>
-      <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 3, required: true,
-            label: "Your reply", maxlength: StaffMessage::MAX_LENGTH, hint: "Goes to the Voyage team.") %>
-      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Send") %>
+  <% if @can_reply %>
+    <%= render Ui::PanelComponent.new(title: "Reply", dense: true) do %>
+      <%= form_with url: staff_messages_path, class: "space-y-2" do |f| %>
+        <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 3, required: true,
+              label: "Your reply", maxlength: StaffMessage::MAX_LENGTH, hint: "Goes to the Voyage team.") %>
+        <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Send") %>
+      <% end %>
     <% end %>
   <% end %>
 
