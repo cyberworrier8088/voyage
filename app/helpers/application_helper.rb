@@ -103,6 +103,7 @@ module ApplicationHelper
       { group: "Review", label: "Projects", glyph: "✉", href: admin_projects_path },
       { group: "Review", label: "Unified DB", glyph: "⇈", href: review_unified_reviews_path },
       { group: "People", label: "Users", glyph: "☗", href: admin_users_path },
+      { group: "People", label: "Replies", glyph: "↩", href: admin_staff_messages_path },
       { group: "People", label: "Stats", glyph: "↗", href: admin_stats_path },
       { group: "People", label: "Audit log", glyph: "⌕", href: admin_audit_log_path },
       { group: "Shop", label: "Shop", glyph: "◈", href: admin_shop_items_path },

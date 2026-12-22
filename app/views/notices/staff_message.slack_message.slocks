@@ -2,3 +2,4 @@ header "💬 Message from staff"
 
 section "#{slack_escape(from.display_name)} from the Voyage team gave me a note for you:", markdown: true
 section slack_quote(message), markdown: true
+section "You can reply on Voyage.", markdown: true
