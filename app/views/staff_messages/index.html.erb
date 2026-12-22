@@ -2,29 +2,31 @@
 
 <%= render Ui::PageHeaderComponent.new(title: "Messages", dense: true) %>
 
-<%= render Ui::PanelComponent.new(title: "Reply", dense: true) do %>
-  <%= form_with url: staff_messages_path, class: "space-y-2" do |f| %>
-    <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 3, required: true,
-          label: "Your reply", maxlength: StaffMessage::MAX_LENGTH, hint: "Goes to the Voyage team.") %>
-    <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Send") %>
+<div class="space-y-4">
+  <%= render Ui::PanelComponent.new(title: "Reply", dense: true) do %>
+    <%= form_with url: staff_messages_path, class: "space-y-2" do |f| %>
+      <%= render Ui::FieldComponent.new(form: f, name: :message, as: :text_area, rows: 3, required: true,
+            label: "Your reply", maxlength: StaffMessage::MAX_LENGTH, hint: "Goes to the Voyage team.") %>
+      <%= render Ui::ButtonComponent.new(:secondary, size: :sm, type: :submit, label: "Send") %>
+    <% end %>
   <% end %>
-<% end %>
 
-<%= render Ui::PanelComponent.new(title: "Conversation", dense: true) do %>
-  <% if @messages.any? %>
-    <ol class="space-y-5">
-      <% @messages.each do |message| %>
-        <li>
-          <p class="caps-label">
-            <%= message.reply? ? "You" : (message.author&.display_name || "The Voyage team") %>
-            <span class="normal-case tracking-normal opacity-70"><%= time_ago_in_words(message.created_at) %> ago</span>
-          </p>
-          <p class="mt-1 whitespace-pre-wrap break-words"><%= message.body %></p>
-        </li>
-      <% end %>
-    </ol>
-    <%= render Ui::PagerComponent.new(paged: @messages, noun: "message") %>
-  <% else %>
-    <%= render Ui::EmptyStateComponent.new(title: "No messages yet", glyph: "✉") %>
+  <%= render Ui::PanelComponent.new(title: "Conversation", dense: true) do %>
+    <% if @messages.any? %>
+      <ol class="space-y-5">
+        <% @messages.each do |message| %>
+          <li>
+            <p class="caps-label">
+              <%= message.reply? ? "You" : (message.author&.display_name || "The Voyage team") %>
+              <span class="normal-case tracking-normal opacity-70"><%= time_ago_in_words(message.created_at) %> ago</span>
+            </p>
+            <p class="mt-1 whitespace-pre-wrap break-words"><%= message.body %></p>
+          </li>
+        <% end %>
+      </ol>
+      <%= render Ui::PagerComponent.new(paged: @messages, noun: "message") %>
+    <% else %>
+      <%= render Ui::EmptyStateComponent.new(title: "No messages yet", glyph: "✉") %>
+    <% end %>
   <% end %>
-<% end %>
+</div>
