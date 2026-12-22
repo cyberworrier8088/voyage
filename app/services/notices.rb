@@ -132,7 +132,7 @@ module Notices
 
     def staff_message(user, text:, from:)
       StaffMessage.create!(user: user, author: from, body: text)
-      Notification.record!(user: user, actor: from, kind: :message, title: "#{from.display_name} sent you a message",
+      Notification.record!(user: user, kind: :message, title: "#{from.display_name} sent you a message",
                            body: text, path: routes.staff_messages_path)
       Notice.deliver(user: user, category: :staff, template: :staff_message, path: routes.staff_messages_path,
                      from: from, message: text)

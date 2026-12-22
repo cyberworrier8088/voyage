@@ -44,6 +44,16 @@ class StaffMessageRepliesTest < ActionDispatch::IntegrationTest
     File.write(Rails.root.join("tmp/screenshots/staff_message_replies_member.html"), response.body)
   end
 
+  test "an admin who messages themselves still gets the bell notification and the messages page entry" do
+    admin = create_user(admin: true, name: "Elderbug")
+
+    sign_in_as admin
+    post message_admin_user_path(admin), params: { message: "Testing my own inbox." }
+
+    assert_equal "Testing my own inbox.", admin.notifications.sole.body
+    assert_equal "Testing my own inbox.", admin.staff_messages.from_staff.sole.body
+  end
+
   test "a reply is refused for a signed-out visitor and the inbox stays staff-only" do
     member = create_user(name: "Zote")
 
