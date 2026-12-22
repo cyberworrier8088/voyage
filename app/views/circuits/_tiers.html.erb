@@ -1,0 +1,22 @@
+<%# locals: (week:) %>
+<% total = week.logged_seconds_total %>
+<% top = CircuitWeek::TIERS.keys.max %>
+<% next_tier = CircuitWeek.next_tier(total) %>
+<% logged = circuit_tier_hours(total) %>
+<% tier = next_tier || top %>
+<% summary = next_tier ? "#{logged} logged · #{circuit_tier_hours(tier)} approved = #{CircuitWeek::TIERS[tier]} coins each" : "#{logged} logged · #{CircuitWeek::TIERS[tier]} coins each at #{circuit_tier_hours(tier)} approved" %>
+<div class="circuit-tiers">
+  <p class="circuit-tiers__label"><%= summary %></p>
+  <div class="circuit-tiers__track" role="img"
+       aria-label="<%= "#{logged} logged so far. Coins are paid on approved hours: #{circuit_tier_hours(tier)} approved gives #{CircuitWeek::TIERS[tier]} coins each." %>">
+    <span class="circuit-tiers__fill" style="width: <%= [ total * 100.0 / top, 100 ].min.round(2) %>%"></span>
+    <% CircuitWeek::TIERS.keys.select(&:positive?).each do |seconds| %>
+      <span class="circuit-tiers__mark" style="left: <%= (seconds * 100.0 / top).round(2) %>%"></span>
+    <% end %>
+  </div>
+  <div class="circuit-tiers__ticks" aria-hidden="true">
+    <% CircuitWeek::TIERS.keys.select(&:positive?).sort.each do |seconds| %>
+      <span class="circuit-tiers__tick" style="left: <%= (seconds * 100.0 / top).round(2) %>%"><%= circuit_tier_hours(seconds) %></span>
+    <% end %>
+  </div>
+</div>
