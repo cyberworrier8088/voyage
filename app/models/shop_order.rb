@@ -26,6 +26,9 @@ class ShopOrder < ApplicationRecord
   scope :newest_first, -> { order(created_at: :desc, id: :desc) }
   scope :counted, -> { where.not(status: RETURNED_STATUSES) }
   scope :unfinished, -> { where(status: OPEN_STATUSES) }
+  scope :shipping_to, lambda { |country|
+    where("lower(btrim(substring(shipping_address from '[^\\n]*$'))) = ?", country.to_s.squish.downcase)
+  }
 
   FAILED_INTEGRITY = "A project of the buyer's failed its integrity check."
   CROSS_REGION = "Bought outside the region of the buyer's address on file, with a typed shipping address."
@@ -231,6 +234,12 @@ class ShopOrder < ApplicationRecord
   private_class_method :chosen_values, :option_labels, :option_problem
 
   def home_region = user.home_region
+
+  # Addresses are free text with the country on the last line; nil when that line is not a shop country.
+  def shipping_country
+    line = shipping_address.to_s.split("\n").map(&:strip).compact_blank.last
+    line if line && ShopItemRegion.covers_country?(line)
+  end
 
   # Read live off the address, not stored, so the fulfilment page keeps flagging the order if the address changes later.
   def region_mismatch? = region != home_region

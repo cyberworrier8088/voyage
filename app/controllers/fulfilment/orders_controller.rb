@@ -170,7 +170,7 @@ module Fulfilment
 
     private
 
-    EXPORT_FILTERS = %i[status region shop_item_id user_id q].freeze
+    EXPORT_FILTERS = %i[status region country shop_item_id user_id q].freeze
 
     def filtered_orders
       orders = ShopOrder.includes(:user, :shop_item)
@@ -180,6 +180,7 @@ module Fulfilment
         else orders.newest_first
         end
       orders = orders.where(region: params[:region]) if params[:region].in?(ShopItemRegion::LABELS.keys)
+      orders = orders.shipping_to(params[:country]) if params[:country].present?
       orders = orders.where(shop_item_id: params[:shop_item_id]) if params[:shop_item_id].present?
       orders = orders.where(user_id: params[:user_id]) if params[:user_id].present?
       return orders if params[:q].blank?
