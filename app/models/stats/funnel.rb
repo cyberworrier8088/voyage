@@ -15,11 +15,16 @@ module Stats
       tour: "Took the tour",
       campaign: "Joined a campaign",
       project: "Created a project",
+      tracked_1h: "Tracked 1h+",
+      tracked_5h: "Tracked 5h+",
+      tracked_10h: "Tracked 10h+",
       devlog: "Wrote a devlog",
       shipped: "Shipped",
       approved: "Got an approval",
       ordered: "Ordered from the shop"
     }.freeze
+
+    TRACKED_HOURS = { tracked_1h: 1, tracked_5h: 5, tracked_10h: 10 }.freeze
 
     ONBOARDING = {
       "character" => "Stopped at the experience question",
@@ -105,8 +110,15 @@ module Stats
         ordered: -> {
           ShopOrder.left_joins(:shop_item).where(user_id: ids, shop_items: { tutorial_reward: [ false, nil ] })
                    .group(:user_id).minimum(:created_at)
-        }
+        },
+        **TRACKED_HOURS.transform_values { |hours| -> { tracked_at_least(hours, ids) } }
       }.slice(*keys).transform_values(&:call)
+    end
+
+    # CodingDay only stores a date, so the time a member reached the total is unrecorded.
+    def tracked_at_least(hours, ids)
+      CodingDay.where(user_id: ids).group(:user_id).having("SUM(seconds) >= ?", hours.hours.to_i)
+               .pluck(:user_id).index_with(nil)
     end
 
     def stickers_settled(members)
