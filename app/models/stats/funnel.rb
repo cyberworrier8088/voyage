@@ -115,10 +115,12 @@ module Stats
       }.slice(*keys).transform_values(&:call)
     end
 
-    # CodingDay only stores a date, so the time a member reached the total is unrecorded.
+    # Either total can be low: link totals only refresh when the member uses the project, and coding days
+    # aren't recounted when another Hackatime project is linked. Neither records when the total was reached.
     def tracked_at_least(hours, ids)
-      CodingDay.where(user_id: ids).group(:user_id).having("SUM(seconds) >= ?", hours.hours.to_i)
-               .pluck(:user_id).index_with(nil)
+      linked = HackatimeLink.joins(:project).where(projects: { user_id: ids }).group("projects.user_id").sum(:counted_seconds)
+      daily = CodingDay.where(user_id: ids).group(:user_id).sum(:seconds)
+      linked.merge(daily) { |_id, *totals| totals.max }.select { |_id, seconds| seconds >= hours.hours }.transform_values { nil }
     end
 
     def stickers_settled(members)

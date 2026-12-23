@@ -93,12 +93,16 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
       create_user(created_at: Time.utc(2026, 7, 1)) => [ 20.hours ] }.each do |user, days|
       days.each_with_index { |time, i| CodingDay.record!(user, on: Date.new(2026, 9, 22) + i, seconds: time) }
     end
+    linked_late = create_user(created_at: signup)
+    CodingDay.record!(linked_late, on: Date.new(2026, 9, 22), seconds: 1.hour)
+    create_project(user: linked_late).hackatime_links.first.update!(counted_seconds: 3.hours)
+    create_project(user: linked_late).hackatime_links.first.update!(counted_seconds: 2.hours)
 
     get admin_stats_path(tab: "funnel", range: "30d")
     assert_response :success
     save_body("funnel_tracked_hours")
 
-    assert_equal [ "4", "3 · 75%", "1 · 25%", "1 · 25%" ],
+    assert_equal [ "5", "4 · 80%", "2 · 40%", "1 · 20%" ],
                  funnel_steps.values_at("Signed up", "Tracked 1h+", "Tracked 5h+", "Tracked 10h+")
   end
 
