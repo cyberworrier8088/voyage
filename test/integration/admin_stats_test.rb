@@ -82,7 +82,28 @@ class AdminStatsTest < ActionDispatch::IntegrationTest
     assert_equal "1 · 50%", rows.fetch("Shipped")
     assert_equal [ "Signed up", "Finished onboarding", "Started the tutorial", "Linked Hackatime", "Finished the tutorial",
                    "Claimed or skipped the stickers", "Took the tour", "Joined a campaign", "Created a project",
-                   "Wrote a devlog", "Shipped", "Got an approval", "Ordered from the shop" ], labels
+                   "Tracked 1h+", "Tracked 5h+", "Tracked 10h+", "Wrote a devlog", "Shipped", "Got an approval",
+                   "Ordered from the shop" ], labels
+  end
+
+  test "funnel counts members by hours tracked on their projects, summed across days" do
+    signup = Time.utc(2026, 9, 21, 12)
+    { @returner => [ 6.hours, 4.hours ], @lapsed => [ 30.minutes, 30.minutes ],
+      create_user(created_at: signup) => [ 5.hours - 1.second ], create_user(created_at: signup) => [],
+      create_user(created_at: Time.utc(2026, 7, 1)) => [ 20.hours ] }.each do |user, days|
+      days.each_with_index { |time, i| CodingDay.record!(user, on: Date.new(2026, 9, 22) + i, seconds: time) }
+    end
+    linked_late = create_user(created_at: signup)
+    CodingDay.record!(linked_late, on: Date.new(2026, 9, 22), seconds: 1.hour)
+    create_project(user: linked_late).hackatime_links.first.update!(counted_seconds: 3.hours)
+    create_project(user: linked_late).hackatime_links.first.update!(counted_seconds: 2.hours)
+
+    get admin_stats_path(tab: "funnel", range: "30d")
+    assert_response :success
+    save_body("funnel_tracked_hours")
+
+    assert_equal [ "5", "4 · 80%", "2 · 40%", "1 · 20%" ],
+                 funnel_steps.values_at("Signed up", "Tracked 1h+", "Tracked 5h+", "Tracked 10h+")
   end
 
   test "funnel shows first project page steps for members who signed up since tracking began" do

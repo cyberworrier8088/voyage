@@ -15,11 +15,16 @@ module Stats
       tour: "Took the tour",
       campaign: "Joined a campaign",
       project: "Created a project",
+      tracked_1h: "Tracked 1h+",
+      tracked_5h: "Tracked 5h+",
+      tracked_10h: "Tracked 10h+",
       devlog: "Wrote a devlog",
       shipped: "Shipped",
       approved: "Got an approval",
       ordered: "Ordered from the shop"
     }.freeze
+
+    TRACKED_HOURS = { tracked_1h: 1, tracked_5h: 5, tracked_10h: 10 }.freeze
 
     ONBOARDING = {
       "character" => "Stopped at the experience question",
@@ -105,8 +110,17 @@ module Stats
         ordered: -> {
           ShopOrder.left_joins(:shop_item).where(user_id: ids, shop_items: { tutorial_reward: [ false, nil ] })
                    .group(:user_id).minimum(:created_at)
-        }
+        },
+        **TRACKED_HOURS.transform_values { |hours| -> { tracked_at_least(hours, ids) } }
       }.slice(*keys).transform_values(&:call)
+    end
+
+    # Either total can be low: link totals only refresh when the member uses the project, and coding days
+    # aren't recounted when another Hackatime project is linked. Neither records when the total was reached.
+    def tracked_at_least(hours, ids)
+      linked = HackatimeLink.joins(:project).where(projects: { user_id: ids }).group("projects.user_id").sum(:counted_seconds)
+      daily = CodingDay.where(user_id: ids).group(:user_id).sum(:seconds)
+      linked.merge(daily) { |_id, *totals| totals.max }.select { |_id, seconds| seconds >= hours.hours }.transform_values { nil }
     end
 
     def stickers_settled(members)
